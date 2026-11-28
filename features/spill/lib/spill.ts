@@ -16,7 +16,7 @@ export function erHovedSpill(id: SpillId): boolean {
 /** Free-play quizzes without a daily puzzle. */
 export type QuizId = "verdens-land" | "hovedsteder"
 /** Standalone multiplayer duels without a daily puzzle. */
-export type DuellSpillId = "moggern"
+export type DuellSpillId = "moggern" | "poker"
 
 export type Spill<Id extends string = SpillId> = {
   id: Id
@@ -291,6 +291,20 @@ export const duellSpill: Spill<DuellSpillId>[] = [
     },
     ikon: "◈",
     farge: "bg-lime-400 text-neutral-950",
+  },
+  {
+    id: "poker",
+    navn: "Poker",
+    href: "/spill/poker",
+    kort: "Texas Hold'em rundt et privat bord med venner.",
+    regel: "2–8 spillere med egne pikselkarakterer, sjetonger og kveldens regnskap. Ingen ekte penger, ingen kameraer — bare ren, rask poker.",
+    en: {
+      navn: "Poker",
+      kort: "Texas Hold'em around a private table with friends.",
+      regel: "2–8 players with custom pixel characters, play chips, and a session ledger. No real money, no cameras — just clean, fast poker.",
+    },
+    ikon: "♠",
+    farge: "bg-emerald-600 text-amber-200",
   },
 ]
 

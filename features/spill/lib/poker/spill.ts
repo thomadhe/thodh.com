@@ -1,0 +1,704 @@
+// Pure Texas Hold'em table state machine: seats, blinds (including heads-up), betting rounds,
+// minimum raises, side pots, split pots, rebuys, and session ledger ("Kveldens regnskap").
+// Kept free of React and network so every rule can be exhaustively unit tested.
+
+import { lesFigur, STANDARD_FIGUR, type Figur } from "../duell/figur"
+import { erHeltall, erObjekt, erTekst, NAVN_MAKS, type GrunnStatus } from "../duell/rom"
+import { erGyldigKort, type HandKategori } from "./kort"
+
+export const POKER_MIN = 2
+export const POKER_MAKS = 8
+
+export const START_STACK_VALG = [500, 1000, 2000, 5000] as const
+export const BLIND_VALG = [5, 10, 25, 50] as const
+export const TID_VALG = [0, 20, 30, 45] as const
+
+export type PokerInnstillinger = {
+  startStack: number
+  litenBlind: number
+  /** Seconds per turn; 0 disables the turn timer. */
+  tidSek: number
+}
+
+export const STANDARD_INNSTILLINGER: PokerInnstillinger = {
+  startStack: 1000,
+  litenBlind: 10,
+  tidSek: 30,
+}
+
+export type PokerFase = "lobby" | "preflop" | "flop" | "turn" | "river" | "showdown" | "oppgjor"
+
+export type SpillerHandlingType = "fold" | "check" | "call" | "raise"
+
+export type SpillerHandling =
+  | { type: "fold" }
+  | { type: "check" }
+  | { type: "call" }
+  | { type: "raise"; til: number }
+
+export type PokerSpiller = {
+  id: string
+  navn: string
+  figur: Figur
+  /** Current chip stack. */
+  stack: number
+  /** Total chips bought in across start + rebuys (for "Kveldens regnskap"). */
+  innkjop: number
+  /** Chips put into the current betting street. */
+  gateInnsats: number
+  /** Total chips put into the current hand across all streets (used for side pots). */
+  handInnsats: number
+  /** Whether this player is dealt into the current hand (false for mid-hand joiners or busted players). */
+  iHand: boolean
+  foldet: boolean
+  allIn: boolean
+  /** Whether this player has had a chance to act since the last full bet/raise on this street. */
+  handlet: boolean
+  /** Short badge of last action in this street ("Pass", "Syn 40", "Høyn 120", "All-in", "Kastet"). */
+  sisteHandling: string
+}
+
+export type AvslortHand = {
+  id: string
+  kort: [number, number]
+  navn?: string
+  verdi?: number
+  kategori?: HandKategori
+  besteFem?: number[]
+}
+
+export type VinnerUtbetaling = {
+  id: string
+  gevinst: number
+  handNavn: string
+  besteFem?: number[]
+}
+
+export type PokerStatus = GrunnStatus & {
+  /** Monotonic hand counter (0 in lobby, 1 for first hand, ...). */
+  runde: number
+  /** Version within the hand, incremented on every state change. */
+  v: number
+  fase: PokerFase
+  innstillinger: PokerInnstillinger
+  spillere: PokerSpiller[]
+  /** Index into `spillere` of the current dealer button. */
+  dealerIdx: number
+  /** Index into `spillere` whose turn it is (-1 when no player is acting). */
+  turIdx: number
+  /** Server-signed token for the current hand's deck (holds salt + seated ids, zero cards). */
+  handToken: string
+  /** Server-signed token for the current board (flop/turn/river). */
+  gateToken: string
+  /** Community cards currently face-up on the felt (0, 3, 4 or 5). */
+  bord: number[]
+  /** Total chips in the pot across all streets of the current hand. */
+  pott: number
+  /** Highest bet on the current street. */
+  hoyesteInnsats: number
+  /** Minimum raise increment on the current street (starts at big blind). */
+  minHoyning: number
+  /** Server epoch ms when the current player's turn expires (null if timer disabled or no turn). */
+  turFrist: number | null
+  /** Players who have revealed their cards (at showdown or voluntary flex after uncontested win). */
+  avslorte: AvslortHand[]
+  /** Winners and payouts for the finished hand (populated in `oppgjor`). */
+  vinnere: VinnerUtbetaling[]
+  /** Short status headline shown in the centre of the table. */
+  melding: string
+}
+
+export function startPokerStatus(innstillinger: PokerInnstillinger = STANDARD_INNSTILLINGER): PokerStatus {
+  return {
+    runde: 0,
+    v: 0,
+    fase: "lobby",
+    innstillinger,
+    spillere: [],
+    dealerIdx: 0,
+    turIdx: -1,
+    handToken: "",
+    gateToken: "",
+    bord: [],
+    pott: 0,
+    hoyesteInnsats: 0,
+    minHoyning: innstillinger.litenBlind * 2,
+    turFrist: null,
+    avslorte: [],
+    vinnere: [],
+    melding: "",
+  }
+}
+
+/** Next index in `spillere` matching `pred`, wrapping clockwise after `fraIdx`. */
+function nesteIndeks(spillere: PokerSpiller[], fraIdx: number, pred: (s: PokerSpiller) => boolean): number {
+  const n = spillere.length
+  if (n === 0) return -1
+  for (let steg = 1; steg <= n; steg++) {
+    const i = (fraIdx + steg + n) % n
+    if (pred(spillere[i])) return i
+  }
+  return -1
+}
+
+export function aktiveIHand(spillere: PokerSpiller[]) {
+  return spillere.filter((s) => s.iHand && !s.foldet)
+}
+
+export function kanHandleIHand(spillere: PokerSpiller[]) {
+  return spillere.filter((s) => s.iHand && !s.foldet && !s.allIn)
+}
+
+/** Syncs the lobby/seated player roster with currently present players while preserving stacks & buy-ins. */
+export function synkSpillere(
+  status: PokerStatus,
+  tilstede: { id: string; navn: string; figur: Figur }[],
+): PokerStatus {
+  const eksisterende = new Map(status.spillere.map((s) => [s.id, s]))
+  const nyeSpillere: PokerSpiller[] = []
+
+  // Keep already-seated players first (even if momentarily reconnecting mid-hand)
+  for (const s of status.spillere) {
+    const oppdatert = tilstede.find((t) => t.id === s.id)
+    if (oppdatert) {
+      nyeSpillere.push({ ...s, navn: oppdatert.navn || s.navn, figur: oppdatert.figur })
+    } else if (status.fase !== "lobby") {
+      // Keep seated during active session so ledger & stacks stay intact
+      nyeSpillere.push(s)
+    }
+  }
+
+  // Append newly arrived players up to POKER_MAKS
+  for (const t of tilstede) {
+    if (eksisterende.has(t.id) || nyeSpillere.length >= POKER_MAKS) continue
+    nyeSpillere.push({
+      id: t.id,
+      navn: t.navn || `Spiller ${nyeSpillere.length + 1}`,
+      figur: t.figur,
+      stack: status.innstillinger.startStack,
+      innkjop: status.innstillinger.startStack,
+      gateInnsats: 0,
+      handInnsats: 0,
+      iHand: false,
+      foldet: false,
+      allIn: false,
+      handlet: false,
+      sisteHandling: "",
+    })
+  }
+
+  return { ...status, v: status.v + 1, spillere: nyeSpillere }
+}
+
+/** Gives a player a fresh buy-in when between hands (or busted). */
+export function rebuySpiller(status: PokerStatus, spillerId: string): PokerStatus {
+  if (status.fase !== "lobby" && status.fase !== "oppgjor") return status
+  const belop = status.innstillinger.startStack
+  const spillere = status.spillere.map((s) => {
+    if (s.id !== spillerId) return s
+    if (s.stack > 0) return s
+    return { ...s, stack: belop, innkjop: s.innkjop + belop, sisteHandling: `Rebuy +${belop}` }
+  })
+  return { ...status, v: status.v + 1, spillere }
+}
+
+/** Starts a new hand (preflop) with blinds posted and dealer rotated clockwise. */
+export function startNyHand(
+  status: PokerStatus,
+  handToken: string,
+  naMs: number,
+): PokerStatus {
+  const medSjetonger = status.spillere.filter((s) => s.stack > 0)
+  if (medSjetonger.length < POKER_MIN) return status
+
+  const sb = status.innstillinger.litenBlind
+  const bb = sb * 2
+  const nesteRunde = status.runde + 1
+
+  // Reset per-hand fields
+  const spillere: PokerSpiller[] = status.spillere.map((s) => ({
+    ...s,
+    gateInnsats: 0,
+    handInnsats: 0,
+    iHand: s.stack > 0,
+    foldet: s.stack <= 0,
+    allIn: false,
+    handlet: false,
+    sisteHandling: "",
+  }))
+
+  // Rotate dealer to next eligible player (first hand uses first eligible seat)
+  const dealerIdx =
+    status.runde === 0
+      ? spillere.findIndex((s) => s.iHand)
+      : nesteIndeks(spillere, status.dealerIdx, (s) => s.iHand)
+
+  const antallMed = spillere.filter((s) => s.iHand).length
+  // Heads-up rule: dealer posts Small Blind and acts first pre-flop!
+  const sbIdx = antallMed === 2 ? dealerIdx : nesteIndeks(spillere, dealerIdx, (s) => s.iHand)
+  const bbIdx = nesteIndeks(spillere, sbIdx, (s) => s.iHand)
+
+  let pott = 0
+  const trekk = (idx: number, belop: number, etikett: string) => {
+    const s = spillere[idx]
+    const faktisk = Math.min(s.stack, belop)
+    s.stack -= faktisk
+    s.gateInnsats += faktisk
+    s.handInnsats += faktisk
+    if (s.stack === 0) s.allIn = true
+    s.sisteHandling = s.allIn ? `All-in ${faktisk}` : `${etikett} ${faktisk}`
+    pott += faktisk
+  }
+
+  trekk(sbIdx, sb, "SB")
+  trekk(bbIdx, bb, "BB")
+
+  const hoyesteInnsats = Math.max(spillere[sbIdx].gateInnsats, spillere[bbIdx].gateInnsats)
+  const forsteTur = nesteIndeks(spillere, bbIdx, (s) => s.iHand && !s.foldet && !s.allIn)
+  const kanSpilleVidere = kanHandleIHand(spillere).length >= 2 || (kanHandleIHand(spillere).length === 1 && spillere[forsteTur]?.gateInnsats < hoyesteInnsats)
+  const turIdx = kanSpilleVidere ? forsteTur : -1
+
+  return {
+    ...status,
+    runde: nesteRunde,
+    v: 1,
+    fase: "preflop",
+    spillere,
+    dealerIdx,
+    turIdx,
+    handToken,
+    gateToken: "",
+    bord: [],
+    pott,
+    hoyesteInnsats,
+    minHoyning: bb,
+    turFrist: turIdx >= 0 && status.innstillinger.tidSek > 0 ? naMs + status.innstillinger.tidSek * 1000 : null,
+    avslorte: [],
+    vinnere: [],
+    melding: `Hånd #${nesteRunde} · Blinds ${sb}/${bb}`,
+  }
+}
+
+/** Legal betting bounds for a player whose turn it is. */
+export function handlingsGrenser(status: PokerStatus, spillerId: string) {
+  const s = status.spillere[status.turIdx]
+  if (!s || s.id !== spillerId) return null
+  const aSyne = Math.max(0, status.hoyesteInnsats - s.gateInnsats)
+  const kanPass = aSyne === 0
+  const maksTil = s.gateInnsats + s.stack
+  const minHøyTil = Math.min(maksTil, status.hoyesteInnsats + status.minHoyning)
+  const kanHoyne = maksTil > status.hoyesteInnsats
+  return { aSyne: Math.min(aSyne, s.stack), kanPass, minHøyTil, maksTil, kanHoyne }
+}
+
+/** True when the current betting street is finished (everyone remaining has acted & matched or is all-in). */
+export function erGateFerdig(status: PokerStatus): boolean {
+  const aktive = aktiveIHand(status.spillere)
+  if (aktive.length <= 1) return true
+  if (status.turIdx === -1) return true
+  return false
+}
+
+/** Applies a player's fold / check / call / raise action and advances turn (or finishes the street/hand). */
+export function utforHandling(
+  status: PokerStatus,
+  spillerId: string,
+  handling: SpillerHandling,
+  naMs: number,
+): PokerStatus {
+  if (status.fase !== "preflop" && status.fase !== "flop" && status.fase !== "turn" && status.fase !== "river") {
+    return status
+  }
+  const idx = status.turIdx
+  const aktiv = status.spillere[idx]
+  if (!aktiv || aktiv.id !== spillerId || aktiv.foldet || aktiv.allIn || !aktiv.iHand) return status
+
+  const spillere = status.spillere.map((s) => ({ ...s }))
+  const s = spillere[idx]
+  let pott = status.pott
+  let hoyesteInnsats = status.hoyesteInnsats
+  let minHoyning = status.minHoyning
+  let melding = status.melding
+
+  const aSyne = Math.max(0, hoyesteInnsats - s.gateInnsats)
+
+  if (handling.type === "fold") {
+    s.foldet = true
+    s.handlet = true
+    s.sisteHandling = "Kastet"
+    melding = `${s.navn} kastet`
+  } else if (handling.type === "check") {
+    if (aSyne > 0) return status
+    s.handlet = true
+    s.sisteHandling = "Pass"
+    melding = `${s.navn} passet`
+  } else if (handling.type === "call") {
+    const betaler = Math.min(s.stack, aSyne)
+    s.stack -= betaler
+    s.gateInnsats += betaler
+    s.handInnsats += betaler
+    pott += betaler
+    if (s.stack === 0) s.allIn = true
+    s.handlet = true
+    s.sisteHandling = betaler === 0 ? "Pass" : s.allIn ? `All-in ${s.gateInnsats}` : `Syn ${s.gateInnsats}`
+    melding = betaler === 0 ? `${s.navn} passet` : s.allIn ? `${s.navn} gikk all-in!` : `${s.navn} synte ${s.gateInnsats}`
+  } else if (handling.type === "raise") {
+    const maksTil = s.gateInnsats + s.stack
+    const onsket = Math.floor(handling.til)
+    if (!Number.isFinite(onsket) || onsket <= hoyesteInnsats) return status
+    const faktiskTil = Math.min(maksTil, onsket)
+    const erAllIn = faktiskTil === maksTil
+    const okning = faktiskTil - hoyesteInnsats
+    // Must meet minimum raise unless going all-in for less
+    if (!erAllIn && okning < minHoyning) return status
+    const leggerInn = faktiskTil - s.gateInnsats
+    s.stack -= leggerInn
+    s.gateInnsats = faktiskTil
+    s.handInnsats += leggerInn
+    pott += leggerInn
+    if (s.stack === 0) s.allIn = true
+    s.handlet = true
+    if (okning >= minHoyning) {
+      minHoyning = okning
+    }
+    const varNull = hoyesteInnsats === 0
+    hoyesteInnsats = faktiskTil
+    // Everyone else who can still act needs to respond to the raise
+    for (let i = 0; i < spillere.length; i++) {
+      if (i !== idx && spillere[i].iHand && !spillere[i].foldet && !spillere[i].allIn) {
+        spillere[i].handlet = false
+      }
+    }
+    s.sisteHandling = s.allIn ? `All-in ${faktiskTil}` : varNull ? `Sats ${faktiskTil}` : `Høyn ${faktiskTil}`
+    melding = s.allIn
+      ? `${s.navn} gikk all-in (${faktiskTil})!`
+      : varNull
+        ? `${s.navn} satset ${faktiskTil}`
+        : `${s.navn} høynet til ${faktiskTil}`
+  }
+
+  // Check if everyone else folded → immediate uncontested win!
+  const gjenstaende = aktiveIHand(spillere)
+  if (gjenstaende.length === 1) {
+    const vinner = gjenstaende[0]
+    vinner.stack += pott
+    return {
+      ...status,
+      v: status.v + 1,
+      fase: "oppgjor",
+      spillere,
+      turIdx: -1,
+      pott,
+      hoyesteInnsats,
+      minHoyning,
+      turFrist: null,
+      vinnere: [{ id: vinner.id, gevinst: pott, handNavn: "Alle andre kastet" }],
+      melding: `${vinner.navn} vant ${pott} (alle andre kastet)`,
+    }
+  }
+
+  // Find next player who still needs to act on this street
+  const nesteTur = nesteIndeks(
+    spillere,
+    idx,
+    (p) => p.iHand && !p.foldet && !p.allIn && (!p.handlet || p.gateInnsats < hoyesteInnsats),
+  )
+
+  return {
+    ...status,
+    v: status.v + 1,
+    spillere,
+    turIdx: nesteTur,
+    pott,
+    hoyesteInnsats,
+    minHoyning,
+    turFrist: nesteTur >= 0 && status.innstillinger.tidSek > 0 ? naMs + status.innstillinger.tidSek * 1000 : null,
+    melding,
+  }
+}
+
+/** Opens the next community street (flop / turn / river) once the current betting round is done. */
+export function apneNesteGate(
+  status: PokerStatus,
+  nesteFase: "flop" | "turn" | "river",
+  bord: number[],
+  gateToken: string,
+  naMs: number,
+): PokerStatus {
+  const spillere = status.spillere.map((s) => ({
+    ...s,
+    gateInnsats: 0,
+    handlet: false,
+    sisteHandling: s.foldet ? "Kastet" : s.allIn ? "All-in" : "",
+  }))
+  const kanHandle = kanHandleIHand(spillere)
+  // If fewer than 2 players can bet (all-in runout), turIdx stays -1 so the next street flips automatically
+  const turIdx = kanHandle.length >= 2 ? nesteIndeks(spillere, status.dealerIdx, (s) => s.iHand && !s.foldet && !s.allIn) : -1
+  const faseNavn = nesteFase === "flop" ? "Flop" : nesteFase === "turn" ? "Turn" : "River"
+  return {
+    ...status,
+    v: status.v + 1,
+    fase: nesteFase,
+    spillere,
+    turIdx,
+    bord,
+    gateToken,
+    hoyesteInnsats: 0,
+    minHoyning: status.innstillinger.litenBlind * 2,
+    turFrist: turIdx >= 0 && status.innstillinger.tidSek > 0 ? naMs + status.innstillinger.tidSek * 1000 : null,
+    melding: `${faseNavn} på bordet`,
+  }
+}
+
+/** Transitions from finished river into showdown (waiting for active players to reveal their signed hole cards). */
+export function startShowdown(status: PokerStatus): PokerStatus {
+  return {
+    ...status,
+    v: status.v + 1,
+    fase: "showdown",
+    turIdx: -1,
+    turFrist: null,
+    melding: "Showdown – kortene snus!",
+  }
+}
+
+export type SidePott = { belop: number; berettigede: string[] }
+
+/**
+ * Computes main pot and all side pots from total per-player hand contributions (`handInnsats`).
+ * Folded players contribute chips to pots they put money into, but are never eligible to win them.
+ */
+export function beregnPotter(spillere: Pick<PokerSpiller, "id" | "handInnsats" | "foldet" | "iHand">[]): SidePott[] {
+  const nivaer = [...new Set(spillere.filter((s) => s.handInnsats > 0).map((s) => s.handInnsats))].sort((a, b) => a - b)
+  const potter: SidePott[] = []
+  let forrige = 0
+  for (const grense of nivaer) {
+    const steg = grense - forrige
+    let belop = 0
+    const berettigede: string[] = []
+    for (const s of spillere) {
+      if (s.handInnsats >= grense) {
+        belop += steg
+        if (s.iHand && !s.foldet) berettigede.push(s.id)
+      }
+    }
+    if (belop > 0 && berettigede.length > 0) {
+      // Merge consecutive pots with identical eligible players (e.g. folded dead money)
+      const siste = potter[potter.length - 1]
+      if (siste && siste.berettigede.length === berettigede.length && siste.berettigede.every((id, i) => id === berettigede[i])) {
+        siste.belop += belop
+      } else {
+        potter.push({ belop, berettigede })
+      }
+    }
+    forrige = grense
+  }
+  return potter
+}
+
+/**
+ * Settles showdown using server-verified hand evaluations, splitting main & side pots accurately.
+ * Odd chips on split pots go clockwise starting left of the dealer button (standard poker rule).
+ */
+export function fullforShowdown(
+  status: PokerStatus,
+  vurderinger: (AvslortHand & { verdi: number; navn: string; besteFem: number[] })[],
+): PokerStatus {
+  const etterId = new Map(vurderinger.map((v) => [v.id, v]))
+  const spillere = status.spillere.map((s) => ({ ...s }))
+  const potter = beregnPotter(spillere)
+  const gevinstPerId = new Map<string, number>()
+
+  // Clockwise priority order starting left of the dealer button (for odd chips on split pots)
+  const n = spillere.length
+  const rekkefolge = Array.from({ length: n }, (_, k) => spillere[(status.dealerIdx + 1 + k) % n].id)
+
+  for (const pott of potter) {
+    const medVurdering = pott.berettigede.filter((id) => etterId.has(id))
+    if (medVurdering.length === 0) continue
+    let maksVerdi = -1
+    for (const id of medVurdering) {
+      const v = etterId.get(id)!.verdi
+      if (v > maksVerdi) maksVerdi = v
+    }
+    const vinnere = medVurdering
+      .filter((id) => etterId.get(id)!.verdi === maksVerdi)
+      .sort((a, b) => rekkefolge.indexOf(a) - rekkefolge.indexOf(b))
+
+    const del = Math.floor(pott.belop / vinnere.length)
+    let rest = pott.belop - del * vinnere.length
+    for (const id of vinnere) {
+      const ekstra = rest > 0 ? 1 : 0
+      if (rest > 0) rest--
+      gevinstPerId.set(id, (gevinstPerId.get(id) ?? 0) + del + ekstra)
+    }
+  }
+
+  for (const s of spillere) {
+    const g = gevinstPerId.get(s.id) ?? 0
+    if (g > 0) s.stack += g
+  }
+
+  const vinnere: VinnerUtbetaling[] = [...gevinstPerId.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, gevinst]) => {
+      const v = etterId.get(id)!
+      return { id, gevinst, handNavn: v.navn, besteFem: v.besteFem }
+    })
+
+  const hoved = vinnere[0]
+  const hovedNavn = spillere.find((s) => s.id === hoved?.id)?.navn ?? "Vinner"
+  const melding =
+    vinnere.length > 1
+      ? `Delt pott! ${vinnere.map((v) => spillere.find((s) => s.id === v.id)?.navn ?? "").join(" & ")}`
+      : hoved
+        ? `${hovedNavn} vant ${hoved.gevinst} · ${hoved.handNavn}`
+        : "Hånden er over"
+
+  return {
+    ...status,
+    v: status.v + 1,
+    fase: "oppgjor",
+    spillere,
+    turIdx: -1,
+    turFrist: null,
+    avslorte: vurderinger,
+    vinnere,
+    melding,
+  }
+}
+
+/** Next street after the current betting round finishes, or "showdown" after river. */
+export function nesteGateEtter(fase: PokerFase): "flop" | "turn" | "river" | "showdown" | null {
+  if (fase === "preflop") return "flop"
+  if (fase === "flop") return "turn"
+  if (fase === "turn") return "river"
+  if (fase === "river") return "showdown"
+  return null
+}
+
+/** Ledger rows for "Kveldens regnskap" (net chips relative to total buy-ins). */
+export function regnskap(spillere: PokerSpiller[]) {
+  return [...spillere]
+    .map((s) => ({
+      id: s.id,
+      navn: s.navn,
+      figur: s.figur,
+      stack: s.stack,
+      innkjop: s.innkjop,
+      netto: s.stack - s.innkjop,
+    }))
+    .sort((a, b) => b.netto - a.netto || b.stack - a.stack)
+}
+
+// ---- Safe deserialization of status broadcast over Realtime ----
+
+const FASER = new Set<PokerFase>(["lobby", "preflop", "flop", "turn", "river", "showdown", "oppgjor"])
+
+export function lesPokerStatus(x: unknown): PokerStatus | null {
+  if (!erObjekt(x)) return null
+  if (!erHeltall(x.runde, 0, 100_000) || !erHeltall(x.v, 0, 1_000_000)) return null
+  if (typeof x.fase !== "string" || !FASER.has(x.fase as PokerFase)) return null
+  if (!erObjekt(x.innstillinger)) return null
+  const inn = x.innstillinger
+  if (!erHeltall(inn.startStack, 100, 100_000) || !erHeltall(inn.litenBlind, 1, 10_000) || !erHeltall(inn.tidSek, 0, 120)) return null
+  if (!Array.isArray(x.spillere) || x.spillere.length > POKER_MAKS) return null
+
+  const spillere: PokerSpiller[] = []
+  for (const s of x.spillere) {
+    if (
+      !erObjekt(s) ||
+      !erTekst(s.id, 40) ||
+      !s.id ||
+      !erTekst(s.navn, NAVN_MAKS + 4) ||
+      !erHeltall(s.stack, 0, 10_000_000) ||
+      !erHeltall(s.innkjop, 0, 10_000_000) ||
+      !erHeltall(s.gateInnsats, 0, 10_000_000) ||
+      !erHeltall(s.handInnsats, 0, 10_000_000) ||
+      typeof s.iHand !== "boolean" ||
+      typeof s.foldet !== "boolean" ||
+      typeof s.allIn !== "boolean" ||
+      typeof s.handlet !== "boolean" ||
+      !erTekst(s.sisteHandling, 40)
+    ) {
+      return null
+    }
+    spillere.push({
+      id: s.id,
+      navn: s.navn,
+      figur: lesFigur(s.figur) ?? STANDARD_FIGUR,
+      stack: s.stack,
+      innkjop: s.innkjop,
+      gateInnsats: s.gateInnsats,
+      handInnsats: s.handInnsats,
+      iHand: s.iHand,
+      foldet: s.foldet,
+      allIn: s.allIn,
+      handlet: s.handlet,
+      sisteHandling: s.sisteHandling,
+    })
+  }
+
+  if (
+    !erHeltall(x.dealerIdx, 0, Math.max(0, spillere.length - 1)) ||
+    !erHeltall(x.turIdx, -1, spillere.length - 1) ||
+    !erTekst(x.handToken, 1200) ||
+    !erTekst(x.gateToken, 1200) ||
+    !Array.isArray(x.bord) ||
+    x.bord.length > 5 ||
+    !x.bord.every(erGyldigKort) ||
+    !erHeltall(x.pott, 0, 100_000_000) ||
+    !erHeltall(x.hoyesteInnsats, 0, 100_000_000) ||
+    !erHeltall(x.minHoyning, 1, 100_000_000) ||
+    !(x.turFrist === null || (typeof x.turFrist === "number" && Number.isFinite(x.turFrist))) ||
+    !Array.isArray(x.avslorte) ||
+    !Array.isArray(x.vinnere) ||
+    !erTekst(x.melding, 160)
+  ) {
+    return null
+  }
+
+  const avslorte: AvslortHand[] = []
+  for (const a of x.avslorte) {
+    if (!erObjekt(a) || !erTekst(a.id, 40) || !Array.isArray(a.kort) || a.kort.length !== 2 || !a.kort.every(erGyldigKort)) return null
+    avslorte.push({
+      id: a.id,
+      kort: [a.kort[0], a.kort[1]],
+      navn: typeof a.navn === "string" ? a.navn.slice(0, 80) : undefined,
+      verdi: typeof a.verdi === "number" && Number.isFinite(a.verdi) ? a.verdi : undefined,
+      kategori: erHeltall(a.kategori, 0, 8) ? (a.kategori as HandKategori) : undefined,
+      besteFem: Array.isArray(a.besteFem) && a.besteFem.every(erGyldigKort) ? a.besteFem : undefined,
+    })
+  }
+
+  const vinnere: VinnerUtbetaling[] = []
+  for (const w of x.vinnere) {
+    if (!erObjekt(w) || !erTekst(w.id, 40) || !erHeltall(w.gevinst, 0, 100_000_000) || !erTekst(w.handNavn, 80)) return null
+    vinnere.push({
+      id: w.id,
+      gevinst: w.gevinst,
+      handNavn: w.handNavn,
+      besteFem: Array.isArray(w.besteFem) && w.besteFem.every(erGyldigKort) ? w.besteFem : undefined,
+    })
+  }
+
+  return {
+    runde: x.runde,
+    v: x.v,
+    fase: x.fase as PokerFase,
+    innstillinger: { startStack: inn.startStack, litenBlind: inn.litenBlind, tidSek: inn.tidSek },
+    spillere,
+    dealerIdx: x.dealerIdx,
+    turIdx: x.turIdx,
+    handToken: x.handToken,
+    gateToken: x.gateToken,
+    bord: [...x.bord],
+    pott: x.pott,
+    hoyesteInnsats: x.hoyesteInnsats,
+    minHoyning: x.minHoyning,
+    turFrist: x.turFrist,
+    avslorte,
+    vinnere,
+    melding: x.melding,
+  }
+}

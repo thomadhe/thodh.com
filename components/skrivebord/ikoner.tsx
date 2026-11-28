@@ -31,6 +31,7 @@ export type IkonNavn =
   | "stegern"
   | "anslag"
   | "moggern"
+  | "poker"
   | "venner"
   | "ledertavle"
   | "dueller"
@@ -259,6 +260,15 @@ const tegninger: Record<IkonNavn, React.ReactNode> = {
       <rect x="13" y="14" width="2" height="2" fill="#111" />
       <rect x="17" y="14" width="2" height="2" fill="#111" />
       <rect x="14" y="19" width="4" height="1.5" fill="#111" />
+    </>
+  ),
+  poker: (
+    <>
+      <rect x="3" y="3" width="26" height="26" rx="3" fill="#0f4c3a" stroke={omriss} />
+      <rect x="7" y="6" width="13" height="18" rx="1.5" fill="#fafafa" stroke={omriss} />
+      <path d="M13.5 10l4 4.2c.6.8.3 2-.6 2.3-.7.3-1.4 0-1.9-.5v2.2h1.6v1.3h-6.2v-1.3H12V16c-.5.5-1.2.8-1.9.5-.9-.3-1.2-1.5-.6-2.3Z" fill="#18181b" />
+      <circle cx="22.5" cy="21.5" r="5" fill="#e11d48" stroke={omriss} />
+      <circle cx="22.5" cy="21.5" r="2.6" fill="#fef3c7" stroke={omriss} strokeDasharray="2 1.5" />
     </>
   ),
   venner: (

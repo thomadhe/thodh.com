@@ -648,30 +648,56 @@ export function SpillDueller({
         </div>
       </section>
 
-      {/* 4. Chess for 2 quick link — keeps all multiplayer duels connected */}
-      <a
-        href="/sjakk"
-        className="group flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/[0.07] bg-[#26282c] px-5 py-4 transition hover:border-white/20 hover:bg-[#2c2f34]"
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
-            <Crown className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-neutral-100">{t("Sjakk for 2", "Chess for 2")}</p>
-            <p className="text-xs text-neutral-400">
-              {t(
-                "Lyst på et sjakkparti? Lag lenke og spill live eller korrespondanse med en venn.",
-                "Up for chess? Share a link and play live or correspondence against a friend.",
-              )}
-            </p>
+      {/* 4. Poker & Chess quick links — keeps all multiplayer games connected */}
+      <div className="grid gap-3 md:grid-cols-2">
+        <Link
+          href="/spill/poker"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-emerald-400/20 bg-gradient-to-br from-emerald-500/[0.10] via-[#26282c] to-[#26282c] px-5 py-4 transition hover:border-emerald-400/40 hover:bg-[#2c2f34]"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/20 text-lg text-emerald-200">
+              ♠
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-neutral-100">{t("Poker med venner", "Poker with friends")}</p>
+              <p className="text-xs text-neutral-400">
+                {t(
+                  "Rask Texas Hold'em for 2–8 spillere med pikselkarakterer og kveldens regnskap.",
+                  "Fast Texas Hold'em for 2–8 players with pixel characters and session ledger.",
+                )}
+              </p>
+            </div>
           </div>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-neutral-100 transition group-hover:bg-white/10">
-          <span>{t("Åpne Sjakk for 2", "Open Chess for 2")}</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-      </a>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 transition group-hover:bg-emerald-500/20">
+            <span>{t("Åpne Poker", "Open Poker")}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </Link>
+
+        <a
+          href="/sjakk"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-white/[0.07] bg-[#26282c] px-5 py-4 transition hover:border-white/20 hover:bg-[#2c2f34]"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
+              <Crown className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-neutral-100">{t("Sjakk for 2", "Chess for 2")}</p>
+              <p className="text-xs text-neutral-400">
+                {t(
+                  "Lyst på et sjakkparti? Lag lenke og spill live eller korrespondanse med en venn.",
+                  "Up for chess? Share a link and play live or correspondence against a friend.",
+                )}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-neutral-100 transition group-hover:bg-white/10">
+            <span>{t("Åpne Sjakk for 2", "Open Chess for 2")}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </a>
+      </div>
     </div>
   )
 }
