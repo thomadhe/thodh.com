@@ -190,13 +190,21 @@ export function synkSpillere(
   return { ...status, v: status.v + 1, spillere: nyeSpillere }
 }
 
-/** Gives a player a fresh buy-in when between hands (or busted). */
+/** Buy-ins allowed per player for the whole table: the start stack only, so a busted player is out. */
+export const MAKS_INNKJOP = 1
+
+/** Whether a busted player may buy in again (never while MAKS_INNKJOP is 1). */
+export function kanKjopeInn(status: PokerStatus, s: Pick<PokerSpiller, "stack" | "innkjop">) {
+  return s.stack === 0 && s.innkjop < MAKS_INNKJOP * status.innstillinger.startStack
+}
+
+/** Gives a busted player a fresh buy-in between hands, if they have buy-ins left. */
 export function rebuySpiller(status: PokerStatus, spillerId: string): PokerStatus {
   if (status.fase !== "lobby" && status.fase !== "oppgjor") return status
   const belop = status.innstillinger.startStack
   const spillere = status.spillere.map((s) => {
     if (s.id !== spillerId) return s
-    if (s.stack > 0) return s
+    if (!kanKjopeInn(status, s)) return s
     return { ...s, stack: belop, innkjop: s.innkjop + belop, sisteHandling: `Rebuy +${belop}` }
   })
   return { ...status, v: status.v + 1, spillere }

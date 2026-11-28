@@ -18,6 +18,7 @@ import {
   nesteGateEtter,
   POKER_MAKS,
   POKER_MIN,
+  kanKjopeInn,
   rebuySpiller,
   regnskap,
   STANDARD_INNSTILLINGER,
@@ -757,7 +758,7 @@ export function PokerRom({
     meg &&
     !avslortKart.has(meg) &&
     status.vinnere.some((v) => v.id === meg)
-  const kanRebuy = (status.fase === "oppgjor" || status.fase === "lobby") && megSpiller && megSpiller.stack === 0
+  const kanRebuy = (status.fase === "oppgjor" || status.fase === "lobby") && !!megSpiller && kanKjopeInn(status, megSpiller)
   const medSjetongerAntall = status.spillere.filter((s) => s.stack > 0).length
   const regnskapRader = useMemo(() => regnskap(status.spillere), [status.spillere])
   const posisjoner = useMemo(() => motstanderPlasser(motstandere.length), [motstandere.length])
@@ -906,7 +907,7 @@ export function PokerRom({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-neutral-100">Kveldens regnskap</h2>
-              <p className="text-[11px] text-neutral-400">Netto sjetonger etter startstack og eventuelle rebuys. Ingen betaling i appen.</p>
+              <p className="text-[11px] text-neutral-400">Netto sjetonger etter startstacken. Ett innkjøp per spiller, ingen rebuy. Ingen betaling i appen.</p>
             </div>
             <button
               type="button"
@@ -1193,7 +1194,11 @@ export function PokerRom({
                       <span>Rebuy (+{status.innstillinger.startStack.toLocaleString("nb-NO")})</span>
                     </button>
                   ) : null}
-                  {erVert ? (
+                  {medSjetongerAntall === 1 && status.spillere.length >= POKER_MIN ? (
+                    <span className="rounded-full bg-amber-400/20 px-3 py-1.5 text-xs font-semibold text-amber-100">
+                      🏆 {status.spillere.find((s) => s.stack > 0)?.navn} vant bordet!
+                    </span>
+                  ) : erVert ? (
                     <button
                       type="button"
                       disabled={opptatt || medSjetongerAntall < POKER_MIN}
@@ -1299,7 +1304,7 @@ export function PokerRom({
                     </div>
                   ) : (
                     <span className="text-xs text-neutral-500">
-                      {megSpiller.stack === 0 ? "Tom for sjetonger – ta en rebuy etter hånden" : "Venter på neste hånd …"}
+                      {megSpiller.stack === 0 ? "Tom for sjetonger – du er ute (maks ett innkjøp). Følg resten av bordet." : "Venter på neste hånd …"}
                     </span>
                   )}
 

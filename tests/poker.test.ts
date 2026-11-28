@@ -8,6 +8,7 @@ import {
   erGateFerdig,
   fullforShowdown,
   handlingsGrenser,
+  kanKjopeInn,
   rebuySpiller,
   regnskap,
   startNyHand,
@@ -168,7 +169,7 @@ test("multi-way side pots and odd-chip split pot rules", () => {
   assert.equal(s.spillere[1].stack, 1000)
 })
 
-test("rebuy and session ledger (Kveldens regnskap) track net profit/loss accurately", () => {
+test("max one buy-in: a busted player is out, and the ledger tracks net profit/loss", () => {
   let s = startPokerStatus({ startStack: 500, litenBlind: 10, tidSek: 0 })
   s = synkSpillere(s, [
     { id: "a", navn: "A", figur: STANDARD_FIGUR },
@@ -182,10 +183,11 @@ test("rebuy and session ledger (Kveldens regnskap) track net profit/loss accurat
       { ...s.spillere[1], stack: 1000 },
     ],
   }
-  // Busted player rebuys +500
+  // One buy-in per player: a busted player cannot buy in again
+  assert.equal(kanKjopeInn(s, s.spillere[0]), false)
   s = rebuySpiller(s, "a")
-  assert.equal(s.spillere[0].stack, 500)
-  assert.equal(s.spillere[0].innkjop, 1000)
+  assert.equal(s.spillere[0].stack, 0)
+  assert.equal(s.spillere[0].innkjop, 500)
   // Player with chips cannot rebuy
   const uendret = rebuySpiller(s, "b")
   assert.equal(uendret.spillere[1].stack, 1000)
