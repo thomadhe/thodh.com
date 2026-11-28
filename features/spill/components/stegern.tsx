@@ -138,6 +138,7 @@ function Statistikk() {
 export function Stegern({ dato, sporsmal, repris = false }: { dato: string; sporsmal: string[]; repris?: boolean }) {
   const { verdi: t, lastet, oppdater } = useDagligTilstand<Tilstand>("67-stegern", dato, tom)
   const [tekst, setTekst] = useState("")
+  const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; liste: string[] }>({ nr: -1, liste: [] })
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
   const [oppsummering, setOppsummering] = useState(false)
@@ -147,6 +148,36 @@ export function Stegern({ dato, sporsmal, repris = false }: { dato: string; spor
   // Set once an answer is judged, so the reveal's button takes focus.
   const tilKnapp = useRef(false)
   const ferdig = t.resultat.status !== "pagar"
+
+  // Live anti-fishing spelling suggestions ("Mente du …?") on normal prompts and the unlocked final.
+  const sokTekst = tekst.trim().slice(0, 80)
+  const kanForesla = t.apen && !ferdig && !opptatt && t.nr !== 5 && sokTekst.length >= 4
+  const forslag = kanForesla && forslagTilstand.nr === t.nr ? forslagTilstand.liste : []
+  useEffect(() => {
+    if (!kanForesla) return
+    const nr = t.nr
+    const billett = nr === 6 ? t.billett : undefined
+    const kontroller = new AbortController()
+    const timer = window.setTimeout(() => {
+      void fetch("/spill/api/67-stegern", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: "forslag", dato, nr, tekst: sokTekst, billett }),
+        signal: kontroller.signal,
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { forslag?: string[] } | null) => {
+          if (!kontroller.signal.aborted && Array.isArray(d?.forslag)) {
+            setForslagTilstand({ nr, liste: d.forslag })
+          }
+        })
+        .catch(() => {})
+    }, 160)
+    return () => {
+      window.clearTimeout(timer)
+      kontroller.abort()
+    }
+  }, [kanForesla, dato, t.nr, t.billett, sokTekst])
 
   // A game that was already over when the page loaded opens on the summary.
   const [lastetFerdig, setLastetFerdig] = useState<boolean | null>(null)
@@ -162,6 +193,7 @@ export function Stegern({ dato, sporsmal, repris = false }: { dato: string; spor
   const send = async (verdi: string) => {
     if (opptatt || !t.apen || ferdig) return
     const svarTekst = verdi.trim().slice(0, 80)
+    setForslagTilstand({ nr: -1, liste: [] })
     setOpptatt(true)
     setMelding(null)
     lyder.velg()
@@ -393,30 +425,60 @@ export function Stegern({ dato, sporsmal, repris = false }: { dato: string; spor
           ) : null}
 
           {t.apen ? (
-            <form
-              className="mt-3 flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void send(tekst)
-              }}
-            >
-              <input
-                ref={felt}
-                value={tekst}
-                onChange={(e) => setTekst(e.target.value)}
-                maxLength={80}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                placeholder={t.nr === 5 ? "Samme svar som da" : "Skriv et svar"}
-                aria-label="Svar"
-                className="px-felt h-[50px] min-w-0 flex-1 px-3"
-              />
-              <button type="submit" disabled={opptatt} className="px-knapp h-[50px]">
-                Hopp!
-              </button>
-            </form>
+            <>
+              <form
+                className="mt-3 flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void send(tekst)
+                }}
+              >
+                <input
+                  ref={felt}
+                  value={tekst}
+                  onChange={(e) => setTekst(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Tab" && forslag.length > 0) {
+                      e.preventDefault()
+                      setTekst(forslag[0])
+                      setForslagTilstand({ nr: -1, liste: [] })
+                    }
+                  }}
+                  maxLength={80}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  placeholder={t.nr === 5 ? "Samme svar som da" : "Skriv et svar"}
+                  aria-label="Svar"
+                  className="px-felt h-[50px] min-w-0 flex-1 px-3"
+                />
+                <button type="submit" disabled={opptatt} className="px-knapp h-[50px]">
+                  Hopp!
+                </button>
+              </form>
+              {forslag.length > 0 ? (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5" role="listbox" aria-label="Forslag">
+                  <span className="px-etikett text-[11px] text-[#a5b4e8]">Mente du:</span>
+                  {forslag.map((f, idx) => (
+                    <button
+                      key={f}
+                      type="button"
+                      disabled={opptatt}
+                      onClick={() => {
+                        setForslagTilstand({ nr: -1, liste: [] })
+                        setTekst(f)
+                        void send(f)
+                      }}
+                      className="inline-flex items-center gap-1.5 border-2 border-[#4f67d6] bg-[#162052] px-2.5 py-1 text-[13px] font-semibold text-white transition hover:border-[#ff4fd8] hover:bg-[#1f2c6b]"
+                    >
+                      <span>{f}</span>
+                      {idx === 0 ? <kbd className="hidden text-[10px] font-normal text-[#a5b4e8] sm:inline">Tab</kbd> : null}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </>
           ) : null}
           {t.apen && t.nr === 5 ? <p className="mt-2 text-[13px] text-[#a5b4e8]">Svarte du ingenting da, hopper du med tomt felt nå.</p> : null}
           {melding ? <p className="mt-2 text-[13px] font-medium text-[#fda4af]">{melding}</p> : null}

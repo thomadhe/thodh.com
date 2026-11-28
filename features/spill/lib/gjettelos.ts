@@ -15,8 +15,10 @@ export const AARSTALL_REFERANSE = 2030
 
 /** A guess this many times too high or too low scores nothing. */
 export const NULL_VED = 100
-/** How the points bend: double or half always gives 50, and below 1 the far misses keep a few points. */
-export const KRUMNING = 0.75
+/** Ratio where the curve crosses 50 points before the soft zero-fade (gentler than 2x so close estimates earn green). */
+export const HALVERING = 2.35
+/** How the points bend: below 1 keeps far misses nonzero while still rewarding guesses within ~25 %. */
+export const KRUMNING = 0.85
 /** Years count their ratio this many times over, since "how long ago" is a narrower scale than most numbers. */
 export const AARSTALL_FAKTOR = 2
 
@@ -108,17 +110,17 @@ export function poengForAvstand(x: number | null) {
   const a = Math.abs(x)
   const kant = Math.log10(NULL_VED)
   if (a >= kant) return 0
-  // Halves for every doubling at first, and a soft fade to nothing at NULL_VED.
-  const dobl = a / Math.log10(2)
-  return Math.round(MAKS_POENG * 2 ** -(dobl ** KRUMNING) * (1 - (a / kant) ** 4) * 10) / 10
+  // Gentle logarithmic falloff (green within ~25 %, 55.9 at 2×) with a soft fade to nothing at NULL_VED.
+  const steg = a / Math.log10(HALVERING)
+  return Math.round(MAKS_POENG * 2 ** -(steg ** KRUMNING) * (1 - (a / kant) ** 4) * 10) / 10
 }
 
 /**
  * Points for one guess, from 0 to 100 with one decimal, on a symmetric logarithmic scale:
  *
- *   poeng = 100 · 2^(−d^0.75) · (1 − (log r / log 100)^4),   r = larger / smaller of guess and answer, d = log₂ r
+ *   poeng = 100 · 2^(−d^0.85) · (1 − (log r / log 100)^4),   r = larger / smaller of guess and answer, d = log₂.₃₅ r
  *
- * Exactly right is 100, 25 % off 74.4, double or half 50, five times 26.7, ten times 17, thirty times 7.1
+ * Exactly right is 100, 25 % off 80.1, double or half 55.9, five times 30, ten times 18.7, thirty times 7.5
  * and a hundred times or more 0. Being twice too high costs the same as being half, and the same
  * ratio scores the same whether the answer is 8 or 8 billion.
  *
@@ -281,9 +283,9 @@ export function avvik(gjett: number, fasit: number, aarstall = false) {
 
 /** Colour band for a score, for the reveal and the share text. */
 export function poengTrinn(poeng: number): { farge: string; emoji: string; ord: string } {
-  if (poeng >= 97) return { farge: "#34d399", emoji: "🟩", ord: "Blink!" }
-  if (poeng >= 85) return { farge: "#34d399", emoji: "🟩", ord: "Veldig nær" }
-  if (poeng >= 60) return { farge: "#facc15", emoji: "🟨", ord: "Nær" }
-  if (poeng >= 30) return { farge: "#fb923c", emoji: "🟧", ord: "Et stykke unna" }
+  if (poeng >= 96) return { farge: "#34d399", emoji: "🟩", ord: "Blink!" }
+  if (poeng >= 80) return { farge: "#34d399", emoji: "🟩", ord: "Veldig nær" }
+  if (poeng >= 55) return { farge: "#facc15", emoji: "🟨", ord: "Nær" }
+  if (poeng >= 25) return { farge: "#fb923c", emoji: "🟧", ord: "Et stykke unna" }
   return { farge: "#f43f5e", emoji: "🟥", ord: "Langt unna" }
 }

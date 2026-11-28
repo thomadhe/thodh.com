@@ -26,7 +26,7 @@ export default async function Page({ params }: PageProps<"/spill/anelseslos/[dag
       regler={
         <>
           <p>
-            Grønt er veldig nært, gult nært, oransje lunkent og rødt langt unna. Bøyde former som «dogs» regnes som «dog». Et hint gir et ord omtrent dobbelt så nært som ditt beste.
+            Grønt er veldig nært, gult nært, oransje lunkent og rødt langt unna. Bøyde former som «dogs» regnes som «dog». Et hint gir et ord omtrent dobbelt så nært som ditt beste, men bruk av hint disker deg fra dagens ledertavle (der raskest tid avgjør).
           </p>
           <p className="font-mono text-[11px] text-neutral-400">
             Likhet beregnet med et ensemble av GloVe-ordvektorer (Pennington, Socher &amp; Manning 2014, PDDL 1.0),

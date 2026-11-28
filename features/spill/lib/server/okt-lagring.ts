@@ -138,6 +138,8 @@ export type FerdigResultatInput = {
   hint: number
   /** Whether elapsed solve time makes sense for this game. */
   medTid?: boolean
+  /** Disqualifies the save from leaderboards while still keeping it in personal history. */
+  diskvalifisert?: boolean
   detaljer?: Record<string, unknown>
 }
 
@@ -151,8 +153,8 @@ export async function fullforServerSpill(
   input: FerdigResultatInput,
 ): Promise<{ bevis?: SignertPakke; lagret: boolean }> {
   const tidSek = input.medTid ? beregnTidSek(okt.startetMs) : null
-  // If `fasit` was already requested before solving a win/loss game, disqualify from leaderboards.
-  const verifisert = !(okt.fasitHentet && input.status !== "tapt")
+  // Disqualify from leaderboards if `fasit` was requested beforehand or the game rule disqualified the run (e.g. hints).
+  const verifisert = !input.diskvalifisert && !(okt.fasitHentet && input.status !== "tapt")
   const bevis = verifisert
     ? signerBevis({
         sp: input.spillId,

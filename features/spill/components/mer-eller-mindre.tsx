@@ -5,13 +5,16 @@ import { formaterDato } from "../lib/dag"
 import { formaterVerdi } from "../lib/format"
 import { useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
-import type { MelItem, MelKategori, MelRunde } from "../lib/mer-eller-mindre"
+import type { MelItemVisning, MelKategoriVisning } from "../lib/mer-eller-mindre"
+import { spillSpor } from "../lib/resultat-klient"
 import { DelKnapp, Knapp, Kort } from "./spill-ramme"
 
-// v3: new daily slots and chained rounds. Older saves belong to other rounds and start fresh.
-type Tilstand = { v: 3; svar: (0 | 1)[]; resultat: Resultat }
+type SvarRad = { valg: 0 | 1; fasit: 0 | 1; verdi: number }
 
-const tom = (): Tilstand => ({ v: 3, svar: [], resultat: { status: "pagar" } })
+// v4: server-judged rounds with verified leaderboard receipts.
+type Tilstand = { v: 4; svar: SvarRad[]; resultat: Resultat }
+
+const tom = (): Tilstand => ({ v: 4, svar: [], resultat: { status: "pagar" } })
 /** Count-up, then a beat to see the result, then the chain slides on. */
 const TELL_MS = 1700
 const VIS_SVAR_MS = 1200
@@ -20,7 +23,7 @@ const VIS_SVAR_MS = 1200
 const myk = (p: number) => (p >= 1 ? 1 : (1 - Math.pow(2, -9 * p)) / (1 - Math.pow(2, -9)))
 
 /** Rolls the number up from zero with soft ticks, then reports when it has landed. */
-function Teller({ verdi, format, onFerdig }: { verdi: number; format: MelKategori["format"]; onFerdig?: () => void }) {
+function Teller({ verdi, format, onFerdig }: { verdi: number; format: MelKategoriVisning["format"]; onFerdig?: () => void }) {
   const [vist, setVist] = useState(format === "year" ? verdi : 0)
   const [landet, setLandet] = useState(false)
   const ferdig = useRef(onFerdig)
@@ -56,7 +59,7 @@ function Teller({ verdi, format, onFerdig }: { verdi: number; format: MelKategor
   return <span className={`inline-block ${landet ? "mel-landet" : ""}`}>{formaterVerdi(format === "decimal" ? Math.round(vist * 10) / 10 : vist, format)}</span>
 }
 
-function Bilde({ item, format }: { item: MelItem; format: MelKategori["bildeformat"] }) {
+function Bilde({ item, format }: { item: MelItemVisning; format: MelKategoriVisning["bildeformat"] }) {
   const [feilet, setFeilet] = useState(false)
   const storrelse = format === "portrett" ? "aspect-[2/3] w-full max-w-36" : "aspect-square w-full max-w-40"
   if (!item.bilde || feilet) {
@@ -86,27 +89,31 @@ type Rolle = "forbi" | "venstre" | "hoyre" | "kommer"
 
 function ValgKort({
   item,
+  verdi,
   kategori,
   rolle,
   onVelg,
   avslort,
+  deaktivert,
   vinner,
   valgt,
   onTalt,
 }: {
-  item: MelItem
-  kategori: MelKategori
+  item: MelItemVisning
+  verdi?: number
+  kategori: MelKategoriVisning
   rolle: Rolle
   onVelg: () => void
   /** The current round has been answered. */
   avslort: boolean
+  deaktivert: boolean
   vinner: boolean
   valgt: boolean
   onTalt?: () => void
 }) {
   const aktiv = rolle === "venstre" || rolle === "hoyre"
   // The left card carries over from the previous round, so its value is known from the start.
-  const visVerdi = rolle === "venstre" || rolle === "forbi" || (rolle === "hoyre" && avslort)
+  const visVerdi = (rolle === "venstre" || rolle === "forbi" || (rolle === "hoyre" && avslort)) && verdi !== undefined
   const ramme =
     !aktiv || !avslort
       ? "border-black/5 hover:-translate-y-1 hover:border-black/15 hover:shadow-lg"
@@ -119,7 +126,7 @@ function ValgKort({
     <button
       type="button"
       onClick={onVelg}
-      disabled={!aktiv || avslort}
+      disabled={!aktiv || avslort || deaktivert}
       tabIndex={aktiv ? 0 : -1}
       aria-hidden={!aktiv}
       className={`group relative flex min-h-60 w-[calc((100%-0.75rem)/2)] shrink-0 flex-col items-center justify-start rounded-3xl border-2 bg-[var(--spill-flate)] px-3 pt-5 pb-4 text-center transition-[transform,border-color,background-color,opacity,box-shadow] duration-300 ease-out disabled:cursor-default ${ramme} ${
@@ -145,7 +152,7 @@ function ValgKort({
       >
         {visVerdi ? (
           <>
-            {rolle === "hoyre" ? <Teller verdi={item.value} format={kategori.format} onFerdig={onTalt} /> : formaterVerdi(item.value, kategori.format)}
+            {rolle === "hoyre" ? <Teller verdi={verdi} format={kategori.format} onFerdig={onTalt} /> : formaterVerdi(verdi, kategori.format)}
             {kategori.unit ? <span className="block text-[11px] font-normal text-neutral-500">{kategori.unit}</span> : null}
           </>
         ) : (
@@ -156,17 +163,17 @@ function ValgKort({
   )
 }
 
-function Fremdrift({ kategorier, svar }: { kategorier: MelKategori[]; svar: (0 | 1)[] }) {
+function Fremdrift({ kategorier, svar }: { kategorier: MelKategoriVisning[]; svar: SvarRad[] }) {
   let i = 0
   return (
-    <div className="flex flex-1 gap-1.5" aria-label={`${svar.length} av ${kategorier.length * 5} runder`}>
+    <div className="flex flex-1 gap-1.5" aria-label={`${svar.length} av ${kategorier.reduce((s, k) => s + k.antall, 0)} runder`}>
       {kategorier.map((k) => (
         <div key={k.id} className="flex flex-1 gap-0.5">
-          {k.runder.map((r) => {
+          {Array.from({ length: k.antall }, (_, j) => {
             const n = i++
             const s = svar[n]
-            const farge = s === undefined ? "bg-black/10" : s === r.fasit ? "bg-emerald-500" : "bg-rose-500"
-            return <span key={n} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${farge}`} />
+            const farge = s === undefined ? "bg-black/10" : s.valg === s.fasit ? "bg-emerald-500" : "bg-rose-500"
+            return <span key={j} className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${farge}`} />
           })}
         </div>
       ))}
@@ -174,11 +181,29 @@ function Fremdrift({ kategorier, svar }: { kategorier: MelKategori[]; svar: (0 |
   )
 }
 
-export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier: MelKategori[] }) {
+type RundeVisning = {
+  a: MelItemVisning
+  b: MelItemVisning
+  kategori: MelKategoriVisning
+  ki: number
+  nr: number
+  startIndeks: number
+}
+
+export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier: MelKategoriVisning[] }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("mer-eller-mindre", dato, tom)
-  const runder = kategorier.flatMap((k, ki) => k.runder.map((r, nr) => ({ ...r, kategori: k, ki, nr })))
+  const runder: RundeVisning[] = []
+  let startIndeks = 0
+  kategorier.forEach((k, ki) => {
+    for (let nr = 0; nr < k.antall; nr++) {
+      runder.push({ a: k.kjede[nr], b: k.kjede[nr + 1], kategori: k, ki, nr, startIndeks })
+    }
+    startIndeks += k.antall
+  })
   const totalt = runder.length
   const [visning, setVisning] = useState<number | null>(null)
+  const [opptatt, setOpptatt] = useState(false)
+  const [feil, setFeil] = useState<string | null>(null)
   const [klareKategorier, setKlare] = useState<Set<number>>(new Set())
   const tidsur = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -188,23 +213,39 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
   const runde = runder[Math.min(aktiv, totalt - 1)]
   const visOverskrift = !ferdig && visning === null && runde.nr === 0 && !klareKategorier.has(runde.ki)
 
-  useEffect(() => () => {
-    if (tidsur.current) clearTimeout(tidsur.current)
-  }, [])
+  useEffect(
+    () => () => {
+      if (tidsur.current) clearTimeout(tidsur.current)
+    },
+    [],
+  )
 
-  const velg = (valg: 0 | 1) => {
-    if (visning !== null || ferdig || visOverskrift) return
+  const velg = async (valg: 0 | 1) => {
+    if (visning !== null || opptatt || ferdig || visOverskrift) return
     const n = neste
+    setFeil(null)
+    setOpptatt(true)
     lyder.velg()
-    oppdater((t) => {
-      if (t.svar.length !== n) return t
-      const svar = [...t.svar, valg]
-      if (svar.length < totalt) return { v: 3, svar, resultat: { status: "pagar", etikett: `${svar.length}/${totalt} runder` } }
-      const poeng = svar.filter((s, i) => s === runder[i].fasit).length
-      return { v: 3, svar, resultat: { status: "ferdig", etikett: `${poeng}/${totalt}`, poeng } }
-    })
-    setVisning(n)
-    tidsur.current = setTimeout(() => setVisning(null), TELL_MS + VIS_SVAR_MS)
+    try {
+      const res = await spillSpor<{ fasit: 0 | 1; verdi: number }>("mer-eller-mindre", "/spill/api/mer-eller-mindre", {
+        dato,
+        nr: n,
+        valg,
+      })
+      oppdater((t) => {
+        if (t.svar.length !== n) return t
+        const svar: SvarRad[] = [...t.svar, { valg, fasit: res.fasit, verdi: res.verdi }]
+        if (svar.length < totalt) return { v: 4, svar, resultat: { status: "pagar", etikett: `${svar.length}/${totalt} runder` } }
+        const poeng = svar.filter((s) => s.valg === s.fasit).length
+        return { v: 4, svar, resultat: { status: "ferdig", etikett: `${poeng}/${totalt}`, poeng } }
+      })
+      setVisning(n)
+      tidsur.current = setTimeout(() => setVisning(null), TELL_MS + VIS_SVAR_MS)
+    } catch (err) {
+      setFeil((err as Error).message)
+    } finally {
+      setOpptatt(false)
+    }
   }
 
   const gaVidere = () => {
@@ -227,8 +268,8 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
       } else if (t.visning !== null && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault()
         t.gaVidere()
-      } else if (e.key === "1" || e.key === "ArrowLeft") t.velg(0)
-      else if (e.key === "2" || e.key === "ArrowRight") t.velg(1)
+      } else if (e.key === "1" || e.key === "ArrowLeft") void t.velg(0)
+      else if (e.key === "2" || e.key === "ArrowRight") void t.velg(1)
     }
     window.addEventListener("keydown", ved)
     return () => window.removeEventListener("keydown", ved)
@@ -238,8 +279,10 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
 
   if (ferdig) return <Resultater dato={dato} kategorier={kategorier} svar={verdi.svar} />
 
-  const svart = visning !== null ? verdi.svar[visning] : undefined
-  const kjede = [runde.kategori.runder[0].a, ...runde.kategori.runder.map((r) => r.b)]
+  const svartRad = visning !== null ? verdi.svar[visning] : undefined
+  const kjede = runde.kategori.kjede
+  const verdiForKort = (i: number): number | undefined =>
+    i === 0 ? runde.kategori.startVerdi : verdi.svar[runde.startIndeks + i - 1]?.verdi
   const rolle = (i: number): Rolle => (i < runde.nr ? "forbi" : i === runde.nr ? "venstre" : i === runde.nr + 1 ? "hoyre" : "kommer")
 
   return (
@@ -262,7 +305,7 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
         <div key={`kategori-${runde.ki}`} className="mel-inn flex flex-col gap-5">
           <div className="text-center">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
-              {runde.kategori.title} · {runde.nr + 1}/{runde.kategori.runder.length}
+              {runde.kategori.title} · {runde.nr + 1}/{runde.kategori.antall}
             </p>
             <h2 className="mt-2 text-lg font-semibold tracking-tight text-neutral-950">{runde.kategori.question}</h2>
           </div>
@@ -277,13 +320,19 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
                 <ValgKort
                   key={`${item.name}-${i}`}
                   item={item}
+                  verdi={verdiForKort(i)}
                   kategori={runde.kategori}
                   rolle={rolle(i)}
-                  onVelg={() => velg(i === runde.nr ? 0 : 1)}
-                  avslort={svart !== undefined}
-                  vinner={(i === runde.nr && runde.fasit === 0) || (i === runde.nr + 1 && runde.fasit === 1)}
-                  valgt={(i === runde.nr && svart === 0) || (i === runde.nr + 1 && svart === 1)}
-                  onTalt={i === runde.nr + 1 && svart !== undefined ? () => (svart === runde.fasit ? lyder.riktig() : lyder.feil()) : undefined}
+                  onVelg={() => void velg(i === runde.nr ? 0 : 1)}
+                  avslort={svartRad !== undefined}
+                  deaktivert={opptatt}
+                  vinner={svartRad !== undefined && ((i === runde.nr && svartRad.fasit === 0) || (i === runde.nr + 1 && svartRad.fasit === 1))}
+                  valgt={svartRad !== undefined && ((i === runde.nr && svartRad.valg === 0) || (i === runde.nr + 1 && svartRad.valg === 1))}
+                  onTalt={
+                    i === runde.nr + 1 && svartRad !== undefined
+                      ? () => (svartRad.valg === svartRad.fasit ? lyder.riktig() : lyder.feil())
+                      : undefined
+                  }
                 />
               ))}
             </div>
@@ -296,13 +345,17 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
 
           <div className="flex h-11 items-center justify-center">
             {/* The next pair comes by itself shortly after the number lands. */}
-            {svart !== undefined ? (
-              <p className={`mel-inn font-mono text-[11px] uppercase tracking-widest ${svart === runde.fasit ? "text-emerald-700" : "text-rose-700"}`}>
-                {svart === runde.fasit ? "Riktig!" : "Feil"}
+            {feil ? (
+              <p className="font-mono text-[11px] text-rose-600" role="status">
+                {feil}
+              </p>
+            ) : svartRad !== undefined ? (
+              <p className={`mel-inn font-mono text-[11px] uppercase tracking-widest ${svartRad.valg === svartRad.fasit ? "text-emerald-700" : "text-rose-700"}`}>
+                {svartRad.valg === svartRad.fasit ? "Riktig!" : "Feil"}
               </p>
             ) : (
               <p className="font-mono text-[11px] text-neutral-400">
-                Poeng: {verdi.svar.filter((s, i) => s === runder[i].fasit).length}
+                Poeng: {verdi.svar.filter((s) => s.valg === s.fasit).length}
               </p>
             )}
           </div>
@@ -314,7 +367,7 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
 }
 
 /** Warms the browser cache so the next pair appears without a flash. */
-function Forhandslast({ runde }: { runde?: MelRunde }) {
+function Forhandslast({ runde }: { runde?: RundeVisning }) {
   useEffect(() => {
     for (const item of runde ? [runde.a, runde.b] : []) if (item.bilde) new Image().src = item.bilde
   }, [runde])
@@ -330,7 +383,7 @@ const kildenavn = (url: string) => {
 }
 
 /** Every picture links to its source page, where author and licence are listed. */
-function Kreditering({ runde }: { runde: MelRunde }) {
+function Kreditering({ runde }: { runde: RundeVisning }) {
   const kilder = [runde.a, runde.b].filter((x) => x.bilde && x.kilde)
   if (!kilder.length) return null
   return (
@@ -349,11 +402,14 @@ function Kreditering({ runde }: { runde: MelRunde }) {
   )
 }
 
-function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelKategori[]; svar: (0 | 1)[] }) {
+function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelKategoriVisning[]; svar: SvarRad[] }) {
   const alle = useResultater("mer-eller-mindre")
   let i = 0
   const rader = kategorier.map((k) => {
-    const merker = k.runder.map((r) => svar[i++] === r.fasit)
+    const merker = Array.from({ length: k.antall }, () => {
+      const s = svar[i++]
+      return Boolean(s && s.valg === s.fasit)
+    })
     return { k, merker, riktige: merker.filter(Boolean).length }
   })
   const poeng = rader.reduce((s, r) => s + r.riktige, 0)
@@ -386,7 +442,9 @@ function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelK
           </div>
           <div className="rounded-2xl bg-neutral-50 p-3">
             <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Spilt</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">{ferdige.length || 1} {(ferdige.length || 1) === 1 ? "dag" : "dager"}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {ferdige.length || 1} {(ferdige.length || 1) === 1 ? "dag" : "dager"}
+            </p>
           </div>
         </div>
       </Kort>
@@ -403,7 +461,9 @@ function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelK
                 <span key={j} className={`h-4 w-4 rounded ${m ? "bg-emerald-500" : "bg-rose-500"}`} />
               ))}
             </div>
-            <span className="w-8 text-right font-mono text-xs tabular-nums text-neutral-500">{riktige}/{merker.length}</span>
+            <span className="w-8 text-right font-mono text-xs tabular-nums text-neutral-500">
+              {riktige}/{merker.length}
+            </span>
           </div>
         ))}
       </Kort>

@@ -223,7 +223,7 @@ export function SpillHistorikk({ innlogget }: { innlogget: boolean }) {
               Spill et av de daglige spillene, så dukker det opp her automatisk.
             </p>
             <Link
-              href="/spill"
+              href="/"
               className="mt-4 inline-flex h-9 items-center rounded-full bg-neutral-100 px-4 text-xs font-semibold text-[#18191b] hover:bg-white"
             >
               Gå til dagens spill
@@ -246,7 +246,7 @@ export function SpillHistorikk({ innlogget }: { innlogget: boolean }) {
                 {rader.map((r) => {
                   const info = spillEtterId(r.spill_id)
                   const st = STATUS_TEKST[r.status]
-                  const href = info ? (r.dato === iDag ? info.href : `${info.href}?dato=${r.dato}`) : "/spill"
+                  const href = info ? (r.dato === iDag ? info.href : `${info.href}?dato=${r.dato}`) : "/"
                   return (
                     <tr key={`${r.spill_id}-${r.dato}`} className="transition hover:bg-white/[0.03]">
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-neutral-300">

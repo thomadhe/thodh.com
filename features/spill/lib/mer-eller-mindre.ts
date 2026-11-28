@@ -119,3 +119,30 @@ export function dagensMerEllerMindre(dato: string): MelKategori[] {
     return { ...meta, runder, bildeformat }
   })
 }
+
+export type MelItemVisning = Omit<MelItem, "value">
+
+export type MelKategoriVisning = Omit<MelKategori, "runder"> & {
+  /** Known value of the first (left) card in round 1; all subsequent values come from the server after each answer. */
+  startVerdi: number
+  /** All six cards in chain order, without their numeric values. */
+  kjede: MelItemVisning[]
+  /** Number of rounds in this category (5). */
+  antall: number
+}
+
+function skjulVerdi(item: MelItem): MelItemVisning {
+  const { value: _v, ...rest } = item
+  void _v
+  return rest
+}
+
+/** Public page payload for Mer eller mindre: hides all answer values (except each category's initial left card) and fasit. */
+export function dagensMerEllerMindreVisning(dato: string): MelKategoriVisning[] {
+  return dagensMerEllerMindre(dato).map(({ runder, ...meta }) => ({
+    ...meta,
+    startVerdi: runder[0].a.value,
+    kjede: [skjulVerdi(runder[0].a), ...runder.map((r) => skjulVerdi(r.b))],
+    antall: runder.length,
+  }))
+}

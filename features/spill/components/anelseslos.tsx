@@ -235,7 +235,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
           </p>
           <p className="mt-2 text-4xl font-semibold tracking-tight text-neutral-950">{verdi.fasit?.ord ?? "…"}</p>
           <p className="mt-2 text-sm text-neutral-500">
-            {antallGjett} gjetninger{antallHint ? ` · ${antallHint} hint` : ""}
+            {antallGjett} gjetninger{antallHint ? ` · ${antallHint} hint (teller ikke på ledertavlen)` : ""}
           </p>
           {verdi.fasit?.naermeste.length ? (
             <p className="mx-auto mt-4 max-w-sm text-xs leading-5 text-neutral-500">
@@ -278,6 +278,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
               type="button"
               onClick={hentHint}
               disabled={opptatt}
+              title="Bruk av hint disker deg fra dagens ledertavle"
               className={sekundarKnapp}
             >
               Hint

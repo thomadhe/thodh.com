@@ -63,6 +63,7 @@ export function verifiserKlientResultat(
   if (erServerSpill(spillId) && bevis) {
     const b = lesBevis(bevis)
     if (b && b.sp === spillId && b.d === dato) {
+      const diska = spillId === "anelseslos" && b.hint > 0
       return {
         spillId,
         dato,
@@ -72,7 +73,7 @@ export function verifiserKlientResultat(
         forsok: b.forsok,
         hintAntall: b.hint,
         tidSek: b.tidSek,
-        verifisert: true,
+        verifisert: !diska,
         detaljer: {},
       }
     }
@@ -83,10 +84,11 @@ export function verifiserKlientResultat(
   // 2. Recompute from raw moves/guesses on the server (history-only, `verifisert: false`).
   switch (spillId) {
     case "mer-eller-mindre": {
-      const svar = tilstand.svar
-      if (!Array.isArray(svar)) return null
+      const ra = tilstand.svar
+      if (!Array.isArray(ra)) return null
+      const svar = ra.map((x) => (x === 0 || x === 1 ? x : erObj(x) && (x.valg === 0 || x.valg === 1) ? x.valg : null))
       const runder = dagensMerEllerMindre(dato).flatMap((k) => k.runder)
-      if (svar.length !== runder.length || !svar.every((x) => x === 0 || x === 1)) return null
+      if (svar.length !== runder.length || !svar.every((x): x is 0 | 1 => x === 0 || x === 1)) return null
       const poeng = svar.filter((x, i) => x === runder[i].fasit).length
       return {
         spillId,
@@ -130,9 +132,10 @@ export function verifiserKlientResultat(
 
     case "omriss":
     case "canvas": {
-      const gjetninger = tilstand.gjetninger
-      if (!Array.isArray(gjetninger) || gjetninger.length === 0 || gjetninger.length > 6) return null
-      if (!gjetninger.every((id) => typeof id === "string" && landEtterId.has(id))) return null
+      const ra = tilstand.gjetninger
+      if (!Array.isArray(ra) || ra.length === 0 || ra.length > 6) return null
+      const gjetninger = ra.map((x) => (typeof x === "string" ? x : erObj(x) && typeof x.id === "string" ? x.id : null))
+      if (!gjetninger.every((id): id is string => typeof id === "string" && landEtterId.has(id))) return null
       if (new Set(gjetninger).size !== gjetninger.length) return null
       const fasitId = spillId === "omriss" ? dagensOmriss(dato).id : dagensFlagg(dato).id
       const treffIdx = gjetninger.indexOf(fasitId)

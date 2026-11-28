@@ -47,8 +47,9 @@ export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag
             hopper Stegern {meter(GJENTA_DM)} og finalen åpner. Den teller {String(FINALE_FAKTOR).replace(".", ",")} ganger.
           </p>
           <p>
-            Store og små bokstaver, aksenter og små skrivefeil spiller ingen rolle. Med klokka på har du {SEKUNDER} sekunder per spørsmål, og det
-            som står i feltet når tida er ute, blir sendt.
+            Store og små bokstaver, aksenter og små skrivefeil spiller ingen rolle. Er du bare et par bokstaver unna et svar mens du skriver, dukker
+            det opp et forslag du kan trykke på eller velge med Tab. Med klokka på har du {SEKUNDER} sekunder per spørsmål, og det som står i feltet
+            når tida er ute, blir sendt.
           </p>
         </>
       }

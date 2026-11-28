@@ -30,34 +30,62 @@ const ANKER: Fargeanker = [
   [97, 140],
 ]
 
-export function GjetningsRad({ gjett, fasit }: { gjett: Land; fasit: Land }) {
-  const riktig = gjett.id === fasit.id
-  const d = avstand(gjett, fasit)
-  const p = riktig ? 100 : naerhet(d)
-  const s = riktig ? 1 : styrke(p)
-  const farge = naerhetsfarge(fargetone(ANKER, p))
+export function GjetningsRadVerdier({
+  navn,
+  riktig,
+  avstandKm,
+  retningDeg,
+  naerhetPct,
+}: {
+  navn: string
+  riktig: boolean
+  avstandKm: number
+  retningDeg: number
+  naerhetPct: number
+}) {
+  const s = riktig ? 1 : styrke(naerhetPct)
+  const farge = naerhetsfarge(fargetone(ANKER, naerhetPct))
   return (
     <li className="relative h-11 overflow-hidden rounded-xl bg-neutral-100 text-sm">
       <span className="absolute inset-y-0 left-0 transition-[width] duration-700 ease-out" style={{ width: `${6 + 94 * s}%`, background: farge }} />
       <span className="relative grid h-full grid-cols-[1fr_auto_auto_3rem] items-center gap-3 px-3.5 text-neutral-950 [text-shadow:0_1px_1px_rgb(0_0_0/0.35)]">
-        <span className="truncate font-medium">{gjett.navn}</span>
-        <span className="font-mono text-xs tabular-nums">{riktig ? "" : km(d)}</span>
+        <span className="truncate font-medium">{navn}</span>
+        <span className="font-mono text-xs tabular-nums">{riktig ? "" : km(avstandKm)}</span>
         <span className="flex w-5 justify-center">
-          {riktig ? "🎉" : <ArrowUp className="h-4 w-4" style={{ transform: `rotate(${retning(gjett, fasit)}deg)` }} />}
+          {riktig ? "🎉" : <ArrowUp className="h-4 w-4" style={{ transform: `rotate(${retningDeg}deg)` }} />}
         </span>
-        <span className="text-right font-mono text-xs font-semibold tabular-nums">{p} %</span>
+        <span className="text-right font-mono text-xs font-semibold tabular-nums">{naerhetPct} %</span>
       </span>
     </li>
   )
+}
+
+export function GjetningsRad({ gjett, fasit }: { gjett: Land; fasit: Land }) {
+  const riktig = gjett.id === fasit.id
+  const d = avstand(gjett, fasit)
+  return (
+    <GjetningsRadVerdier
+      navn={gjett.navn}
+      riktig={riktig}
+      avstandKm={d}
+      retningDeg={riktig ? 0 : retning(gjett, fasit)}
+      naerhetPct={riktig ? 100 : naerhet(d)}
+    />
+  )
+}
+
+export function delRadVerdier(riktig: boolean, naerhetPct: number, retningDeg: number) {
+  if (riktig) return "🟩🟩🟩🟩🟩🎉"
+  const hele = Math.floor(naerhetPct / 20)
+  const halv = naerhetPct % 20 >= 10 ? 1 : 0
+  return "🟩".repeat(hele) + "🟨".repeat(halv) + "⬜".repeat(5 - hele - halv) + retningsPil(retningDeg)
 }
 
 /** One line of the share text: five squares for closeness and an arrow, or a party for the answer. */
 export function delRad(gjett: Land, fasit: Land) {
   if (gjett.id === fasit.id) return "🟩🟩🟩🟩🟩🎉"
   const p = naerhet(avstand(gjett, fasit))
-  const hele = Math.floor(p / 20)
-  const halv = p % 20 >= 10 ? 1 : 0
-  return "🟩".repeat(hele) + "🟨".repeat(halv) + "⬜".repeat(5 - hele - halv) + retningsPil(retning(gjett, fasit))
+  return delRadVerdier(false, p, retning(gjett, fasit))
 }
 
 /** Text field with country suggestions; Enter picks the highlighted one. */

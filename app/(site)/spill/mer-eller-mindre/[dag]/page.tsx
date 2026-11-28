@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { MerEllerMindre } from "@/features/spill/components/mer-eller-mindre"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
-import { dagensMerEllerMindre } from "@/features/spill/lib/mer-eller-mindre"
+import { dagensMerEllerMindreVisning } from "@/features/spill/lib/mer-eller-mindre"
 import { dagForSide } from "@/features/spill/lib/server/side"
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default async function Page({ params }: PageProps<"/spill/mer-eller-mindr
       iDag={iDag}
       regler={<p>Tastatur: 1 og 2 eller piltastene. Runder med nesten like tall er luket ut.</p>}
     >
-      <MerEllerMindre key={dato} dato={dato} kategorier={dagensMerEllerMindre(dato)} />
+      <MerEllerMindre key={dato} dato={dato} kategorier={dagensMerEllerMindreVisning(dato)} />
     </SpillRamme>
   )
 }

@@ -97,7 +97,7 @@ test("alle 14 daglige spill er klassifisert som enten server- eller klientsjekke
   for (const s of spill) {
     assert.ok(serverSett.has(s.id) || klientSett.has(s.id), `${s.id} mangler i SERVER_SPILL/KLIENT_SPILL`)
   }
-  assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos"])
+  assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre"])
 })
 
 test("Ed25519 økt-, bevis- og radsignaturer oppdager manipulering", () => {
@@ -161,7 +161,7 @@ function lagSignertRad(del: Omit<RaTavleRad, "signatur">): RaTavleRad {
   }
 }
 
-test("ledertavle-aggregering verifiserer signaturer, rangerer og håndterer delte plasser", () => {
+test("ledertavle-aggregering verifiserer signaturer, disker hint i Anelsesløs, rangerer og håndterer delte plasser", () => {
   const u1 = "11111111-1111-4111-8111-111111111111"
   const u2 = "22222222-2222-4222-8222-222222222222"
   const u3 = "33333333-3333-4333-8333-333333333333"
@@ -169,9 +169,11 @@ test("ledertavle-aggregering verifiserer signaturer, rangerer og håndterer delt
 
   const rader: RaTavleRad[] = [
     lagSignertRad({ bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-01", status: "vunnet", poeng: 10, forsok: 10, hint_antall: 0, tid_sek: 60 }),
-    lagSignertRad({ bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-02", status: "vunnet", poeng: 20, forsok: 20, hint_antall: 2, tid_sek: 120 }),
+    lagSignertRad({ bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-02", status: "vunnet", poeng: 20, forsok: 20, hint_antall: 0, tid_sek: 120 }),
+    // Hint brukt på dag 3: diskes fra Anelsesløs-ledertavlen den dagen
+    lagSignertRad({ bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-03", status: "vunnet", poeng: 5, forsok: 5, hint_antall: 1, tid_sek: 15 }),
     lagSignertRad({ bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-01", status: "vunnet", poeng: 15, forsok: 15, hint_antall: 0, tid_sek: 45 }),
-    lagSignertRad({ bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-02", status: "tapt", poeng: null, forsok: 40, hint_antall: 3, tid_sek: null }),
+    lagSignertRad({ bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-02", status: "tapt", poeng: null, forsok: 40, hint_antall: 0, tid_sek: null }),
     lagSignertRad({ bruker_id: u3, visningsnavn: "Celine", dato: "2026-11-01", status: "vunnet", poeng: 15, forsok: 15, hint_antall: 0, tid_sek: 45 }),
     // Forfalsket rad (ugyldig signatur) skal forkastes når krevSignatur=true
     { bruker_id: juks, visningsnavn: "Jukser", dato: "2026-11-01", status: "vunnet", poeng: 1, forsok: 1, hint_antall: 0, tid_sek: 1, signatur: "ugyldig" },
@@ -181,7 +183,7 @@ test("ledertavle-aggregering verifiserer signaturer, rangerer og håndterer delt
   assert.equal(flest.length, 3)
   assert.equal(flest[0].visningsnavn, "Ada")
   assert.equal(flest[0].plass, 1)
-  assert.equal(flest[0].lost, 2)
+  assert.equal(flest[0].lost, 2) // dag 3 med hint teller ikke
   assert.equal(flest[1].plass, 2)
   assert.equal(flest[2].plass, 2) // delt 2. plass mellom Bjørn og Celine
   assert.ok(flest.some((r) => r.brukerId === u2 && r.erMeg))
@@ -195,11 +197,6 @@ test("ledertavle-aggregering verifiserer signaturer, rangerer og håndterer delt
   assert.equal(raskest[2].visningsnavn, "Ada")
   assert.equal(raskest[2].plass, 3) // delt 1. plass hopper over 2. plass
   assert.equal(raskest[2].snittTidSek, 90)
-
-  const faerrestHint = aggregerLedertavle("anelseslos", rader, u1, "hint", true)
-  assert.equal(faerrestHint[0].snittHint, 0)
-  assert.equal(faerrestHint[2].visningsnavn, "Ada")
-  assert.equal(faerrestHint[2].snittHint, 1)
 })
 
 test("safeNext godtar nye spillsider og avviser åpne viderekoblinger", () => {
@@ -227,6 +224,11 @@ test("SQL-migrasjonen har streng RLS og lekker ikke e-post", () => {
   assert.ok(!/\bemail\b/i.test(sql), "migrasjonen skal ikke referere til e-post")
   assert.ok(!/for update\b[\s\S]{0,60}on public\.spill_resultater/i.test(sql), "spill_resultater skal være uforanderlig")
   assert.ok(!/for delete\b[\s\S]{0,60}on public\.spill_resultater/i.test(sql), "spill_resultater skal ikke kunne slettes")
+
+  // Oppfølgingsmigrasjon for Omriss og Mer eller mindre i spill_okter
+  const okterSql = readFileSync("supabase/migrations/20261128220000_omriss_mel_server_okter.sql", "utf8")
+  assert.match(okterSql, /'omriss'/)
+  assert.match(okterSql, /'mer-eller-mindre'/)
 
   // API-ruter skal matche eksakte kolonne- og parameternavn i Supabase-RPC-ene
   const vennerRute = readFileSync("app/(site)/spill/api/venner/route.ts", "utf8")
@@ -259,7 +261,7 @@ test("visningsnavn: eierens ønskede navn godtas, og profil-API-et tar imot POST
   assert.doesNotMatch(konfig, /camera=\(\)/)
 })
 
-test("daglig ledertavle og dagens seierherre kårer vinner per dag og per spill", () => {
+test("daglig ledertavle og seierherre: 4/2/1/0-poeng, dynamisk omregning, Anelsesløs på tid uten hint, Omriss og Mer eller mindre", () => {
   assert.ok(formaterTavleDato("2026-11-23", "2026-11-23").startsWith("I dag · "))
   assert.ok(formaterTavleDato("2026-11-22", "2026-11-23").startsWith("I går · "))
   assert.ok(!formaterTavleDato("2026-11-20", "2026-11-23").includes("2026"))
@@ -268,8 +270,12 @@ test("daglig ledertavle og dagens seierherre kårer vinner per dag og per spill"
   const u1 = "11111111-1111-4111-8111-111111111111"
   const u2 = "22222222-2222-4222-8222-222222222222"
   const u3 = "33333333-3333-4333-8333-333333333333"
+  const u4 = "44444444-4444-4444-8444-444444444444"
 
-  const lag = (spillId: "anelseslos" | "gjettelos", del: Omit<RaTavleRad, "signatur">): RaTavleRad => ({
+  const lag = (
+    spillId: "anelseslos" | "gjettelos" | "omriss" | "mer-eller-mindre",
+    del: Omit<RaTavleRad, "signatur">,
+  ): RaTavleRad => ({
     ...del,
     signatur: signerResultatRad({
       userId: del.bruker_id,
@@ -283,46 +289,88 @@ test("daglig ledertavle og dagens seierherre kårer vinner per dag og per spill"
     }),
   })
 
-  // Dag 1 (2026-11-23): Ada vinner begge spill (4+4=8 p), Bjørn nr 2 i begge (3+3=6 p), Celine forfalsket rad forkastes
+  // Dag 1 (2026-11-23):
+  // - Anelsesløs (rangert på tid, hint diskes!): Bjørn (35 s, 14 gjett) slår Ada (50 s, 6 gjett)! Celine brukte hint -> diskes!
+  // - Gjetteløs: Ada 420 (1.=4p), Bjørn 380 (2.=2p), Celine 350 (3.=1p), Dina 300 (4.=0p)
+  // - Omriss: Ada 2/6 (1.=4p), Bjørn 4/6 (2.=2p)
+  // - Mer eller mindre: Celine 23/25 (1.=4p), Ada 20/25 (2.=2p), Bjørn 18/25 (3.=1p)
   const perSpill = {
     anelseslos: [
-      lag("anelseslos", { bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-23", status: "vunnet", poeng: 6, forsok: 6, hint_antall: 0, tid_sek: 40 }),
-      lag("anelseslos", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-23", status: "vunnet", poeng: 11, forsok: 11, hint_antall: 1, tid_sek: 70 }),
-      { bruker_id: u3, visningsnavn: "Jukser", dato: "2026-11-23", status: "vunnet" as const, poeng: 1, forsok: 1, hint_antall: 0, tid_sek: 5, signatur: "ugyldig" },
-      // Dag 2 (2026-11-22): Bjørn vinner alene
+      lag("anelseslos", { bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-23", status: "vunnet", poeng: 6, forsok: 6, hint_antall: 0, tid_sek: 50 }),
+      lag("anelseslos", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-23", status: "vunnet", poeng: 14, forsok: 14, hint_antall: 0, tid_sek: 35 }),
+      lag("anelseslos", { bruker_id: u3, visningsnavn: "Celine", dato: "2026-11-23", status: "vunnet", poeng: 3, forsok: 3, hint_antall: 1, tid_sek: 20 }),
+      { bruker_id: u4, visningsnavn: "Jukser", dato: "2026-11-23", status: "vunnet" as const, poeng: 1, forsok: 1, hint_antall: 0, tid_sek: 5, signatur: "ugyldig" },
+      // Dag 2 (2026-11-22): Bjørn vinner alene (4 p)
       lag("anelseslos", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-22", status: "vunnet", poeng: 5, forsok: 5, hint_antall: 0, tid_sek: 35 }),
     ],
     gjettelos: [
-      lag("gjettelos", { bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-23", status: "ferdig", poeng: 420, forsok: 5, hint_antall: 0, tid_sek: 90 }),
-      lag("gjettelos", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-23", status: "ferdig", poeng: 380, forsok: 5, hint_antall: 0, tid_sek: 85 }),
+      lag("gjettelos", { bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-23", status: "ferdig", poeng: 420, forsok: 5, hint_antall: 0, tid_sek: null }),
+      lag("gjettelos", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-23", status: "ferdig", poeng: 380, forsok: 5, hint_antall: 0, tid_sek: null }),
+      lag("gjettelos", { bruker_id: u3, visningsnavn: "Celine", dato: "2026-11-23", status: "ferdig", poeng: 350, forsok: 5, hint_antall: 0, tid_sek: null }),
+      lag("gjettelos", { bruker_id: u4, visningsnavn: "Dina", dato: "2026-11-23", status: "ferdig", poeng: 300, forsok: 5, hint_antall: 0, tid_sek: null }),
+    ],
+    omriss: [
+      lag("omriss", { bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-23", status: "vunnet", poeng: 5, forsok: 2, hint_antall: 0, tid_sek: 22 }),
+      lag("omriss", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-23", status: "vunnet", poeng: 3, forsok: 4, hint_antall: 0, tid_sek: 30 }),
+    ],
+    "mer-eller-mindre": [
+      lag("mer-eller-mindre", { bruker_id: u3, visningsnavn: "Celine", dato: "2026-11-23", status: "ferdig", poeng: 23, forsok: 25, hint_antall: 0, tid_sek: null }),
+      lag("mer-eller-mindre", { bruker_id: u1, visningsnavn: "Ada", dato: "2026-11-23", status: "ferdig", poeng: 20, forsok: 25, hint_antall: 0, tid_sek: null }),
+      lag("mer-eller-mindre", { bruker_id: u2, visningsnavn: "Bjørn", dato: "2026-11-23", status: "ferdig", poeng: 18, forsok: 25, hint_antall: 0, tid_sek: null }),
     ],
   }
 
-  // Enkeltdag (2026-11-23)
+  // Enkeltdag (2026-11-23):
+  // Ada: Anelsesløs 2p + Gjetteløs 4p + Omriss 4p + Mel 2p = 12 p (2 seiere)
+  // Bjørn: Anelsesløs 4p + Gjetteløs 2p + Omriss 2p + Mel 1p = 9 p (1 seier)
+  // Celine: Gjetteløs 1p + Mel 4p = 5 p (1 seier, diska i Anelsesløs)
+  // Dina: Gjetteløs 0p = 0 p (4. plass gir 0 p)
   const dagRes = aggregerSeierherre(perSpill, u1, true, "2026-11-23")
-  assert.equal(dagRes.rader.length, 2)
+  assert.equal(dagRes.rader.length, 4)
   assert.equal(dagRes.rader[0].visningsnavn, "Ada")
   assert.equal(dagRes.rader[0].plass, 1)
-  assert.equal(dagRes.rader[0].poeng, 8)
+  assert.equal(dagRes.rader[0].poeng, 12)
   assert.equal(dagRes.rader[0].seiere, 2)
   assert.equal(dagRes.rader[0].dagsseiere, 1)
   assert.equal(dagRes.rader[0].erMeg, true)
   assert.equal(dagRes.rader[1].visningsnavn, "Bjørn")
-  assert.equal(dagRes.rader[1].poeng, 6)
-  assert.equal(dagRes.rader[1].dagsseiere, 0)
-  assert.equal(dagRes.spillVinnere.length, 2)
-  assert.equal(dagRes.spillVinnere[0].spillId, "anelseslos")
-  assert.equal(dagRes.spillVinnere[0].vinnere[0].visningsnavn, "Ada")
-  assert.equal(dagRes.spillVinnere[0].verdiTekst, "6 gjett")
+  assert.equal(dagRes.rader[1].poeng, 9)
+  assert.equal(dagRes.rader[2].visningsnavn, "Celine")
+  assert.equal(dagRes.rader[2].poeng, 5)
+  assert.equal(dagRes.rader[3].visningsnavn, "Dina")
+  assert.equal(dagRes.rader[3].poeng, 0)
 
-  // Hele måneden: Bjørn har 6 + 4 = 10 p og 1 dagsseier, Ada har 8 p og 1 dagsseier
+  assert.equal(dagRes.spillVinnere.length, 4)
+  assert.equal(dagRes.spillVinnere[0].spillId, "anelseslos")
+  assert.equal(dagRes.spillVinnere[0].vinnere[0].visningsnavn, "Bjørn")
+  assert.equal(dagRes.spillVinnere[0].verdiTekst, "35 s")
+  assert.equal(dagRes.spillVinnere[0].sekundarTekst, "14 gjett")
+  assert.equal(dagRes.spillVinnere[0].deltakere, 2) // Celine diska pga hint, Jukser forkastet
+
+  // Hele måneden: Bjørn har 9 + 4 = 13 p (1 dagsseier), Ada har 12 p (1 dagsseier)
   const mndRes = aggregerSeierherre(perSpill, u2, true)
   assert.equal(mndRes.rader[0].visningsnavn, "Bjørn")
-  assert.equal(mndRes.rader[0].poeng, 10)
+  assert.equal(mndRes.rader[0].poeng, 13)
   assert.equal(mndRes.rader[0].dagsseiere, 1)
   assert.equal(mndRes.rader[1].visningsnavn, "Ada")
-  assert.equal(mndRes.rader[1].poeng, 8)
-  assert.equal(mndRes.rader[1].dagsseiere, 1)
+  assert.equal(mndRes.rader[1].poeng, 12)
+
+  // Dynamisk poengtap: før Bjørn spilte Anelsesløs på dag 1 ledet Ada (4 p), etterpå faller hun til 2 p
+  const utenBjorn = aggregerSeierherre(
+    { anelseslos: [perSpill.anelseslos[0]] },
+    u1,
+    true,
+    "2026-11-23",
+  )
+  assert.equal(utenBjorn.rader[0].poeng, 4)
+  const medBjorn = aggregerSeierherre(
+    { anelseslos: [perSpill.anelseslos[0], perSpill.anelseslos[1]] },
+    u1,
+    true,
+    "2026-11-23",
+  )
+  assert.equal(medBjorn.rader.find((r) => r.brukerId === u1)?.poeng, 2)
+  assert.equal(medBjorn.rader.find((r) => r.brukerId === u2)?.poeng, 4)
 })
 
 test("utfordringsvarsler filtrerer ut utløpte, skjulte og nåværende rom", () => {

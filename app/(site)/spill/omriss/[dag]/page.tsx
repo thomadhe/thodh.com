@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: PageProps<"/spill/omriss/[dag]">) {
   const { dato, iDag } = dagForSide("omriss", (await params).dag)
-  const { form, nokkel } = dagensOmriss(dato)
+  const { form, suveren } = dagensOmriss(dato)
   return (
     <SpillRamme
       spillId="omriss"
@@ -30,7 +30,7 @@ export default async function Page({ params }: PageProps<"/spill/omriss/[dag]">)
         </p>
       }
     >
-      <OmrissFaner key={dato} dato={dato} form={form} nokkel={nokkel} />
+      <OmrissFaner key={dato} dato={dato} form={form} suveren={suveren} />
     </SpillRamme>
   )
 }

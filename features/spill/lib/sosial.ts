@@ -114,6 +114,8 @@ export const SERVER_SPILL = [
   "anelseslos",
   "67-stegern",
   "gjettelos",
+  "omriss",
+  "mer-eller-mindre",
   "soket",
   "emovi",
   "tilkoblinger",
@@ -124,7 +126,13 @@ export const SERVER_SPILL = [
 export type ServerSpillId = (typeof SERVER_SPILL)[number]
 
 /** Active flagship server-verified games featured on leaderboards and counted in Seierherre. */
-export const TAVLE_SPILL = ["anelseslos", "67-stegern", "gjettelos"] as const satisfies readonly ServerSpillId[]
+export const TAVLE_SPILL = [
+  "anelseslos",
+  "67-stegern",
+  "gjettelos",
+  "omriss",
+  "mer-eller-mindre",
+] as const satisfies readonly ServerSpillId[]
 export type TavleSpillId = (typeof TAVLE_SPILL)[number]
 
 export function erTavleSpill(id: string): id is TavleSpillId {
@@ -132,7 +140,7 @@ export function erTavleSpill(id: string): id is TavleSpillId {
 }
 
 /** Client-checked games: server-recomputed for personal history, excluded from leaderboards because answers/hints live on the client. */
-export const KLIENT_SPILL = ["omriss", "canvas", "rusle", "mer-eller-mindre", "stavebien", "havet"] as const
+export const KLIENT_SPILL = ["canvas", "rusle", "stavebien", "havet"] as const
 export type KlientSpillId = (typeof KLIENT_SPILL)[number]
 
 export function erServerSpill(id: string): id is ServerSpillId {
@@ -159,12 +167,31 @@ export type TavleSpillMeta = {
 export const TAVLE_META: Record<ServerSpillId, TavleSpillMeta> = {
   anelseslos: {
     id: "anelseslos",
-    metrikker: ["lost", "tid", "hint", "forsok"],
+    metrikker: ["lost", "tid", "forsok"],
     standard: "lost",
-    dagMetrikker: ["forsok", "tid", "hint"],
+    dagMetrikker: ["tid", "forsok"],
+    dagStandard: "tid",
+    lostRegel: "vunnet",
+    lostEtikett: "Flest løste",
+  },
+  omriss: {
+    id: "omriss",
+    metrikker: ["lost", "forsok", "tid"],
+    standard: "lost",
+    dagMetrikker: ["forsok", "tid"],
     dagStandard: "forsok",
     lostRegel: "vunnet",
     lostEtikett: "Flest løste",
+  },
+  "mer-eller-mindre": {
+    id: "mer-eller-mindre",
+    metrikker: ["lost", "poeng"],
+    standard: "lost",
+    dagMetrikker: ["poeng"],
+    dagStandard: "poeng",
+    lostRegel: "fullfort",
+    lostEtikett: "Flest dager",
+    poengEnhet: "/25",
   },
   soket: {
     id: "soket",
@@ -249,9 +276,17 @@ export function metrikkEtikett(spillId: ServerSpillId, m: TavleMetrikk, periode:
       return "Færrest feil"
     case "poeng":
       if (periode === "dag") {
-        return spillId === "67-stegern" ? "Lengde (m)" : spillId === "sanglos" ? "Riktige" : "Poeng"
+        return spillId === "67-stegern"
+          ? "Lengde (m)"
+          : spillId === "sanglos" || spillId === "mer-eller-mindre"
+            ? "Riktige"
+            : "Poeng"
       }
-      return spillId === "67-stegern" ? "Høyest snitt (m)" : spillId === "sanglos" ? "Snitt riktige" : "Høyest snitt"
+      return spillId === "67-stegern"
+        ? "Høyest snitt (m)"
+        : spillId === "sanglos" || spillId === "mer-eller-mindre"
+          ? "Snitt riktige"
+          : "Høyest snitt"
   }
 }
 
@@ -298,6 +333,7 @@ export type SpillVinnerKort = {
   spillId: ServerSpillId
   vinnere: { brukerId: string; visningsnavn: string; erMeg: boolean }[]
   verdiTekst: string
+  sekundarTekst?: string
   deltakere: number
 }
 

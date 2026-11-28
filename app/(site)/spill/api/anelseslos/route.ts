@@ -46,6 +46,7 @@ export async function POST(request: Request) {
           forsok,
           hint: okt.hint,
           medTid: true,
+          diskvalifisert: okt.hint > 0,
         })
         return Response.json({ ...res, okt: nyOkt, ...(bevis ? { bevis } : {}) })
       }

@@ -59,6 +59,8 @@ import {
   erRepris,
   finaleBillett,
   finnAlternativ,
+  forslagFor,
+  forslagForOppgave,
   harFinaleBillett,
   harKvittering,
   kanSpillesStegern,
@@ -530,6 +532,7 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "15.3: przewalskishest → przewalskihest",
     "16.1: redvelvetcake → red velvet",
     "16.1: prinsessekake → prinsesskake",
+    "16.1: napoleoncake → napoleonskake",
     "26.1: worcestersaus → worcestershiresaus",
     "26.1: worcestershiresauce → worcestershiresaus",
     "26.1: bechamelsaus → bechamel",
@@ -537,9 +540,12 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "26.1: ranchdressing → ranch",
     "26.1: sweetchilisaus → sweet chili",
     "26.1: rommedressing → rømmesaus",
+    "26.1: amatricianasauce → amatriciana",
+    "28.1: tomogjerry → Tom and Jerry",
     "29.4: mounterebus → Erebus",
     "29.4: sinaifjellet → Sinai",
     "32.5: linedans → linedance",
+    "32.5: twistdans → twist",
     "33.1: eplesorbet → eple",
     "33.1: epleis → eple",
     "33.1: sjokoladeis → sjokolade",
@@ -549,14 +555,25 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "38.1: cobbsalad → cobbsalat",
     "38.1: capresesalat → caprese",
     "38.1: waldorfsalad → waldorfsalat",
+    "38.1: pastasalad → pastasalat",
     "45.5: startil → Start",
     "48.1: pizzamargherita → margherita",
     "48.1: pizzahawaii → Hawaii",
     "48.1: hawaiipizza → Hawaii",
     "48.1: deepdishpizza → deep dish",
+    "48.1: pizzaquattroformaggi → quattro formaggi",
+    "48.1: pizzaquattrostagioni → quattro stagioni",
+    "51.3: kongsfjord → Kongsfjorden",
     "51.7: rolvsoy → Rolvsøya",
+    "55.4: klezmermusikk → klezmer",
     "56.5: brooklynbroen → Brooklyn Bridge",
+    "56.5: kintaibrua → Kintai-broen",
+    "56.5: kintaibridge → Kintai-broen",
+    "56.5: rialtobridge → Rialtobroen",
+    "59.1: biangbiangnudler → biang biang",
+    "59.1: biangbiangnoodles → biang biang",
     "76.3: honefoss → Hønefossen",
+    "76.4: haraldogsonja → Harald & Sonja",
     "84.7: jordanelven → Jordan",
     "106.3: lakselv → Lakselva",
     "110.1: epleterte → eplepai",
@@ -573,6 +590,38 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     }
   }
   assert.deepEqual(feil, [])
+})
+
+test("6/7-stegern: Ordbøkene-bøyning og åpne data (Bokmålsordboka + Wikidata) virker", () => {
+  // Irregular Bokmål & Nynorsk inflections and official spelling variants via ordbank-boying.json
+  const husdyr = byggOppgave(stegernDager[16].sporsmal[2]) // "Nevn et husdyr på en gård"
+  assert.equal(husdyr.alternativer[finnAlternativ(husdyr, "gjessene")!]?.vis, "gås")
+  assert.equal(husdyr.alternativer[finnAlternativ(husdyr, "kyrne")!]?.vis, "ku")
+
+  const kake = byggOppgave(stegernDager[15].sporsmal[0]) // "Nevn en kake"
+  assert.equal(kake.alternativer[finnAlternativ(kake, "blautkake")!]?.vis, "bløtkake")
+  assert.equal(kake.alternativer[finnAlternativ(kake, "babka")!]?.nivaa, 5)
+
+  const baater = byggOppgave(stegernDager[32].sporsmal[2]) // "Nevn en type båt eller skip"
+  assert.equal(baater.alternativer[finnAlternativ(baater, "kajakkane")!]?.vis, "kajakk")
+  assert.equal(baater.alternativer[finnAlternativ(baater, "seglbåt")!]?.vis, "seilbåt")
+
+  // Bokmålsordboka + Wikidata enrichments on day 26 (saus, kattrase, rom i et hus)
+  const saus = byggOppgave(stegernDager[25].sporsmal[0])
+  assert.equal(saus.alternativer[finnAlternativ(saus, "ajvar")!]?.nivaa, 5)
+  assert.equal(saus.alternativer[finnAlternativ(saus, "grillsaus")!]?.vis, "barbecuesaus")
+  assert.equal(saus.alternativer[finnAlternativ(saus, "sjy")!]?.vis, "gravy")
+  assert.equal(saus.alternativer[finnAlternativ(saus, "tomatsausane")!]?.vis, "tomatsaus")
+
+  const katt = byggOppgave(stegernDager[25].sporsmal[2])
+  assert.equal(katt.alternativer[finnAlternativ(katt, "Abyssinian")!]?.vis, "abyssiner")
+  assert.equal(katt.alternativer[finnAlternativ(katt, "Donskoy cat")!]?.nivaa, 5)
+
+  const rom = byggOppgave(stegernDager[25].sporsmal[4])
+  assert.equal(rom.alternativer[finnAlternativ(rom, "kleskott")!]?.nivaa, 5)
+  assert.equal(rom.alternativer[finnAlternativ(rom, "redskapsbod")!]?.nivaa, 5)
+  assert.equal(rom.alternativer[finnAlternativ(rom, "vinkelstue")!]?.nivaa, 5)
+  assert.equal(rom.alternativer[finnAlternativ(rom, "soveromma")!]?.vis, "soverom")
 })
 
 test("6/7-stegern: nesten-treff på andre ord, delstrenger og lister avvises", () => {
@@ -598,6 +647,58 @@ test("6/7-stegern: nesten-treff på andre ord, delstrenger og lister avvises", (
   const o = byggOppgave(sp("Test", "konge, dronning | | | | ", { nei: "konga" }))
   assert.equal(finnAlternativ(o, "konga"), null)
   assert.notEqual(finnAlternativ(o, "kongee"), null)
+})
+
+test("6/7-stegern: unike etternavn og forbokstav-skrivefeil på lange ord godtas", () => {
+  const forfattere = byggOppgave(
+    sp("Nevn en kjent forfatter", "Henrik Ibsen | Fjodor Dostojevskij, Lev Tolstoj | Henrik Wergeland, Camilla Collett | | "),
+  )
+  // Unique surname on a person prompt matches directly; shared surnames stay ambiguous.
+  assert.equal(forfattere.alternativer[finnAlternativ(forfattere, "Dostojevskij")!]?.vis, "Fjodor Dostojevskij")
+  const delt = byggOppgave(sp("Nevn en kjent forfatter", "Ole Borgesen, Kari Borgesen | Per Krogstad, Knut Nilsen | | | "))
+  assert.equal(finnAlternativ(delt, "Borgesen"), null)
+  assert.equal(delt.alternativer[finnAlternativ(delt, "Krogstad")!]?.vis, "Per Krogstad")
+  // Even if a surname is also a word in another prompt ("Nilsen"), live suggestions still offer the full name.
+  assert.deepEqual(forslagForOppgave(delt, "Nilsen"), ["Knut Nilsen"])
+
+  // Long words allow a first-letter/phonetic slip; short words and @start prompts keep the first-letter lock.
+  const dyr = byggOppgave(sp("Nevn et dyr", "sjimpanse, krysantemum | | | | "))
+  assert.equal(dyr.alternativer[finnAlternativ(dyr, "shimpanse")!]?.vis, "sjimpanse")
+  assert.equal(dyr.alternativer[finnAlternativ(dyr, "chrysanthemum")!]?.vis, "krysantemum")
+  assert.equal(dyr.alternativer[finnAlternativ(dyr, "fjimpanse")!]?.vis, "sjimpanse")
+  const bokstav = byggOppgave(sp("Nevn et land på N", "@start:N | | | | "))
+  assert.equal(finnAlternativ(bokstav, "Morge"), null)
+})
+
+test("6/7-stegern: live «Mente du …?»-forslag hjelper uten fiske-mulighet", () => {
+  const frukt = byggOppgave(sp("Nevn en frukt", "banan, eple | avokado | pasjonsfrukt | krysantemum | ", { nei: "banen" }))
+  // Helpful typo, phonetic, and long-prefix suggestions
+  assert.deepEqual(forslagForOppgave(frukt, "banna"), ["banan"])
+  assert.deepEqual(forslagForOppgave(frukt, "pasjonfruk"), ["pasjonsfrukt"])
+  assert.deepEqual(forslagForOppgave(frukt, "pasjons"), ["pasjonsfrukt"])
+  assert.deepEqual(forslagForOppgave(frukt, "chrysanthemum"), ["krysantemum"])
+  // Anti-fishing: short inputs, exact matches, nei words, strict prompts, and known wrong bank words return []
+  assert.deepEqual(forslagForOppgave(frukt, ""), [])
+  assert.deepEqual(forslagForOppgave(frukt, "ban"), [])
+  assert.deepEqual(forslagForOppgave(frukt, "banan"), [])
+  assert.deepEqual(forslagForOppgave(frukt, "banen"), [])
+  const streng = byggOppgave(sp("Rim", "banan | | | | ", { streng: true }))
+  assert.deepEqual(forslagForOppgave(streng, "banna"), [])
+  const afghanistan = byggOppgave(sp("Test", "@naboer:AF | | | | "))
+  assert.deepEqual(forslagForOppgave(afghanistan, "Irak"), [])
+  assert.deepEqual(forslagForOppgave(afghanistan, "Irna"), ["Iran"])
+  // Surname suggestions for multi-word people answers
+  const forfattere = byggOppgave(sp("Nevn en kjent forfatter", "Fjodor Dostojevskij | | | | "))
+  assert.deepEqual(forslagForOppgave(forfattere, "dostojevski"), ["Fjodor Dostojevskij"])
+  // Ambiguous inputs matching > 3 answers return [] (prevents "James method" fishing)
+  const mange = byggOppgave(sp("Nevn en person", "A Hansen, B Hansen | C Hansen, D Hansen | | | "))
+  assert.deepEqual(forslagForOppgave(mange, "hansen"), [])
+  // Closeness first, then most common tier first (never rarest first)
+  const orden = byggOppgave(sp("Test", "karton | | | | kartong, kartom"))
+  const ut = forslagForOppgave(orden, "kartox")
+  assert.equal(ut[0], "karton")
+  // Date wrapper works cleanly for valid questions
+  assert.ok(Array.isArray(forslagFor(STEGERN_START, 0, "zzzzzz")))
 })
 
 test("6/7-stegern: hopp og poeng", () => {
@@ -711,11 +812,11 @@ test("Gjetteløs: poeng på en symmetrisk logaritmisk skala med én desimal", ()
   assert.equal(poengFor(2469, 2469), 100)
   // The table in the rules and the README.
   const tabell: [number, number][] = [
-    [1.25, 74.4],
-    [2, 50],
-    [5, 26.7],
-    [10, 17],
-    [30, 7.1],
+    [1.25, 80.1],
+    [2, 55.9],
+    [5, 30],
+    [10, 18.7],
+    [30, 7.5],
   ]
   for (const [r, p] of tabell) {
     assert.equal(poengFor(100 * r, 100), p, `${r}× for høyt`)

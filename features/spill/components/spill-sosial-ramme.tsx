@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Copy, History, LogIn, Swords, Trophy, User, Users } from "lucide-react"
+import { ArrowLeft, Check, Copy, History, LogIn, Swords, Trophy, User, Users } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
@@ -147,18 +147,14 @@ export function SpillSosialSide({
       <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 sm:px-8">
         <header className="flex h-16 items-center justify-between gap-2 sm:h-20">
           <Link
-            href="/spill"
-            className="inline-flex h-8 items-center rounded-full px-3 text-xs font-medium text-neutral-400 transition hover:bg-white/[0.06] hover:text-white"
+            href="/"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-neutral-400 transition hover:bg-white/[0.06] hover:text-white"
+            aria-label={t("Til hoveddashbordet", "Back to dashboard")}
           >
-            {t("← Alle spill", "← All games")}
+            <ArrowLeft className="h-4 w-4" />
+            <span>{t("Hoveddashbord", "Dashboard")}</span>
           </Link>
           <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="inline-flex h-8 items-center rounded-full px-3 text-xs font-medium text-neutral-500 transition hover:bg-white/[0.06] hover:text-white"
-            >
-              thodh.com
-            </Link>
             <SprakKnapp variant="mork" />
           </div>
         </header>

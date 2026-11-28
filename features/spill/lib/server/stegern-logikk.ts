@@ -3,12 +3,18 @@
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
 import { stegernDager } from "../../data/stegern"
+import ekstraSvarData from "../../data/stegern/ekstra-svar.json"
+import ordbankBoyingData from "../../data/stegern/ordbank-boying.json"
 import { stegernDuellBank } from "../../data/stegern-duell"
 import type { StegernDag, StegernSporsmal } from "../../data/stegern/typer"
 import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager, tilfeldig } from "../dag"
 import { land, omrader, type Kontinent } from "../geografi"
 import { NORMALE, STEGERN_START, type Nivaa, type Vurdering } from "../stegern"
 import { signer as signerDom } from "./duell-signatur"
+
+type EkstraSvar = Record<string, { alias?: Record<string, string[]>; ekstra?: string[] }>
+const EKSTRA_SVAR = ekstraSvarData as EkstraSvar
+const ORDBANK_BOYING = ordbankBoyingData as Record<string, string | string[]>
 
 /** The words of a text in lowercase letters and digits, with the leading article dropped ("en banan" → ["banan"]). */
 function ord(s: string) {
@@ -177,9 +183,20 @@ function ordKanon(s: string) {
   return ut
 }
 
-/** Phonetic key unifying common Norwegian/English spelling variants (c/k/ch/ck, ph/f, oe/ø, ae/ä, w/v, z/s). */
+/** Phonetic key unifying common Norwegian/English spelling variants (sch/sh/sj, th/t, c/k/ch/ck, ph/f, oe/ø, ae/ä, w/v, z/s). */
 function fonetisk(s: string) {
-  return s.replace(/ph/g, "f").replace(/ch/g, "k").replace(/ck/g, "k").replace(/c/g, "k").replace(/oe/g, "o").replace(/ae/g, "a").replace(/w/g, "v").replace(/z/g, "s")
+  return s
+    .replace(/sch/g, "sj")
+    .replace(/sh/g, "sj")
+    .replace(/ph/g, "f")
+    .replace(/th/g, "t")
+    .replace(/ch/g, "k")
+    .replace(/ck/g, "k")
+    .replace(/c/g, "k")
+    .replace(/oe/g, "o")
+    .replace(/ae/g, "a")
+    .replace(/w/g, "v")
+    .replace(/z/g, "s")
 }
 
 /** Canonical key unifying Roman numerals, Arabic digits, Norwegian ordinals and &/og/and. */
@@ -293,7 +310,7 @@ const KATEGORI_REGLER: KatRegel[] = [
   { re: /^Nevn et norsk skisted\b/i, suff: ["alpinsenter", "skianlegg", "skisenter"], kort: true },
 ]
 
-type Alternativ = { vis: string; nokler: string[]; nivaa: Exclude<Nivaa, 0>; geo: boolean }
+type Alternativ = { vis: string; nokler: string[]; nivaa: Exclude<Nivaa, 0>; geo: boolean; ekstra?: boolean }
 export type Oppgave = {
   tekst: string
   alternativer: Alternativ[]
@@ -304,6 +321,10 @@ export type Oppgave = {
   tittelIndeks: Map<string, number>
   /** Article-stripped keys ("The Dark Knight" → "darkknight"), checked only when input is not in kjente(). */
   loyseIndeks: Map<string, number>
+  /** Unique surnames (>= 5 chars) on people/character prompts, checked only when input is not in kjente(). */
+  etternavnIndeks: Map<string, number>
+  /** Distinctive last words (>= 5 chars) of multi-word answers, used for live "Mente du …?" suggestions. */
+  sisteOrd: { ord: string; i: number }[]
   /** Phonetic keys (`${fonetisk(key)}|${tall}`), checked only when input is not in kjente(). */
   fonetiskIndeks: Map<string, number>
   /** Optional category noun rule for suffix/prefix stripping & swapping ("bearnaisesaus" ↔ "bearnaise"). */
@@ -343,8 +364,14 @@ function hovedstadNavn(id: string) {
   return { vis: o.hovedstad, navn: [o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar] }
 }
 
+const oppgaveCache = new WeakMap<StegernSporsmal, Oppgave>()
+
 /** Expands a prompt's answer string into answers with tiers and a lookup from normalised text. */
-export function byggOppgave(s: StegernSporsmal): Oppgave {
+export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean }): Oppgave {
+  if (!valg?.utenEkstra) {
+    const hurtig = oppgaveCache.get(s)
+    if (hurtig) return hurtig
+  }
   const grupper = s.svar.split("|")
   if (grupper.length !== 5) throw new Error(`Fem nivåer trengs: ${s.tekst}`)
   const alternativer: Alternativ[] = []
@@ -414,10 +441,29 @@ export function byggOppgave(s: StegernSporsmal): Oppgave {
     }
   }
 
+  // Merge open-data enrichments from Bokmålsordboka & Wikidata (aliases on existing tiers + extra answers at tier 5).
+  const ekstra = valg?.utenEkstra ? undefined : EKSTRA_SVAR[s.tekst]
+  if (ekstra?.alias) {
+    for (const a of alternativer) {
+      const k = normaliser(a.vis)
+      const syn = ekstra.alias[k]
+      if (syn?.length) a.nokler = [...a.nokler, ...syn]
+    }
+  }
+  if (ekstra?.ekstra) {
+    for (const ra of ekstra.ekstra) {
+      const navn = ra.split("/").map((n) => n.trim()).filter(Boolean)
+      if (navn.length) alternativer.push({ vis: navn[0], nokler: navn, nivaa: 5, geo: false, ekstra: true })
+    }
+  }
+
   const indeks = new Map<string, number>()
   const kanonIndeks = new Map<string, number>()
   const tittelIndeks = new Map<string, number>()
   const loyseIndeks = new Map<string, number>()
+  const etternavnTreff = new Map<string, number | -1>()
+  const sisteOrd: { ord: string; i: number }[] = []
+  const settSiste = new Set<string>()
   const fonetiskIndeks = new Map<string, number>()
   const katStammer = new Map<string, number>()
   const boyelige = new Map<string, number>()
@@ -479,10 +525,12 @@ export function byggOppgave(s: StegernSporsmal): Oppgave {
   alternativer.forEach((a, i) => {
     if (forbokstav && !normaliser(a.vis).startsWith(forbokstav)) a.vis = a.nokler.find((n) => normaliser(n).startsWith(forbokstav!)) ?? a.vis
     const nokler: string[] = []
+    let nokkelNr = 0
     for (const n of a.nokler) {
       const k = normaliser(n)
       if (!k || (forbokstav && !k.startsWith(forbokstav)) || nokler.includes(k)) continue
       nokler.push(k)
+      nokkelNr++
       // The first answer to claim a text keeps it ("Kongo" stays with whichever Congo came first).
       if (!indeks.has(k)) {
         indeks.set(k, i)
@@ -519,18 +567,40 @@ export function byggOppgave(s: StegernSporsmal): Oppgave {
             if (w.length >= 3) leggTilTittel(uten, i)
             else if (uten.length >= 5) leggTilLoyse(uten, i)
           }
+          // Track distinctive last words (surnames / trailing words >= 5 chars) for curated keys.
+          if (nokkelNr <= 4) {
+            const sist = w[w.length - 1].replace(/aa/g, "a")
+            if (sist.length >= 5 && !/^\d+$/.test(sist) && !ARTIKLER.has(sist) && !TITLER.has(sist) && !nei.has(sist)) {
+              const par = `${sist}|${i}`
+              if (!settSiste.has(par)) {
+                settSiste.add(par)
+                sisteOrd.push({ ord: sist, i })
+              }
+              if (harTittel) {
+                const forrige = etternavnTreff.get(sist)
+                if (forrige === undefined) etternavnTreff.set(sist, i)
+                else if (forrige !== i) etternavnTreff.set(sist, -1)
+              }
+            }
+          }
         }
       }
     }
     a.nokler = nokler
   })
-  return {
+  const etternavnIndeks = new Map<string, number>()
+  for (const [k, i] of etternavnTreff) {
+    if (i >= 0 && !indeks.has(k) && !kanonIndeks.has(k)) etternavnIndeks.set(k, i)
+  }
+  const oppgave: Oppgave = {
     tekst: s.tekst,
     alternativer,
     indeks,
     kanonIndeks,
     tittelIndeks,
     loyseIndeks,
+    etternavnIndeks,
+    sisteOrd,
     fonetiskIndeks,
     katRegel,
     katStammer,
@@ -543,6 +613,8 @@ export function byggOppgave(s: StegernSporsmal): Oppgave {
     streng,
     nei,
   }
+  if (!valg?.utenEkstra) oppgaveCache.set(s, oppgave)
+  return oppgave
 }
 
 /** Hand-written texts claimed by two different answers in one prompt, which would make matching ambiguous. */
@@ -695,6 +767,11 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const loyse = o.loyseIndeks.get(kt) ?? (kt !== t ? o.loyseIndeks.get(t) : undefined)
   if (loyse !== undefined) return loyse
 
+  if (o.harTittel) {
+    const etternavn = o.etternavnIndeks.get(kt) ?? (kt !== t ? o.etternavnIndeks.get(t) : undefined)
+    if (etternavn !== undefined) return etternavn
+  }
+
   if (kt.length >= 5) {
     const fon = o.fonetiskIndeks.get(`${fonetisk(kt)}|${tVal}`)
     if (fon !== undefined) return fon
@@ -717,16 +794,34 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
     const i = o.boyelige.get(st) ?? o.boyelige.get(st + "e")
     if (i !== undefined) return i
   }
+  // Official Bokmål & Nynorsk inflections and spelling variants from UiB Ordbøkene
+  // ("gjess" → "gås", "bøker" → "bok", "tenner" → "tann", "trær" → "tre", "sausane" → "saus", "ferje" → "ferge").
+  const fraOrdbank = ORDBANK_BOYING[t]
+  if (fraOrdbank) {
+    if (typeof fraOrdbank === "string") {
+      const i = o.boyelige.get(fraOrdbank)
+      if (i !== undefined) return i
+    } else {
+      for (const g of fraOrdbank) {
+        const i = o.boyelige.get(g)
+        if (i !== undefined) return i
+      }
+    }
+  }
   const fraFlertall = o.boyeligeStammer.get(t)
   if (fraFlertall !== undefined) return fraFlertall
 
   let best: number | null = null
   let bestAvstand = Infinity
   const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string>, sok: string) => {
+    const fonStart = fonetisk(sok)[0]
     for (const [k, i] of kart) {
-      // Typos rarely hit the first letter, and requiring it keeps "Mali" from passing as "Bali".
-      if (k[0] !== sok[0] || tallKart.get(k) !== tVal) continue
-      const tol = toleranse(k.length)
+      if (tallKart.get(k) !== tVal) continue
+      const sammeStart = k[0] === sok[0]
+      // Short words keep the first-letter lock ("Mali" never matches "Bali"); longer non-bank words may slip on letter 1.
+      if (!sammeStart && (o.forbokstav || k.length < 6 || sok.length < 6)) continue
+      const baseTol = toleranse(k.length)
+      const tol = sammeStart || fonStart === fonetisk(k)[0] ? baseTol : Math.min(baseTol, 1)
       if (tol === 0) continue
       const d = avstand(sok, k, tol)
       if (d > tol) continue
@@ -741,15 +836,135 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   return best
 }
 
+const FORSLAG_MAKS_TREFF = 3
+const FORSLAG_MAKS_UT = 2
+
+function forslagToleranse(lengde: number) {
+  return lengde <= 3 ? 0 : lengde <= 5 ? 1 : lengde <= 10 ? 2 : 3
+}
+
+/**
+ * Anti-fishing live spelling suggestions ("Mente du …?") for a prompt.
+ * Never fires on short inputs (< 4 chars), exact matches, explicitly excluded wrong answers, or
+ * ambiguous inputs (> 3 matching answers) so players cannot fish for obscure tier-5 answers.
+ * Candidates are ordered by closeness first, then most common tier first (never rarest first).
+ */
+export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
+  if (o.streng) return []
+  const t = normaliser(tekst)
+  if (t.length < 4 || o.nei.has(t)) return []
+  if (o.indeks.has(t) || o.kanonIndeks.has(t) || o.tittelIndeks.has(t)) return []
+
+  let kt = t
+  let tVal = ""
+  if (/[\s\d&.-]/.test(tekst)) {
+    const wKanon = ordKanon(tekst)
+    kt = wKanon.join("").replace(/aa/g, "a")
+    tVal = wKanon
+      .filter((x) => /^\d+$/.test(x))
+      .map((x) => String(Number(x)))
+      .join(" ")
+    if (kt && kt !== t && (o.kanonIndeks.has(kt) || o.tittelIndeks.has(kt))) return []
+  }
+  if (!kt || kt.length < 4) return []
+
+  const erKjent = kjente().has(t)
+  type Kandidat = { prio: number; dist: number; nivaa: number }
+  const treff = new Map<number, Kandidat>()
+  const leggTil = (i: number, prio: number, dist: number) => {
+    const nivaa = o.alternativer[i].nivaa
+    const g = treff.get(i)
+    if (!g || prio < g.prio || (prio === g.prio && (dist < g.dist || (dist === g.dist && nivaa < g.nivaa)))) {
+      treff.set(i, { prio, dist, nivaa })
+    }
+  }
+
+  // 0. Exact structural, phonetic or category-compound matches (skipped for known bank words).
+  if (!erKjent) {
+    const loyse = o.loyseIndeks.get(kt) ?? (kt !== t ? o.loyseIndeks.get(t) : undefined)
+    if (loyse !== undefined) leggTil(loyse, 0, 0)
+    if (o.harTittel) {
+      const etternavn = o.etternavnIndeks.get(kt) ?? (kt !== t ? o.etternavnIndeks.get(t) : undefined)
+      if (etternavn !== undefined) leggTil(etternavn, 0, 0)
+    }
+    const kat = finnKatTreff(o, t, tVal, true) ?? (kt !== t ? finnKatTreff(o, kt, tVal, true) : undefined)
+    if (kat !== undefined) leggTil(kat, 0, 0)
+    if (o.katRegel?.kort && t.length >= 6) {
+      const st = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
+      if (st !== undefined) leggTil(st, 0, 0)
+    }
+    if (kt.length >= 5) {
+      const fon = o.fonetiskIndeks.get(`${fonetisk(kt)}|${tVal}`)
+      if (fon !== undefined) leggTil(fon, 0, 0)
+    }
+  }
+
+  // 1. Tight typo and long-prefix matches on answer keys (skip fuzzy typos on known bank words like "Irak").
+  const sokKart = (kart: Map<string, number>, tallKart: Map<string, string>, sok: string) => {
+    const fonStart = fonetisk(sok)[0]
+    for (const [k, i] of kart) {
+      if (tallKart.get(k) !== tVal) continue
+      if (erKjent) continue
+      const maxLen = Math.max(sok.length, k.length)
+      if (sok.length >= 6 && k.length > sok.length && k.startsWith(sok) && sok.length / k.length >= 0.55) {
+        leggTil(i, 3, k.length - sok.length)
+        continue
+      }
+      const sammeStart = k[0] === sok[0]
+      if (!sammeStart && (o.forbokstav || maxLen < 6)) continue
+      const baseTol = forslagToleranse(maxLen)
+      const tol = sammeStart || fonStart === fonetisk(k)[0] ? baseTol : Math.min(baseTol, 1)
+      if (tol === 0) continue
+      const d = avstand(sok, k, tol)
+      if (d > 0 && d <= tol && d / maxLen <= 0.34) {
+        leggTil(i, 1, d)
+      }
+    }
+  }
+  sokKart(o.indeks, o.tall, t)
+  if (kt !== t) sokKart(o.kanonIndeks, o.kanonTall, kt)
+
+  // 2. Distinctive last-word / surname matching on multi-word answers (e.g. "dostojevski" -> "Fjodor Dostojevskij").
+  if (!o.forbokstav && t.length >= 5) {
+    const fonStart = fonetisk(t)[0]
+    for (const { ord: sist, i } of o.sisteOrd) {
+      if (t === sist) {
+        if (!erKjent || sist.length >= 6) leggTil(i, 2, 0)
+        continue
+      }
+      if (erKjent) continue
+      if (t.length >= 6 && sist.length > t.length && sist.startsWith(t) && t.length / sist.length >= 0.55) {
+        leggTil(i, 3, sist.length - t.length)
+        continue
+      }
+      const maxLen = Math.max(t.length, sist.length)
+      const sammeStart = t[0] === sist[0]
+      if (!sammeStart && fonStart !== fonetisk(sist)[0]) continue
+      const tol = sist.length <= 7 ? 1 : 2
+      const d = avstand(t, sist, tol)
+      if (d > 0 && d <= tol && d / maxLen <= 0.28) {
+        leggTil(i, 2, d)
+      }
+    }
+  }
+
+  if (treff.size === 0 || treff.size > FORSLAG_MAKS_TREFF) return []
+  return [...treff.entries()]
+    .sort(([, a], [, b]) => a.prio - b.prio || a.dist - b.dist || a.nivaa - b.nivaa)
+    .slice(0, FORSLAG_MAKS_UT)
+    .map(([i]) => o.alternativer[i].vis)
+}
+
 function vurderOppgave(o: Oppgave, tekst: string): Vurdering {
   const i = finnAlternativ(o, tekst)
   const a = i === null ? null : o.alternativer[i]
-  const etter = (n: number) => o.alternativer.filter((x) => x.nivaa === n).map((x) => x.vis)
-  const vanligste = [...etter(1), ...etter(2)].slice(0, 4)
-  const sjeldneste = [5, 4, 3]
-    .flatMap(etter)
-    .filter((v) => !vanligste.includes(v))
-    .slice(0, 4)
+  const etter = (n: number, bareKuratert = false) =>
+    o.alternativer.filter((x) => x.nivaa === n && (!bareKuratert || !x.ekstra)).map((x) => x.vis)
+  const vanligste = [...etter(1, true), ...etter(2, true)].slice(0, 4)
+  const kuratertSjeldne = [5, 4, 3].flatMap((n) => etter(n, true)).filter((v) => !vanligste.includes(v))
+  const sjeldneste = (
+    kuratertSjeldne.length >= 4 ? kuratertSjeldne : [5, 4, 3].flatMap((n) => etter(n)).filter((v) => !vanligste.includes(v))
+  ).slice(0, 4)
   return { nivaa: a?.nivaa ?? 0, treff: a?.vis ?? null, vanligste, sjeldneste, antall: o.alternativer.length }
 }
 
@@ -812,6 +1027,14 @@ export function vurderSvar(dato: string, nr: number, tekst: string): Vurdering {
   const dag = dagFor(dato)
   const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
   return vurderOppgave(oppgave(s), tekst)
+}
+
+/** Live spelling suggestions for question `nr` (0–4 or 6) on `dato`. */
+export function forslagFor(dato: string, nr: number, tekst: string): string[] {
+  const dag = dagFor(dato)
+  const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
+  if (!s) return []
+  return forslagForOppgave(oppgave(s), tekst)
 }
 
 // What counts as saying "nothing" when the earlier answer was left blank.

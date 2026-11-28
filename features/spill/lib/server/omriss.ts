@@ -37,8 +37,8 @@ export function ovelsesformer(antall: number, utvalg: OvelsesUtvalg) {
   return [...valgt].map((id) => ({ id, form: formKart[id] }))
 }
 
-/** Today's outline and a key to check guesses against (see omrissNokkel). */
+/** Today's outline and whether it is a sovereign state (answer stays on the server). */
 export function dagensOmriss(dato: string) {
   const l = iRotasjon(dagensPulje(dato), dagNummer(dato), "omriss")
-  return { id: l.id, form: formKart[l.id], nokkel: omrissNokkel(l.id, dato) }
+  return { id: l.id, form: formKart[l.id], suveren: l.suveren, nokkel: omrissNokkel(l.id, dato) }
 }

@@ -7,6 +7,7 @@ import {
   erGjentatt,
   finaleBillett,
   finaleTekst,
+  forslagFor,
   harFinaleBillett,
   harKvittering,
   kanSpillesStegern,
@@ -30,6 +31,14 @@ const foresporsel = z.discriminatedUnion("type", [
     svar: tekst,
     billett: signatur.optional(),
     okt: oktSkjema,
+  }),
+  // Read-only live spelling suggestions ("Mente du …?") for normal prompts and the unlocked final.
+  z.object({
+    type: z.literal("forslag"),
+    dato: z.string(),
+    nr: z.union([z.number().int().min(0).max(4), z.literal(6)]),
+    tekst,
+    billett: signatur.optional(),
   }),
   z.object({ type: z.literal("sjette"), dato: z.string(), okt: oktSkjema }),
   // `kvittering` is the receipt `svar` gave for the earlier answer, so the player cannot claim another one.
@@ -78,6 +87,12 @@ export async function POST(request: Request) {
     return Response.json({ dom, vanligste: vurdering.vanligste, sjeldneste: vurdering.sjeldneste, antall: vurdering.antall, na: Date.now() })
   }
   if (!kanSpillesStegern(data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (data.type === "forslag") {
+    if (data.nr === 6 && !harFinaleBillett(data.dato, data.billett)) {
+      return Response.json({ forslag: [] })
+    }
+    return Response.json({ forslag: forslagFor(data.dato, data.nr, data.tekst) })
+  }
   const okt = await lastOkt(request, "67-stegern", data.dato, data.okt)
   const dm = lesDmKart(okt.data.dm)
 

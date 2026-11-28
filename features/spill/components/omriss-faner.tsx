@@ -5,7 +5,7 @@ import { Omriss } from "./omriss"
 import { OmrissOvelse } from "./omriss-ovelse"
 
 /** Today's puzzle and a rapid-fire practice tab. */
-export function OmrissFaner({ dato, form, nokkel }: { dato: string; form: string; nokkel: string }) {
+export function OmrissFaner({ dato, form, suveren }: { dato: string; form: string; suveren: boolean }) {
   const [fane, setFane] = useState<"dagens" | "ovelse">("dagens")
   const knapp = (id: typeof fane, tekst: string) => (
     <button
@@ -24,7 +24,7 @@ export function OmrissFaner({ dato, form, nokkel }: { dato: string; form: string
         {knapp("dagens", "Dagens")}
         {knapp("ovelse", "Øving")}
       </div>
-      {fane === "dagens" ? <Omriss dato={dato} form={form} nokkel={nokkel} /> : <OmrissOvelse />}
+      {fane === "dagens" ? <Omriss dato={dato} form={form} suveren={suveren} /> : <OmrissOvelse />}
     </div>
   )
 }

@@ -90,6 +90,8 @@ export function aggregerLedertavle(
 
   for (const r of rader) {
     if (!erGyldigRad(spillId, r, krevSignatur)) continue
+    // Using a hint in Anelsesløs disqualifies that day's run from leaderboards.
+    if (spillId === "anelseslos" && r.hint_antall > 0) continue
     const poeng = tilTall(r.poeng)
     const dagNokkel = `${r.bruker_id}:${String(r.dato).slice(0, 10)}`
     if (settDag.has(dagNokkel)) continue
@@ -212,10 +214,13 @@ export function aggregerLedertavle(
   kandidater.sort((a, b) => {
     const primar = hoyestBest ? b.sortVerdi - a.sortVerdi : a.sortVerdi - b.sortVerdi
     if (primar !== 0) return primar
-    // Secondary tie-breaker: more solved days, then fewer hints, then faster time, then display name.
+    // Secondary tie-breaker: more solved days, then faster time (for Anelsesløs) or fewer hints/time, then fewer guesses, then display name.
     if (b.lost !== a.lost) return b.lost - a.lost
-    if (a.snittHint !== null && b.snittHint !== null && a.snittHint !== b.snittHint) return a.snittHint - b.snittHint
+    if (spillId !== "anelseslos" && a.snittHint !== null && b.snittHint !== null && a.snittHint !== b.snittHint) {
+      return a.snittHint - b.snittHint
+    }
     if (a.snittTidSek !== null && b.snittTidSek !== null && a.snittTidSek !== b.snittTidSek) return a.snittTidSek - b.snittTidSek
+    if (a.snittForsok !== null && b.snittForsok !== null && a.snittForsok !== b.snittForsok) return a.snittForsok - b.snittForsok
     return a.visningsnavn.localeCompare(b.visningsnavn, "nb")
   })
 
@@ -227,11 +232,12 @@ export function aggregerLedertavle(
   })
 }
 
-const PLASS_BONUS: Record<number, number> = { 1: 3, 2: 2, 3: 1 }
+const PLASS_POENG: Record<number, number> = { 1: 4, 2: 2, 3: 1 }
 
 /**
  * Computes the overall champion ("Seierherre") leaderboard across all server-verified daily games.
- * Each solved/completed game gives 1 base point + placement bonus (1st: +3, 2nd: +2, 3rd: +1).
+ * Placement points per game per day: 1st = 4 p, 2nd = 2 p, 3rd = 1 p, 4th+ = 0 p.
+ * Recomputed dynamically from raw rows, so being overtaken drops a player to the lower placement's points.
  * Works identically for a single day ("Dagens seierherre") and a full month ("Månedens seierherre").
  */
 export function aggregerSeierherre(
@@ -270,6 +276,7 @@ export function aggregerSeierherre(
     const etterDato = new Map<string, RaTavleRad[]>()
     for (const r of rader) {
       if (!erGyldigRad(spillId, r, krevSignatur)) continue
+      if (spillId === "anelseslos" && r.hint_antall > 0) continue
       const dato = String(r.dato).slice(0, 10)
       if (enkeltDag && dato !== enkeltDag) continue
       const liste = etterDato.get(dato)
@@ -290,8 +297,7 @@ export function aggregerSeierherre(
       }
 
       for (const rad of rangert) {
-        const bonus = PLASS_BONUS[rad.plass] ?? 0
-        const delta = 1 + bonus
+        const delta = PLASS_POENG[rad.plass] ?? 0
         const vant = rad.plass === 1 ? 1 : 0
 
         const ts = hentTotal(rad.brukerId, rad.visningsnavn)
@@ -311,10 +317,16 @@ export function aggregerSeierherre(
 
       if (enkeltDag && dato === enkeltDag) {
         const forstePlass = rangert.filter((r) => r.plass === 1)
+        const v0 = forstePlass[0]
+        const sekundarTekst =
+          spillId === "anelseslos" && v0.snittForsok !== null && forstePlass.length === 1
+            ? `${formaterDesimal(v0.snittForsok, 1)} gjett`
+            : undefined
         spillVinnere.push({
           spillId,
           vinnere: forstePlass.map((r) => ({ brukerId: r.brukerId, visningsnavn: r.visningsnavn, erMeg: r.erMeg })),
-          verdiTekst: forstePlass[0].verdiTekst,
+          verdiTekst: v0.verdiTekst,
+          ...(sekundarTekst ? { sekundarTekst } : {}),
           deltakere: rangert.length,
         })
       }

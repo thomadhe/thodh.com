@@ -30,8 +30,8 @@ export default async function Page({ params }: PageProps<"/spill/gjettelos/[dag]
       regler={
         <>
           <p>
-            Poengene avhenger av hvor mange ganger for høyt eller lavt du bommer, ikke av hvor mange enheter. Med r som største delt på minste av
-            svaret ditt og fasit halveres poengene for hver dobling i starten, og de flater ut mot null ved {NULL_VED} ganger. Én desimal.
+            Poengene avhenger av hvor mange ganger for høyt eller lavt du bommer, ikke av hvor mange enheter. Jo nærmere fasit, jo høyere
+            poengsum — inntil 25 % bom gir grønt, og poengene flater ut mot null ved {NULL_VED} ganger. Én desimal.
           </p>
           <table className="w-full text-left tabular-nums">
             <thead className="text-neutral-500">

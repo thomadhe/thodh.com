@@ -9,6 +9,7 @@ export {
   erRepris,
   finaleBillett,
   finaleTekst,
+  forslagFor,
   harFinaleBillett,
   harKvittering,
   kanSpillesStegern,
