@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Tekst } from "@/components/sprak-knapp"
 import { PokerInngang } from "@/features/spill/components/poker-inngang"
-import { spillskrift } from "@/features/spill/components/skrift"
+import { stegernSkrift } from "@/features/spill/components/stegern-skrift"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 
 export const dynamic = "force-dynamic"
@@ -16,7 +16,7 @@ export default function Page() {
     <SpillRamme
       spillId="poker"
       bred
-      klasse={`${spillskrift.className} overflow-x-clip`}
+      klasse={`px-side ${stegernSkrift} overflow-x-clip`}
       regler={
         <>
           <p>

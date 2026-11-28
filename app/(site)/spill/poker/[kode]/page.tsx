@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Tekst } from "@/components/sprak-knapp"
 import { PokerRom } from "@/features/spill/components/poker-rom"
-import { spillskrift } from "@/features/spill/components/skrift"
+import { stegernSkrift } from "@/features/spill/components/stegern-skrift"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { erGyldigKode, normaliserKode } from "@/features/spill/lib/duell/rom"
 import { utledVisningsnavn } from "@/features/spill/lib/moggern/duell"
@@ -39,7 +39,7 @@ export default async function Page({ params }: PageProps<"/spill/poker/[kode]">)
     <SpillRamme
       spillId="poker"
       fullbredde
-      klasse={`${spillskrift.className} overflow-x-clip`}
+      klasse={`px-side ${stegernSkrift} overflow-x-clip`}
       regler={
         <>
           <p>
