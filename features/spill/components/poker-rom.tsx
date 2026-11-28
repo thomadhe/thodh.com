@@ -1,7 +1,7 @@
 "use client"
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js"
-import { Check, Coins, Copy, Crown, Eye, EyeOff, HandCoins, Play, Receipt, RotateCcw, Sparkles, Users } from "lucide-react"
+import { Check, Coins, Copy, Crown, Eye, EyeOff, Play, Receipt, RotateCcw, Sparkles, Users } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { lagreFigur, lesLagretFigur, STANDARD_FIGUR, tilfeldigFigur, type Figur as FigurValg } from "../lib/duell/figur"
 import { iRekkefolge, lesTilstede, NAVN_MAKS, rensNavn, vertAv, type Tilstede } from "../lib/duell/rom"
@@ -1325,47 +1325,48 @@ export function PokerRom({
                   ref={handlingerRef}
                   className="sticky bottom-0 z-20 -mx-2 mt-4 flex flex-col gap-3 rounded-2xl border-t border-white/[0.08] bg-neutral-950/90 px-2 pt-4 pb-3 backdrop-blur"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => sendHandling({ type: "fold" })}
-                      className="h-11 flex-1 rounded-2xl border border-rose-500/35 bg-rose-500/15 px-4 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25"
+                      className="flex h-16 flex-col items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/20 px-2 text-rose-100 transition hover:bg-rose-500/30"
                     >
-                      Kast <span className="ml-1 hidden font-mono text-[10px] opacity-60 sm:inline">F</span>
+                      <span className="text-lg leading-tight font-bold">Fold</span>
+                      <span className="text-[11px] leading-tight opacity-75">kast kortene</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => sendHandling(grenser.kanPass ? { type: "check" } : { type: "call" })}
-                      className="h-11 flex-1 rounded-2xl border border-emerald-400/40 bg-emerald-500/20 px-4 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/30"
+                      className="flex h-16 flex-col items-center justify-center rounded-2xl border border-emerald-400/45 bg-emerald-500/25 px-2 text-emerald-50 transition hover:bg-emerald-500/35"
                     >
-                      {grenser.kanPass ? "Pass" : `Syn ${grenser.aSyne.toLocaleString("nb-NO")}`}
-                      <span className="ml-1 hidden font-mono text-[10px] opacity-60 sm:inline">C</span>
+                      <span className="text-lg leading-tight font-bold">{grenser.kanPass ? "Check" : `Call ${grenser.aSyne.toLocaleString("nb-NO")}`}</span>
+                      <span className="text-[11px] leading-tight opacity-75">{grenser.kanPass ? "stå over" : "følg innsatsen"}</span>
                     </button>
 
                     {grenser.kanHoyne ? (
                       <button
                         type="button"
                         onClick={() => sendHandling({ type: "raise", til: effektivHoyn })}
-                        className="inline-flex h-11 flex-[1.3] items-center justify-center gap-1.5 rounded-2xl bg-amber-400 px-5 text-sm font-bold text-neutral-950 shadow transition hover:bg-amber-300"
+                        className="flex h-16 flex-col items-center justify-center rounded-2xl bg-amber-400 px-2 text-neutral-950 shadow transition hover:bg-amber-300"
                       >
-                        <HandCoins className="h-4 w-4" />
-                        <span>
+                        <span className="text-lg leading-tight font-bold">
                           {effektivHoyn === grenser.maksTil
-                            ? `All-in (${effektivHoyn.toLocaleString("nb-NO")})`
-                            : status.hoyesteInnsats === 0
-                              ? `Sats ${effektivHoyn.toLocaleString("nb-NO")}`
-                              : `Høyn til ${effektivHoyn.toLocaleString("nb-NO")}`}
+                            ? `All-in ${effektivHoyn.toLocaleString("nb-NO")}`
+                            : `${status.hoyesteInnsats === 0 ? "Bet" : "Raise"} ${effektivHoyn.toLocaleString("nb-NO")}`}
                         </span>
+                        <span className="text-[11px] leading-tight opacity-75">{status.hoyesteInnsats === 0 ? "by først" : "øk innsatsen"}</span>
                       </button>
-                    ) : null}
+                    ) : (
+                      <div className="flex h-16 items-center justify-center rounded-2xl border border-white/10 px-2 text-center text-xs text-neutral-500">Kan ikke raise</div>
+                    )}
                   </div>
 
                   {/* Bet sizing: type an amount, step with − / +, quick sizes, or drag */}
                   {grenser.kanHoyne && grenser.minHøyTil < grenser.maksTil ? (
                     <div className="flex flex-col gap-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="shrink-0 text-xs font-semibold text-neutral-400">{status.hoyesteInnsats === 0 ? "Sats" : "Høyn til"}</span>
+                        <span className="shrink-0 text-xs font-semibold text-neutral-400">{status.hoyesteInnsats === 0 ? "Bet" : "Raise til"}</span>
                         <button
                           type="button"
                           onClick={() => velgHoyn(effektivHoyn - hoynSteg)}

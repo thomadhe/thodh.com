@@ -54,7 +54,7 @@ export type PokerSpiller = {
   allIn: boolean
   /** Whether this player has had a chance to act since the last full bet/raise on this street. */
   handlet: boolean
-  /** Short badge of last action in this street ("Pass", "Syn 40", "Høyn 120", "All-in", "Kastet"). */
+  /** Short badge of last action in this street ("Check", "Call 40", "Raise 120", "All-in", "Fold"). */
   sisteHandling: string
 }
 
@@ -325,13 +325,13 @@ export function utforHandling(
   if (handling.type === "fold") {
     s.foldet = true
     s.handlet = true
-    s.sisteHandling = "Kastet"
-    melding = `${s.navn} kastet`
+    s.sisteHandling = "Fold"
+    melding = `${s.navn} foldet`
   } else if (handling.type === "check") {
     if (aSyne > 0) return status
     s.handlet = true
-    s.sisteHandling = "Pass"
-    melding = `${s.navn} passet`
+    s.sisteHandling = "Check"
+    melding = `${s.navn} checket`
   } else if (handling.type === "call") {
     const betaler = Math.min(s.stack, aSyne)
     s.stack -= betaler
@@ -340,8 +340,8 @@ export function utforHandling(
     pott += betaler
     if (s.stack === 0) s.allIn = true
     s.handlet = true
-    s.sisteHandling = betaler === 0 ? "Pass" : s.allIn ? `All-in ${s.gateInnsats}` : `Syn ${s.gateInnsats}`
-    melding = betaler === 0 ? `${s.navn} passet` : s.allIn ? `${s.navn} gikk all-in!` : `${s.navn} synte ${s.gateInnsats}`
+    s.sisteHandling = betaler === 0 ? "Check" : s.allIn ? `All-in ${s.gateInnsats}` : `Call ${s.gateInnsats}`
+    melding = betaler === 0 ? `${s.navn} checket` : s.allIn ? `${s.navn} gikk all-in!` : `${s.navn} callet ${s.gateInnsats}`
   } else if (handling.type === "raise") {
     const maksTil = s.gateInnsats + s.stack
     const onsket = Math.floor(handling.til)
@@ -369,12 +369,12 @@ export function utforHandling(
         spillere[i].handlet = false
       }
     }
-    s.sisteHandling = s.allIn ? `All-in ${faktiskTil}` : varNull ? `Sats ${faktiskTil}` : `Høyn ${faktiskTil}`
+    s.sisteHandling = s.allIn ? `All-in ${faktiskTil}` : varNull ? `Bet ${faktiskTil}` : `Raise ${faktiskTil}`
     melding = s.allIn
       ? `${s.navn} gikk all-in (${faktiskTil})!`
       : varNull
-        ? `${s.navn} satset ${faktiskTil}`
-        : `${s.navn} høynet til ${faktiskTil}`
+        ? `${s.navn} bettet ${faktiskTil}`
+        : `${s.navn} raiset til ${faktiskTil}`
   }
 
   // Check if everyone else folded → immediate uncontested win!
@@ -392,8 +392,8 @@ export function utforHandling(
       hoyesteInnsats,
       minHoyning,
       turFrist: null,
-      vinnere: [{ id: vinner.id, gevinst: pott, handNavn: "Alle andre kastet" }],
-      melding: `${vinner.navn} vant ${pott} (alle andre kastet)`,
+      vinnere: [{ id: vinner.id, gevinst: pott, handNavn: "Alle andre foldet" }],
+      melding: `${vinner.navn} vant ${pott} (alle andre foldet)`,
     }
   }
 
@@ -429,7 +429,7 @@ export function apneNesteGate(
     ...s,
     gateInnsats: 0,
     handlet: false,
-    sisteHandling: s.foldet ? "Kastet" : s.allIn ? "All-in" : "",
+    sisteHandling: s.foldet ? "Fold" : s.allIn ? "All-in" : "",
   }))
   const kanHandle = kanHandleIHand(spillere)
   // If fewer than 2 players can bet (all-in runout), turIdx stays -1 so the next street flips automatically
