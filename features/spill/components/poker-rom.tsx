@@ -601,6 +601,23 @@ export function PokerRom({
 
   // Keep raise slider inside legal bounds whenever it becomes our turn or bet changes
   const effektivHoyn = grenser ? Math.min(grenser.maksTil, Math.max(grenser.minHøyTil, hoynTil || grenser.minHøyTil)) : 0
+  /** − / + move by one big blind. */
+  const hoynSteg = Math.max(1, status.innstillinger.litenBlind * 2)
+  const [hoynUtkast, setHoynUtkast] = useState<string | null>(null)
+  const velgHoyn = useCallback((n: number) => {
+    setHoynUtkast(null)
+    setHoynTil(Math.round(n))
+  }, [])
+  const handlingerRef = useRef<HTMLDivElement | null>(null)
+  // A new turn starts from the minimum, and the buttons scroll into view if they are below the screen (laptops).
+  useEffect(() => {
+    if (!erMinTur) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHoynTil(0)
+    setHoynUtkast(null)
+    const id = window.setTimeout(() => handlingerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60)
+    return () => window.clearTimeout(id)
+  }, [erMinTur, status.fase])
 
   const sendHandling = useCallback(
     (handling: SpillerHandling) => {
@@ -1236,7 +1253,11 @@ export function PokerRom({
                         </span>
                       ))}
                       {erMinTur ? (
-                        <span className="rounded-full bg-amber-400/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${
+                            turIgjenSek !== null && turIgjenSek <= 10 ? "bg-rose-500/25 text-rose-200" : "bg-amber-400/20 text-amber-200"
+                          }`}
+                        >
                           Din tur{turIgjenSek !== null ? ` · ${turIgjenSek} s` : ""}
                         </span>
                       ) : null}
@@ -1300,7 +1321,10 @@ export function PokerRom({
 
               {/* Action buttons when it's our turn */}
               {erMinTur && grenser ? (
-                <div className="mt-4 flex flex-col gap-3 border-t border-white/[0.08] pt-4">
+                <div
+                  ref={handlingerRef}
+                  className="sticky bottom-0 z-20 -mx-2 mt-4 flex flex-col gap-3 rounded-2xl border-t border-white/[0.08] bg-neutral-950/90 px-2 pt-4 pb-3 backdrop-blur"
+                >
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -1337,10 +1361,54 @@ export function PokerRom({
                     ) : null}
                   </div>
 
-                  {/* Quick bet sizing + slider */}
+                  {/* Bet sizing: type an amount, step with − / +, quick sizes, or drag */}
                   {grenser.kanHoyne && grenser.minHøyTil < grenser.maksTil ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-col gap-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="shrink-0 text-xs font-semibold text-neutral-400">{status.hoyesteInnsats === 0 ? "Sats" : "Høyn til"}</span>
+                        <button
+                          type="button"
+                          onClick={() => velgHoyn(effektivHoyn - hoynSteg)}
+                          disabled={effektivHoyn <= grenser.minHøyTil}
+                          aria-label="Mindre"
+                          className="h-11 w-11 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] text-xl font-bold text-white transition hover:bg-white/15 disabled:opacity-30"
+                        >
+                          −
+                        </button>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={grenser.minHøyTil}
+                          max={grenser.maksTil}
+                          step={hoynSteg}
+                          value={hoynUtkast ?? String(effektivHoyn)}
+                          onChange={(e) => {
+                            setHoynUtkast(e.target.value)
+                            const n = Number(e.target.value)
+                            if (Number.isFinite(n) && n > 0) setHoynTil(Math.round(n))
+                          }}
+                          onBlur={() => setHoynUtkast(null)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault()
+                              setHoynUtkast(null)
+                              sendHandling({ type: "raise", til: effektivHoyn })
+                            }
+                          }}
+                          aria-label="Beløp"
+                          className="h-11 min-w-0 flex-1 rounded-xl border border-amber-400/40 bg-black/40 px-3 text-center font-mono text-lg font-bold text-amber-200 tabular-nums outline-none focus:border-amber-300"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => velgHoyn(effektivHoyn + hoynSteg)}
+                          disabled={effektivHoyn >= grenser.maksTil}
+                          aria-label="Mer"
+                          className="h-11 w-11 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] text-xl font-bold text-white transition hover:bg-white/15 disabled:opacity-30"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
                         {[
                           { navn: "Min", verdi: grenser.minHøyTil },
                           { navn: "½ pott", verdi: Math.max(grenser.minHøyTil, Math.min(grenser.maksTil, status.hoyesteInnsats + Math.round(status.pott / 2))) },
@@ -1350,8 +1418,8 @@ export function PokerRom({
                           <button
                             key={k.navn}
                             type="button"
-                            onClick={() => setHoynTil(k.verdi)}
-                            className={`rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${
+                            onClick={() => velgHoyn(k.verdi)}
+                            className={`h-9 rounded-xl border px-2 text-xs font-semibold transition ${
                               effektivHoyn === k.verdi
                                 ? "border-amber-400/60 bg-amber-400/20 text-amber-200"
                                 : "border-white/10 bg-white/[0.04] text-neutral-300 hover:border-white/25"
@@ -1367,9 +1435,9 @@ export function PokerRom({
                         max={grenser.maksTil}
                         step={Math.max(1, status.innstillinger.litenBlind)}
                         value={effektivHoyn}
-                        onChange={(e) => setHoynTil(Number(e.target.value))}
+                        onChange={(e) => velgHoyn(Number(e.target.value))}
                         aria-label="Velg innsats"
-                        className="h-2 min-w-[140px] flex-1 cursor-pointer accent-amber-400"
+                        className="h-8 w-full cursor-pointer accent-amber-400"
                       />
                     </div>
                   ) : null}

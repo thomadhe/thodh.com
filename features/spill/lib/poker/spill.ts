@@ -11,7 +11,7 @@ export const POKER_MAKS = 8
 
 export const START_STACK_VALG = [500, 1000, 2000, 5000] as const
 export const BLIND_VALG = [5, 10, 25, 50] as const
-export const TID_VALG = [0, 20, 30, 45] as const
+export const TID_VALG = [0, 30, 60, 90] as const
 
 export type PokerInnstillinger = {
   startStack: number
@@ -23,7 +23,7 @@ export type PokerInnstillinger = {
 export const STANDARD_INNSTILLINGER: PokerInnstillinger = {
   startStack: 1000,
   litenBlind: 10,
-  tidSek: 30,
+  tidSek: 60,
 }
 
 export type PokerFase = "lobby" | "preflop" | "flop" | "turn" | "river" | "showdown" | "oppgjor"
