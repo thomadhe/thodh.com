@@ -1323,7 +1323,7 @@ export function PokerRom({
               {erMinTur && grenser ? (
                 <div
                   ref={handlingerRef}
-                  className="sticky bottom-0 z-20 -mx-2 mt-4 flex flex-col gap-3 rounded-2xl border-t border-white/[0.08] bg-neutral-950/90 px-2 pt-4 pb-3 backdrop-blur"
+                  className="sticky bottom-0 z-20 -mx-2 mt-4 flex flex-col gap-3 rounded-2xl border-t border-white/[0.08] bg-[#141210]/95 px-2 pt-4 pb-3 backdrop-blur"
                 >
                   <div className="grid grid-cols-3 gap-2">
                     <button
@@ -1348,7 +1348,7 @@ export function PokerRom({
                       <button
                         type="button"
                         onClick={() => sendHandling({ type: "raise", til: effektivHoyn })}
-                        className="flex h-16 flex-col items-center justify-center rounded-2xl bg-amber-400 px-2 text-neutral-950 shadow transition hover:bg-amber-300"
+                        className="flex h-16 flex-col items-center justify-center rounded-2xl bg-amber-400 px-2 text-[#1a1306] shadow transition hover:bg-amber-300"
                       >
                         <span className="text-lg leading-tight font-bold">
                           {effektivHoyn === grenser.maksTil
