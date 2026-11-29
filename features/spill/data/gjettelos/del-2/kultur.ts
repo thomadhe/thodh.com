@@ -1,0 +1,83 @@
+import { lag } from "../typer"
+
+// Kultur, andre runde. Verk, liv og priser fra Store norske leksikon, Britannica og prisutdelerne; salg og inntekter
+// fra kilden som står ved spørsmålet.
+// "anslag" er tall man må resonnere seg fram til (hvor mange, hvor mye, hvor ofte); "fakta" er oppslag, mål og årstall.
+
+export const kultur = [
+  ...lag("kultur", "anslag", [
+    ["van-gogh", 2, "Hvor mange oljemalerier laget Vincent van Gogh?", "malerier", 860, "Van Gogh Museum", { ca: true, info: "De fleste i løpet av de siste ti årene han levde." }],
+    ["bohemian-rhapsody", 2, "Hvor mange sekunder varer «Bohemian Rhapsody» av Queen?", "sekunder", 355, "Queen", { info: "5 minutter og 55 sekunder. Plateselskapet syntes den var for lang til å bli en hit." }],
+    ["harry-potter-ord", 2, "Hvor mange ord er det i alle de sju Harry Potter-bøkene til sammen, på engelsk?", "ord", 1084000, "Bloomsbury", { ca: true, info: "Den første boka er kortest, med rundt 77 000 ord." }],
+    ["sixtinske", 2, "Hvor mange år brukte Michelangelo på å male taket i Det sixtinske kapell?", "år", 4, "Vatikanmuseene", { info: "Fra 1508 til 1512." }],
+    ["louvre-verk", 2, "Hvor mange kunstverk er stilt ut i Louvre i Paris?", "kunstverk", 35000, "Louvre", { ca: true }],
+    ["british-museum", 2, "Hvor mange gjenstander har British Museum i London i samlingen sin?", "gjenstander", 8000000, "British Museum", { ca: true, info: "Bare rundt én prosent er utstilt." }],
+    ["nasjonalmuseet-samling", 2, "Hvor mange gjenstander har Nasjonalmuseet i Oslo i samlingen?", "gjenstander", 400000, "Nasjonalmuseet", { ca: true }],
+    ["endgame", 2, "Hvor mange dollar spilte «Avengers: Endgame» (2019) inn på kino?", "dollar", 2799000000, "Box Office Mojo", { ca: true }],
+    ["oed", 2, "Hvor mange ord og uttrykk har Oxford English Dictionary?", "ord", 500000, "Oxford University Press", { ca: true }],
+    ["shakespeare-ord", 2, "Hvor mange ulike ord brukte Shakespeare i alle verkene sine?", "ord", 31500, "Efron og Thisted, Biometrika (1976)", { ca: true }],
+    ["bach-verk", 2, "Hvor mange verk står i katalogen over Johann Sebastian Bachs musikk (BWV)?", "verk", 1100, "Bach-Archiv Leipzig", { ca: true }],
+    ["vivaldi", 2, "Hvor mange konserter skrev Antonio Vivaldi?", "konserter", 500, "Britannica", { ca: true, info: "«De fire årstider» er fire av dem." }],
+    ["ringen", 2, "Hvor mange timer tar det å spille hele «Nibelungens ring» av Richard Wagner, alle fire operaene?", "timer", 15, "Britannica", { ca: true }],
+    ["bach-barn", 3, "Hvor mange barn fikk Johann Sebastian Bach?", "barn", 20, "Bach-Archiv Leipzig", { info: "Bare ti av dem ble voksne." }],
+    ["titanic-lengde", 3, "Hvor mange minutter varer filmen «Titanic» fra 1997?", "minutter", 194, "Paramount"],
+    ["streep", 3, "Hvor mange ganger har Meryl Streep vært nominert til Oscar?", "nominasjoner", 21, "Academy of Motion Picture Arts and Sciences", { per: "2025", info: "Flest av alle skuespillere. Hun har vunnet tre." }],
+  ]),
+  ...lag("kultur", "fakta", [
+    ["beethoven-symfonier", 1, "Hvor mange symfonier skrev Ludwig van Beethoven?", "symfonier", 9, "Britannica"],
+    ["haydn", 3, "Hvor mange symfonier skrev Joseph Haydn?", "symfonier", 104, "Britannica"],
+    ["beethoven-alder", 2, "Hvor gammel ble Ludwig van Beethoven?", "år", 56, "Britannica"],
+    ["grieg-alder", 3, "Hvor gammel ble Edvard Grieg?", "år", 64, "Store norske leksikon"],
+    ["munch-alder", 2, "Hvor gammel ble Edvard Munch?", "år", 80, "Store norske leksikon"],
+    ["mona-lisa", 3, "Hvor mange centimeter høy er «Mona Lisa»?", "cm", 77, "Louvre", { info: "Den er 53 centimeter bred." }],
+    ["david", 3, "Hvor høy er Michelangelos statue «David» i Firenze, uten sokkelen?", "meter", 5.17, "Galleria dell'Accademia"],
+    ["koranen", 2, "Hvor mange suraer (kapitler) har Koranen?", "suraer", 114, "Britannica"],
+    ["harpe", 3, "Hvor mange strenger har en vanlig konsertharpe?", "strenger", 47, "Britannica"],
+    ["cd-minutter", 2, "Hvor mange minutter musikk fikk det plass til på en vanlig CD da den kom?", "minutter", 74, "Philips", { info: "Det sies at lengden ble valgt for at Beethovens niende symfoni skulle få plass." }],
+    ["game-of-thrones", 3, "Hvor mange episoder av «Game of Thrones» ble laget?", "episoder", 73, "HBO"],
+    ["skam", 1, "Hvor mange sesonger av «Skam» laget NRK?", "sesonger", 4, "NRK"],
+    ["norge-eurovision", 2, "Hvor mange ganger vant Norge Eurovision Song Contest fra 1960 til 2025?", "seire", 3, "EBU", { info: "1985, 1995 og 2009." }],
+    ["eurovision-rekord", 2, "Etter Eurovision i 2025 delte Irland og Sverige rekorden for flest seire. Hvor mange hadde de hver?", "seire", 7, "EBU", { per: "2025" }],
+    ["hamsun-nobel", 2, "Hvilket år fikk Knut Hamsun nobelprisen i litteratur?", "årstall", 1920, "Nobelprisen"],
+    ["fosse-nobel", 1, "Hvilket år fikk Jon Fosse nobelprisen i litteratur?", "årstall", 2023, "Nobelprisen"],
+    ["skrik-malt", 2, "Hvilket år malte Edvard Munch den første versjonen av «Skrik»?", "årstall", 1893, "Nasjonalmuseet"],
+    ["dukkehjem", 2, "Hvilket år kom Henrik Ibsens «Et dukkehjem»?", "årstall", 1879, "Store norske leksikon"],
+    ["star-wars", 1, "Hvilket år kom den første «Star Wars»-filmen?", "årstall", 1977, "Lucasfilm"],
+    ["abba", 2, "Hvilket år vant ABBA Eurovision med «Waterloo»?", "årstall", 1974, "EBU"],
+    ["mikke", 2, "Hvilket år kom Mikke Mus på kino for første gang, i «Steamboat Willie»?", "årstall", 1928, "Disney"],
+  ]),
+  ...lag("kultur", "anslag", [
+    ["bibelen-ord", 3, "Hvor mange ord er det i den engelske King James-bibelen?", "ord", 783000, "Britannica", { ca: true }],
+    ["krig-og-fred", 3, "Hvor mange ord er det i «Krig og fred» av Lev Tolstoj?", "ord", 587000, "Britannica", { ca: true }],
+    ["beatles-sanger", 3, "Hvor mange sanger ga The Beatles ut i løpet av karrieren?", "sanger", 213, "Britannica", { ca: true }],
+    ["orkester", 2, "Hvor mange musikere spiller i et stort symfoniorkester?", "musikere", 90, "Britannica", { ca: true }],
+    ["film-bilder", 2, "Hvor mange enkeltbilder er det i en kinofilm som varer i halvannen time?", "bilder", 129600, "Utregnet", { info: "24 bilder i sekundet." }],
+    ["shakespeare-skuespill", 2, "Hvor mange skuespill skrev William Shakespeare?", "skuespill", 38, "Britannica", { ca: true }],
+    ["dickinson", 3, "Hvor mange dikt skrev Emily Dickinson?", "dikt", 1800, "Britannica", { ca: true, info: "Bare rundt ti av dem ble trykket mens hun levde." }],
+  ]),
+  ...lag("kultur", "fakta", [
+    ["bond-skuespillere", 2, "Hvor mange skuespillere har spilt James Bond i de offisielle filmene fra Eon Productions, fram til «No Time to Die»?", "skuespillere", 6, "Eon Productions"],
+    ["hc-andersen", 3, "Hvor mange eventyr skrev H.C. Andersen?", "eventyr", 156, "Britannica"],
+    ["grimm", 3, "Hvor mange eventyr var med i den siste utgaven av brødrene Grimms eventyrsamling fra 1857?", "eventyr", 200, "Britannica", { info: "I tillegg kom ti barnelegender." }],
+  ]),
+  ...lag("kultur", "anslag", [
+    ["konserthuset", 2, "Hvor mange sitteplasser er det i den store salen i Oslo Konserthus?", "plasser", 1600, "Oslo Konserthus", { ca: true }],
+    ["grieg-konsert", 2, "Hvor mange minutter varer Griegs pianokonsert i a-moll?", "minutter", 30, "Store norske leksikon", { ca: true }],
+    ["atter-en-konge", 2, "Hvor mange minutter varer kinoversjonen av «Ringenes herre: Atter en konge»?", "minutter", 201, "Warner Bros."],
+    ["oppenheimer", 2, "Hvor mange minutter varer filmen «Oppenheimer» fra 2023?", "minutter", 180, "Universal Pictures"],
+    ["tolkien", 2, "Hvor mange år brukte J.R.R. Tolkien på å skrive «Ringenes herre»?", "år", 12, "Britannica", { ca: true, info: "Fra 1937 til 1949." }],
+    ["hp-sprak", 2, "Hvor mange språk er Harry Potter-bøkene oversatt til?", "språk", 85, "Bloomsbury", { ca: true }],
+    ["sofie-sprak", 3, "Hvor mange språk er «Sofies verden» av Jostein Gaarder oversatt til?", "språk", 60, "Aschehoug", { ca: true }],
+    ["lille-prinsen", 2, "Hvor mange eksemplarer har «Den lille prinsen» solgt?", "eksemplarer", 200000000, "Gallimard", { ca: true, info: "En av verdens mest oversatte bøker." }],
+  ]),
+  ...lag("kultur", "anslag", [
+    ["david-tid", 2, "Hvor mange år brukte Michelangelo på å hugge statuen «David»?", "år", 3, "Galleria dell'Accademia", { ca: true }],
+    ["globe", 3, "Hvor mange tilskuere fikk plass i Shakespeares Globe Theatre i London?", "tilskuere", 3000, "Shakespeare's Globe", { ca: true, info: "Mange av dem sto." }],
+    ["nasjonalmuseet-utstilt", 3, "Hvor mange kunstverk og gjenstander er stilt ut i Nasjonalmuseet i Oslo?", "verk", 6500, "Nasjonalmuseet", { ca: true }],
+  ]),
+  ...lag("kultur", "fakta", [
+    ["haiku", 2, "Hvor mange stavelser har et tradisjonelt haikudikt?", "stavelser", 17, "Britannica", { info: "Fem, sju og fem." }],
+    ["terje-vigen", 3, "Hvor mange strofer har Henrik Ibsens dikt «Terje Vigen»?", "strofer", 43, "Store norske leksikon"],
+    ["mozart-symfoni", 2, "Hvor gammel var Mozart da han skrev sin første symfoni?", "år", 8, "Britannica"],
+  ]),
+]

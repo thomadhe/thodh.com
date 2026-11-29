@@ -1,3 +1,4 @@
+import { gjettelosDel2 } from "./del-2"
 import { dyr } from "./dyr"
 import { historie } from "./historie"
 import { hverdag } from "./hverdag"
@@ -28,4 +29,5 @@ export const gjettelosSporsmal: GjSporsmal[] = [
   ...hverdag,
   ...natur,
   ...dyr,
+  ...gjettelosDel2,
 ]
