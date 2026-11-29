@@ -53,8 +53,8 @@ export function AuthForm({ signup = false, next, linkError = false }: { signup?:
     </h1>
     <p className="mt-4 leading-relaxed text-neutral-600">
       {t(
-        "Har du konto hos Karrierepiloten? Bruk samme e-post og passord her. Otsjoba-fremgangen din er privat og følger kontoen.",
-        "Have a Karrierepiloten account? Use the same email and password here. Your Otsjoba progress stays private and follows your account.",
+        "Har du konto hos Karrierepiloten? Bruk samme e-post og passord her. Spillresultatene dine er private og følger kontoen.",
+        "Have a Karrierepiloten account? Use the same email and password here. Your game results stay private and follow your account.",
       )}
     </p>
     <form onSubmit={submit} className="mt-7 space-y-5">

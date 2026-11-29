@@ -116,7 +116,7 @@ export function Havet({ dato, oppgave }: { dato: string; oppgave: HavetOppgave }
                       plassert
                         ? "border-transparent bg-neutral-100 text-neutral-400"
                         : valgt
-                          ? "border-neutral-900 bg-white text-neutral-950 shadow-sm"
+                          ? "border-neutral-900 bg-white text-blekk shadow-sm"
                           : "border-black/10 bg-[var(--spill-flate)] text-neutral-900 hover:border-black/30"
                     }`}
                   >

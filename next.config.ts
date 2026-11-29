@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/sjakk/oppgaver", destination: "/sjakk-for-1/oppgaver", permanent: true },
       { source: "/sjakk/apninger", destination: "/sjakk-for-1/apninger", permanent: true },
+      // Otsjoba (the language app) is gone; old links and bookmarks land on the desktop.
+      { source: "/otsjoba", destination: "/", permanent: true },
+      { source: "/otsjoba/:path*", destination: "/", permanent: true },
     ];
   },
   async rewrites() {
@@ -21,7 +24,7 @@ const nextConfig: NextConfig = {
     // One policy for every page. App Router soft navigation (<Link> from / or /spill to /spill/moggern) keeps the
     // first document's Permissions-Policy, so an empty site-wide camera allowlist would silently block getUserMedia in Moggern.
     // camera=(self) lets only thodh.com itself ask (never third-party iframes). The microphone is likewise limited to
-    // thodh.com itself: Otsjoba's speech input needs it, so microphone=() would break that page.
+    // thodh.com itself: Moggern's optional voice chat needs it, so microphone=() would break that.
     return [
       {
         source: "/:path*",

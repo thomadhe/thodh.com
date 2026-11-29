@@ -6,7 +6,7 @@ import { hentBruker } from "@/features/spill/lib/server/sosial-api"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Ledertavle · Daglige minigames",
+  title: "Ledertavle · Daglige spill",
   description: "Daglige og månedlige ledertavler med dagens seierherre – både globalt og blant venner.",
   robots: { index: false },
 }

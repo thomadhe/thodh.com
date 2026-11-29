@@ -18,6 +18,14 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * Fixed dark ink for text on bright accent tiles. Unlike neutral-950 and black it is not flipped inside
+ * .spill-mork, so "Aa" on yellow stays dark on the game pages too. Use it wherever dark text sits on an accent.
+ */
+@theme {
+  --color-blekk: #141416;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

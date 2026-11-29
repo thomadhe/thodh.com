@@ -553,8 +553,8 @@ test("Moggern duell: 2-spiller grense, meldingstolkning, anti-juks, ICE-konfig o
   // safeNext allows Moggern landing & valid 4-consonant room codes only
   assert.equal(safeNext("/spill/moggern"), "/spill/moggern")
   assert.equal(safeNext("/spill/moggern/BCDF"), "/spill/moggern/BCDF")
-  assert.equal(safeNext("/spill/moggern/AEOU"), "/otsjoba")
-  assert.equal(safeNext("/spill/moggern/BCDF/ekstra"), "/otsjoba")
+  assert.equal(safeNext("/spill/moggern/AEOU"), "/")
+  assert.equal(safeNext("/spill/moggern/BCDF/ekstra"), "/")
 })
 
 test("Moggern mål: 3D-kjevevinkel, PFR, fWHR og ESR regnes riktig og er rotasjons-/skalainvariante", () => {

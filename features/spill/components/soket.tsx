@@ -125,20 +125,21 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
         </p>
       </Kort>
 
-      <div className="mx-auto flex flex-col gap-1.5">
+      {/* Long words (9+ letters) would overflow a 360 px phone, so the tiles shrink to fit the row there. */}
+      <div className="mx-auto flex w-full max-w-max flex-col gap-1.5">
         {Array.from({ length: SOKET_FORSOK }, (_, r) => {
           const rad = verdi.rader[r]
           const aktiv = !ferdig && r === verdi.rader.length
           const bokstaver = rad ? [...rad.ord] : aktiv ? [...tekst] : []
           return (
             // The key changes on each failed submit so the shake animation replays.
-            <div key={aktiv ? `r${r}-${rist}` : r} className={`flex gap-1.5 ${aktiv && rist ? "sok-rist" : ""}`}>
+            <div key={aktiv ? `r${r}-${rist}` : r} className={`flex gap-1 sm:gap-1.5 ${aktiv && rist ? "sok-rist" : ""}`}>
               {Array.from({ length: lengde }, (_, i) => {
                 const f = rad?.farger[i]
                 return (
                   <span
                     key={i}
-                    className={`flex h-12 w-11 items-center justify-center rounded-lg border-2 text-xl font-bold uppercase sm:h-14 sm:w-12 ${
+                    className={`flex aspect-[11/12] w-11 min-w-0 shrink items-center justify-center rounded-lg border-2 text-xl font-bold uppercase sm:aspect-[6/7] sm:w-12 ${
                       f ? `sok-snu ${RUTE[f]}` : bokstaver[i] ? "border-neutral-500 text-neutral-950" : "border-neutral-200"
                     }`}
                     style={f ? { animationDelay: `${i * 180}ms` } : undefined}

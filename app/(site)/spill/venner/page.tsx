@@ -7,7 +7,7 @@ import { supabaseConfig } from "@/lib/supabase/config"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Venner · Daglige minigames",
+  title: "Venner · Daglige spill",
   description: "Legg til venner med vennekode, sammenlign resultater og utfordre til duell.",
   robots: { index: false },
 }

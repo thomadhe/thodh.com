@@ -32,7 +32,10 @@ export type Spill<Id extends string = SpillId> = {
   /** True when the underlying daily puzzle prompts/answers are in Norwegian. */
   norskInnhold?: true
   ikon: string
-  /** Tailwind classes for the game's accent tile. */
+  /**
+   * Tailwind classes for the game's accent tile, at least 4.5:1. .spill-mork flips the neutral scale and some tints
+   * (emerald-700/800, amber-200, rose-700 …), so use text-blekk for dark text and hex values for those shades.
+   */
   farge: string
   /** First day with a puzzle, for games that came after the shared START_DATO. */
   start?: string
@@ -52,7 +55,7 @@ export const spill: Spill[] = [
     },
     norskInnhold: true,
     ikon: "⇅",
-    farge: "bg-emerald-600 text-white",
+    farge: "bg-[#047857] text-white",
   },
   {
     id: "anelseslos",
@@ -66,7 +69,7 @@ export const spill: Spill[] = [
       regel: "Guess English words. The number shows how close you are — 1 is the answer.",
     },
     ikon: "?",
-    farge: "bg-amber-500 text-neutral-950",
+    farge: "bg-amber-500 text-blekk",
   },
   {
     id: "stavebien",
@@ -80,7 +83,7 @@ export const spill: Spill[] = [
       regel: "Five English words, from easy to hard. Three lives.",
     },
     ikon: "Aa",
-    farge: "bg-yellow-300 text-neutral-950",
+    farge: "bg-yellow-300 text-blekk",
   },
   {
     id: "sanglos",
@@ -108,7 +111,7 @@ export const spill: Spill[] = [
       regel: "Guess the country from its silhouette. Six tries, with distance and direction hints.",
     },
     ikon: "◆",
-    farge: "bg-sky-500 text-neutral-950",
+    farge: "bg-sky-500 text-blekk",
   },
   {
     id: "canvas",
@@ -122,7 +125,7 @@ export const spill: Spill[] = [
       regel: "Guess the country behind the flag. Your first guess is blind, and each miss reveals more tiles. Six tries.",
     },
     ikon: "▦",
-    farge: "bg-rose-500 text-white",
+    farge: "bg-rose-600 text-white",
   },
   {
     id: "soket",
@@ -137,7 +140,7 @@ export const spill: Spill[] = [
     },
     norskInnhold: true,
     ikon: "⌕",
-    farge: "bg-blue-500 text-white",
+    farge: "bg-blue-500 text-blekk",
   },
   {
     id: "emovi",
@@ -151,7 +154,7 @@ export const spill: Spill[] = [
       regel: "Guess the movie. Three lives: wrong guesses and hints cost one life each.",
     },
     ikon: "🎬",
-    farge: "bg-orange-400 text-neutral-950",
+    farge: "bg-orange-400 text-blekk",
   },
   {
     id: "rusle",
@@ -165,7 +168,7 @@ export const spill: Spill[] = [
       regel: "Name the countries in between. Closer to the shortest path scores higher.",
     },
     ikon: "↝",
-    farge: "bg-teal-500 text-neutral-950",
+    farge: "bg-teal-500 text-blekk",
   },
   {
     id: "tilkoblinger",
@@ -180,7 +183,7 @@ export const spill: Spill[] = [
     },
     norskInnhold: true,
     ikon: "▤",
-    farge: "bg-fuchsia-500 text-white",
+    farge: "bg-fuchsia-600 text-white",
   },
   {
     id: "havet",
@@ -210,7 +213,7 @@ export const spill: Spill[] = [
     },
     norskInnhold: true,
     ikon: "⬢",
-    farge: "bg-orange-500 text-white",
+    farge: "bg-orange-500 text-blekk",
   },
   {
     id: "67-stegern",
@@ -241,7 +244,7 @@ export const spill: Spill[] = [
     },
     norskInnhold: true,
     ikon: "≈",
-    farge: "bg-indigo-400 text-neutral-950",
+    farge: "bg-indigo-400 text-blekk",
     start: "2026-11-16",
   },
 ]
@@ -259,7 +262,7 @@ export const quizer: Spill<QuizId>[] = [
       regel: "Type countries. 15 minutes.",
     },
     ikon: "◍",
-    farge: "bg-cyan-400 text-neutral-950",
+    farge: "bg-cyan-400 text-blekk",
   },
   {
     id: "hovedsteder",
@@ -273,7 +276,7 @@ export const quizer: Spill<QuizId>[] = [
       regel: "Type capitals. 15 minutes.",
     },
     ikon: "★",
-    farge: "bg-fuchsia-400 text-neutral-950",
+    farge: "bg-fuchsia-400 text-blekk",
   },
 ]
 
@@ -290,7 +293,7 @@ export const duellSpill: Spill<DuellSpillId>[] = [
       regel: "Join a private room with a friend, turn on your camera, and hold eye contact for 15 seconds. It's all for laughs — video goes directly between browsers and nothing is stored.",
     },
     ikon: "◈",
-    farge: "bg-lime-400 text-neutral-950",
+    farge: "bg-lime-400 text-blekk",
   },
   {
     id: "poker",
@@ -304,7 +307,7 @@ export const duellSpill: Spill<DuellSpillId>[] = [
       regel: "2–8 players with custom pixel characters, play chips, and a session ledger. No real money, no cameras — just clean, fast poker.",
     },
     ikon: "♠",
-    farge: "bg-emerald-600 text-amber-200",
+    farge: "bg-[#065f46] text-[#fde68a]",
   },
 ]
 

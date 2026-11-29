@@ -22,8 +22,9 @@ const logoer: Partial<Record<SpillId | QuizId | DuellSpillId, ReactNode>> = {
   "67-stegern": <StegernLogo className="h-7 w-7" />,
 }
 
+// 32 px on phones, so the title keeps room at 360 px next to the day arrows, calendar, sound and help.
 const ikonKnapp =
-  "flex h-9 w-9 items-center justify-center rounded-full text-neutral-500 transition hover:bg-black/5 hover:text-neutral-900 aria-expanded:bg-neutral-900 aria-expanded:text-neutral-50"
+  "flex h-8 w-8 shrink-0 sm:h-9 sm:w-9 items-center justify-center rounded-full text-neutral-500 transition hover:bg-black/5 hover:text-neutral-900 aria-expanded:bg-neutral-900 aria-expanded:text-neutral-50"
 
 /**
  * Page chrome shared by the games: back to the desktop, title, and (for daily games) day switching
@@ -66,6 +67,11 @@ export function SpillRamme({
   const iDag = erIDag ? dato : klientIDag
   const lenke = (d: string) => (d === iDag ? info.href : `${info.href}?dato=${d}`)
   const veksle = (p: Exclude<Panel, null>) => setPanel((n) => (n === p ? null : p))
+  // An earlier day says which day it is under the title (wider screens; phones see it in the calendar).
+  const visDato = Boolean(dato && dato !== iDag)
+  const norskMerke = sprak === "en" && Boolean(info.norskInnhold)
+  // Wide layouts (maps, camera duels) have room for the language toggle in the header from sm and up.
+  const sprakIHeader = bred || fullbredde
 
   useEffect(() => {
     // Today's page, prefetched before midnight, can still be in the router cache: fetch the new day's instead.
@@ -79,31 +85,38 @@ export function SpillRamme({
           fullbredde ? "px-2 sm:px-3" : bred ? "max-w-5xl px-4 sm:px-6" : "max-w-lg px-4 sm:px-6"
         }`}
       >
-        <header className={`flex items-center gap-1.5 sm:gap-2 ${fullbredde ? "pt-2" : "pt-4"}`}>
+        {/*
+          One row at every width. The game column is only 512 px wide even on a laptop, so the row holds just what
+          is needed while playing; language (and on phones sound) sit in the help panel. Measured at 360 px: the title
+          keeps at least ~110 px on an earlier day and wraps to two lines rather than being cut.
+        */}
+        <header className={`flex items-center gap-1 sm:gap-1.5 ${fullbredde ? "pt-2" : "pt-4"}`}>
           <Link href="/" className={ikonKnapp} aria-label={t("Til skrivebordet", "Back to desktop")}>
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <span
             aria-hidden="true"
-            className={`ml-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${info.farge}`}
+            className={`mr-0.5 hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-semibold sm:flex ${info.farge}`}
           >
             {logoer[spillId] ?? info.ikon}
           </span>
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <h1 className="min-w-0 truncate font-[family-name:var(--font-visning)] text-lg font-extrabold tracking-[-0.04em] text-neutral-950">
+          <div className="min-w-0 flex-1 pl-1 sm:pl-0">
+            <h1 className="line-clamp-2 font-[family-name:var(--font-visning)] text-[17px] leading-[1.1] font-extrabold tracking-[-0.04em] break-words text-neutral-950 sm:line-clamp-1 sm:text-lg sm:leading-tight">
               {tekst.navn}
             </h1>
-            {sprak === "en" && info.norskInnhold ? (
-              <span
-                className="hidden shrink-0 items-center rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-400 sm:inline-flex"
-                title="Puzzle questions and answers in this game are in Norwegian"
-              >
-                🇳🇴 NO content
-              </span>
+            {visDato || norskMerke ? (
+              <p className="hidden min-w-0 items-center gap-2 font-mono text-[11px] leading-4 text-neutral-500 sm:flex">
+                {visDato ? <span className="truncate">{formaterDato(dato!, "lang", sprak)}</span> : null}
+                {norskMerke ? (
+                  <span className="shrink-0 text-[10px] text-neutral-400" title="Puzzle questions and answers in this game are in Norwegian">
+                    🇳🇴 NO content
+                  </span>
+                ) : null}
+              </p>
             ) : null}
           </div>
           {dato ? (
-            <nav className="flex items-center" aria-label={t("Bytt dag", "Change day")}>
+            <nav className="flex shrink-0 items-center" aria-label={t("Bytt dag", "Change day")}>
               {dato > forste ? (
                 <Link href={lenke(leggTilDager(dato, -1))} className={ikonKnapp} aria-label={t("Forrige dag", "Previous day")}>
                   <ChevronLeft className="h-4 w-4" />
@@ -113,10 +126,11 @@ export function SpillRamme({
                 type="button"
                 onClick={() => veksle("kalender")}
                 aria-expanded={panel === "kalender"}
-                className="flex h-9 items-center gap-1.5 rounded-full px-2.5 font-mono text-[11px] text-neutral-500 transition hover:bg-black/5 hover:text-neutral-900 aria-expanded:bg-neutral-900 aria-expanded:text-neutral-50"
+                aria-label={`${t("Kalender", "Calendar")}: ${dato === iDag ? t("i dag", "today") : formaterDato(dato, "lang", sprak)}`}
+                title={dato === iDag ? t("I dag", "Today") : formaterDato(dato, "lang", sprak)}
+                className={ikonKnapp}
               >
                 <CalendarDays className="h-4 w-4" />
-                <span className="max-sm:sr-only">{dato === iDag ? t("I dag", "Today") : formaterDato(dato, "lang", sprak).replace(/^\S+ /, "")}</span>
               </button>
               {dato !== iDag ? (
                 <Link href={lenke(leggTilDager(dato, 1))} className={ikonKnapp} aria-label={t("Neste dag", "Next day")}>
@@ -125,17 +139,17 @@ export function SpillRamme({
               ) : null}
             </nav>
           ) : null}
-          <LydKnapp />
+          <LydKnapp className="max-sm:hidden" />
           <button
             type="button"
             onClick={() => veksle("regler")}
             aria-expanded={panel === "regler"}
-            aria-label={t("Slik spiller du", "How to play")}
+            aria-label={t("Slik spiller du og innstillinger", "How to play and settings")}
             className={ikonKnapp}
           >
             <CircleHelp className="h-4 w-4" />
           </button>
-          <SprakKnapp variant="mork" />
+          {sprakIHeader ? <SprakKnapp variant="mork" className="ml-1 max-sm:hidden" /> : null}
         </header>
 
         {sprak === "en" && info.norskInnhold ? (
@@ -157,6 +171,18 @@ export function SpillRamme({
                   </p>
                 ) : null}
                 {regler}
+                <div
+                  className={`flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-200 pt-3 ${sprakIHeader ? "sm:hidden" : ""}`}
+                >
+                  <div className="flex items-center gap-2 sm:hidden">
+                    <span className="text-xs text-neutral-500">{t("Lyd", "Sound")}</span>
+                    <LydKnapp />
+                  </div>
+                  <div className={`flex items-center gap-2 ${sprakIHeader ? "sm:hidden" : ""}`}>
+                    <span className="text-xs text-neutral-500">{t("Språk", "Language")}</span>
+                    <SprakKnapp variant="mork" />
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -169,14 +195,14 @@ export function SpillRamme({
 }
 
 /** Sound effects on/off, shared by every game. */
-function LydKnapp() {
+function LydKnapp({ className = "" }: { className?: string }) {
   const t = useT()
   const pa = useLydPa()
   return (
     <button
       type="button"
       onClick={() => settLyd(!pa)}
-      className={ikonKnapp}
+      className={`${ikonKnapp} ${className}`}
       aria-label={pa ? t("Slå av lyd", "Mute sound") : t("Slå på lyd", "Unmute sound")}
       title={pa ? t("Lyd på", "Sound on") : t("Lyd av", "Sound off")}
     >
