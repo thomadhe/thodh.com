@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { stegernDager } from "../features/spill/data/stegern"
-import { leggTilDager } from "../features/spill/lib/dag"
+import { stegernDuellBank } from "../features/spill/data/stegern-duell"
+import { dagNummer, iDagOslo, leggTilDager } from "../features/spill/lib/dag"
 import { byggOppgave, dagFor, duellDager, erRepris } from "../features/spill/lib/server/stegern-logikk"
 import { STEGERN_START } from "../features/spill/lib/stegern"
 
@@ -72,8 +73,8 @@ const FORSTE_60 = [
 
 const tekster = (i: number) => [...stegernDager[i].sporsmal, stegernDager[i].finale].map((s) => s.tekst)
 
-test("6/7-stegern: banken har 120 dager", () => {
-  assert.equal(stegernDager.length, 120)
+test("6/7-stegern: banken har 257 dager", () => {
+  assert.equal(stegernDager.length, 257)
   for (const [i, d] of stegernDager.entries()) assert.equal(d.sporsmal.length, 5, `dag ${i + 1}`)
 })
 
@@ -88,15 +89,31 @@ test("6/7-stegern: dag 1–60 er uendret og ligger på samme datoer", () => {
   }
 })
 
-test("6/7-stegern: dag 61–120 følger etter, og banken starter først på nytt etter 120 dager", () => {
+test("6/7-stegern: dag 61 og utover følger etter, og banken starter først på nytt når alle dagene er brukt", () => {
+  const n = stegernDager.length
   assert.equal(leggTilDager(STEGERN_START, 60), "2027-01-01")
-  for (let i = 60; i < 120; i++) {
+  for (let i = 60; i < n; i++) {
     const dato = leggTilDager(STEGERN_START, i)
     assert.equal(dagFor(dato), stegernDager[i], dato)
     assert.equal(erRepris(dato), false, dato)
   }
-  assert.equal(erRepris(leggTilDager(STEGERN_START, 120)), true)
-  assert.equal(dagFor(leggTilDager(STEGERN_START, 120)), stegernDager[0])
+  assert.equal(erRepris(leggTilDager(STEGERN_START, n)), true)
+  assert.equal(dagFor(leggTilDager(STEGERN_START, n)), stegernDager[0])
+})
+
+test("6/7-stegern: det er minst 30 nye dager igjen før banken begynner på nytt", () => {
+  // Fails a month ahead, so new days can be written before the game starts repeating itself.
+  const forsteRepris = leggTilDager(STEGERN_START, stegernDager.length)
+  const igjen = dagNummer(forsteRepris) - dagNummer(iDagOslo())
+  assert.ok(igjen >= 30, `bare ${igjen} dager igjen før repris (${forsteRepris}); legg til nye dager`)
+})
+
+test("6/7-stegern: ingen dagsspørsmål finnes også i duellbanken", () => {
+  const nokkel = (t: string) => t.toLowerCase().replace(/[^a-zæøå0-9]+/g, " ").trim()
+  const duell = new Set(stegernDuellBank.map((s) => nokkel(s.tekst)))
+  for (let i = 0; i < stegernDager.length; i++) {
+    for (const t of tekster(i)) assert.ok(!duell.has(nokkel(t)), `dag ${i + 1} finnes også i duellbanken`)
+  }
 })
 
 test("6/7-stegern: hvert nytt spørsmål kan tolkes og har minst ett svar på nivå 1", () => {
