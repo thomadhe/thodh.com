@@ -16,19 +16,62 @@
     --knapp-tekst: #1a1306;
   }
 
-  .px-knapp-rod {
-    --knapp-flate: #ff6b7f;
-    --knapp-tekst: #1f0509;
-  }
-
-  /* A big action button: the label on top, a short hint under it in normal case. */
+  /* The three big action buttons: solid, colour-coded so Fold is never hit by mistake, with high-contrast text.
+     Fold: red, white text (5.9:1). Check/Call: green, white text (5.0:1). Raise/Bet/All-in: amber, near-black (9:1). */
   .poker-handling {
     flex-direction: column;
-    gap: 2px;
-    min-height: 64px;
-    padding: 0 0.5rem;
+    gap: 3px;
+    min-height: 76px;
+    padding: 6px 0.4rem;
     white-space: normal;
     text-align: center;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .poker-fold {
+    --knapp-flate: #c8102e;
+    --knapp-tekst: #ffffff;
+  }
+
+  .poker-call {
+    --knapp-flate: #15803d;
+    --knapp-tekst: #ffffff;
+  }
+
+  .poker-raise {
+    --knapp-flate: #f59e0b;
+    --knapp-tekst: #140d02;
+  }
+
+  .poker-fold,
+  .poker-call {
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  }
+
+  .poker-handling-navn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 5px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .poker-handling-hint {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* On phones the three buttons are narrow: the icon sits above the label in all three, so they line up. */
+  @media (max-width: 639px) {
+    .poker-handling-navn {
+      flex-direction: column;
+      row-gap: 2px;
+    }
   }
 
   /* The table: stepped pixel layers (frame, rail, gold line, felt), each clipped by the same staircase. */

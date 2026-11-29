@@ -5,6 +5,7 @@ import { vurderHand } from "../features/spill/lib/poker/kort"
 import {
   apneNesteGate,
   beregnPotter,
+  bordetErAvgjort,
   erGateFerdig,
   fullforShowdown,
   handlingsGrenser,
@@ -124,6 +125,38 @@ test("heads-up blinds & turn order: dealer posts SB and acts first preflop, BB a
   assert.equal(s.spillere[0].stack, 980)
 })
 
+test("an all-in for less than a full raise does not reopen betting for players who already acted", () => {
+  let s = startPokerStatus({ startStack: 1000, litenBlind: 10, tidSek: 0 })
+  s = synkSpillere(s, [
+    { id: "a", navn: "A", figur: STANDARD_FIGUR },
+    { id: "b", navn: "B", figur: STANDARD_FIGUR },
+    { id: "c", navn: "C", figur: STANDARD_FIGUR },
+  ])
+  s = startNyHand(s, "tok", 1000)
+  s = utforHandling(s, s.spillere[s.turIdx].id, { type: "call" }, 1001)
+  s = utforHandling(s, s.spillere[s.turIdx].id, { type: "call" }, 1002)
+  s = utforHandling(s, s.spillere[s.turIdx].id, { type: "check" }, 1003)
+  s = apneNesteGate(s, "flop", [k(2, 0), k(7, 1), k(11, 2)], "g", 1004)
+  // First to act bets 100; the next has only 130 behind and shoves (a raise of 30 < 100)
+  const forste = s.spillere[s.turIdx].id
+  s = utforHandling(s, forste, { type: "raise", til: 100 }, 1005)
+  const kort = s.spillere[s.turIdx].id
+  s = { ...s, spillere: s.spillere.map((p) => (p.id === kort ? { ...p, stack: 130 } : p)) }
+  s = utforHandling(s, kort, { type: "raise", til: 130 }, 1006)
+  // The third player has not acted yet, so they may re-raise
+  const tredje = s.spillere[s.turIdx].id
+  assert.ok(handlingsGrenser(s, tredje)?.kanHoyne)
+  s = utforHandling(s, tredje, { type: "call" }, 1007)
+  // Back to the first bettor: must call the extra 30, but may not re-raise
+  assert.equal(s.spillere[s.turIdx].id, forste)
+  const g = handlingsGrenser(s, forste)
+  assert.equal(g?.aSyne, 30)
+  assert.equal(g?.kanHoyne, false)
+  assert.equal(utforHandling(s, forste, { type: "raise", til: 400 }, 1008), s)
+  s = utforHandling(s, forste, { type: "call" }, 1009)
+  assert.ok(erGateFerdig(s))
+})
+
 test("multi-way side pots and odd-chip split pot rules", () => {
   const potter = beregnPotter([
     { id: "kortstack", handInnsats: 100, foldet: false, iHand: true },
@@ -169,7 +202,7 @@ test("multi-way side pots and odd-chip split pot rules", () => {
   assert.equal(s.spillere[1].stack, 1000)
 })
 
-test("max one buy-in: a busted player is out, and the ledger tracks net profit/loss", () => {
+test("one rebuy: a busted player can buy in once more, then is out; the ledger tracks net profit/loss", () => {
   let s = startPokerStatus({ startStack: 500, litenBlind: 10, tidSek: 0 })
   s = synkSpillere(s, [
     { id: "a", navn: "A", figur: STANDARD_FIGUR },
@@ -183,20 +216,25 @@ test("max one buy-in: a busted player is out, and the ledger tracks net profit/l
       { ...s.spillere[1], stack: 1000 },
     ],
   }
-  // One buy-in per player: a busted player cannot buy in again
-  assert.equal(kanKjopeInn(s, s.spillere[0]), false)
+  // Start stack + one rebuy: the busted player can buy in once more
+  assert.equal(bordetErAvgjort(s), false)
   s = rebuySpiller(s, "a")
-  assert.equal(s.spillere[0].stack, 0)
-  assert.equal(s.spillere[0].innkjop, 500)
+  assert.equal(s.spillere[0].stack, 500)
+  assert.equal(s.spillere[0].innkjop, 1000)
+  // Busted again: no second rebuy, and the table is decided
+  s = { ...s, spillere: [{ ...s.spillere[0], stack: 0 }, { ...s.spillere[1], stack: 1500 }] }
+  assert.equal(kanKjopeInn(s, s.spillere[0]), false)
+  assert.equal(rebuySpiller(s, "a").spillere[0].stack, 0)
+  assert.ok(bordetErAvgjort(s))
   // Player with chips cannot rebuy
   const uendret = rebuySpiller(s, "b")
-  assert.equal(uendret.spillere[1].stack, 1000)
+  assert.equal(uendret.spillere[1].stack, 1500)
 
   const linjer = regnskap(s.spillere)
   assert.equal(linjer[0].id, "b")
-  assert.equal(linjer[0].netto, 500)
+  assert.equal(linjer[0].netto, 1000)
   assert.equal(linjer[1].id, "a")
-  assert.equal(linjer[1].netto, -500)
+  assert.equal(linjer[1].netto, -1000)
 })
 
 test("stateless server dealer prevents peeking, collisions, and forged showdown cards", () => {

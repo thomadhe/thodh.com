@@ -17,7 +17,7 @@ import "./poker.css"
 const FORDELER = [
   { tittel: "Ærlige kort", tekst: "Kortene deles ut på serveren. Hver spiller får bare sine egne to, så ingen kan sniktitte i nettleseren." },
   { tittel: "Levende pikselbord", tekst: "Figurene puster, blunker, svetter og skjærer grimaser helt tilfeldig, uavhengig av kortene." },
-  { tittel: "Kveldens regnskap", tekst: "Ett innkjøp per spiller. Regnskapet viser stack og netto +/- hvis dere vil gjøre opp selv." },
+  { tittel: "Kveldens regnskap", tekst: "Maks én rebuy per spiller. Regnskapet viser stack, innkjøp og netto +/- hvis dere vil gjøre opp selv." },
 ]
 
 export function PokerInngang() {

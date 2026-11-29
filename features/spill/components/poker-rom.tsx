@@ -1,7 +1,7 @@
 "use client"
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js"
-import { Check, Coins, Copy, Crown, Eye, EyeOff, Play, Receipt, RotateCcw, Sparkles, Users } from "lucide-react"
+import { Check, ChevronsUp, Coins, Copy, Crown, Equal, Eye, EyeOff, Play, Receipt, RotateCcw, Sparkles, Users, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { figurFarge, lagreFigur, lesLagretFigur, STANDARD_FIGUR, tilfeldigFigur, type Figur as FigurValg } from "../lib/duell/figur"
 import { iRekkefolge, lesTilstede, NAVN_MAKS, rensNavn, vertAv, type Tilstede } from "../lib/duell/rom"
@@ -18,6 +18,7 @@ import {
   nesteGateEtter,
   POKER_MAKS,
   POKER_MIN,
+  bordetErAvgjort,
   kanKjopeInn,
   rebuySpiller,
   regnskap,
@@ -889,7 +890,7 @@ export function PokerRom({
   const valgKnapp = (valgt: boolean) =>
     `px-knapp px-knapp-liten !min-h-[32px] !px-2.5 px-tall !text-[13px] normal-case disabled:cursor-default ${valgt ? "disabled:[filter:none]" : "px-knapp-mork"}`
 
-  const vinnerAvBordet = medSjetongerAntall === 1 && status.spillere.length >= POKER_MIN ? status.spillere.find((s) => s.stack > 0) : null
+  const vinnerAvBordet = bordetErAvgjort(status) ? status.spillere.find((s) => s.stack > 0) : null
 
   return (
     <div className="flex flex-col gap-3 pb-10">
@@ -943,7 +944,7 @@ export function PokerRom({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="px-skrift text-[20px] leading-tight font-bold text-white">Kveldens regnskap</h2>
-              <p className="mt-1 text-[13px] leading-5 text-[#a5b4e8]">Netto sjetonger etter startstacken. Ett innkjøp per spiller, ingen rebuy. Ingen betaling i appen.</p>
+              <p className="mt-1 text-[13px] leading-5 text-[#a5b4e8]">Netto sjetonger etter startstack og rebuy. Maks én rebuy per spiller. Ingen betaling i appen.</p>
             </div>
             <button type="button" onClick={() => setVisRegnskap(false)} className="px-knapp px-knapp-mork px-knapp-liten shrink-0">
               Lukk
@@ -1153,7 +1154,7 @@ export function PokerRom({
         </>
       ) : (
         /* ---- THE TABLE ---- */
-        <div className={`flex flex-col gap-3 ${megSpiller ? "xl:grid xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start" : ""}`}>
+        <div className={`flex flex-col gap-3 ${megSpiller ? "xl:grid xl:grid-cols-[minmax(0,1fr)_420px] xl:items-start" : ""}`}>
           <div className="flex min-w-0 flex-col gap-3">
             {/* Phones: the other players in a row above the felt. */}
             <div className="flex flex-wrap items-stretch justify-center gap-1.5 gap-y-3.5 md:hidden">
@@ -1296,7 +1297,7 @@ export function PokerRom({
                     </div>
                   ) : (
                     <span className="max-w-[220px] text-[13px] leading-5 text-[#a5b4e8]">
-                      {megSpiller.stack === 0 ? "Tom for sjetonger – du er ute (maks ett innkjøp). Følg resten av bordet." : "Venter på neste hånd …"}
+                      {megSpiller.stack === 0 ? kanRebuy ? "Tom for sjetonger – ta en rebuy etter hånden (én per spiller)" : "Tom for sjetonger – du er ute. Følg resten av bordet." : "Venter på neste hånd …"}
                     </span>
                   )}
 
@@ -1330,32 +1331,39 @@ export function PokerRom({
                   ) : null}
 
                   <div className="grid grid-cols-3 gap-2">
-                    <button type="button" onClick={() => sendHandling({ type: "fold" })} className="px-knapp px-knapp-rod poker-handling">
-                      <span className="text-[16px] leading-tight sm:text-[18px] xl:text-[16px]">Fold</span>
-                      <span className="text-[11px] leading-tight font-medium tracking-normal normal-case opacity-85">
+                    <button type="button" onClick={() => sendHandling({ type: "fold" })} className="px-knapp poker-handling poker-fold">
+                      <span className="poker-handling-navn">
+                        <X className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" />
+                        Fold
+                      </span>
+                      <span className="poker-handling-hint">
                         kast kortene<span className="max-md:hidden"> · F</span>
                       </span>
                     </button>
 
-                    <button type="button" onClick={() => sendHandling(grenser.kanPass ? { type: "check" } : { type: "call" })} className="px-knapp poker-handling">
-                      <span className="text-[16px] leading-tight sm:text-[18px] xl:text-[16px]">{grenser.kanPass ? "Check" : `Call ${grenser.aSyne.toLocaleString("nb-NO")}`}</span>
-                      <span className="text-[11px] leading-tight font-medium tracking-normal normal-case opacity-85">
+                    <button type="button" onClick={() => sendHandling(grenser.kanPass ? { type: "check" } : { type: "call" })} className="px-knapp poker-handling poker-call">
+                      <span className="poker-handling-navn">
+                        {grenser.kanPass ? <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" /> : <Equal className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" />}
+                        {grenser.kanPass ? "Check" : `Call ${grenser.aSyne.toLocaleString("nb-NO")}`}
+                      </span>
+                      <span className="poker-handling-hint">
                         {grenser.kanPass ? "stå over" : "følg innsatsen"}
                         <span className="max-md:hidden"> · C</span>
                       </span>
                     </button>
 
                     {grenser.kanHoyne ? (
-                      <button type="button" onClick={() => sendHandling({ type: "raise", til: effektivHoyn })} className="px-knapp px-knapp-gul poker-handling">
-                        <span className="text-[16px] leading-tight sm:text-[18px] xl:text-[16px]">
+                      <button type="button" onClick={() => sendHandling({ type: "raise", til: effektivHoyn })} className="px-knapp poker-handling poker-raise">
+                        <span className="poker-handling-navn">
+                          <ChevronsUp className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" />
                           {effektivHoyn === grenser.maksTil
                             ? `All-in ${effektivHoyn.toLocaleString("nb-NO")}`
                             : `${status.hoyesteInnsats === 0 ? "Bet" : "Raise"} ${effektivHoyn.toLocaleString("nb-NO")}`}
                         </span>
-                        <span className="text-[11px] leading-tight font-medium tracking-normal normal-case opacity-85">{status.hoyesteInnsats === 0 ? "by først" : "øk innsatsen"}</span>
+                        <span className="poker-handling-hint">{status.hoyesteInnsats === 0 ? "by først" : "øk innsatsen"}</span>
                       </button>
                     ) : (
-                      <div className="flex min-h-16 items-center justify-center border-2 border-dashed border-[#263370] px-2 text-center text-[13px] text-[#8d9cd4]">Kan ikke raise</div>
+                      <div className="flex min-h-[76px] items-center justify-center border-2 border-dashed border-[#263370] px-2 text-center text-[13px] text-[#a5b4e8]">Kan ikke raise</div>
                     )}
                   </div>
 

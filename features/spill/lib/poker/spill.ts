@@ -190,10 +190,10 @@ export function synkSpillere(
   return { ...status, v: status.v + 1, spillere: nyeSpillere }
 }
 
-/** Buy-ins allowed per player for the whole table: the start stack only, so a busted player is out. */
-export const MAKS_INNKJOP = 1
+/** Buy-ins allowed per player for the whole table: the start stack plus one rebuy. */
+export const MAKS_INNKJOP = 2
 
-/** Whether a busted player may buy in again (never while MAKS_INNKJOP is 1). */
+/** Whether a busted player may buy in again. */
 export function kanKjopeInn(status: PokerStatus, s: Pick<PokerSpiller, "stack" | "innkjop">) {
   return s.stack === 0 && s.innkjop < MAKS_INNKJOP * status.innstillinger.startStack
 }
@@ -208,6 +208,12 @@ export function rebuySpiller(status: PokerStatus, spillerId: string): PokerStatu
     return { ...s, stack: belop, innkjop: s.innkjop + belop, sisteHandling: `Rebuy +${belop}` }
   })
   return { ...status, v: status.v + 1, spillere }
+}
+
+/** The table is decided: one player has all the chips and nobody busted can rebuy. */
+export function bordetErAvgjort(status: PokerStatus) {
+  const medSjetonger = status.spillere.filter((s) => s.stack > 0).length
+  return status.spillere.length >= POKER_MIN && medSjetonger === 1 && !status.spillere.some((s) => kanKjopeInn(status, s))
 }
 
 /** Starts a new hand (preflop) with blinds posted and dealer rotated clockwise. */
@@ -295,7 +301,9 @@ export function handlingsGrenser(status: PokerStatus, spillerId: string) {
   const kanPass = aSyne === 0
   const maksTil = s.gateInnsats + s.stack
   const minHøyTil = Math.min(maksTil, status.hoyesteInnsats + status.minHoyning)
-  const kanHoyne = maksTil > status.hoyesteInnsats
+  // A player who has acted and since only faced an all-in for less than a full raise may call or fold, not re-raise
+  // (a full raise sets everyone's `handlet` back to false).
+  const kanHoyne = maksTil > status.hoyesteInnsats && !(s.handlet && aSyne > 0)
   return { aSyne: Math.min(aSyne, s.stack), kanPass, minHøyTil, maksTil, kanHoyne }
 }
 
@@ -351,6 +359,8 @@ export function utforHandling(
     s.sisteHandling = betaler === 0 ? "Check" : s.allIn ? `All-in ${s.gateInnsats}` : `Call ${s.gateInnsats}`
     melding = betaler === 0 ? `${s.navn} checket` : s.allIn ? `${s.navn} gikk all-in!` : `${s.navn} callet ${s.gateInnsats}`
   } else if (handling.type === "raise") {
+    // Betting is not reopened for this player: only an all-in for less than a full raise came since they acted.
+    if (s.handlet) return status
     const maksTil = s.gateInnsats + s.stack
     const onsket = Math.floor(handling.til)
     if (!Number.isFinite(onsket) || onsket <= hoyesteInnsats) return status
@@ -371,10 +381,13 @@ export function utforHandling(
     }
     const varNull = hoyesteInnsats === 0
     hoyesteInnsats = faktiskTil
-    // Everyone else who can still act needs to respond to the raise
-    for (let i = 0; i < spillere.length; i++) {
-      if (i !== idx && spillere[i].iHand && !spillere[i].foldet && !spillere[i].allIn) {
-        spillere[i].handlet = false
+    // A full raise reopens the betting for everyone else. An all-in for less does not: they still have to match it
+    // (their stake is below the new high), but may only call or fold.
+    if (okning >= status.minHoyning) {
+      for (let i = 0; i < spillere.length; i++) {
+        if (i !== idx && spillere[i].iHand && !spillere[i].foldet && !spillere[i].allIn) {
+          spillere[i].handlet = false
+        }
       }
     }
     s.sisteHandling = s.allIn ? `All-in ${faktiskTil}` : varNull ? `Bet ${faktiskTil}` : `Raise ${faktiskTil}`
