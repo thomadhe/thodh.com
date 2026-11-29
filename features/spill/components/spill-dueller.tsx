@@ -31,6 +31,7 @@ import {
   type VennOppforing,
 } from "../lib/sosial"
 import { sendUtfordringerOppdatert, sendUtfordringPing, useUtfordringVarsel } from "../lib/utfordring-varsel"
+import { useVennersBord, venneBordLenke, venneBordTekst } from "../lib/venne-bord"
 
 type ArenaSpill = {
   id: DuellSpillId
@@ -269,6 +270,12 @@ export function SpillDueller({
     await hentAlt()
   }
 
+  // Friends hosting a poker table or a duel room right now (live, from each friend's presence)
+  const vennersBord = useVennersBord(venner, supabaseUrl, supabaseNokkel)
+  const sorterteBord = [...vennersBord].sort(
+    (a, b) => Number(Boolean(brukerId && b.inviterte.includes(brukerId))) - Number(Boolean(brukerId && a.inviterte.includes(brukerId))) || a.navn.localeCompare(b.navn, "nb"),
+  )
+
   const ventendeInn = innkommende.filter((u) => u.status === "venter")
   const aktiveInn = innkommende.filter((u) => u.status === "godtatt")
   const aktiveUt = utgaende.filter((u) => u.status === "venter" || u.status === "godtatt")
@@ -403,6 +410,52 @@ export function SpillDueller({
               </div>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {/* Friends at a table right now: one tap to join */}
+      {innlogget && sorterteBord.length > 0 ? (
+        <section aria-label={t("Venner som spiller nå", "Friends playing now")} className="rounded-[28px] border border-emerald-400/30 bg-gradient-to-br from-emerald-500/[0.12] via-[#26282c] to-[#26282c] p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            </span>
+            <h2 className="text-sm font-semibold text-[#f5f5f5]">{t("Venner som spiller nå", "Friends playing now")}</h2>
+          </div>
+          <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {sorterteBord.map((b) => {
+              const invitert = Boolean(brukerId && b.inviterte.includes(brukerId))
+              return (
+                <li
+                  key={b.brukerId}
+                  className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 ${
+                    invitert ? "border-amber-400/50 bg-amber-400/10" : "border-white/10 bg-black/25"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#f5f5f5]">
+                      {b.spillId === "poker" ? <span aria-hidden="true">♠ </span> : null}
+                      {venneBordTekst(b)}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#c4c4c4]">
+                      {invitert ? <span className="font-semibold text-amber-200">{t("Inviterte deg", "Invited you")} · </span> : null}
+                      {b.antall} {b.antall === 1 ? t("spiller", "player") : t("spillere", "players")} ·{" "}
+                      <span className="font-mono font-semibold">{b.kode}</span>
+                      {b.bareVenner ? ` · ${t("bare venner", "friends only")}` : ""}
+                    </p>
+                  </div>
+                  <Link
+                    href={venneBordLenke(b)}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-emerald-400 px-4 text-xs font-bold text-[#0a0a0a] transition hover:bg-emerald-300"
+                  >
+                    <span>{t("Bli med", "Join")}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </section>
       ) : null}
 
@@ -566,13 +619,13 @@ export function SpillDueller({
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Link
-                      href="/logg-inn?next=%2Fspill%2Fdueller"
+                      href="/logg-inn?neste=%2Fspill%2Fdueller"
                       className="inline-flex h-9 items-center rounded-full bg-neutral-100 px-4 text-xs font-semibold text-[#18191b] transition hover:bg-white"
                     >
                       {t("Logg inn", "Sign in")}
                     </Link>
                     <Link
-                      href="/registrer?next=%2Fspill%2Fdueller"
+                      href="/registrer?neste=%2Fspill%2Fdueller"
                       className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-xs font-medium text-neutral-200 transition hover:bg-white/10"
                     >
                       {t("Lag konto", "Create account")}

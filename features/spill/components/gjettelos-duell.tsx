@@ -42,7 +42,7 @@ import {
 import { lyder } from "../lib/lyd"
 import { slaSammenSvar, type SvarKart } from "../lib/stegern-duell"
 import { useDuellrom, type Romkontekst } from "./duell/bruk-duellrom"
-import { HarSvart, Lobby, Pall, Romlinje } from "./duell/duell-ui"
+import { HarSvart, Lobby, Pall, Romlinje, Tilkoblingsmerke } from "./duell/duell-ui"
 import { Studio, type Studiospiller } from "./gjettelos-studio"
 import { Figur, type Stemning } from "./stegern-bane"
 import { DelKnapp, Klokke } from "./stegern-ui"
@@ -91,6 +91,7 @@ export function GjettelosDuell({ kode, supabaseUrl, supabaseNokkel }: { kode: st
     start: gjStart,
     les: lesGjStatus,
     taImot: gjTaImot,
+    synlig: { spillId: "gjettelos" },
     hendelser,
     etterMottak,
   })
@@ -388,12 +389,8 @@ export function GjettelosDuell({ kode, supabaseUrl, supabaseNokkel }: { kode: st
         </Studio>
       </div>
 
-      {tilkobling === "feil" ? (
-        <section className="px-panel px-panel-rosa p-4">
-          <p className="text-[18px] font-semibold text-white">Fikk ikke kontakt med rommet.</p>
-          <p className="mt-1 text-sm text-[#b9c3ea]">Sjekk nettet og last siden på nytt. Du kommer tilbake på samme plass.</p>
-        </section>
-      ) : tilkobling === "kobler" ? (
+      <Tilkoblingsmerke tilkobling={tilkobling} kobleTilIgjen={rom.kobleTilIgjen} />
+      {tilkobling === "kobler" ? (
         <section className="px-panel p-4">
           <p className="px-etikett px-blink">Kobler til rommet …</p>
         </section>

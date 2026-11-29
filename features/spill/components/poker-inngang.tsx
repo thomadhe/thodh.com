@@ -7,6 +7,7 @@ import { erGyldigKode, lagKode, normaliserKode } from "../lib/duell/rom"
 import { lyder } from "../lib/lyd"
 import { POKER_MAKS, POKER_MIN } from "../lib/poker/spill"
 import { PokerFigur } from "./poker-figur"
+import { PokerRegler } from "./poker-regler"
 import { SpilleKort } from "./poker-kort"
 import "./stegern-bane.css"
 import "./poker.css"
@@ -15,7 +16,7 @@ import "./poker.css"
 // with its code.
 
 const FORDELER = [
-  { tittel: "Ærlige kort", tekst: "Kortene deles ut på serveren. Hver spiller får bare sine egne to, så ingen kan sniktitte i nettleseren." },
+  { tittel: "Ærlige kort", tekst: "Alle ved bordet bidrar til kortstokken, og serveren deler ut. Ingen kan sniktitte, dele på nytt eller velge bordkortene." },
   { tittel: "Levende pikselbord", tekst: "Figurene puster, blunker, svetter og skjærer grimaser helt tilfeldig, uavhengig av kortene." },
   { tittel: "Kveldens regnskap", tekst: "Maks én rebuy per spiller. Regnskapet viser stack, innkjøp og netto +/- hvis dere vil gjøre opp selv." },
 ]
@@ -56,8 +57,8 @@ export function PokerInngang() {
         <div className="p-4 text-center sm:p-5">
           <h2 className="px-neon text-[26px] leading-tight sm:text-[32px]">Texas Hold&apos;em med venner</h2>
           <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-[#c7d2fe]">
-            Rask poker rundt et privat bord for {POKER_MIN}–{POKER_MAKS} spillere. Ingen betaling eller innlogging, bare sjetonger, egne pikselfigurer og
-            kveldens regnskap.
+            Rask poker rundt et privat bord for {POKER_MIN}–{POKER_MAKS} spillere. Ingen betaling, bare sjetonger, egne pikselfigurer og kveldens
+            regnskap. Er du logget inn, er bordet bare for vennene dine.
           </p>
           <button type="button" onClick={opprett} className="px-knapp px-knapp-rosa mt-5 w-full sm:w-auto">
             <Plus className="h-4 w-4" />
@@ -93,6 +94,8 @@ export function PokerInngang() {
         </form>
         {feil ? <p className="mt-2 text-[13px] font-medium text-[#fda4af]">Koden er fire bokstaver, uten vokaler.</p> : null}
       </section>
+
+      <PokerRegler />
 
       <ul className="grid gap-2 sm:grid-cols-3">
         {FORDELER.map((f) => (

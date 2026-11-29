@@ -18,13 +18,19 @@ export type PokerInnstillinger = {
   litenBlind: number
   /** Seconds per turn; 0 disables the turn timer. */
   tidSek: number
+  /** Only the owner's friends (logged in, with a seat pass) may sit at the table. */
+  bareVenner: boolean
 }
 
 export const STANDARD_INNSTILLINGER: PokerInnstillinger = {
   startStack: 1000,
   litenBlind: 10,
   tidSek: 60,
+  bareVenner: false,
 }
+
+/** How long a seated player may be gone from the room on their turn before the host checks or folds for them. */
+export const BORTE_MS = 15_000
 
 export type PokerFase = "lobby" | "preflop" | "flop" | "turn" | "river" | "showdown" | "oppgjor"
 
@@ -106,6 +112,8 @@ export type PokerStatus = GrunnStatus & {
   vinnere: VinnerUtbetaling[]
   /** Short status headline shown in the centre of the table. */
   melding: string
+  /** The friends-only table's owner: an opaque server reference and a display name (null until a logged-in host sets it). */
+  eier: { ref: string; navn: string } | null
 }
 
 export function startPokerStatus(innstillinger: PokerInnstillinger = STANDARD_INNSTILLINGER): PokerStatus {
@@ -127,6 +135,7 @@ export function startPokerStatus(innstillinger: PokerInnstillinger = STANDARD_IN
     avslorte: [],
     vinnere: [],
     melding: "",
+    eier: null,
   }
 }
 
@@ -153,6 +162,8 @@ export function kanHandleIHand(spillere: PokerSpiller[]) {
 export function synkSpillere(
   status: PokerStatus,
   tilstede: { id: string; navn: string; figur: Figur }[],
+  /** Who may sit (friends-only tables); in the lobby, seated players who may not are taken off. */
+  tillatt: (id: string) => boolean = () => true,
 ): PokerStatus {
   const eksisterende = new Map(status.spillere.map((s) => [s.id, s]))
   const nyeSpillere: PokerSpiller[] = []
@@ -160,6 +171,7 @@ export function synkSpillere(
   // Keep already-seated players first (even if momentarily reconnecting mid-hand)
   for (const s of status.spillere) {
     const oppdatert = tilstede.find((t) => t.id === s.id)
+    if (status.fase === "lobby" && !tillatt(s.id)) continue
     if (oppdatert) {
       nyeSpillere.push({ ...s, navn: oppdatert.navn || s.navn, figur: oppdatert.figur })
     } else if (status.fase !== "lobby") {
@@ -170,7 +182,7 @@ export function synkSpillere(
 
   // Append newly arrived players up to POKER_MAKS
   for (const t of tilstede) {
-    if (eksisterende.has(t.id) || nyeSpillere.length >= POKER_MAKS) continue
+    if (eksisterende.has(t.id) || nyeSpillere.length >= POKER_MAKS || !tillatt(t.id)) continue
     nyeSpillere.push({
       id: t.id,
       navn: t.navn || `Spiller ${nyeSpillere.length + 1}`,
@@ -221,8 +233,11 @@ export function startNyHand(
   status: PokerStatus,
   handToken: string,
   naMs: number,
+  /** Who is dealt in (they must have chips); the rest sit this hand out. All with chips when left out. */
+  deltakere?: readonly string[],
 ): PokerStatus {
-  const medSjetonger = status.spillere.filter((s) => s.stack > 0)
+  const erMed = (s: PokerSpiller) => s.stack > 0 && (!deltakere || deltakere.includes(s.id))
+  const medSjetonger = status.spillere.filter(erMed)
   if (medSjetonger.length < POKER_MIN) return status
 
   const sb = status.innstillinger.litenBlind
@@ -234,11 +249,11 @@ export function startNyHand(
     ...s,
     gateInnsats: 0,
     handInnsats: 0,
-    iHand: s.stack > 0,
-    foldet: s.stack <= 0,
+    iHand: erMed(s),
+    foldet: !erMed(s),
     allIn: false,
     handlet: false,
-    sisteHandling: "",
+    sisteHandling: s.stack > 0 && !erMed(s) ? "Sitter over" : "",
   }))
 
   // Rotate dealer to next eligible player (first hand uses first eligible seat)
@@ -305,6 +320,28 @@ export function handlingsGrenser(status: PokerStatus, spillerId: string) {
   // (a full raise sets everyone's `handlet` back to false).
   const kanHoyne = maksTil > status.hoyesteInnsats && !(s.handlet && aSyne > 0)
   return { aSyne: Math.min(aSyne, s.stack), kanPass, minHøyTil, maksTil, kanHoyne }
+}
+
+/**
+ * What the host does for the player whose turn it is, if anything: check (or fold, facing a bet) when their clock
+ * has run out, or when they have been gone from the room for BORTE_MS, so a dropped phone never freezes the table.
+ */
+export function autoHandling(status: PokerStatus, naMs: number, borteSiden: number | null): SpillerHandling | null {
+  if (status.fase !== "preflop" && status.fase !== "flop" && status.fase !== "turn" && status.fase !== "river") return null
+  const s = status.spillere[status.turIdx]
+  if (!s) return null
+  const tidUte = status.turFrist !== null && naMs > status.turFrist + 600
+  const borte = borteSiden !== null && naMs - borteSiden >= BORTE_MS
+  if (!tidUte && !borte) return null
+  return handlingsGrenser(status, s.id)?.kanPass ? { type: "check" } : { type: "fold" }
+}
+
+/**
+ * What identifies the decision a player is making: the hand, street, seat, the bet to face and the pot. A player's
+ * action carries it, so the host never applies a resent action to a later turn.
+ */
+export function turNokkel(status: Pick<PokerStatus, "runde" | "fase" | "turIdx" | "hoyesteInnsats" | "pott">) {
+  return `${status.runde}|${status.fase}|${status.turIdx}|${status.hoyesteInnsats}|${status.pott}`
 }
 
 /** True when the current betting street is finished (everyone remaining has acted & matched or is all-in). */
@@ -623,6 +660,11 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
   if (!erObjekt(x.innstillinger)) return null
   const inn = x.innstillinger
   if (!erHeltall(inn.startStack, 100, 100_000) || !erHeltall(inn.litenBlind, 1, 10_000) || !erHeltall(inn.tidSek, 0, 120)) return null
+  let eier: PokerStatus["eier"] = null
+  if (x.eier !== null && x.eier !== undefined) {
+    if (!erObjekt(x.eier) || !erTekst(x.eier.ref, 40) || !x.eier.ref || !erTekst(x.eier.navn, 40)) return null
+    eier = { ref: x.eier.ref, navn: x.eier.navn }
+  }
   if (!Array.isArray(x.spillere) || x.spillere.length > POKER_MAKS) return null
 
   const spillere: PokerSpiller[] = []
@@ -663,8 +705,8 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
   if (
     !erHeltall(x.dealerIdx, 0, Math.max(0, spillere.length - 1)) ||
     !erHeltall(x.turIdx, -1, spillere.length - 1) ||
-    !erTekst(x.handToken, 1200) ||
-    !erTekst(x.gateToken, 1200) ||
+    !erTekst(x.handToken, 2400) ||
+    !erTekst(x.gateToken, 2400) ||
     !Array.isArray(x.bord) ||
     x.bord.length > 5 ||
     !x.bord.every(erGyldigKort) ||
@@ -707,7 +749,7 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
     runde: x.runde,
     v: x.v,
     fase: x.fase as PokerFase,
-    innstillinger: { startStack: inn.startStack, litenBlind: inn.litenBlind, tidSek: inn.tidSek },
+    innstillinger: { startStack: inn.startStack, litenBlind: inn.litenBlind, tidSek: inn.tidSek, bareVenner: inn.bareVenner === true && eier !== null },
     spillere,
     dealerIdx: x.dealerIdx,
     turIdx: x.turIdx,
@@ -721,5 +763,6 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
     avslorte,
     vinnere,
     melding: x.melding,
+    eier,
   }
 }

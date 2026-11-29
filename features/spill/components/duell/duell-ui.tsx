@@ -278,3 +278,31 @@ export function Pall({ rader, verdiKlasse = "text-[14px] font-semibold" }: { rad
     </div>
   )
 }
+
+/**
+ * A small status pill while a room that was connected reconnects (after a phone slept, the network dropped, …), and
+ * a panel with a retry button if it has not come back after a long while. Nothing while connected.
+ */
+export function Tilkoblingsmerke({ tilkobling, kobleTilIgjen }: { tilkobling: "kobler" | "klar" | "gjenoppretter" | "feil"; kobleTilIgjen?: () => void }) {
+  if (tilkobling === "gjenoppretter") {
+    return (
+      <div role="status" aria-live="polite" className="pointer-events-none fixed top-3 left-1/2 z-50 -translate-x-1/2">
+        <span className="px-merke px-blink bg-[#facc15] !px-3 !py-1.5 shadow-[0_3px_0_#050817]">Kobler til igjen …</span>
+      </div>
+    )
+  }
+  if (tilkobling !== "feil") return null
+  return (
+    <section role="alert" className="px-panel px-panel-rosa flex flex-wrap items-center justify-between gap-3 p-4">
+      <div>
+        <p className="text-[17px] font-semibold text-white">Får ikke kontakt med rommet.</p>
+        <p className="mt-1 text-sm text-[#b9c3ea]">Vi prøver igjen av oss selv. Du beholder plassen din.</p>
+      </div>
+      {kobleTilIgjen ? (
+        <button type="button" onClick={kobleTilIgjen} className="px-knapp px-knapp-liten">
+          Prøv nå
+        </button>
+      ) : null}
+    </section>
+  )
+}

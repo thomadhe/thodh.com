@@ -1,14 +1,19 @@
 "use client"
 
-import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js"
+import type { RealtimeChannel } from "@supabase/supabase-js"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { lagreFigur, lesLagretFigur, STANDARD_FIGUR, tilfeldigFigur, type Figur } from "../../lib/duell/figur"
-import { iRekkefolge, lesTilstede, MIN_SPILLERE, NAVN_MAKS, rensNavn, vertAv, type GrunnStatus, type Tilstede } from "../../lib/duell/rom"
+import { iRekkefolge, lesTilstede, MIN_SPILLERE, NAVN_MAKS, rensNavn, type GrunnStatus, type Tilstede } from "../../lib/duell/rom"
+import { ROLIG_MS, svarForsinkelse, velgVert, type Tilkobling } from "../../lib/duell/tilkobling"
 import { forberedDuell, serverNa } from "../../lib/duell/signatur"
 import { useErKlient } from "../../lib/lagring"
+import type { DuellModus } from "../../lib/sosial"
+import { useVertSynlighet } from "../../lib/venne-bord"
+import type { VertSpill } from "../../lib/venne-bord-data"
+import { useSanntidskanal } from "./bruk-sanntidskanal"
 
 // A duel room on Supabase Realtime, shared by every duel. Presence says who is in the room (name, figure, ready,
-// when they came); the one who has been there longest is host and drives the game by broadcasting the shared
+// when they came); the one who has been there longest (of those who know the newest round) is host and drives the game by broadcasting the shared
 // status, which each game defines for itself. Nothing is stored on a server: a reload picks the game up from this
 // tab's session storage and from the others in the room, and a late joiner hears where the game is and looks on.
 
@@ -41,11 +46,13 @@ export type Romvalg<S extends GrunnStatus> = {
   taImot: (lokal: S, ny: S) => S
   /** The game's own broadcast events (answers and so on). */
   hendelser?: Record<string, (payload: unknown, rom: Romkontekst<S>) => void>
+  /** Tell the host's friends (when the host is logged in) that this room is open, so they can join in one tap. */
+  synlig?: { spillId: VertSpill; modus?: DuellModus }
   /** After a status from someone else has been taken in: `for_` is what this client had before. */
   etterMottak?: (for_: S, ny: S, rom: Romkontekst<S>) => void
 }
 
-export type Tilkobling = "kobler" | "klar" | "feil"
+export type { Tilkobling }
 
 function lesOkt<S>(nokkel: string, les: (x: unknown) => S | null): Okt<S> {
   try {
@@ -98,7 +105,6 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
   }, [okt])
 
   const [tilstede, setTilstede] = useState<Tilstede[]>([])
-  const [tilkobling, setTilkobling] = useState<Tilkobling>("kobler")
   const [navnUtkast, setNavnUtkast] = useState<string | null>(null)
   const lagretNavn = useMemo(() => (klient ? lesNavn() : ""), [klient])
   const navn = navnUtkast ?? lagretNavn
@@ -106,7 +112,6 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
   const lagretFigur = useMemo(() => (klient ? forsteFigur() : STANDARD_FIGUR), [klient])
   const figur = figurUtkast ?? lagretFigur
   const [klarRunde, setKlarRunde] = useState<number | null>(null)
-  const kanal = useRef<RealtimeChannel | null>(null)
   /** When this client saw the current phase begin (server time, epoch ms). */
   const [faseStart, setFaseStart] = useState(0)
 
@@ -132,8 +137,10 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
     [meg, okt, oktNokkel],
   )
 
+  /** The live channel's ref from useSanntidskanal below (the channel itself changes on every rebuild). */
+  const kanalSpeil = useRef<{ current: RealtimeChannel | null } | null>(null)
   const send = useCallback((hendelse: string, payload: Record<string, unknown>) => {
-    void kanal.current?.send({ type: "broadcast", event: hendelse, payload })
+    void kanalSpeil.current?.current?.send({ type: "broadcast", event: hendelse, payload })
   }, [])
 
   const kringkast = useCallback(() => send("status", statusRef.current as unknown as Record<string, unknown>), [send])
@@ -159,21 +166,17 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
     if (klient) void forberedDuell().catch(() => {})
   }, [klient])
 
-  // ---- the room on Realtime ----
-  useEffect(() => {
-    if (!okt) return
-    let lukket = false
-    let supabase: SupabaseClient | null = null
-    let ch: RealtimeChannel | null = null
-    void (async () => {
-      const { createClient } = await import("@supabase/supabase-js")
-      if (lukket) return
-      supabase = createClient(supabaseUrl, supabaseNokkel, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
-      ch = supabase.channel(`${prefiks}:${kode}`, { config: { broadcast: { self: false }, presence: { key: okt.id } } })
-      kanal.current = ch
+  // ---- the room on Realtime: rejoined automatically after sleep, network loss or a dropped channel ----
+  const presensRef = useRef<Tilstede | null>(null)
+  const { kanalRef: kanal, tilkobling, tilkobletSiden, kobleTilIgjen } = useSanntidskanal({
+    navn: `${prefiks}:${kode}`,
+    nokkel: okt?.id ?? null,
+    supabaseUrl,
+    supabaseNokkel,
+    oppsett: (ch) => {
       ch.on("presence", { event: "sync" }, () => {
-        const liste = Object.values(ch!.presenceState())
-          .map((metas) => lesTilstede(metas[0]))
+        const liste = Object.values(ch.presenceState())
+          .map((metas) => lesTilstede(metas[metas.length - 1]))
           .filter((t): t is Tilstede => t !== null)
         setTilstede(liste)
       })
@@ -181,43 +184,63 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
         const s = handlere.current.les(payload)
         if (s) motta(s)
       })
-      // Someone came in or back: everyone who knows the game tells them where it is.
+      // Someone came in or back: everyone who knows the game tells them where it is (a little apart, not all at once).
       ch.on("broadcast", { event: "hei" }, () => {
         const s = statusRef.current
-        if (s.v > 0 || s.runde > 0) kringkast()
+        if (s.v > 0 || s.runde > 0) window.setTimeout(kringkast, svarForsinkelse())
       })
       for (const hendelse of Object.keys(handlere.current.hendelser ?? {})) {
         ch.on("broadcast", { event: hendelse }, ({ payload }) => handlere.current.hendelser?.[hendelse]?.(payload, kontekst))
       }
-      ch.subscribe((tilstand) => {
-        if (lukket) return
-        if (tilstand === "SUBSCRIBED") {
-          setTilkobling("klar")
-          void ch!.send({ type: "broadcast", event: "hei", payload: {} })
-        } else if (tilstand === "CHANNEL_ERROR" || tilstand === "TIMED_OUT") setTilkobling("feil")
-      })
-    })()
-    return () => {
-      lukket = true
-      kanal.current = null
-      if (supabase && ch) void supabase.removeChannel(ch)
-    }
-  }, [okt, kode, prefiks, supabaseUrl, supabaseNokkel, motta, kringkast, kontekst])
+    },
+    vedTilkoblet: (ch) => {
+      // Every (re)join: be seen again straight away, then ask where the game is.
+      if (presensRef.current) void ch.track(presensRef.current)
+      void ch.send({ type: "broadcast", event: "hei", payload: {} })
+    },
+  })
+
+  useEffect(() => {
+    kanalSpeil.current = kanal
+  }, [kanal])
 
   // What this player tells the room: name, figure, ready, and when they came (which decides the host).
   useEffect(() => {
-    if (tilkobling !== "klar" || !okt) return
-    const id = window.setTimeout(() => {
-      const t: Tilstede = { id: okt.id, navn: rensNavn(navn), inn: okt.inn, klar, runde: status.runde, figur }
-      void kanal.current?.track(t)
-    }, 250)
+    if (!okt) return
+    const t: Tilstede = { id: okt.id, navn: rensNavn(navn), inn: okt.inn, klar, runde: status.runde, figur }
+    presensRef.current = t
+    if (tilkobling !== "klar") return
+    const id = window.setTimeout(() => void kanal.current?.track(t), 250)
     return () => window.clearTimeout(id)
-  }, [tilkobling, okt, navn, klar, status.runde, figur])
+  }, [tilkobling, okt, navn, klar, status.runde, figur, kanal])
 
-  const vert = vertAv(tilstede)
-  const erVert = !!meg && vert?.id === meg
+  // The host is the oldest of those who know the newest round. It drives the game only after a short calm, so a
+  // host who comes back hears the room's latest state before moving anything on.
+  const vert = velgVert(tilstede)
+  const vertErMeg = !!meg && vert?.id === meg
+  const [styrer, setStyrer] = useState(false)
+  useEffect(() => {
+    if (!vertErMeg || tilkobling !== "klar") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hand the game back at once
+      setStyrer(false)
+      return
+    }
+    const id = window.setTimeout(() => setStyrer(true), ROLIG_MS)
+    return () => window.clearTimeout(id)
+  }, [vertErMeg, tilkobling, tilkobletSiden])
+  const erVert = vertErMeg && styrer
   useEffect(() => {
     erVertRef.current = erVert
+  })
+  useVertSynlighet({
+    aktiv: !!valg.synlig && vertErMeg && tilkobling === "klar",
+    spillId: valg.synlig?.spillId ?? "gjettelos",
+    kode,
+    modus: valg.synlig?.modus,
+    antall: tilstede.length,
+    navn,
+    supabaseUrl,
+    supabaseNokkel,
   })
   const tilstedeIder = useMemo(() => new Set(tilstede.map((t) => t.id)), [tilstede])
   const iRommet = useMemo(() => iRekkefolge(tilstede), [tilstede])
@@ -268,6 +291,7 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
     iRommet,
     tilstedeIder,
     tilkobling,
+    kobleTilIgjen,
     vert,
     erVert,
     klare,
