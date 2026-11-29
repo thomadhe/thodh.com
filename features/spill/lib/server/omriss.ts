@@ -5,6 +5,7 @@ import kart from "../../data/geografi/kart.json"
 import { dagNummer, iRotasjon } from "../dag"
 import { land, omrader, type Omrade } from "../geografi"
 import { omrissNokkel } from "../geografi-svar"
+import { forvrengForm } from "../omriss-form"
 
 const formKart = former as Record<string, string>
 // Microstates and tiny islands are shown as dots on the map; their outlines are too hard to recognise.
@@ -37,8 +38,16 @@ export function ovelsesformer(antall: number, utvalg: OvelsesUtvalg) {
   return [...valgt].map((id) => ({ id, form: formKart[id] }))
 }
 
-/** Today's outline and whether it is a sovereign state (answer stays on the server). */
+/** Today's answer and whether it is a sovereign state (the answer stays on the server). */
 export function dagensOmriss(dato: string) {
   const l = iRotasjon(dagensPulje(dato), dagNummer(dato), "omriss")
-  return { id: l.id, form: formKart[l.id], suveren: l.suveren, nokkel: omrissNokkel(l.id, dato) }
+  return { id: l.id, suveren: l.suveren, nokkel: omrissNokkel(l.id, dato) }
+}
+
+/**
+ * The outline for the daily page. Practice, the bonus round and the repository have the exact paths, so the page
+ * gets a randomly altered copy that looks the same but cannot be matched against them by comparing text.
+ */
+export function dagensOmrissForm(dato: string) {
+  return forvrengForm(formKart[dagensOmriss(dato).id])
 }

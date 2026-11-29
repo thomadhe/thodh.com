@@ -47,7 +47,9 @@ const erObj = (x: unknown): x is Record<string, unknown> => typeof x === "object
 
 /**
  * Verifies a client-submitted daily game state (used for client-checked games and offline->login sync):
- * - Server-judged games with a valid Ed25519 `bevis` token -> `verifisert: true` (counts for leaderboards).
+ * - Server-judged games with a valid Ed25519 `bevis` token -> the signed values are used. It counts for
+ *   leaderboards (`verifisert: true`) only if the receipt names this user, i.e. the whole session was played
+ *   logged in. Logged-out play can be reset by dropping the session token, so it goes to history only.
  * - Client-checked games & unsigned legacy local saves -> recomputed server-side from raw moves for personal
  *   history with `verifisert: false` (never enters leaderboards).
  */
@@ -55,11 +57,12 @@ export function verifiserKlientResultat(
   spillId: SpillId,
   dato: string,
   tilstand: unknown,
-  bevis?: unknown,
+  bevis: unknown,
+  userId: string,
 ): VerifisertLagring | null {
   if (!kanSpilles(dato) || dato < forsteDag(spillId)) return null
 
-  // 1. Server-judged game with a valid server-signed receipt (`bevis`): trusted for leaderboards!
+  // 1. Server-judged game with a valid server-signed receipt (`bevis`): the values are the server's own.
   if (erServerSpill(spillId) && bevis) {
     const b = lesBevis(bevis)
     if (b && b.sp === spillId && b.d === dato) {
@@ -73,7 +76,7 @@ export function verifiserKlientResultat(
         forsok: b.forsok,
         hintAntall: b.hint,
         tidSek: b.tidSek,
-        verifisert: !diska,
+        verifisert: !diska && b.u === userId,
         detaljer: {},
       }
     }

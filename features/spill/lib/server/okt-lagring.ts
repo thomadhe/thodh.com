@@ -4,7 +4,17 @@ import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { authCookieOptions } from "@/lib/supabase/config"
 import { createClient } from "@/lib/supabase/server"
 import { klemTidSek, type ServerSpillId } from "../sosial"
-import { beregnTidSek, lesOkt, signerBevis, signerOkt, signerResultatRad, type OktPayload, type SignertPakke } from "./resultat-signatur"
+import { flettOkt, type DbOktRad, type FlettetOkt } from "./okt-flett"
+import {
+  beregnTidSek,
+  lesOkt,
+  signerBevis,
+  signerOkt,
+  signerOktRad,
+  signerResultatRad,
+  type OktPayload,
+  type SignertPakke,
+} from "./resultat-signatur"
 
 export type Innlogget = { supabase: SupabaseClient; user: User }
 
@@ -29,32 +39,23 @@ export async function hentInnlogget(request: Request): Promise<Innlogget | null>
   }
 }
 
-export type ServerOktRad = {
-  startet_kl: string
-  forsok: number
-  hint_antall: number
-  fasit_hentet: boolean
-  data: Record<string, unknown>
-}
+export type ServerOktRad = DbOktRad
 
-export type SamletOkt = {
-  startetMs: number
-  forsok: number
-  hint: number
-  fasitHentet: boolean
-  data: Record<string, unknown>
+export type SamletOkt = FlettetOkt & {
   innlogget: Innlogget | null
   harDbOkt: boolean
 }
 
-/** Loads both the signed client token and (when logged in) the Postgres `spill_okter` row, merging conservatively. */
+/**
+ * Loads both the signed client token and (when logged in) the Postgres `spill_okter` row, merging conservatively.
+ * Only the server-signed state in the row is trusted (see `flettOkt`), since players can write their own row.
+ */
 export async function lastOkt(
   request: Request,
   spillId: ServerSpillId,
   dato: string,
   klientPakke?: unknown,
 ): Promise<SamletOkt> {
-  const na = Date.now()
   const klientOkt: OktPayload | null = lesOkt(klientPakke, spillId, dato)
   const innlogget = await hentInnlogget(request)
 
@@ -63,7 +64,7 @@ export async function lastOkt(
     try {
       const { data } = await innlogget.supabase
         .from("spill_okter")
-        .select("startet_kl, forsok, hint_antall, fasit_hentet, data")
+        .select("forsok, hint_antall, fasit_hentet, data")
         .eq("user_id", innlogget.user.id)
         .eq("spill_id", spillId)
         .eq("dato", dato)
@@ -74,16 +75,8 @@ export async function lastOkt(
     }
   }
 
-  const dbStartMs = dbOkt ? Date.parse(dbOkt.startet_kl) : null
-  const tider = [dbStartMs, klientOkt?.st].filter((t): t is number => typeof t === "number" && Number.isFinite(t) && t > 0)
-  const startetMs = tider.length ? Math.min(...tider) : na
-
   return {
-    startetMs,
-    forsok: Math.max(dbOkt?.forsok ?? 0, klientOkt?.f ?? 0),
-    hint: Math.max(dbOkt?.hint_antall ?? 0, klientOkt?.h ?? 0),
-    fasitHentet: Boolean(dbOkt?.fasit_hentet || klientOkt?.fh),
-    data: { ...(klientOkt?.x ?? {}), ...(dbOkt?.data ?? {}) },
+    ...flettOkt(klientOkt, dbOkt, innlogget?.user.id ?? null, spillId, dato),
     innlogget,
     harDbOkt: Boolean(dbOkt),
   }
@@ -98,18 +91,28 @@ export async function lagreOktTilstand(
 ): Promise<SignertPakke> {
   const fasitHentet = Boolean(okt.fasitHentet || neste.fasitHentet)
   const data = neste.data ?? okt.data
-  if (okt.innlogget) {
+  const userId = okt.innlogget?.user.id
+  const felles = {
+    sp: spillId,
+    d: dato,
+    st: okt.startetMs,
+    f: neste.forsok,
+    h: neste.hint,
+    ...(fasitHentet ? { fh: true } : {}),
+    ...(okt.diskvalifisert ? { dq: true } : {}),
+  }
+  if (okt.innlogget && userId) {
     try {
       await okt.innlogget.supabase.from("spill_okter").upsert(
         {
-          user_id: okt.innlogget.user.id,
+          user_id: userId,
           spill_id: spillId,
           dato,
           startet_kl: new Date(okt.startetMs).toISOString(),
           forsok: neste.forsok,
           hint_antall: neste.hint,
           fasit_hentet: fasitHentet,
-          data,
+          data: signerOktRad({ ...felles, u: userId, n: okt.n + 1, x: data }),
         },
         { onConflict: "user_id,spill_id,dato" },
       )
@@ -118,12 +121,8 @@ export async function lagreOktTilstand(
     }
   }
   return signerOkt({
-    sp: spillId,
-    d: dato,
-    st: okt.startetMs,
-    f: neste.forsok,
-    h: neste.hint,
-    ...(fasitHentet ? { fh: true } : {}),
+    ...felles,
+    ...(userId ? { u: userId } : {}),
     ...(Object.keys(data).length ? { x: data } : {}),
   })
 }
@@ -145,7 +144,8 @@ export type FerdigResultatInput = {
 
 /**
  * Finalizes a server-judged daily game:
- * - Returns a signed `bevis` receipt (for offline->login sync) if `fasit` was NOT fetched before finishing.
+ * - Returns a signed `bevis` receipt if `fasit` was NOT fetched before finishing. It names the user only when the
+ *   whole session was played logged in; a receipt without one is saved later for history only.
  * - If logged in, immediately inserts the immutable verified row into `spill_resultater` (never overwriting an existing day).
  */
 export async function fullforServerSpill(
@@ -153,8 +153,9 @@ export async function fullforServerSpill(
   input: FerdigResultatInput,
 ): Promise<{ bevis?: SignertPakke; lagret: boolean }> {
   const tidSek = input.medTid ? beregnTidSek(okt.startetMs) : null
-  // Disqualify from leaderboards if `fasit` was requested beforehand or the game rule disqualified the run (e.g. hints).
-  const verifisert = !input.diskvalifisert && !(okt.fasitHentet && input.status !== "tapt")
+  // Disqualify from leaderboards if `fasit` was requested beforehand, the game rule disqualified the run (e.g. hints),
+  // or the session was begun logged out / its stored state was tampered with.
+  const verifisert = !input.diskvalifisert && !okt.diskvalifisert && !(okt.fasitHentet && input.status !== "tapt")
   const bevis = verifisert
     ? signerBevis({
         sp: input.spillId,
@@ -165,6 +166,7 @@ export async function fullforServerSpill(
         forsok: input.forsok,
         hint: input.hint,
         tidSek,
+        ...(okt.innlogget ? { u: okt.innlogget.user.id } : {}),
       })
     : undefined
 
