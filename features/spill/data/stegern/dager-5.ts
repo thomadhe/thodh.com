@@ -19,11 +19,11 @@ export const dager5 = [
     ),
     sp(
       "Nevn en geometrisk form",
-      "sirkel, trekant, firkant, kvadrat | rektangel, sekskant, femkant, oval, kule, terning/kube, stjerne, hjerte | romb, trapes, parallellogram, åttekant, sylinder, kjegle, pyramide, ellipse, halvsirkel, prisme | sjukant/syvkant, nikant, tikant, tolvkant, tetraeder, oktaeder, dodekaeder, ikosaeder, torus, ellipsoide, kvartsirkel, halvmåne, kors, deltoide/drage, rett prisme, kvadratisk pyramide | pentagram, heksagram, annulus/sirkelring, sirkelsektor, sirkelsegment, reuleaux-trekant, möbiusbånd, kardioide, hyperboloide, paraboloide",
+      "sirkel/circle, trekant/triangel/triangle, firkant, kvadrat/square | rektangel, sekskant/heksagon/6-kant, femkant/pentagon/5-kant, oval, kule/sfære, terning/kube, stjerne, hjerte | romb, trapes, parallellogram, åttekant/oktagon/8-kant, sylinder, kjegle, pyramide, ellipse, halvsirkel, prisme | sjukant/syvkant, nikant, tikant, tolvkant, tetraeder, oktaeder, dodekaeder, ikosaeder, torus, ellipsoide, kvartsirkel, halvmåne, kors, deltoide/drage, rett prisme, kvadratisk pyramide | pentagram, heksagram, annulus/sirkelring, sirkelsektor, sirkelsegment, reuleaux-trekant, möbiusbånd, kardioide, hyperboloide, paraboloide",
     ),
     sp(
       "Nevn en verdensmester i Formel 1",
-      "Lewis Hamilton/Hamilton, Michael Schumacher/Schumacher, Max Verstappen/Verstappen, Ayrton Senna/Senna | Sebastian Vettel/Vettel, Fernando Alonso/Alonso, Kimi Räikkönen/Räikkönen/Raikkonen, Niki Lauda/Lauda, Alain Prost/Prost, Mika Häkkinen/Häkkinen/Hakkinen, Nico Rosberg/Rosberg | Nigel Mansell/Mansell, Juan Manuel Fangio/Fangio, Jenson Button/Button, Damon Hill, Jacques Villeneuve/Villeneuve, Nelson Piquet/Piquet, James Hunt/Hunt, Jackie Stewart/Stewart, Emerson Fittipaldi/Fittipaldi, Lando Norris/Norris, Kimi Antonelli/Andrea Kimi Antonelli/Antonelli | Graham Hill, Jim Clark/Clark, Jack Brabham/Brabham, Alberto Ascari/Ascari, Jochen Rindt/Rindt, Mario Andretti/Andretti, Jody Scheckter/Scheckter, Alan Jones, Keke Rosberg, John Surtees/Surtees, Denny Hulme/Hulme, Phil Hill, Mike Hawthorn/Hawthorn | Giuseppe Farina/Nino Farina/Farina",
+      "Lewis Hamilton/Hamilton, Michael Schumacher/Schumacher/Schumi, Max Verstappen/Verstappen, Ayrton Senna/Senna | Sebastian Vettel/Vettel, Fernando Alonso/Alonso, Kimi Räikkönen/Räikkönen/Raikkonen/Kimi, Niki Lauda/Lauda, Alain Prost/Prost, Mika Häkkinen/Häkkinen/Hakkinen, Nico Rosberg/Rosberg | Nigel Mansell/Mansell, Juan Manuel Fangio/Fangio, Jenson Button/Button, Damon Hill, Jacques Villeneuve/Villeneuve, Nelson Piquet/Piquet, James Hunt/Hunt, Jackie Stewart/Stewart, Emerson Fittipaldi/Fittipaldi, Lando Norris/Norris, Kimi Antonelli/Andrea Kimi Antonelli/Antonelli | Graham Hill, Jim Clark/Clark, Jack Brabham/Brabham, Alberto Ascari/Ascari, Jochen Rindt/Rindt, Mario Andretti/Andretti, Jody Scheckter/Scheckter, Alan Jones, Keke Rosberg, John Surtees/Surtees, Denny Hulme/Hulme, Phil Hill, Mike Hawthorn/Hawthorn | Giuseppe Farina/Nino Farina/Farina",
       { nei: "Charles Leclerc, Leclerc, Oscar Piastri, Piastri, Gilles Villeneuve, Stirling Moss, Moss" },
     ),
   ),
@@ -43,7 +43,7 @@ export const dager5 = [
     ),
     sp(
       "Nevn et værfenomen",
-      "regn, snø, sol/solskinn, vind, tåke | storm, torden, lyn, hagl, sludd, skyer/overskyet | orkan, tornado, regnbue, nordlys, frost, rim, yr/duskregn, tordenvær, hetebølge, tørke, kuling, snøstorm, underkjølt regn, dugg | monsun, tyfon, syklon, sandstorm, skypumpe, fønvind/føhn, halo, glattis/is, kaldfront, varmfront, lavtrykk, høytrykk, skodde, isslag, haglbyge, regnbyge, snøbyge, vindkast/kastevind | kulelyn, snøfokk, rimfrost, bisol, vindhose, støvvirvel, sankt elmsild/St. Elmsild, polarlavtrykk/polart lavtrykk, inversjon, morgenrøde, aftenrøde, lysende nattskyer, perlemorskyer, regnbuetåke",
+      "regn, snø, sol/solskinn, vind, tåke | storm, torden/torden og lyn/lyn og torden, lyn, hagl, sludd, skyer/overskyet | orkan, tornado, regnbue, nordlys, frost, rim, yr/duskregn, tordenvær, hetebølge, tørke, kuling, snøstorm/blizzard, underkjølt regn, dugg, skybrudd | monsun, tyfon, syklon, sandstorm, skypumpe, fønvind/føhn, halo/solgård/halofenomen, glattis/is, kaldfront, varmfront, lavtrykk, høytrykk, skodde, isslag, haglbyge, regnbyge, snøbyge, vindkast/kastevind | kulelyn, snøfokk, rimfrost, bisol, vindhose, støvvirvel, sankt elmsild/St. Elmsild, polarlavtrykk/polart lavtrykk, inversjon, morgenrøde, aftenrøde, lysende nattskyer, perlemorskyer, regnbuetåke, luftspeiling/fata morgana/hildring, El Niño/El Nino",
     ),
     sp(
       "Nevn en Pokémon fra første generasjon (nr. 1–151)",
@@ -81,7 +81,7 @@ export const dager5 = [
     ),
     sp(
       "Nevn et norsk politisk parti",
-      "Arbeiderpartiet/Ap/Det norske Arbeiderparti, Høyre, Fremskrittspartiet/FrP | Senterpartiet/Sp, SV/Sosialistisk Venstreparti, Rødt, KrF/Kristelig Folkeparti, Venstre, MDG/Miljøpartiet De Grønne | Pasientfokus, Industri- og Næringspartiet/INP, Konservativt, Liberalistene, Demokratene, Pensjonistpartiet, Norgesdemokratene, Partiet De Kristne, Kystpartiet | NKP/Norges Kommunistiske Parti, Rød Valgallianse/RV, Piratpartiet, Helsepartiet, Alliansen, Bondepartiet, Sosialistisk Folkeparti/SF | Kristent Samlingsparti, Det Liberale Folkepartiet, Frisinnede Venstre, Samfunnspartiet, Folkeaksjonen Nei til mer bompenger/FNB",
+      "Arbeiderpartiet/Ap/Det norske Arbeiderparti, Høyre, Fremskrittspartiet/FrP | Senterpartiet/Sp, SV/Sosialistisk Venstreparti, Rødt/Raudt, KrF/Kristelig Folkeparti, Venstre, MDG/Miljøpartiet De Grønne/Miljøpartiet/De grønne | Pasientfokus, Industri- og Næringspartiet/INP, Konservativt, Liberalistene, Demokratene, Pensjonistpartiet, Norgesdemokratene, Partiet De Kristne, Kystpartiet | NKP/Norges Kommunistiske Parti, Rød Valgallianse/RV, Piratpartiet, Helsepartiet, Alliansen, Bondepartiet, Sosialistisk Folkeparti/SF | Kristent Samlingsparti, Det Liberale Folkepartiet, Frisinnede Venstre, Samfunnspartiet, Folkeaksjonen Nei til mer bompenger/FNB, Generasjonspartiet, Arbeidernes Kommunistparti/AKP",
     ),
     sp(
       "Nevn en norsk avis",
@@ -110,7 +110,7 @@ export const dager5 = [
     ),
     sp(
       "Nevn et sosialt medium eller en meldingsapp",
-      "Facebook, Instagram, Snapchat, TikTok | X/Twitter, YouTube, WhatsApp, Messenger, LinkedIn, Pinterest, Reddit, Discord | Tumblr, BeReal, Threads, Telegram, Signal, Twitch, Bluesky, Mastodon, WeChat, Vimeo, Strava, Flickr, Tinder, iMessage, Skype | MySpace, Nettby, Google+, Vine, Periscope, Ask.fm, Kik, Viber, LINE, Weibo, VK/VKontakte, QQ, Clubhouse, Yik Yak, Jodel, Letterboxd, Goodreads, Bumble, Hinge, Truth Social, Slack, Microsoft Teams/Teams, MSN Messenger/MSN | Biip, Blink, Hi5, Bebo, Friendster, Orkut, Parler, Gab, Underskog, ICQ, Google Hangouts/Hangouts, Threema, Wire, KakaoTalk",
+      "Facebook/FB/Face, Instagram/IG/Insta, Snapchat, TikTok | X/Twitter, YouTube, WhatsApp, Messenger/Facebook Messenger, LinkedIn, Pinterest, Reddit, Discord | Tumblr, BeReal, Threads, Telegram, Signal, Twitch, Bluesky, Mastodon, WeChat, Vimeo, Strava, Flickr, Tinder, iMessage, Skype | MySpace, Nettby, Google+, Vine, Periscope, Ask.fm, Kik, Viber, LINE, Weibo, VK/VKontakte, QQ, Clubhouse, Yik Yak, Jodel, Letterboxd, Goodreads, Bumble, Hinge, Truth Social, Slack, Microsoft Teams/Teams, MSN Messenger/MSN | Biip, Blink, Hi5, Bebo, Friendster, Orkut, Parler, Gab, Underskog, ICQ, Google Hangouts/Hangouts, Threema, Wire, KakaoTalk",
     ),
     sp("Nevn et land som har vunnet fotball-VM for menn", "#BR, #DE/Vest-Tyskland, #AR | #FR, #IT, #ES | #UY | #GB/England | ", { nei: "Nederland, Portugal, Kroatia, Norge, Sverige" }),
   ),

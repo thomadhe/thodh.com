@@ -10,12 +10,12 @@ export const dager2 = [
     sp("Nevn et land som grenser til Frankrike", "#DE, #ES, #IT | #BE, #CH | #LU, #AD | #MC | #BR, #SR, #NL/Kongeriket Nederland", { nei: "Storbritannia, England" }),
     sp(
       "Nevn et insekt",
-      "maur, bie, flue, mygg | veps, sommerfugl, marihøne, gresshoppe, humle, kakerlakk | øyenstikker/gullsmed, bille, siriss, møll, lus, loppe, termitt, knott, klegg, tege | bladlus, sølvkre, oldenborre, tordivel/skarnbasse/møkkbille, hjortebille, vannkalv, stankelbein, sviknott, kålsommerfugl, påfuglsommerfugl, kneler/knelere, vandrende pinne/pinneinsekt, sikade| vårflue, døgnflue, steinflue, kamelhalsflue, skorpionflue, sankthansorm/lysbille, sagveps, gallveps, snutebille, barkbille, granbarkbille, bombarderbille, maurløve, gulløye, nattsvermer",
+      "maur, bie/honningbie/honningbier, flue/husflue, mygg | veps, sommerfugl, marihøne, gresshoppe, humle/humlebie/humlebier, kakerlakk | øyenstikker/gullsmed, bille, siriss, møll, lus, loppe, termitt, knott, klegg, tege | bladlus, sølvkre, oldenborre, tordivel/skarnbasse/møkkbille, hjortebille, vannkalv, stankelbein, sviknott, kålsommerfugl, påfuglsommerfugl, kneler/knelere, vandrende pinne/pinneinsekt, sikade, skarabé/skarabe/skarabeer, veggedyr/veggelus | vårflue, døgnflue, steinflue, kamelhalsflue, skorpionflue, sankthansorm/lysbille, sagveps, gallveps, snutebille, barkbille, granbarkbille, bombarderbille, maurløve, gulløye, nattsvermer, vannløper/vannløpere",
       { nei: "edderkopp, flått, skorpion, tusenbein, skolopender, midd, meitemark, snegle" },
     ),
     sp(
       "Nevn en Disney-prinsesse",
-      "Askepott/Cinderella, Snøhvit/Snehvit, Ariel, Elsa | Rapunzel/Rapunsel, Belle, Tornerose/Aurora, Jasmin/Jasmine, Anna | Pocahontas, Mulan, Tiana, Vaiana/Moana | Merida, Raya | Kida, Vanellope, Eilonwy",
+      "Askepott/Cinderella, Snøhvit/Snehvit/Snow White, Ariel/Den lille havfruen/havfruen, Elsa | Rapunzel/Rapunsel, Belle/Skjønnheten/Skjønnheten og udyret, Tornerose/Aurora, Jasmin/Jasmine, Anna | Pocahontas, Mulan, Tiana, Vaiana/Moana | Merida, Raya | Kida, Vanellope, Eilonwy, Giselle",
     ),
     sp("Nevn en sjakkbrikke", "konge, dronning/dame | tårn, hest/springer | bonde, løper | | ", { nei: "ridder, biskop, slott" }),
     sp(
@@ -26,7 +26,7 @@ export const dager2 = [
   dag(
     sp(
       "Nevn et kjøkkenredskap",
-      "kniv, visp, stekespade, sleiv | ostehøvel, rivjern, kjevle, skrellekniv/potetskreller, øse, slikkepott, sil/dørslag, saks | hvitløkspresse, tang/grilltang, målebeger, kjøkkenvekt, eggedeler, hullsleiv, pizzahjul/pizzakutter, boksåpner, korketrekker, flaskeåpner, skjærefjøl/skjærebrett, kakespade, potetstapper, trakt, pensel/bakepensel | sitronpresse, salatslynge, morter, mandolin, rasp, kokkekniv, brødkniv, filetkniv, slipestål/knivslipe, sprøytepose, deigskrape, pastamaskin, eggeklokke, steketermometer, isskje, pepperkvern, kaffekvern, krumkakejern, vaffeljern, lefsepinne, mikser/stavmikser, blender | lefsetakke, sukkerbrødform, kransekakeform, kakering, smørkniv, grapefruktkniv, eplekjernefjerner, kirsebærsteiner, ostekniv, trøffelhøvel, sushimatte, chinois, mikroplan, spirulizer/spiralkutter, kjøttbanker, kjøttkvern, pølsehorn, fiskepinsett, sjalottkniv",
+      "kniv, visp, stekespade, sleiv | ostehøvel, rivjern, kjevle, skrellekniv/potetskreller, øse, slikkepott, sil/dørslag/tesil, saks, gaffel/gafler, skje/skjeer/teskje/spiseskje | hvitløkspresse, tang/grilltang, målebeger, kjøkkenvekt, eggedeler, hullsleiv, pizzahjul/pizzakutter, boksåpner, korketrekker, flaskeåpner, skjærefjøl/skjærebrett, kakespade, potetstapper, trakt, pensel/bakepensel, stekepanne/steikepanne/panne/stekepanner, gryte/kasserolle/kjele | sitronpresse, salatslynge, morter, mandolin, rasp, kokkekniv, brødkniv, filetkniv, slipestål/knivslipe, sprøytepose, deigskrape, pastamaskin, eggeklokke, steketermometer, isskje, pepperkvern, kaffekvern, krumkakejern, vaffeljern, lefsepinne, mikser/stavmikser/mixer/håndmikser, blender, wok, bakebrett/stekebrett, springform/kakeform, potetpresse | lefsetakke, sukkerbrødform, kransekakeform, kakering, smørkniv, grapefruktkniv, eplekjernefjerner, kirsebærsteiner, ostekniv, trøffelhøvel, sushimatte, chinois, mikroplan, spirulizer/spiralkutter, kjøttbanker, kjøttkvern, pølsehorn, fiskepinsett, sjalottkniv, kjøkkenmaskin, vannkoker, brødrister",
     ),
     sp(
       "Nevn et land i Europa",
@@ -34,7 +34,7 @@ export const dager2 = [
     ),
     sp(
       "Nevn en slange",
-      "kobra, pyton/pytonslange, hoggorm, anakonda | klapperslange, mamba/svart mamba, boa/kvelerslange, buorm/snok, kongekobra | taipan, slettsnok, korallslange, sjøslange, kornslange, kongeslange, melkeslange, grønn mamba | puffotter, gabonhoggorm, hornhoggorm, sandhoggorm, boomslang, tigerslange, brunslange, regnbueboa, tigerpyton, nettpyton, kongepyton, vannmokasin, kobberhode, lansehoggorm | blindslange, sandboa, eskulapsnok, ringsnok, piskeslange, perlehoggorm, buskmester, rinkhals, krait, spyttkobra, eggeteter, trelevende pyton, grønn trepyton",
+      "kobra/cobra, pyton/pytonslange/python, hoggorm, anakonda | klapperslange, mamba/svart mamba, boa/kvelerslange, buorm/snok, kongekobra | taipan, slettsnok, korallslange, sjøslange, kornslange, kongeslange, melkeslange, grønn mamba | puffotter, gabonhoggorm, hornhoggorm, sandhoggorm, boomslang, tigerslange, brunslange, regnbueboa, tigerpyton, nettpyton, kongepyton, vannmokasin, kobberhode, lansehoggorm | blindslange, sandboa, eskulapsnok, ringsnok, piskeslange, perlehoggorm, buskmester, rinkhals, krait, spyttkobra, eggeteter, trelevende pyton, grønn trepyton, mokkasinslange/vannmokkasin",
       { nei: "stålorm, ål, mark, meitemark" },
     ),
     sp(
@@ -62,7 +62,7 @@ export const dager2 = [
     ),
     sp(
       "Nevn en figur i The Simpsons",
-      "Homer/Homer Simpson, Bart/Bart Simpson, Lisa/Lisa Simpson, Marge/Marge Simpson, Maggie/Maggie Simpson | Mr. Burns/Burns, Ned Flanders/Flanders, Moe, Krusty, Milhouse, Apu, Smithers | Barney, Ralph/Ralph Wiggum, Chief Wiggum/Wiggum, Nelson, Skinner/Principal Skinner, Edna Krabappel/Krabappel, Otto, Lenny, Carl, Sideshow Bob, Abe Simpson/Grampa/Bestefar Simpson, Patty, Selma, Itchy, Scratchy, Snowball, Santa's Little Helper | Comic Book Guy, Groundskeeper Willie/Willie, Dr. Hibbert/Hibbert, Dr. Nick, Kent Brockman, Troy McClure, Lionel Hutz, Professor Frink/Frink, Hans Moleman, Martin, Jimbo, Kearney, Dolph, Sherri, Terri, Rod, Todd, Maude, Reverend Lovejoy/Lovejoy, Helen Lovejoy, Mayor Quimby/Quimby, Fat Tony, Snake, Cletus, Kang, Kodos, Gil, Disco Stu, Duffman, Bumblebee Man, Lunchlady Doris, Chalmers, Agnes Skinner, Jasper | Rainier Wolfcastle, Sideshow Mel, Herb, Mona, Ling, Luann, Kirk, Elizabeth Hoover, Dewey Largo, Database, Uter, Wendell, Lewis, Allison, Squeaky Voiced Teen, Blinky, Plopper/Spider-Pig, Poochie, Jebediah Springfield, Brandine, Manjula, Artie Ziff, Mindy, Frank Grimes/Grimey, Hank Scorpio",
+      "Homer/Homer Simpson, Bart/Bart Simpson, Lisa/Lisa Simpson, Marge/Marge Simpson, Maggie/Maggie Simpson | Mr. Burns/Burns, Ned Flanders/Flanders/Ned, Moe, Krusty, Milhouse, Apu, Smithers | Barney, Ralph/Ralph Wiggum, Chief Wiggum/Wiggum, Nelson, Skinner/Principal Skinner, Edna Krabappel/Krabappel, Otto, Lenny, Carl, Sideshow Bob, Abe Simpson/Grampa/Bestefar Simpson, Patty, Selma, Itchy, Scratchy, Snowball/Snowball II/Snowball 2, Santa's Little Helper | Comic Book Guy, Groundskeeper Willie/Willie, Dr. Hibbert/Hibbert, Dr. Nick, Kent Brockman, Troy McClure, Lionel Hutz, Professor Frink/Frink, Hans Moleman, Martin, Jimbo, Kearney, Dolph, Sherri, Terri, Rod, Todd, Maude, Reverend Lovejoy/Lovejoy, Helen Lovejoy, Mayor Quimby/Quimby, Fat Tony, Snake, Cletus, Kang, Kodos, Gil, Disco Stu, Duffman, Bumblebee Man, Lunchlady Doris, Chalmers, Agnes Skinner, Jasper | Rainier Wolfcastle, Sideshow Mel, Herb, Mona, Ling, Luann, Kirk, Elizabeth Hoover, Dewey Largo, Database, Uter, Wendell, Lewis, Allison, Squeaky Voiced Teen, Blinky, Plopper/Spider-Pig, Poochie, Jebediah Springfield, Brandine, Manjula, Artie Ziff, Mindy, Frank Grimes/Grimey, Hank Scorpio",
     ),
     sp(
       "Nevn en øvelse eller gren i vinter-OL",
@@ -104,7 +104,7 @@ export const dager2 = [
   dag(
     sp(
       "Nevn en kaffedrikk",
-      "cappuccino, caffè latte/latte/kaffe latte, espresso, americano | macchiato, mocha/mokka, flat white, filterkaffe/svart kaffe, iskaffe | cortado, lungo, ristretto, doppio, frappé, frappuccino, affogato, irish coffee, café au lait, kokekaffe, presskannekaffe/presskanne, latte macchiato, cold brew | dalgona, wienerkaffe, café con leche, piccolo, red eye, café bombón, galão, café de olla, tyrkisk kaffe, vietnamesisk kaffe, karsk/kaffekarsk, espresso tonic, marocchino | mazagran, breve, kaffedoktor, eiskaffee, kopi, kaffe med fløte",
+      "cappuccino, caffè latte/latte/kaffe latte, espresso, americano | macchiato, mocha/mokka, flat white, filterkaffe/svart kaffe, iskaffe/iced coffee/ice coffee | cortado, lungo, ristretto, doppio, frappé, frappuccino, affogato, irish coffee/irsk kaffe, café au lait, kokekaffe, presskannekaffe/presskanne, latte macchiato, cold brew | dalgona, wienerkaffe, café con leche, piccolo, red eye, café bombón, galão, café de olla, tyrkisk kaffe, vietnamesisk kaffe, karsk/kaffekarsk, espresso tonic, marocchino | mazagran, breve, kaffedoktor, eiskaffee, kopi, kaffe med fløte, wiener melange/melange",
       { nei: "chai latte, te, kakao, matcha latte" },
     ),
     sp(
@@ -113,7 +113,7 @@ export const dager2 = [
     ),
     sp(
       "Nevn en sopp",
-      "kantarell, fluesopp/rød fluesopp, sjampinjong/champignon, steinsopp | traktkantarell, piggsopp, østerssopp, shiitake, portobello, morkel, trøffel, rødskrubb, hvit fluesopp | grønn fluesopp, spiss giftslørsopp, sandmorkel, matriske, rimsopp, kjeglesopp, brunskrubb, kremle, smørsopp, sauesopp, blek kantarell | ørsopp, enoki, kongeøsterssopp, kragesopp, honningsopp, svovelkjuke, knuskkjuke, kjuke, røyksopp, parasollsopp, reddiksopp, stubbeskjellsopp, pluggsopp, svartsopp, lerkesopp, kastanjesopp, sandsopp, granmatriske, furumatriske | gjærsopp/gjær, muggsopp/mugg, blåmuggsopp, chaga, reishi, lion's mane/igelkottsopp, tunderkjuke, svartkjuke, beltekjuke, eikekjuke",
+      "kantarell, fluesopp/rød fluesopp, sjampinjong/champignon, steinsopp | traktkantarell, piggsopp, østerssopp, shiitake, portobello, morkel, trøffel, rødskrubb, hvit fluesopp | grønn fluesopp, spiss giftslørsopp, sandmorkel, matriske, rimsopp, kjeglesopp, brunskrubb, kremle, smørsopp, sauesopp, blek kantarell | ørsopp, enoki, kongeøsterssopp, kragesopp, honningsopp, svovelkjuke, knuskkjuke, kjuke, røyksopp, parasollsopp, reddiksopp, stubbeskjellsopp, pluggsopp, svartsopp, lerkesopp, kastanjesopp, sandsopp, granmatriske, furumatriske, blekksopp/ruteblekksopp | gjærsopp/gjær, muggsopp/mugg, blåmuggsopp, chaga, reishi, lion's mane/igelkottsopp, tunderkjuke, svartkjuke, beltekjuke, eikekjuke, matsutake, fåresopp, kusopp",
     ),
     sp(
       "Nevn en film av Steven Spielberg",

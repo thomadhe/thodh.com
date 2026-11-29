@@ -59,6 +59,8 @@ import {
   erRepris,
   finaleBillett,
   finnAlternativ,
+  finnBoydKjent,
+  finnViaAlias,
   forslagFor,
   forslagForOppgave,
   harFinaleBillett,
@@ -585,8 +587,12 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     for (const k of nokler) {
       if (o.indeks.has(k) || o.nei.has(k)) continue
       const i = finnAlternativ(o, k)
-      const linje = `${hvor}: ${k} → ${i === null ? "" : o.alternativer[i].vis}`
-      if (i !== null && !godkjent.has(linje)) feil.push(linje)
+      if (i === null) continue
+      // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
+      // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
+      if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
+      const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
+      if (!godkjent.has(linje)) feil.push(linje)
     }
   }
   assert.deepEqual(feil, [])

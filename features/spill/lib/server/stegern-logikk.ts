@@ -34,6 +34,20 @@ function ord(s: string) {
   return t ? t.split(" ") : []
 }
 
+/** Like `normaliser`, but æ, ø and å are kept, so "løver" and the song "Lover" stay apart. */
+export function raaNokkel(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/å/g, "\u0001")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u0001/g, "å")
+    .replace(/[^a-z0-9æøå]+/g, " ")
+    .trim()
+    .replace(/^(?:en|ei|et) (?=\S)/, "")
+    .replace(/ /g, "")
+}
+
 /**
  * Lowercase letters and digits only: "Côte d'Ivoire" → "cotedivoire", "Østerrike" → "osterrike",
  * "Ålesund" = "Aalesund" → "alesund". A leading "en", "ei" or "et" is dropped ("en banan" → "banan").
@@ -125,7 +139,19 @@ const TITLER = new Set([
   "hertug",
   "master",
   "mester",
+  "rektor",
+  "klovn",
+  "klovnen",
+  "bestefar",
+  "bestemor",
+  "pastor",
+  "reverend",
+  "politimester",
+  "konstabel",
+  "agent",
 ])
+// Generation markers dropped from people's names ("Bush jr." → "Bush").
+const GENERASJON = new Set(["jr", "sr", "junior", "senior", "jun", "sen"])
 const VITAMIN = /^(?:[acdek]|b\d{0,2})$/
 
 /**
@@ -250,7 +276,7 @@ const FLERTALL_ENDELSER = ["ene", "ane", "er", "ar", "r"]
 // Subject-anchored category nouns players naturally append/prepend (or swap) in Norwegian compounds:
 // e.g. "marinara saus" ↔ "marinara", "bearnaisesaus" ↔ "bearnaise", "teriyaki" ↔ "teriyakisaus",
 // "vaniljeis" ↔ "vanilje", "brieost" ↔ "brie", "pizza margherita" ↔ "margherita", "ragdollkatt" ↔ "ragdoll".
-type KatRegel = { re: RegExp; suff: string[]; pref?: string[]; fuge?: boolean; kort?: boolean }
+type KatRegel = { re: RegExp; suff: string[]; pref?: string[]; fuge?: boolean; kort?: boolean; generisk?: boolean }
 const KATEGORI_REGLER: KatRegel[] = [
   { re: /^Nevn en (?:type |kjent )?saus\b/i, suff: ["saus", "sauce", "dressing"], pref: ["sauce"], fuge: true, kort: true },
   { re: /^Nevn en (?:type |kjent )?ost\b/i, suff: ["ost", "cheese"], fuge: true, kort: true },
@@ -262,6 +288,8 @@ const KATEGORI_REGLER: KatRegel[] = [
   { re: /^Nevn en småkake eller kjeks\b/i, suff: ["smakake", "cookies", "biscuit", "cookie", "kjeks"], kort: true },
   { re: /^Nevn en (?:type )?(?:te|tesort)\b/i, suff: ["tea", "te"], kort: true },
   { re: /^Nevn en (?:ølstil|type øl)\b/i, suff: ["beer", "ol"], kort: true },
+  { re: /^Nevn et ølmerke\b/i, suff: ["bryggeriet", "bryggeri", "brygghus", "brewery", "brewing", "beer", "ol"], kort: true },
+  { re: /^Nevn en sykdom\b/i, suff: ["sykdommen", "sykdom", "syndrom", "disease"], fuge: true },
   { re: /^Nevn en (?:type )?vin\b/i, suff: ["wine", "vin"], kort: true },
   { re: /^Nevn en druesort\b/i, suff: ["druer", "drue"], kort: true },
   { re: /^Nevn en kattrase\b/i, suff: ["katt"] },
@@ -310,6 +338,34 @@ const KATEGORI_REGLER: KatRegel[] = [
   { re: /^Nevn et norsk skisted\b/i, suff: ["alpinsenter", "skianlegg", "skisenter"], kort: true },
 ]
 
+// Words after "Nevn en/et" that describe rather than name the category ("Nevn en kjent norsk ...").
+const BESKRIVENDE =
+  /^(?:kjent|kjente|type|vanlig|vanlige|typisk|stor|liten|gammel|ny|annen|god|norsk|svensk|dansk|engelsk|amerikansk|britisk|fransk|tysk|italiensk|spansk|gresk|japansk|kinesisk|indisk|historisk|klassisk|berømt|populær)$/
+// Category nouns a compound category ends in ("brettspill" → "spill"), tried as a second suffix.
+const KATEGORI_HALER = ["spill", "slange", "sopp", "fisk", "fugl", "drikk", "rett", "helt", "prinsesse", "skurk", "instrument", "form", "parti", "sjokolade", "kake", "bær", "frukt", "plante", "blomst"]
+// Category nouns too general to strip ("Finland" is no "fin" + land).
+const IKKE_GENERISK = new Set(["land", "by", "ord", "sted", "noe", "ting", "person", "navn", "bokstav", "tall", "dyr", "film", "serie", "bok", "sang", "lat"])
+
+/**
+ * When no hand-written rule fits, the prompt's own category noun may end a compound: "maisslange" on
+ * "Nevn en slange", "sjakkspill" on "Nevn et brettspill".
+ */
+function generiskKatRegel(tekst: string): KatRegel | null {
+  const m = /^Nevn (?:en|et|ei) (.+)$/i.exec(tekst)
+  if (!m) return null
+  const ordene = m[1].toLowerCase().split(/\s+/)
+  let i = 0
+  while (i < ordene.length - 1 && BESKRIVENDE.test(ordene[i])) i++
+  const k = normaliser(ordene[i].replace(/[«»"(),.]/g, "").split("-").pop() ?? "")
+  if (k.length < 3 || IKKE_GENERISK.has(k)) return null
+  const suff = [k]
+  for (const h of KATEGORI_HALER) {
+    const hk = normaliser(h)
+    if (k.endsWith(hk) && k !== hk) suff.push(hk)
+  }
+  return { re: /$^/, suff, generisk: true }
+}
+
 type Alternativ = { vis: string; nokler: string[]; nivaa: Exclude<Nivaa, 0>; geo: boolean; ekstra?: boolean }
 export type Oppgave = {
   tekst: string
@@ -323,6 +379,12 @@ export type Oppgave = {
   loyseIndeks: Map<string, number>
   /** Unique surnames (>= 5 chars) on people/character prompts, checked only when input is not in kjente(). */
   etternavnIndeks: Map<string, number>
+  /** Keys that keep æ, ø and å ("løver" stays apart from "Lover"), see `raaNokkel`. */
+  raaNokler: Set<string>
+  /** The same for names and places, see `egennavn`. */
+  raaEgennavn: Set<string>
+  /** Last names (>= 4 chars) of people's multi-word answers with the initial of each first name. */
+  personNavn: Map<string, { i: number; f: string }[]>
   /** Distinctive last words (>= 5 chars) of multi-word answers, used for live "Mente du …?" suggestions. */
   sisteOrd: { ord: string; i: number }[]
   /** Phonetic keys (`${fonetisk(key)}|${tall}`), checked only when input is not in kjente(). */
@@ -461,7 +523,8 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
   const kanonIndeks = new Map<string, number>()
   const tittelIndeks = new Map<string, number>()
   const loyseIndeks = new Map<string, number>()
-  const etternavnTreff = new Map<string, number | -1>()
+  const etternavnTreff = new Map<string, number>()
+  const personNavn = new Map<string, { i: number; f: string }[]>()
   const sisteOrd: { ord: string; i: number }[] = []
   const settSiste = new Set<string>()
   const fonetiskIndeks = new Map<string, number>()
@@ -470,13 +533,17 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
   const boyeligeStammer = new Map<string, number>()
   const tall = new Map<string, string>()
   const kanonTall = new Map<string, string>()
+  const raaNokler = new Set<string>()
+  const raaEgennavn = new Set<string>()
   const streng = s.streng ?? false
   const nei = new Set((s.nei ?? "").split(",").map(normaliser).filter(Boolean))
   const harTittel =
     /\b(konge|dronning|kongefamilien|keiser|farao|person|figur|nordmann|skurk|helt|pirat|president|statsminister|vitenskapsperson|forfatter|komponist|skuespiller|artist|utøver|spiller|oppdagelsesreisende|nobelprisvinner|viking|bibelen|apostel|gud|gudinne|heks|trollmann|robot|bjørn|hund|katt)\b/i.test(
       s.tekst,
-    )
-  const katRegel = streng ? null : (KATEGORI_REGLER.find((r) => r.re.test(s.tekst)) ?? null)
+    ) ||
+    // Compounds such as "fotballspiller", "idrettsutøver", "filmregissør" and "popartist" are about people too.
+    /[\p{L}-](?:spiller|utøver|regissør|forfatter|sanger|rapper|artist|komiker|minister|prinsesse|helt|skurk|figur)\b/iu.test(s.tekst)
+  const katRegel = streng ? null : (KATEGORI_REGLER.find((r) => r.re.test(s.tekst)) ?? generiskKatRegel(s.tekst))
 
   const leggTilKanon = (kk: string, tVal: string, i: number) => {
     if (!kk || (forbokstav && !kk.startsWith(forbokstav)) || nei.has(kk) || kanonIndeks.has(kk)) return
@@ -530,6 +597,8 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
       const k = normaliser(n)
       if (!k || (forbokstav && !k.startsWith(forbokstav)) || nokler.includes(k)) continue
       nokler.push(k)
+      raaNokler.add(raaNokkel(n))
+      if (a.geo || !/^[a-zæøå]/.test(n)) raaEgennavn.add(raaNokkel(n))
       nokkelNr++
       // The first answer to claim a text keeps it ("Kongo" stays with whichever Congo came first).
       if (!indeks.has(k)) {
@@ -583,6 +652,18 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
               }
             }
           }
+          // First initial and last name of people's names, so "Leo Messi" finds "Lionel Messi" (but "Hillary
+          // Clinton" never finds "Bill Clinton").
+          if (harTittel) {
+            const navn = w.filter((x) => !TITLER.has(x) && !ARTIKLER.has(x) && !GENERASJON.has(x))
+            const sist = navn.length >= 2 ? navn[navn.length - 1].replace(/aa/g, "a") : ""
+            if (sist.length >= 4 && !/^\d+$/.test(sist) && !nei.has(sist)) {
+              const liste = personNavn.get(sist) ?? []
+              const f = navn[0][0]
+              if (!liste.some((x) => x.i === i && x.f === f)) liste.push({ i, f })
+              personNavn.set(sist, liste)
+            }
+          }
         }
       }
     }
@@ -600,6 +681,9 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
     tittelIndeks,
     loyseIndeks,
     etternavnIndeks,
+    personNavn,
+    raaNokler,
+    raaEgennavn,
     sisteOrd,
     fonetiskIndeks,
     katRegel,
@@ -640,19 +724,196 @@ function oppgave(s: StegernSporsmal) {
 }
 
 let kjenteOrd: Set<string> | null = null
-/** Every answer in the bank plus every country and capital: a real word is never read as a typo of another. */
+let egennavnOrd: Set<string> | null = null
+let raaKjenteOrd: Set<string> | null = null
+let raaEgennavnOrd: Set<string> | null = null
+type AliasNavn = { alias: { nokler: string[]; vanlig: boolean }[]; egen: string[][] }
+let aliasOrd: Map<string, AliasNavn> | null = null
+const allePrompter = () => [...stegernDager.flatMap((d) => [...d.sporsmal, d.finale]), ...stegernDuellBank]
+
+/** Every answer in the bank (daily days and duels) plus every country and capital: a real word is never read as a typo of another. */
 function kjente() {
   if (kjenteOrd) return kjenteOrd
   const ord = new Set<string>()
-  for (const d of stegernDager) {
-    for (const s of [...d.sporsmal, d.finale]) {
-      const o = oppgave(s)
-      o.indeks.forEach((_, k) => ord.add(k))
-      o.nei.forEach((k) => ord.add(k))
+  const egen = new Set<string>()
+  const raa = new Set<string>()
+  const raaEgen = new Set<string>()
+  for (const s of allePrompter()) {
+    const o = oppgave(s)
+    o.raaNokler.forEach((k) => raa.add(k))
+    o.raaEgennavn.forEach((k) => raaEgen.add(k))
+    o.indeks.forEach((_, k) => {
+      ord.add(k)
+      if (!o.boyelige.has(k)) egen.add(k)
+    })
+    o.nei.forEach((k) => ord.add(k))
+  }
+  for (const o of omrader) {
+    for (const n of [o.navn, o.en, ...o.svar, o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar]) {
+      if (!n) continue
+      ord.add(normaliser(n))
+      egen.add(normaliser(n))
+      raa.add(raaNokkel(n))
+      raaEgen.add(raaNokkel(n))
     }
   }
-  for (const o of omrader) for (const n of [o.navn, o.en, ...o.svar, o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar]) if (n) ord.add(normaliser(n))
+  egennavnOrd = egen
+  raaKjenteOrd = raa
+  raaEgennavnOrd = raaEgen
   return (kjenteOrd = ord)
+}
+
+/**
+ * Whether a text is a real word from the bank. A text with æ, ø or å only counts when the bank has it with the
+ * same letters: "løver" is not the song "Lover", though both are "lover" once normalised.
+ */
+function erKjent(tekst: string, t: string) {
+  if (!kjente().has(t)) return false
+  return !/[æøå]/i.test(tekst) || raaKjenteOrd!.has(raaNokkel(tekst))
+}
+
+/** Names, places and other capitalised answers in the bank, never read as an inflected common noun ("Sveits" is not "sveit"). */
+function egennavn() {
+  if (!egennavnOrd) kjente()
+  return egennavnOrd!
+}
+
+/**
+ * Every curated answer in the bank by each of its names: `alias` holds answers the name is another name of,
+ * `egen` answers that show the name as their own.
+ */
+function aliaser() {
+  if (aliasOrd) return aliasOrd
+  const kart = new Map<string, AliasNavn>()
+  const hent = (k: string) => {
+    let x = kart.get(k)
+    if (!x) kart.set(k, (x = { alias: [], egen: [] }))
+    return x
+  }
+  for (const s of allePrompter()) {
+    const o = oppgave(s)
+    for (const a of o.alternativer) {
+      if (a.ekstra) continue
+      const vanlig = o.boyelige.has(a.nokler[0])
+      a.nokler.forEach((k, j) => (j === 0 ? hent(k).egen.push(a.nokler) : hent(k).alias.push({ nokler: a.nokler, vanlig })))
+    }
+  }
+  return (aliasOrd = kart)
+}
+
+/**
+ * This prompt's answer for a name the bank knows as another name of the same thing: "mayo" (majones on the
+ * burger prompt) counts for the sauce majones, "Cyprus" for the island Kypros. Both answers must name each
+ * other ("Washington D.C." is not George Washington), a name some answer shows as its own must mean the same
+ * there ("tomat" is a vegetable, not tomatsaus), and the numbers must agree ("Haakon VII" is not the chocolate).
+ */
+export function finnViaAlias(o: Oppgave, t: string, tVal = ""): number | undefined {
+  if (o.streng || t.length < 3) return undefined
+  const navn = aliaser().get(t)
+  if (!navn) return undefined
+  for (const { nokler, vanlig } of navn.alias) {
+    const vis = nokler[0]
+    if (o.nei.has(vis)) continue
+    const i = o.indeks.get(vis)
+    const egenVis = i === undefined ? "" : o.alternativer[i].nokler[0]
+    if (i === undefined || !nokler.includes(egenVis) || navn.egen.some((e) => !e.includes(egenVis))) continue
+    // A common noun and a name that share a spelling are different things ("far" is no "Pappa al pomodoro").
+    if (vanlig !== o.boyelige.has(egenVis)) continue
+    // Two answers that only share one name are often different things with the same name: the club Bodø/Glimt
+    // and the town Bodø, a spirit (ånd) and a duck (and). The same thing shares at least two of its names.
+    // A person's surname is the exception: "Dostojevskij" elsewhere is still Fjodor Dostojevskij here.
+    const etternavn = o.harTittel && t.length >= 5 && egenVis.length > t.length && egenVis.endsWith(t)
+    if (!etternavn && o.alternativer[i].nokler.filter((k) => nokler.includes(k)).length < 2) continue
+    if ((o.tall.get(egenVis) ?? "") === tVal) return i
+  }
+  return undefined
+}
+
+let lemmaer: Set<string> | null = null
+/** Headwords in the Ordbøkene inflection table: "morter" and "fisker" are words of their own, not plurals of mort and fisk. */
+function erLemma(t: string) {
+  if (!lemmaer) lemmaer = new Set(Object.values(ORDBANK_BOYING).flat())
+  return lemmaer.has(t)
+}
+
+/**
+ * A word the bank already knows only counts as an inflected common noun when Ordbøkene lists it as a form of
+ * that noun and it is no headword of its own: "mandariner" is mandarin, but "Sveits" is no sveit, "morter" no mort.
+ */
+export function finnBoydKjent(o: Oppgave, tekst: string, t: string): number | undefined {
+  const navn = /[æøå]/i.test(tekst) ? raaEgennavnOrd!.has(raaNokkel(tekst)) : egennavn().has(t)
+  if (navn || erLemma(t)) return undefined
+  const fra = ORDBANK_BOYING[t]
+  for (const g of fra === undefined ? [] : typeof fra === "string" ? [fra] : fra) {
+    const i = o.boyelige.get(g)
+    if (i !== undefined) return i
+  }
+  return undefined
+}
+
+/**
+ * A common noun in the list inflected by Norwegian rules: plural and definite endings ("katter", "eplet",
+ * "duene", "løken"), doubled consonants ("soverommet"), the "-a" definite ("stua") and the official
+ * Bokmål/Nynorsk forms from Ordbøkene ("gjess" → "gås").
+ */
+function finnBoyd(o: Oppgave, t: string): number | undefined {
+  for (const e of ENDELSER) {
+    // One letter only comes off a stem of five letters or more, "-er"/"-ar" off four ("maler" is no mål),
+    // and "-en", "-et", "-ene" and "-ane" off three ("løken").
+    if (!t.endsWith(e) || t.length - e.length < (e.length === 1 ? 5 : e === "er" || e === "ar" ? 4 : 3)) continue
+    const st = t.slice(0, -e.length)
+    const i = o.boyelige.get(st)
+    if (i !== undefined) return i
+    // Doubled-consonant definite/plural stems ("soverommet" → "soverom", "kammen" → "kam").
+    if (e.length >= 2 && st.length >= 4 && st[st.length - 1] === st[st.length - 2] && /[bdfgklmnpt]$/.test(st)) {
+      const i2 = o.boyelige.get(st.slice(0, -1))
+      if (i2 !== undefined) return i2
+    }
+  }
+  // Short words ending in "-e" take "-r", "-n" and "-ne" ("duer", "bien", "måkene").
+  for (const e of ["ne", "r", "n"]) {
+    if (!t.endsWith(e)) continue
+    const st = t.slice(0, -e.length)
+    if (st.length >= 3 && st.endsWith("e")) {
+      const i = o.boyelige.get(st)
+      if (i !== undefined) return i
+    }
+  }
+  // Feminine/neuter "-a" definite ending ("stua" → "stue", "hytta" → "hytte", "boka" → "bok").
+  if (t.endsWith("a") && t.length >= 4) {
+    const st = t.slice(0, -1)
+    const i = o.boyelige.get(st) ?? o.boyelige.get(st + "e")
+    if (i !== undefined) return i
+  }
+  // Official Bokmål & Nynorsk inflections and spelling variants from UiB Ordbøkene
+  // ("gjess" → "gås", "bøker" → "bok", "tenner" → "tann", "trær" → "tre", "sausane" → "saus", "ferje" → "ferge").
+  const fraOrdbank = ORDBANK_BOYING[t]
+  if (fraOrdbank) {
+    for (const g of typeof fraOrdbank === "string" ? [fraOrdbank] : fraOrdbank) {
+      const i = o.boyelige.get(g)
+      if (i !== undefined) return i
+    }
+  }
+  return o.boyeligeStammer.get(t)
+}
+
+/**
+ * A Norwegian compound ending in a common noun from the list is a kind of it ("brannmaur" is a maur,
+ * "dataingeniør" an ingeniør, "akustisk gitar" a gitar). The noun needs four letters or more and the first
+ * part three or more; the longest such noun wins, and an inflected one counts too ("brannmaurene").
+ */
+function finnSammensatt(o: Oppgave, t: string, tVal: string): number | undefined {
+  for (let j = 3; j <= t.length - 4; j++) {
+    const hode = t.slice(j)
+    // "banan eple" is a list of two answers, not a kind of eple.
+    if (o.nei.has(hode) || o.indeks.has(t.slice(0, j))) continue
+    // Two of the prompt's answers typed together ("banan eple") are a list, not a compound.
+    const fot = t.slice(0, j)
+    if (o.indeks.has(fot) || o.kanonIndeks.has(fot) || ((fot.endsWith("s") || fot.endsWith("e")) && o.indeks.has(fot.slice(0, -1)))) continue
+    const i = o.boyelige.get(hode) ?? (hode.length >= 6 ? finnBoyd(o, hode) : undefined)
+    if (i !== undefined && (o.tall.get(o.alternativer[i].nokler[0]) ?? "") === tVal) return i
+  }
+  return undefined
 }
 
 /** Match an input that appends/prepends the prompt's category word ("bearnaisesaus" → "bearnaise", "pizza margherita" → "margherita"). */
@@ -749,19 +1010,50 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
         if (treff !== undefined) return treff
       }
     }
+    if (o.harTittel && wKanon.length > 1) {
+      // "Bush jr." is Bush; "Leo Messi", "Abe Lincoln" and "Barack Hussein Obama" have an answer's last name
+      // and the same first initial.
+      const navn = wKanon.filter((x) => !TITLER.has(x) && !ARTIKLER.has(x))
+      const uten = navn.filter((x) => !GENERASJON.has(x))
+      if (uten.length && uten.length < navn.length) {
+        const k = uten.join("").replace(/aa/g, "a")
+        const treff = k.length >= 4 && !o.nei.has(k) ? (o.indeks.get(k) ?? o.kanonIndeks.get(k) ?? o.etternavnIndeks.get(k)) : undefined
+        if (treff !== undefined) return treff
+      }
+      const sist = uten.length >= 2 ? uten[uten.length - 1].replace(/aa/g, "a") : ""
+      const person = o.personNavn.get(sist)?.find((x) => x.f === uten[0][0])
+      if (person && !o.nei.has(kt) && !erKjent(tekst, t) && !kjente().has(kt)) return person.i
+    }
   }
 
   const tVal = tall ?? ""
-  const katEksakt = finnKatTreff(o, t, tVal, false) ?? (kt !== t ? finnKatTreff(o, kt, tVal, false) : undefined)
+  // The generic rule (the prompt's own noun) is looser than the hand-written ones, so it waits until the input
+  // is known not to be a real word from the bank.
+  const katEksakt = o.katRegel?.generisk ? undefined : (finnKatTreff(o, t, tVal, false) ?? (kt !== t ? finnKatTreff(o, kt, tVal, false) : undefined))
   if (katEksakt !== undefined) return katEksakt
 
-  if (kjente().has(t)) return null
+  // Another name the bank already knows for one of this prompt's answers ("mayo", "Cyprus", "tsatsiki").
+  const viaAlias = finnViaAlias(o, t, tVal) ?? (kt !== t ? finnViaAlias(o, kt, tVal) : undefined)
+  if (viaAlias !== undefined) return viaAlias
+
+  // A surname the bank knows only as this same person elsewhere ("Dostojevskij") is still the person here.
+  if (o.harTittel && erKjent(tekst, t)) {
+    const e = o.etternavnIndeks.get(kt) ?? o.etternavnIndeks.get(t)
+    const navn = aliaser().get(t)
+    if (e !== undefined && navn) {
+      const hoved = o.alternativer[e].nokler[0]
+      const andre = [...navn.egen, ...navn.alias.map((x) => x.nokler)]
+      if (andre.length && andre.every((n) => n[0] === hoved)) return e
+    }
+  }
+
+  if (erKjent(tekst, t)) return finnBoydKjent(o, tekst, t) ?? null
 
   if (o.katRegel?.kort && t.length >= 6) {
     const fraKatStamme = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
     if (fraKatStamme !== undefined) return fraKatStamme
   }
-  const katFuzzy = finnKatTreff(o, t, tVal, true) ?? (kt !== t ? finnKatTreff(o, kt, tVal, true) : undefined)
+  const katFuzzy = (o.katRegel?.generisk ? finnKatTreff(o, t, tVal, false) : undefined) ?? finnKatTreff(o, t, tVal, true) ?? (kt !== t ? finnKatTreff(o, kt, tVal, true) : undefined)
   if (katFuzzy !== undefined) return katFuzzy
 
   const loyse = o.loyseIndeks.get(kt) ?? (kt !== t ? o.loyseIndeks.get(t) : undefined)
@@ -777,39 +1069,10 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
     if (fon !== undefined) return fon
   }
 
-  for (const e of ENDELSER) {
-    if (!t.endsWith(e) || t.length - e.length < (e.length === 1 ? 5 : 4)) continue
-    const st = t.slice(0, -e.length)
-    const i = o.boyelige.get(st)
-    if (i !== undefined) return i
-    // Doubled-consonant definite/plural stems ("soverommet" → "soverom", "kammen" → "kam").
-    if (e.length >= 2 && st.length >= 4 && st[st.length - 1] === st[st.length - 2] && /[bdfgklmnpt]$/.test(st)) {
-      const i2 = o.boyelige.get(st.slice(0, -1))
-      if (i2 !== undefined) return i2
-    }
-  }
-  // Feminine/neuter "-a" definite ending ("stua" → "stue", "hytta" → "hytte", "boka" → "bok").
-  if (t.endsWith("a") && t.length >= 4) {
-    const st = t.slice(0, -1)
-    const i = o.boyelige.get(st) ?? o.boyelige.get(st + "e")
-    if (i !== undefined) return i
-  }
-  // Official Bokmål & Nynorsk inflections and spelling variants from UiB Ordbøkene
-  // ("gjess" → "gås", "bøker" → "bok", "tenner" → "tann", "trær" → "tre", "sausane" → "saus", "ferje" → "ferge").
-  const fraOrdbank = ORDBANK_BOYING[t]
-  if (fraOrdbank) {
-    if (typeof fraOrdbank === "string") {
-      const i = o.boyelige.get(fraOrdbank)
-      if (i !== undefined) return i
-    } else {
-      for (const g of fraOrdbank) {
-        const i = o.boyelige.get(g)
-        if (i !== undefined) return i
-      }
-    }
-  }
-  const fraFlertall = o.boyeligeStammer.get(t)
-  if (fraFlertall !== undefined) return fraFlertall
+  const boyd = finnBoyd(o, t)
+  if (boyd !== undefined) return boyd
+  const sammensatt = finnSammensatt(o, t, tVal)
+  if (sammensatt !== undefined) return sammensatt
 
   let best: number | null = null
   let bestAvstand = Infinity
