@@ -580,19 +580,24 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "106.3: lakselv → Lakselva",
     "110.1: epleterte → eplepai",
   ])
-  const alle = stegernDager.flatMap((d, i) => [...d.sporsmal, d.finale].map((s, j) => ({ hvor: `${i + 1}.${j === 5 ? 7 : j + 1}`, o: byggOppgave(s) })))
-  const nokler = new Set(alle.flatMap(({ o }) => [...o.indeks.keys(), ...o.nei]))
+  // Days are checked in blocks of 120 (each block's prompts against that block's keys): every prompt against every
+  // key in the whole bank grows quadratically and would take many minutes.
+  const BLOKK = 120
   const feil: string[] = []
-  for (const { hvor, o } of alle) {
-    for (const k of nokler) {
-      if (o.indeks.has(k) || o.nei.has(k)) continue
-      const i = finnAlternativ(o, k)
-      if (i === null) continue
-      // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
-      // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
-      if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
-      const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
-      if (!godkjent.has(linje)) feil.push(linje)
+  for (let start = 0; start < stegernDager.length; start += BLOKK) {
+    const alle = stegernDager.slice(start, start + BLOKK).flatMap((d, i) => [...d.sporsmal, d.finale].map((s, j) => ({ hvor: `${start + i + 1}.${j === 5 ? 7 : j + 1}`, o: byggOppgave(s) })))
+    const nokler = new Set(alle.flatMap(({ o }) => [...o.indeks.keys(), ...o.nei]))
+    for (const { hvor, o } of alle) {
+      for (const k of nokler) {
+        if (o.indeks.has(k) || o.nei.has(k)) continue
+        const i = finnAlternativ(o, k)
+        if (i === null) continue
+        // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
+        // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
+        if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
+        const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
+        if (!godkjent.has(linje)) feil.push(linje)
+      }
     }
   }
   assert.deepEqual(feil, [])
