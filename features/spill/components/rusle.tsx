@@ -95,11 +95,11 @@ export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: stri
   return (
     <div className="flex flex-col gap-4">
       <Kort className="flex items-center justify-center gap-3 px-5 py-4 text-center">
-        <span className="rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ background: FARGE.start }}>
+        <span className="rounded-full px-3 py-1 text-sm font-semibold text-blekk" style={{ background: FARGE.start }}>
           {navn(fra)}
         </span>
         <span className="text-neutral-400">→</span>
-        <span className="rounded-full px-3 py-1 text-sm font-semibold text-white" style={{ background: FARGE.mal }}>
+        <span className="rounded-full px-3 py-1 text-sm font-semibold text-blekk" style={{ background: FARGE.mal }}>
           {navn(til)}
         </span>
       </Kort>

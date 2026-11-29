@@ -210,10 +210,10 @@ test("safeNext godtar nye spillsider og avviser åpne viderekoblinger", () => {
   ]) {
     assert.equal(safeNext(sti), sti)
   }
-  assert.equal(safeNext("/spill/venner?kode=AEIOU2"), "/otsjoba")
-  assert.equal(safeNext("/spill/venner?kode=K7P3MX&ond=1"), "/otsjoba")
-  assert.equal(safeNext("//ond.example"), "/otsjoba")
-  assert.equal(safeNext("/spill/ukjent"), "/otsjoba")
+  assert.equal(safeNext("/spill/venner?kode=AEIOU2"), "/")
+  assert.equal(safeNext("/spill/venner?kode=K7P3MX&ond=1"), "/")
+  assert.equal(safeNext("//ond.example"), "/")
+  assert.equal(safeNext("/spill/ukjent"), "/")
 })
 
 test("SQL-migrasjonen har streng RLS og lekker ikke e-post", () => {

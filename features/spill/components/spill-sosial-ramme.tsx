@@ -149,10 +149,10 @@ export function SpillSosialSide({
           <Link
             href="/"
             className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-neutral-400 transition hover:bg-white/[0.06] hover:text-white"
-            aria-label={t("Til hoveddashbordet", "Back to dashboard")}
+            aria-label={t("Til skrivebordet", "Back to the desktop")}
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>{t("Hoveddashbord", "Dashboard")}</span>
+            <span>{t("Skrivebordet", "Desktop")}</span>
           </Link>
           <div className="flex items-center gap-2">
             <SprakKnapp variant="mork" />

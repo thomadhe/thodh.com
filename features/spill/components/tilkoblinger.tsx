@@ -21,7 +21,8 @@ type Tilstand = { v: 2; forsok: string[][]; funnet: Funnet[]; feil: number; fasi
 const tom = (): Tilstand => ({ v: 2, forsok: [], funnet: [], feil: 0, resultat: { status: "pagar" } })
 
 /** Yellow, green, blue, purple – easiest to hardest, like Connections. */
-const FARGE = ["bg-amber-300 text-neutral-950", "bg-emerald-400 text-neutral-950", "bg-sky-400 text-neutral-950", "bg-fuchsia-400 text-neutral-950"]
+// text-blekk, not neutral-950: the dark game palette would flip that to near-white on the bright group colours.
+const FARGE = ["bg-amber-300 text-blekk", "bg-emerald-400 text-blekk", "bg-sky-400 text-blekk", "bg-fuchsia-400 text-blekk"]
 const EMOJI = ["🟨", "🟩", "🟦", "🟪"]
 
 const spor = <T,>(body: Record<string, unknown>) => spillSpor<T>("tilkoblinger", "/spill/api/tilkoblinger", body)

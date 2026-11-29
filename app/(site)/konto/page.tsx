@@ -20,15 +20,14 @@ export default async function AccountPage() {
         <p className="mt-4 break-all text-neutral-600">{user.email}</p>
         <p className="mt-6 leading-relaxed text-neutral-600">
           <Tekst
-            no="Samme e-post og passord fungerer begge steder. Fremgangen i Otsjoba tilhører bare deg. Jobbsøknader og CV blir værende i Karrierepiloten."
-            en="The same email and password work on both sites. Your Otsjoba progress belongs only to you. Job applications and CVs stay in Karrierepiloten."
+            no="Samme e-post og passord fungerer begge steder. Spillresultatene dine her tilhører bare deg. Jobbsøknader og CV blir værende i Karrierepiloten."
+            en="The same email and password work on both sites. Your game results here belong only to you. Job applications and CVs stay in Karrierepiloten."
           />
         </p>
         <KontoSpillProfil />
         <div className="mt-8 grid gap-3">
-          {/* Separate root layouts intentionally use full document navigation. */}
-          <a href="/otsjoba" className="rounded-2xl bg-[#3f5c45] p-5 font-medium text-white">
-            <Tekst no="Fortsett i Otsjoba →" en="Continue in Otsjoba →" />
+          <a href="/spill" className="rounded-2xl bg-[#3f5c45] p-5 font-medium text-white">
+            <Tekst no="Til dagens spill →" en="To today's games →" />
           </a>
           <a href="https://karrierepiloten.com" className="rounded-2xl border border-neutral-200 bg-white p-5 font-medium">
             <Tekst no="Åpne Karrierepiloten ↗" en="Open Karrierepiloten ↗" />

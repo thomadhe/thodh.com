@@ -57,38 +57,14 @@ export const shippedProjects: Project[] = [
   },
   {
     id: "spill",
-    name: "Daglige minigames",
+    name: "Daglige spill",
     href: "/spill",
-    description: "Fire daglige minispill: Mer eller mindre, Anelsesløs, Stavebien og Sangløs.",
+    description: "Nye små spill hver dag: Mer eller mindre, Anelsesløs, Omriss, 6/7-stegern, Gjetteløs og flere.",
     category: "Web app · Spill",
     status: "shipped",
     startedAt: "2026-10-28T13:00:00+01:00",
     progress: 100,
     index: "4",
-  },
-]
-
-export const buildingProjects: Project[] = [
-  {
-    id: "focusfish",
-    name: "Focusfish",
-    description: "En gamifisert pomodoro-app.",
-    category: "App · Fokus",
-    status: "building",
-    startedAt: "2026-09-08T02:30:00+02:00",
-    progress: 16,
-    index: "1",
-  },
-  {
-    id: "otsjoba",
-    name: "Otsjoba",
-    href: "/otsjoba",
-    description: "Øv på fem språk fra A1 til C2 med veiledede samtaler og ordtrening.",
-    category: "Web app · Språk",
-    status: "building",
-    startedAt: "2026-09-01T10:00:00+02:00",
-    progress: 38,
-    index: "2",
   },
 ]
 
@@ -109,20 +85,10 @@ export const bounceApps: BounceApp[] = [
   },
   {
     id: "spill",
-    label: "Minigames",
+    label: "Spill",
     letter: "⇅",
-    className: "bg-emerald-600 text-white",
+    className: "bg-emerald-700 text-white",
   },
 ]
 
 export const CONTACT_EMAIL = "thodhel@gmail.com"
-
-export function formatStarted(iso: string) {
-  return new Intl.DateTimeFormat("nb-NO", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso))
-}

@@ -18,8 +18,8 @@ export default async function Page() {
   return (
     <SpillSosialSide
       aktiv="dueller"
-      tittel="Duell-arena"
-      tittelEn="Duel Arena"
+      tittel="Dueller"
+      tittelEn="Duels"
       undertittel="Velg spill, åpne et rom med 4-bokstavers kode, eller utfordre en venn på ett klikk."
       undertittelEn="Pick a game, open a room with a 4-letter code, or challenge a friend in one click."
     >

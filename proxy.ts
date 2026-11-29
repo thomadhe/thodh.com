@@ -41,8 +41,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/otsjoba",
-    "/otsjoba/api/:path*",
     "/konto",
     "/logg-inn",
     "/registrer",
