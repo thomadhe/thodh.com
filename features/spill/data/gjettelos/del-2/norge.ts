@@ -1,0 +1,80 @@
+import { lag } from "../typer"
+
+// Norge, andre runde. Mål og areal fra Kartverket og Store norske leksikon, samferdsel fra Statens vegvesen, Bane NOR
+// og Avinor, ellers fra etatene og kildene som står ved hvert spørsmål.
+// "anslag" er tall man må resonnere seg fram til (hvor mange, hvor mye, hvor ofte); "fakta" er oppslag, mål og årstall.
+
+export const norge = [
+  ...lag("norge", "anslag", [
+    ["slottet-rom", 2, "Hvor mange rom har Slottet i Oslo?", "rom", 173, "Det kongelige hoff"],
+    ["jernbanenett", 2, "Hvor mange kilometer jernbane har Norge?", "km", 4100, "Jernbanedirektoratet", { ca: true, info: "Rundt to tredeler er elektrifisert." }],
+    ["avinor", 2, "Hvor mange lufthavner driver Avinor?", "lufthavner", 43, "Avinor", { per: "2025" }],
+    ["sametinget", 2, "Hvor mange representanter sitter på Sametinget?", "representanter", 39, "Sametinget"],
+    ["eu-1994", 2, "Hvor mange prosent stemte nei til EU-medlemskap i folkeavstemningen i 1994?", "prosent", 52.2, "Store norske leksikon", { info: "Valgdeltakelsen var 88,6 prosent." }],
+    ["eu-1972", 3, "Hvor mange prosent stemte nei til EF-medlemskap i folkeavstemningen i 1972?", "prosent", 53.5, "Store norske leksikon"],
+    ["jordbruksareal", 2, "Hvor mange prosent av Norges landareal er dyrket mark og beite?", "prosent", 3, "SSB", { ca: true, info: "Til sammenligning dekker bebyggelse og veier rundt to prosent." }],
+    ["unesco-norge", 2, "Hvor mange steder i Norge står på UNESCOs verdensarvliste?", "steder", 8, "Riksantikvaren", { per: "2025", info: "Blant dem Bryggen, Røros, Urnes stavkirke og helleristningene i Alta." }],
+    ["monolitten", 2, "Hvor mange menneskefigurer er hugget inn i Monolitten i Vigelandsparken?", "figurer", 121, "Vigelandmuseet", { info: "Den er hugget ut av én eneste granittblokk." }],
+    ["oslo-areal", 2, "Hvor mange kvadratkilometer er Oslo kommune?", "km²", 454, "Oslo kommune", { info: "Rundt to tredeler er skog og vann i Marka." }],
+    ["hinnoya", 2, "Hvor stor er Hinnøya, Norges største øy på fastlandssokkelen?", "km²", 2200, "Store norske leksikon", { ca: true }],
+    ["kautokeino", 2, "Hvor stor er Kautokeino, Norges største kommune i areal?", "km²", 9700, "Kartverket", { ca: true, info: "Større enn hele Akershus." }],
+    ["svalbard-areal", 2, "Hvor stort er Svalbard?", "km²", 61000, "Store norske leksikon", { ca: true, info: "Rundt 60 prosent er dekket av isbreer." }],
+    ["hardangervidda", 3, "Hvor stor er Hardangervidda nasjonalpark, den største nasjonalparken på fastlandet?", "km²", 3422, "Miljødirektoratet"],
+    ["fodselstall", 3, "Hvor mange barn fikk norske kvinner i snitt i løpet av livet, regnet med fødselstallene fra 2024?", "barn", 1.44, "SSB", { per: "2024", info: "Det trengs rundt 2,1 for at folketallet skal holde seg uten innvandring." }],
+    ["norge-areal", 2, "Hvor stort er Norge medregnet Svalbard og Jan Mayen?", "km²", 384483, "SSB", { per: "2026", info: "Fastlands-Norge er 323 807 kvadratkilometer." }],
+  ]),
+  ...lag("norge", "fakta", [
+    ["fylker", 1, "Hvor mange fylker har Norge fra 2024?", "fylker", 15, "Regjeringen"],
+    ["snohetta", 2, "Hvor høy er Snøhetta på Dovrefjell?", "meter", 2286, "Kartverket"],
+    ["hardangerfjorden", 2, "Hvor lang er Hardangerfjorden?", "km", 179, "Store norske leksikon", { info: "Norges nest lengste fjord." }],
+    ["lysefjorden", 2, "Hvor lang er Lysefjorden?", "km", 42, "Store norske leksikon"],
+    ["bouvetoya", 3, "Hvor mange kvadratkilometer er Bouvetøya, verdens mest avsidesliggende øy?", "km²", 49, "Norsk Polarinstitutt"],
+    ["atlanterhavsveien", 2, "Hvor mange bruer har Atlanterhavsveien?", "bruer", 8, "Statens vegvesen", { info: "Veien er 8,3 kilometer lang." }],
+    ["nordkapp", 2, "Hvor mange meter over havet ligger platået på Nordkapp?", "meter", 307, "Store norske leksikon"],
+    ["hardangerbrua", 3, "Hvor langt er hovedspennet på Hardangerbrua?", "meter", 1310, "Statens vegvesen", { info: "Norges lengste hengebru." }],
+    ["blixtunnelen", 2, "Hvor lang er Blixtunnelen på Follobanen, Norges lengste jernbanetunnel?", "km", 20, "Bane NOR", { ca: true }],
+    ["finse", 2, "Hvor mange meter over havet ligger Finse stasjon, den høyeste på Bergensbanen?", "meter", 1222, "Bane NOR"],
+    ["ulriken", 2, "Hvor høy er Ulriken, det høyeste av byfjellene i Bergen?", "meter", 643, "Store norske leksikon"],
+    ["nobelkomiteen", 1, "Hvor mange medlemmer har Den norske Nobelkomiteen, som deler ut fredsprisen?", "medlemmer", 5, "Nobelinstituttet"],
+    ["harald-konge", 1, "Hvilket år ble Harald 5. konge?", "årstall", 1991, "Det kongelige hoff"],
+    ["fem-millioner", 2, "Hvilket år passerte folketallet i Norge fem millioner?", "årstall", 2012, "SSB"],
+    ["nrk-tv", 2, "Hvilket år begynte NRK med faste TV-sendinger?", "årstall", 1960, "NRK"],
+    ["bergen-grunnlagt", 2, "Hvilket år regnes Bergen for å være grunnlagt av Olav Kyrre?", "årstall", 1070, "Store norske leksikon"],
+    ["operaen", 1, "Hvilket år åpnet Operahuset i Bjørvika?", "årstall", 2008, "Den Norske Opera & Ballett"],
+    ["brundtland", 2, "Hvilket år ble Gro Harlem Brundtland Norges første kvinnelige statsminister?", "årstall", 1981, "Regjeringen"],
+  ]),
+  ...lag("norge", "anslag", [
+    ["trondheim", 1, "Hvor mange innbyggere har Trondheim kommune?", "innbyggere", 216518, "SSB", { per: "1.1.2025" }],
+    ["stavanger", 1, "Hvor mange innbyggere har Stavanger kommune?", "innbyggere", 150123, "SSB", { per: "1.1.2025" }],
+    ["kristiansand", 2, "Hvor mange innbyggere har Kristiansand kommune?", "innbyggere", 118221, "SSB", { per: "1.1.2025" }],
+    ["drammen", 2, "Hvor mange innbyggere har Drammen kommune?", "innbyggere", 105452, "SSB", { per: "1.1.2025" }],
+    ["trafikkdode", 2, "Hvor mange mennesker døde i trafikken i Norge i 2024?", "mennesker", 87, "Statens vegvesen", { per: "2024", info: "Norge har færrest trafikkdrepte i Europa i forhold til folketallet." }],
+    ["vindturbiner", 2, "Hvor mange vindturbiner sto det på land i Norge høsten 2024?", "vindturbiner", 1393, "NVE", { per: "2024" }],
+    ["gerhardsen", 2, "Hvor mange år var Einar Gerhardsen statsminister til sammen?", "år", 17, "Store norske leksikon", { ca: true, info: "Fordelt på tre perioder fra 1945 til 1965." }],
+    ["brundtland-ar", 2, "Hvor mange år var Gro Harlem Brundtland statsminister til sammen?", "år", 10, "Store norske leksikon", { ca: true, info: "Fordelt på tre perioder." }],
+    ["oslo-midtsommer", 2, "Hvor mange timer er sola oppe i Oslo på den lengste dagen i året?", "timer", 18.9, "Meteorologisk institutt", { ca: true }],
+    ["oslo-midtvinter", 2, "Hvor mange timer er sola oppe i Oslo på den korteste dagen i året?", "timer", 5.9, "Meteorologisk institutt", { ca: true }],
+    ["morketid", 2, "Hvor mange døgn holder sola seg under horisonten i Tromsø i mørketida?", "døgn", 50, "Meteorologisk institutt", { ca: true, info: "Fra slutten av november til midten av januar." }],
+  ]),
+  ...lag("norge", "anslag", [
+    ["tetthet", 2, "Hvor mange innbyggere er det i snitt per kvadratkilometer i fastlands-Norge?", "innbyggere", 17.3, "SSB (utregnet)", { ca: true, info: "I Danmark er det rundt 140." }],
+    ["oslo-andel", 2, "Hvor mange prosent av alle som bor i Norge, bor i Oslo kommune?", "prosent", 12.9, "SSB (utregnet)", { per: "1.1.2025" }],
+    ["norge-danmark", 2, "Hvor mange ganger større enn Danmark er fastlands-Norge i areal?", "ganger", 7.5, "SSB og Danmarks Statistik (utregnet)", { ca: true }],
+    ["lindesnes-nordkapp", 2, "Hvor langt er det i luftlinje fra Lindesnes til Nordkapp?", "km", 1750, "Store norske leksikon", { ca: true }],
+    ["oslo-bergen-bil", 1, "Hvor langt er det å kjøre bil fra Oslo til Bergen?", "km", 460, "Statens vegvesen", { ca: true }],
+    ["oslo-trondheim-bil", 1, "Hvor langt er det å kjøre bil fra Oslo til Trondheim langs E6?", "km", 500, "Statens vegvesen", { ca: true }],
+    ["bergensbanen-tid", 1, "Hvor mange timer tar toget fra Oslo til Bergen?", "timer", 7, "Vy", { ca: true }],
+  ]),
+  ...lag("norge", "fakta", [
+    ["grense-sverige", 3, "Hvor lang er grensen mellom Norge og Sverige?", "km", 1630, "Store norske leksikon", { ca: true, info: "Den lengste landegrensen Norge har." }],
+    ["grense-russland", 3, "Hvor lang er grensen mellom Norge og Russland?", "km", 196, "Store norske leksikon", { ca: true }],
+  ]),
+  ...lag("norge", "anslag", [
+    ["urnes-alder", 2, "Hvor mange år gammel er Urnes stavkirke, den eldste stavkirken i Norge?", "år", 900, "Riksantikvaren", { ca: true }],
+    ["akershus-alder", 2, "Hvor mange år gammel er Akershus festning i Oslo?", "år", 725, "Forsvarsbygg", { ca: true }],
+  ]),
+  ...lag("norge", "fakta", [
+    ["oslo-plaza", 2, "Hvor høyt er Oslo Plaza, en av Norges høyeste bygninger?", "meter", 117, "Store norske leksikon"],
+    ["holmenkollbakken", 3, "Hvor stor er Holmenkollbakken, målt som bakkestørrelse (HS) i meter?", "meter", 134, "FIS"],
+  ]),
+]

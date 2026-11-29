@@ -12,6 +12,7 @@ try {
   const games = path.join(temporary, "spill.test.mjs");
   const geoDirection = path.join(temporary, "geografi-retning.test.mjs");
   const gjDuelBank = path.join(temporary, "gjettelos-duellbank.test.mjs");
+  const gjPlan = path.join(temporary, "gjettelos-plan.test.mjs");
   const stDuelBank = path.join(temporary, "stegern-duellbank.test.mjs");
   const stegernDays = path.join(temporary, "stegern-dager.test.mjs");
   const anelseslos = path.join(temporary, "anelseslos.test.mjs");
@@ -27,6 +28,7 @@ try {
     ["tests/spill.test.ts", games],
     ["tests/geografi-retning.test.ts", geoDirection],
     ["tests/gjettelos-duellbank.test.ts", gjDuelBank],
+    ["tests/gjettelos-plan.test.ts", gjPlan],
     ["tests/stegern-duellbank.test.ts", stDuelBank],
     ["tests/stegern-dager.test.ts", stegernDays],
     ["tests/anelseslos.test.ts", anelseslos],
@@ -38,7 +40,7 @@ try {
   ]) {
     await build({ entryPoints: [entry], outfile, bundle: true, platform: "node", format: "esm" });
   }
-  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, stDuelBank, stegernDays, anelseslos, moggern, poker, spillSosial, spillSikkerhet, duellTilkobling, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, anelseslos, moggern, poker, spillSosial, spillSikkerhet, duellTilkobling, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 } finally {
   // Only remove the dedicated directory created for this test run.
