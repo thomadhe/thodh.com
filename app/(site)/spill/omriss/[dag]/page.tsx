@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { OmrissFaner } from "@/features/spill/components/omriss-faner"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
-import { dagensOmriss } from "@/features/spill/lib/server/omriss"
+import { dagensOmriss, dagensOmrissForm } from "@/features/spill/lib/server/omriss"
 import { dagForSide } from "@/features/spill/lib/server/side"
 
 export const metadata: Metadata = {
@@ -17,7 +17,8 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: PageProps<"/spill/omriss/[dag]">) {
   const { dato, iDag } = dagForSide("omriss", (await params).dag)
-  const { form, suveren } = dagensOmriss(dato)
+  const { suveren } = dagensOmriss(dato)
+  const form = dagensOmrissForm(dato)
   return (
     <SpillRamme
       spillId="omriss"

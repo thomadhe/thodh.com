@@ -1,8 +1,11 @@
 import { hentIceKonfig } from "@/features/spill/lib/moggern/ice"
+import { hentInnlogget } from "@/features/spill/lib/server/okt-lagring"
 
 const headers = { "Cache-Control": "private, no-store" }
 
-export async function GET() {
+// TURN credentials only go to logged-in players (checked against Supabase Auth, not just a cookie being there).
+export async function GET(request: Request) {
+  const innlogget = Boolean(await hentInnlogget(request))
   const konfig = await hentIceKonfig(
     {
       MOGGERN_TURN_URLS: process.env.MOGGERN_TURN_URLS,
@@ -14,7 +17,7 @@ export async function GET() {
       MOGGERN_METERED_DOMAIN: process.env.MOGGERN_METERED_DOMAIN,
       MOGGERN_METERED_API_KEY: process.env.MOGGERN_METERED_API_KEY,
     },
-    true,
+    innlogget,
   )
 
   return Response.json(konfig, { headers })

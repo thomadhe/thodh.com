@@ -1,5 +1,6 @@
 // Ed25519 signatures for daily game sessions, offline result receipts and leaderboard rows.
-// Reuses STEGERN_HEMMELIGHET or SJAKK_GATEWAY_KEY with its own HMAC domain (no new env var needed).
+// Reuses STEGERN_HEMMELIGHET or SJAKK_GATEWAY_KEY with its own HMAC domain. Set STEGERN_HEMMELIGHET in production so
+// the chess gateway key is not the root of these signatures. Changing the key invalidates every stored signature.
 // Kept free of "server-only" so unit tests can import it directly.
 
 import { createHmac, createPrivateKey, createPublicKey, randomBytes, sign, verify, type KeyObject } from "node:crypto"
@@ -72,7 +73,13 @@ export type OktPayload = {
   fh?: boolean
   /** Compact game-specific verified state (per-question scores, solved groups, etc.). */
   x?: Record<string, unknown>
+  /** The logged-in user the token was issued to. Missing: issued while logged out. */
+  u?: string
+  /** The session can no longer count on leaderboards (begun logged out, or its stored state was tampered with). */
+  dq?: boolean
 }
+
+const lesBrukerId = (u: unknown) => (typeof u === "string" && u.length > 0 && u.length <= 64 ? u : undefined)
 
 export function signerOkt(payload: Omit<OktPayload, "v" | "t">): SignertPakke {
   return pakk({ v: 1, t: "okt", ...payload })
@@ -94,6 +101,8 @@ export function lesOkt(pakke: unknown, spillId: ServerSpillId, dato: string): Ok
     h: d.h,
     fh: d.fh === true,
     x: d.x && typeof d.x === "object" && !Array.isArray(d.x) ? (d.x as Record<string, unknown>) : undefined,
+    ...(lesBrukerId(d.u) ? { u: lesBrukerId(d.u) } : {}),
+    ...(d.dq === true ? { dq: true } : {}),
   }
 }
 
@@ -110,6 +119,8 @@ export type BevisPayload = {
   forsok: number | null
   hint: number
   tidSek: number | null
+  /** The logged-in user who played the whole session. Missing: played (at least partly) while logged out. */
+  u?: string
 }
 
 export function signerBevis(payload: Omit<BevisPayload, "v" | "t">): SignertPakke {
@@ -144,6 +155,71 @@ export function lesBevis(pakke: unknown): BevisPayload | null {
     forsok,
     hint: d.hint,
     tidSek,
+    ...(lesBrukerId(d.u) ? { u: lesBrukerId(d.u) } : {}),
+  }
+}
+
+// ---- 2b. Signed session state stored in `spill_okter.data` ----
+// Players can write their own `spill_okter` row through PostgREST (the app has no admin key), so the server
+// never trusts the row's plain columns or data: it stores `{ n, j, s }`, where `j` is the state as JSON bound to
+// the user, game and date, and `s` its signature. `n` grows on every write; a trigger refuses a lower one, so an
+// older signed state cannot be put back.
+
+export type OktRadPayload = {
+  v: 1
+  t: "okt-rad"
+  u: string
+  sp: ServerSpillId
+  d: string
+  n: number
+  st: number
+  f: number
+  h: number
+  fh?: boolean
+  dq?: boolean
+  x: Record<string, unknown>
+}
+
+export type OktRadData = { n: number; j: string; s: string }
+
+export function signerOktRad(payload: Omit<OktRadPayload, "v" | "t">): OktRadData {
+  const j = JSON.stringify({ v: 1, t: "okt-rad", ...payload })
+  return { n: payload.n, j, s: signerTekst(j) }
+}
+
+/** The signed state in a `spill_okter.data` value, or null if it is missing, foreign or not signed by this server. */
+export function lesOktRad(data: unknown, userId: string, spillId: ServerSpillId, dato: string): OktRadPayload | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null
+  const { n, j, s } = data as { n?: unknown; j?: unknown; s?: unknown }
+  if (typeof n !== "number" || !Number.isSafeInteger(n) || n < 1) return null
+  if (typeof j !== "string" || typeof s !== "string" || j.length > 60_000 || s.length > 160) return null
+  if (!verifiserTekst(j, s)) return null
+  let d: Record<string, unknown>
+  try {
+    const parsed = JSON.parse(j) as unknown
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null
+    d = parsed as Record<string, unknown>
+  } catch {
+    return null
+  }
+  if (d.v !== 1 || d.t !== "okt-rad" || d.u !== userId || d.sp !== spillId || d.d !== dato || d.n !== n) return null
+  if (typeof d.st !== "number" || !Number.isFinite(d.st) || d.st <= 0) return null
+  if (typeof d.f !== "number" || !Number.isInteger(d.f) || d.f < 0 || d.f > 5000) return null
+  if (typeof d.h !== "number" || !Number.isInteger(d.h) || d.h < 0 || d.h > 500) return null
+  if (!d.x || typeof d.x !== "object" || Array.isArray(d.x)) return null
+  return {
+    v: 1,
+    t: "okt-rad",
+    u: userId,
+    sp: spillId,
+    d: dato,
+    n,
+    st: d.st,
+    f: d.f,
+    h: d.h,
+    ...(d.fh === true ? { fh: true } : {}),
+    ...(d.dq === true ? { dq: true } : {}),
+    x: d.x as Record<string, unknown>,
   }
 }
 

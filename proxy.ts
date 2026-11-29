@@ -51,6 +51,7 @@ export const config = {
     "/sjakk/api/apninger",
     "/spill/moggern",
     "/spill/moggern/:path*",
+    "/spill/api/moggern/ice",
     "/spill/historikk",
     "/spill/ledertavle",
     "/spill/venner",

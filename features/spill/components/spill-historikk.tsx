@@ -286,6 +286,15 @@ export function SpillHistorikk({ innlogget }: { innlogget: boolean }) {
           </div>
         )}
       </section>
+      {rader.length > 0 ? (
+        <p className="flex items-start gap-1.5 px-2 text-[11px] leading-relaxed text-neutral-500">
+          <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400/70" aria-hidden />
+          <span>
+            Skjoldet betyr at resultatet teller på ledertavlen. Spill du startet før du logget inn, vises bare her i
+            historikken.
+          </span>
+        </p>
+      ) : null}
     </div>
   )
 }
