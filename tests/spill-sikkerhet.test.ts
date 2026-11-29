@@ -154,3 +154,16 @@ test("Moggern ICE: TURN bare for innloggede, sjekket mot Supabase Auth", () => {
   assert.doesNotMatch(rute, /^\s*true,\s*$/m)
   assert.ok(readFileSync("proxy.ts", "utf8").includes('"/spill/api/moggern/ice"'))
 })
+
+test("ledertavle: bare dagens spill teller, også når det fullføres etter midnatt", async () => {
+  const { spiltPaaDagen } = await import("../features/spill/lib/server/okt-flett")
+  const kveld = new Date("2026-11-29T22:30:00Z") // 23:30 i Oslo, 29. november
+  const natt = new Date("2026-11-29T23:30:00Z") // 00:30 i Oslo, 30. november
+  assert.equal(spiltPaaDagen("2026-11-29", null, kveld), true)
+  // An earlier day caught up from the calendar does not count.
+  assert.equal(spiltPaaDagen("2026-11-20", null, kveld), false)
+  assert.equal(spiltPaaDagen("2026-11-20", kveld.getTime(), kveld), false)
+  // Started on its day, finished after midnight: still counts. Started after midnight: does not.
+  assert.equal(spiltPaaDagen("2026-11-29", kveld.getTime(), natt), true)
+  assert.equal(spiltPaaDagen("2026-11-29", natt.getTime(), natt), false)
+})

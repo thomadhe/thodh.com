@@ -4,7 +4,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { authCookieOptions } from "@/lib/supabase/config"
 import { createClient } from "@/lib/supabase/server"
 import { klemTidSek, type ServerSpillId } from "../sosial"
-import { flettOkt, type DbOktRad, type FlettetOkt } from "./okt-flett"
+import { flettOkt, spiltPaaDagen, type DbOktRad, type FlettetOkt } from "./okt-flett"
 import {
   beregnTidSek,
   lesOkt,
@@ -154,8 +154,13 @@ export async function fullforServerSpill(
 ): Promise<{ bevis?: SignertPakke; lagret: boolean }> {
   const tidSek = input.medTid ? beregnTidSek(okt.startetMs) : null
   // Disqualify from leaderboards if `fasit` was requested beforehand, the game rule disqualified the run (e.g. hints),
-  // or the session was begun logged out / its stored state was tampered with.
-  const verifisert = !input.diskvalifisert && !okt.diskvalifisert && !(okt.fasitHentet && input.status !== "tapt")
+  // or the session was begun logged out / its stored state was tampered with. Earlier days played later from the
+  // calendar go to history only.
+  const verifisert =
+    !input.diskvalifisert &&
+    !okt.diskvalifisert &&
+    !(okt.fasitHentet && input.status !== "tapt") &&
+    spiltPaaDagen(input.dato, okt.startetMs)
   const bevis = verifisert
     ? signerBevis({
         sp: input.spillId,

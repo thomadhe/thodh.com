@@ -7,8 +7,18 @@
 // logged out (or to another account) that already has progress, or a row with progress but no valid signature,
 // disqualifies it for good (the flag is carried in every later signed state).
 
+import { iDagOslo } from "../dag"
 import type { ServerSpillId } from "../sosial"
 import { lesOktRad, type OktPayload } from "./resultat-signatur"
+
+/**
+ * Whether a daily game was played on its own day (Oslo), so it may count on leaderboards. Days caught up later from
+ * the calendar only go to history. A game started on its day still counts when it is finished after midnight.
+ */
+export function spiltPaaDagen(dato: string, startetMs: number | null | undefined, na = new Date()) {
+  if (dato === iDagOslo(na)) return true
+  return typeof startetMs === "number" && Number.isFinite(startetMs) && startetMs > 0 && iDagOslo(new Date(startetMs)) === dato
+}
 
 export type DbOktRad = {
   forsok: number
