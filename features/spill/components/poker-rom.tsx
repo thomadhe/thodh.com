@@ -1319,14 +1319,25 @@ export function PokerRom({
                 <div
                   className="sticky bottom-0 z-20 -mx-3 mt-3 flex flex-col gap-2.5 border-t-[3px] border-[#facc15]/60 bg-[#070b22]/95 px-3 pt-3 pb-3 backdrop-blur sm:-mx-4 sm:px-4"
                 >
-                  {turIgjenSek !== null && tidSek > 0 ? (
-                    <div className="flex items-center gap-2">
+                  {/* My hole cards, small, so the sticky panel never hides what I hold while I choose. */}
+                  {(harEgneKort && mineKort) || (turIgjenSek !== null && tidSek > 0) ? (
+                    <div className="flex items-center gap-2.5">
+                      {harEgneKort && mineKort ? (
+                        <div className="flex shrink-0 gap-1" aria-label="Kortene dine">
+                          <SpilleKort kort={mineKort.kort[0]} skjult={skjulKortModus && !kikker} storrelse="sm" />
+                          <SpilleKort kort={mineKort.kort[1]} skjult={skjulKortModus && !kikker} storrelse="sm" />
+                        </div>
+                      ) : null}
+                      {turIgjenSek !== null && tidSek > 0 ? (
+                        <>
                       <div className="poker-klokke flex-1" style={{ "--blokker": 15 } as CSSProperties} data-snart={snart ? "" : undefined} aria-hidden="true">
                         {Array.from({ length: 15 }, (_, i) => (
                           <span key={i} data-pa={i < Math.ceil((turIgjenSek / tidSek) * 15) ? "" : undefined} />
                         ))}
                       </div>
                       <span className={`px-tall w-9 text-right text-[15px] font-bold ${snart ? "text-[#ff4d5e]" : "text-white"}`}>{turIgjenSek} s</span>
+                        </>
+                      ) : null}
                     </div>
                   ) : null}
 
