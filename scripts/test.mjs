@@ -15,6 +15,7 @@ try {
   const gjPlan = path.join(temporary, "gjettelos-plan.test.mjs");
   const stDuelBank = path.join(temporary, "stegern-duellbank.test.mjs");
   const stegernDays = path.join(temporary, "stegern-dager.test.mjs");
+  const stegernCatch = path.join(temporary, "stegern-fangst.test.mjs");
   const anelseslos = path.join(temporary, "anelseslos.test.mjs");
   const moggern = path.join(temporary, "moggern.test.mjs");
   const poker = path.join(temporary, "poker.test.mjs");
@@ -31,6 +32,7 @@ try {
     ["tests/gjettelos-plan.test.ts", gjPlan],
     ["tests/stegern-duellbank.test.ts", stDuelBank],
     ["tests/stegern-dager.test.ts", stegernDays],
+    ["tests/stegern-fangst.test.ts", stegernCatch],
     ["tests/anelseslos.test.ts", anelseslos],
     ["tests/moggern.test.ts", moggern],
     ["tests/poker.test.ts", poker],
@@ -40,7 +42,7 @@ try {
   ]) {
     await build({ entryPoints: [entry], outfile, bundle: true, platform: "node", format: "esm" });
   }
-  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, anelseslos, moggern, poker, spillSosial, spillSikkerhet, duellTilkobling, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, duellTilkobling, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 } finally {
   // Only remove the dedicated directory created for this test run.
