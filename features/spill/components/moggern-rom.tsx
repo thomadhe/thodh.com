@@ -87,7 +87,7 @@ import {
   type RizzlerPoseStatus,
 } from "../lib/moggern/rizzler"
 import { tegnAnsiktSporing, tømSporingsLerret } from "../lib/moggern/sporing-tegner"
-import { rangForPoeng } from "../lib/moggern/tekster"
+import { hypeLinje, rangForPoeng } from "../lib/moggern/tekster"
 import {
   hentKameraStrom,
   hentMikrofonStrom,
@@ -97,7 +97,7 @@ import {
   useMoggernWebRtc,
 } from "../lib/moggern/webrtc"
 import { useDuellrom, type Romkontekst } from "./duell/bruk-duellrom"
-import { MFLATE, MKNAPP, MKNAPP_SEKUNDAR, SlikRegnesDet, TullSkjerm, useHarGodkjentTull } from "./moggern-forklaring"
+import { METIKETT, MFLATE, MKNAPP, MKNAPP_SEKUNDAR, SlikRegnesDet, TullSkjerm, useHarGodkjentTull } from "./moggern-forklaring"
 import type { MoggernBruker } from "./moggern-inngang"
 import { MoggernResultat } from "./moggern-resultat"
 import { useVisningsnavnSynk, VisningsnavnPille } from "./visningsnavn-pille"
@@ -105,27 +105,27 @@ import { useVisningsnavnSynk, VisningsnavnPille } from "./visningsnavn-pille"
 const VEILEDNING_TEKST: Record<Veiledning, { no: string; en: string }> = {
   "ingen-ansikt": {
     no: "Ingen ansikt i bildet — flytt deg inn i rammen",
-    en: "No face in frame — center yourself in view",
+    en: "No face detected. Get in the frame, main character",
   },
   "for-langt-unna": {
     no: "Kom litt nærmere kameraet",
-    en: "Move a bit closer to the camera",
+    en: "Scoot a bit closer to the camera",
   },
   "for-naerme": {
     no: "Gå et lite steg bakover",
-    en: "Take a small step back",
+    en: "Back up a little, bestie",
   },
   "snu-rett": {
     no: "Se litt rettere mot kameraet",
-    en: "Face the camera a bit more straight on",
+    en: "Face the camera straight on",
   },
   "vipp-rett": {
     no: "Hold hodet litt rettere",
-    en: "Keep your head a bit more level",
+    en: "Level your head — no tilt",
   },
   ok: {
     no: "Perfekt! Hold blikket rolig",
-    en: "Perfect! Hold your gaze steady",
+    en: "Perfect. Hold that stare",
   },
 }
 
@@ -146,7 +146,7 @@ const RELAY_OPPSTART_MS = 2800
 const RELAY_UTLOP_MS = 3800
 
 /** Dark glass used by every floating HUD element over the videos (explicit colours: unaffected by .spill-mork). */
-const GLASS = "border border-white/10 bg-[#111214]/65 text-white backdrop-blur-md"
+const GLASS = "border border-white/10 bg-[#0d0e10]/70 text-white backdrop-blur-md"
 
 type ModellStatus = "laster" | "klar" | "feil"
 type SoloFase = null | "nedtelling" | "maling" | "resultat"
@@ -195,7 +195,7 @@ function LiveRating({ live, modell, aktiv }: { live: LivePoeng | null; modell: M
     return (
       <span className={`${GLASS} inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium text-white/75`}>
         {modell === "laster" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
-        {modell === "laster" ? t("Laster ansiktsmodell …", "Loading face model …") : t("Vis ansiktet i kameraet", "Show your face in the camera")}
+        {modell === "laster" ? t("Laster ansiktsmodell …", "Loading face model …") : t("Vis ansiktet i kameraet", "Show your face to the camera")}
       </span>
     )
   }
@@ -211,7 +211,7 @@ function LiveRating({ live, modell, aktiv }: { live: LivePoeng | null; modell: M
       }
     >
       <span className={`rounded-[14px] px-2.5 py-1 text-xs font-semibold tracking-[-0.01em] sm:text-[13px] ${rang.farge}`}>{rang.tittel}</span>
-      <span className="text-[1.65rem] leading-none font-semibold tracking-[-0.04em] tabular-nums sm:text-[2rem]">
+      <span className="mog-visning text-[1.5rem] leading-none font-extrabold tracking-[-0.05em] sm:text-[1.85rem]">
         {formaterMoggernPoeng(live.total, sprak)}
       </span>
     </div>
@@ -1523,6 +1523,10 @@ function AktivtMoggernRom({
   const maalingSek = en ? (gjenstarMs / 1000).toFixed(1) : (gjenstarMs / 1000).toFixed(1).replace(".", ",")
   const maalingFremdrift = Math.min(100, Math.max(0, ((MALING_MS - gjenstarMs) / MALING_MS) * 100))
   const motNavn = motstander?.navn || t("Motstanderen", "Opponent")
+  // Same seed on both screens, so both players get the same hype line each round.
+  const hypeFro = erSoloAktiv ? `solo:${kode}:${soloRunde}` : `${kode}:${status.runde}`
+  const nedtellingHype = hypeLinje("nedtelling", hypeFro, sprak)
+  const malingHype = hypeLinje("maling", hypeFro, sprak)
 
   // Live tug-of-war lead during 1v1 measurement
   const harTautrekking = !erSoloAktiv && aktivFase === "maling" && !!egenLive && !!motLive
@@ -1536,7 +1540,7 @@ function AktivtMoggernRom({
     : !motstander
       ? t(
           "Del lenken eller koden med én venn — eller prøv en 15 s solo-test mens du venter.",
-          "Share the link or code with a friend — or try a 15 s solo test while you wait.",
+          "Send the link or code to one friend, or run a 15 s solo test while you wait.",
         )
       : !motstanderHarVideo
         ? en
@@ -1544,22 +1548,22 @@ function AktivtMoggernRom({
           : `Venter på at ${motNavn} slår på kameraet.`
         : !motstanderKlar
           ? en
-            ? `Waiting for ${motNavn} to press “Ready”.`
+            ? `Waiting for ${motNavn} to hit “Ready”.`
             : `Venter på at ${motNavn} trykker «Klar».`
           : t(
               "Begge er klare — trykk Start for 3-2-1 og 15 sekunders måling!",
-              "Both ready — press Start for 3-2-1 and a 15-second scan!",
+              "Both locked in. Hit Start for 3-2-1 and a 15-second scan!",
             )
 
   const gjesteHint = !lokalStrom
-    ? t("Slå på kameraet ditt og trykk «Klar til duell».", "Turn on your camera and press “Ready to duel”.")
+    ? t("Slå på kameraet ditt og trykk «Klar til duell».", "Turn on your camera and hit “Ready to duel”.")
     : klar
       ? en
-        ? `You’re ready! Waiting for ${motstander?.navn || "the host"} to start.`
+        ? `You’re locked in. Waiting for ${motstander?.navn || "the host"} to start.`
         : `Du er klar! Venter på at ${motstander?.navn || "verten"} starter.`
       : t(
           "Trykk «Klar» når du sitter i godt lys og ser rett i kameraet.",
-          "Press “Ready” when you’re in good lighting looking straight at the camera.",
+          "Hit “Ready” when you’re in good light, staring straight down the lens.",
         )
 
   return (
@@ -1572,7 +1576,7 @@ function AktivtMoggernRom({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.07] bg-[var(--spill-flate)] pr-1 pl-3.5">
             <span className="text-[11px] font-medium text-neutral-500">{t("Rom", "Room")}</span>
-            <span className="text-[15px] font-semibold tracking-[0.18em] text-neutral-950 tabular-nums">{kode}</span>
+            <span className="mog-visning text-[14px] font-extrabold tracking-[0.14em] text-white">{kode}</span>
             <button
               type="button"
               onClick={kopierLenke}
@@ -1629,13 +1633,13 @@ function AktivtMoggernRom({
       </div>
 
       {forlattVarsel ? (
-        <div role="status" className="w-full rounded-2xl border border-amber-400/25 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-100">
+        <div role="status" className="w-full rounded-2xl border border-amber-400/25 bg-amber-400/10 px-4 py-2.5 text-xs text-[#fef3c7]">
           {forlattVarsel}
         </div>
       ) : null}
 
       {mikFeil ? (
-        <div role="status" className="w-full rounded-2xl border border-amber-400/25 bg-amber-400/10 px-4 py-2 text-xs text-amber-100">
+        <div role="status" className="w-full rounded-2xl border border-amber-400/25 bg-amber-400/10 px-4 py-2 text-xs text-[#fef3c7]">
           {mikFeil}
         </div>
       ) : null}
@@ -1772,7 +1776,7 @@ function AktivtMoggernRom({
                     😂 Rizz failed {formaterBonus(RIZZLER_FEIL_STRAFF, sprak)}
                   </span>
                 ) : aktivFase === "maling" && egenPoengLast ? (
-                  <span className="mel-pop inline-flex h-7 items-center gap-1 rounded-full border border-amber-300/50 bg-[#111214]/85 px-2.5 text-[11px] font-semibold text-amber-200 backdrop-blur-md">
+                  <span className="mel-pop inline-flex h-7 items-center gap-1 rounded-full border border-amber-300/50 bg-[#111214]/85 px-2.5 text-[11px] font-semibold text-[#fde68a] backdrop-blur-md">
                     <Lock className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
                     {t("Poeng låst", "Score locked")}
                   </span>
@@ -1781,7 +1785,7 @@ function AktivtMoggernRom({
                   <button
                     type="button"
                     onClick={lastModell}
-                    className={`${GLASS} inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium text-amber-200 hover:bg-[#111214]/85`}
+                    className={`${GLASS} inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium text-[#fde68a] hover:bg-[#111214]/85`}
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     {t("Ansiktsmodellen feilet · prøv igjen", "Face model failed · retry")}
@@ -1798,14 +1802,14 @@ function AktivtMoggernRom({
                 </span>
               ) : null}
               {lokalStrom && iFinisherForvarsel ? (
-                <span className="mel-pop inline-flex h-7 self-start items-center gap-1.5 rounded-full border border-amber-300/40 bg-[#111214]/85 px-3 text-[11px] font-semibold text-amber-200 backdrop-blur-md tabular-nums">
+                <span className="mel-pop inline-flex h-7 self-start items-center gap-1.5 rounded-full border border-amber-300/40 bg-[#111214]/85 px-3 text-[11px] font-semibold text-[#fde68a] backdrop-blur-md tabular-nums">
                   {en
                     ? `🤫 Rizzler in ${Math.max(1, Math.ceil((gjenstarMs - RIZZLER_VINDU_MS) / 1000))} s — get your index finger ready`
                     : `🤫 Rizzler om ${Math.max(1, Math.ceil((gjenstarMs - RIZZLER_VINDU_MS) / 1000))} s — pekefinger klar`}
                 </span>
               ) : null}
               {lokalStrom && aktivFase === "maling" && egenFinisherStatus === "inaktiv" && (kanBrukeFinisher || finisherFremdrift > 0) ? (
-                <div className="mel-pop flex max-w-xs flex-col gap-1.5 self-start rounded-2xl border border-amber-300/50 bg-[#111214]/88 px-3 py-2 text-amber-200 shadow-[0_0_28px_rgb(250_204_21/0.35)] backdrop-blur-md">
+                <div className="mel-pop flex max-w-xs flex-col gap-1.5 self-start rounded-2xl border border-amber-300/50 bg-[#111214]/88 px-3 py-2 text-[#fde68a] shadow-[0_0_28px_rgb(250_204_21/0.35)] backdrop-blur-md">
                   <p className="text-[11px] leading-4 font-bold tracking-tight text-amber-300">
                     {finisherFremdrift > 0
                       ? t("🤫 Lader Rizzler … IKKE SMIL!", "🤫 Charging Rizzler … DON’T SMILE!")
@@ -1834,7 +1838,7 @@ function AktivtMoggernRom({
               ) : null}
               {lokalStrom ? <UttrykkPiller styrker={egenLive?.styrker ?? null} /> : null}
               {lokalStrom && egenVeiledning && egenVeiledning !== "ok" ? (
-                <p className={`${GLASS} self-start rounded-full px-3 py-1.5 text-[11px] font-medium text-amber-100`}>
+                <p className={`${GLASS} self-start rounded-full px-3 py-1.5 text-[11px] font-medium text-[#fef3c7]`}>
                   {VEILEDNING_TEKST[egenVeiledning][sprak]}
                 </p>
               ) : null}
@@ -1905,7 +1909,7 @@ function AktivtMoggernRom({
                           }}
                           aria-pressed={klar}
                           className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition active:scale-[0.98] ${
-                            klar ? "bg-emerald-400 text-[#18191b] hover:bg-emerald-300" : "bg-[#f4f4f5] text-[#18191b] hover:bg-white"
+                            klar ? "bg-emerald-400 text-[#18191b] hover:bg-emerald-300" : "bg-[#bef264] text-[#18191b] hover:bg-[#d9f99d]"
                           }`}
                         >
                           <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1918,7 +1922,7 @@ function AktivtMoggernRom({
                           onClick={startDuell}
                           disabled={!kanStarteDuell}
                           title={kanStarteDuell ? undefined : lobbyHint}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#f4f4f5] px-4 text-xs font-semibold text-[#18191b] transition hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#bef264] px-4 text-xs font-semibold text-[#18191b] shadow-[0_6px_20px_-8px_rgb(190_242_100/0.8)] transition hover:bg-[#d9f99d] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#f4f4f5] disabled:opacity-45 disabled:shadow-none"
                         >
                           <Play className="h-3.5 w-3.5" aria-hidden="true" />
                           {t("Start duell (15 s)", "Start duel (15 s)")}
@@ -1970,7 +1974,7 @@ function AktivtMoggernRom({
                 </span>
                 <p className="text-[15px] font-medium text-white">
                   {!motstander
-                    ? t("Venter på motstander …", "Waiting for opponent …")
+                    ? t("Venter på en utfordrer …", "Waiting for a challenger …")
                     : motstanderKameraPa
                       ? en
                         ? `Connecting video to ${motNavn} …`
@@ -1981,7 +1985,7 @@ function AktivtMoggernRom({
                 </p>
                 {!motstander ? (
                   <>
-                    <p className="text-[2.4rem] leading-none font-semibold tracking-[0.22em] text-white tabular-nums">{kode}</p>
+                    <p className="mog-visning mog-glod-tekst text-[2.6rem] leading-none font-extrabold tracking-[0.16em]">{kode}</p>
                     <button type="button" onClick={kopierLenke} className={MKNAPP_SEKUNDAR}>
                       {kopiert ? <Check className="h-4 w-4 text-lime-400" /> : <Copy className="h-4 w-4" />}
                       {kopiert ? t("Kopiert!", "Copied!") : t("Kopier invitasjonslenke", "Copy invite link")}
@@ -2084,7 +2088,7 @@ function AktivtMoggernRom({
                 </div>
               ) : null}
               {webrtc.feil && !relayAktiv && motstander ? (
-                <p className={`${GLASS} rounded-2xl px-3 py-2 text-[11px] leading-4 text-rose-200`}>{webrtc.feil}</p>
+                <p className={`${GLASS} rounded-2xl px-3 py-2 text-[11px] leading-4 text-[#fecdd3]`}>{webrtc.feil}</p>
               ) : null}
             </div>
           </div>
@@ -2094,7 +2098,7 @@ function AktivtMoggernRom({
             <button
               type="button"
               onClick={erSoloAktiv ? () => setSoloFase(null) : blokkerOgForlat}
-              className={`${GLASS} absolute right-3 bottom-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full border-rose-400/30 px-3 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/30`}
+              className={`${GLASS} absolute right-3 bottom-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full border-rose-400/30 px-3 text-xs font-semibold text-[#fecdd3] transition hover:bg-rose-500/30`}
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               {erSoloAktiv ? t("Avbryt", "Cancel") : "Rage quit"}
@@ -2102,73 +2106,100 @@ function AktivtMoggernRom({
           ) : null}
 
           {aktivFase === "nedtelling" ? (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className={`${GLASS} flex flex-col items-center rounded-[32px] px-8 py-5 shadow-[0_24px_64px_rgb(0_0_0/0.45)]`}>
-                <p className="text-xs font-medium text-white/70">
-                  {erSoloAktiv
-                    ? t("Solo-test · Se rett inn i kameraet", "Solo test · Look straight at the camera")
-                    : t("Se rett inn i kameraet", "Look straight at the camera")}
-                </p>
-                <p key={nedtellingTall} className="mel-pop text-[5.5rem] leading-none font-semibold tracking-[-0.05em] text-lime-300 tabular-nums">
+            <div
+              role="status"
+              aria-live="assertive"
+              className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgb(13_14_16/0.2),rgb(13_14_16/0.72))]"
+            >
+              <p className={METIKETT}>{erSoloAktiv ? t("Solo-test", "Solo test") : t("Duellen starter", "Duel starting")}</p>
+              <div className="relative mt-3 flex h-40 w-40 items-center justify-center sm:h-52 sm:w-52">
+                <span key={`ring-${nedtellingTall}`} aria-hidden="true" className="mog-ring absolute inset-0 rounded-full border-2 border-[#bef264]/70" />
+                <span aria-hidden="true" className="absolute inset-3 rounded-full border border-white/10 bg-[#0d0e10]/55 backdrop-blur-md" />
+                <p
+                  key={nedtellingTall}
+                  className="mog-visning mog-tall-inn mog-glod-tekst relative text-[6rem] leading-none font-extrabold tracking-[-0.06em] sm:text-[7.5rem]"
+                >
                   {nedtellingTall}
                 </p>
               </div>
+              <p className="mt-4 max-w-xs px-4 text-center text-lg leading-6 font-semibold text-white [text-shadow:0_2px_12px_rgb(0_0_0/0.6)] sm:text-xl">
+                {nedtellingHype}
+              </p>
             </div>
           ) : null}
 
           {aktivFase === "maling" ? (
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-3 pt-14 sm:pt-3">
-              <div className={`${GLASS} flex w-full max-w-sm flex-col gap-2 rounded-[20px] px-3.5 py-2.5 shadow-[0_12px_32px_rgb(0_0_0/0.35)]`}>
-                <div className="flex items-center justify-between gap-3 text-xs font-medium">
-                  <span>
-                    {gjenstarMs > 0
-                      ? erSoloAktiv
-                        ? t("Solo-måling — hold blikket!", "Solo scan — hold your gaze!")
-                        : t("Måler — hold blikket!", "Scanning — hold your gaze!")
-                      : t("Beregner resultat …", "Calculating result …")}
-                  </span>
-                  <span className="text-sm font-semibold text-lime-300 tabular-nums">{maalingSek} s</span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                  <div className="h-full rounded-full bg-lime-300 transition-[width] duration-100" style={{ width: `${maalingFremdrift}%` }} />
-                </div>
-
-                {/* Live Tug-of-War Mog-bar during 1v1 measurement */}
-                {harTautrekking ? (
-                  <div className="space-y-1 pt-0.5">
-                    <div className="flex items-center justify-between text-[11px] font-semibold tabular-nums">
-                      <span className={egenLeder ? "text-lime-300" : "text-white/75"}>
-                        {mittNavn || t("Deg", "You")}: {formaterMoggernPoeng(egenLive.total, sprak)}
-                      </span>
-                      <span className={motLeder ? "text-lime-300" : "text-white/75"}>
-                        {motNavn}: {formaterMoggernPoeng(motLive.total, sprak)}
-                      </span>
+            <>
+              <div
+                aria-hidden="true"
+                className="mog-skann pointer-events-none absolute inset-x-0 top-0 h-20 border-b border-[#bef264]/45 bg-gradient-to-b from-transparent to-[#bef264]/[0.09]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center px-3 pt-14 sm:pt-3">
+                <div className={`${GLASS} flex w-full max-w-md flex-col gap-2.5 rounded-[22px] px-4 py-3 shadow-[0_16px_40px_rgb(0_0_0/0.4)]`}>
+                  <div className="flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className={`${METIKETT} inline-flex items-center gap-1.5`}>
+                        <span className="mog-blink h-1.5 w-1.5 rounded-full bg-rose-400" aria-hidden="true" />
+                        {gjenstarMs > 0
+                          ? erSoloAktiv
+                            ? t("Solo-måling", "Solo scan")
+                            : t("Måling pågår", "Scanning")
+                          : t("Ferdig", "Done")}
+                      </p>
+                      <p className="mt-1 truncate text-sm font-semibold text-white">
+                        {gjenstarMs > 0 ? malingHype : t("Beregner resultat …", "Crunching the numbers …")}
+                      </p>
                     </div>
-                    <div className="relative flex h-2 w-full overflow-hidden rounded-full bg-white/10">
-                      <div
-                        className="h-full bg-lime-300 transition-[width] duration-200"
-                        style={{ width: `${egenTautrekkingAndel}%` }}
-                      />
-                      <div className="h-full flex-1 bg-cyan-400/85" />
-                      <span className="absolute top-0 bottom-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#111214]" />
-                    </div>
+                    <p className="mog-visning shrink-0 text-[2rem] leading-none font-extrabold tracking-[-0.05em] text-[#d9f99d]">
+                      {maalingSek}
+                      <span className="ml-0.5 text-sm font-semibold text-white/60">s</span>
+                    </p>
                   </div>
-                ) : null}
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                    <div
+                      className="h-full rounded-full bg-[#bef264] shadow-[0_0_12px_rgb(190_242_100/0.8)] transition-[width] duration-100"
+                      style={{ width: `${maalingFremdrift}%` }}
+                    />
+                  </div>
 
-                <div className="flex justify-between text-[10px] text-white/55 tabular-nums">
-                  <span>
-                    {t("Deg", "You")}: {gyldigeEgen}/{MIN_GYLDIGE_RAMMER}+
-                  </span>
-                  {!erSoloAktiv ? (
+                  {/* Live tug-of-war during 1v1 measurement */}
+                  {harTautrekking ? (
+                    <div className="space-y-1.5 pt-0.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                        <span className={`flex min-w-0 items-center gap-1.5 ${egenLeder ? "text-[#d9f99d]" : "text-white/75"}`}>
+                          {egenLeder ? <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                          <span className="truncate">{mittNavn || t("Deg", "You")}</span>
+                          <span className="mog-visning font-extrabold">{formaterMoggernPoeng(egenLive.total, sprak)}</span>
+                        </span>
+                        <span className={`flex min-w-0 items-center justify-end gap-1.5 ${motLeder ? "text-[#a5f3fc]" : "text-white/75"}`}>
+                          <span className="mog-visning font-extrabold">{formaterMoggernPoeng(motLive.total, sprak)}</span>
+                          <span className="truncate">{motNavn}</span>
+                          {motLeder ? <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
+                        </span>
+                      </div>
+                      <div className="relative flex h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                        <div className="h-full bg-[#bef264] transition-[width] duration-200" style={{ width: `${egenTautrekkingAndel}%` }} />
+                        <div className="h-full flex-1 bg-[#22d3ee]" />
+                        <span className="absolute top-0 bottom-0 left-1/2 w-[2px] -translate-x-1/2 bg-[#0d0e10]" />
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="flex justify-between text-[10px] text-white/60 tabular-nums">
                     <span>
-                      {motNavn}: {gyldigeMot}
+                      {t("Gyldige bilder", "Valid frames")}: {gyldigeEgen}/{MIN_GYLDIGE_RAMMER}+
                     </span>
-                  ) : (
-                    <span>15 s solo</span>
-                  )}
+                    {!erSoloAktiv ? (
+                      <span>
+                        {motNavn}: {gyldigeMot}
+                      </span>
+                    ) : (
+                      <span>{t("15 s solo", "15 s solo")}</span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            </>
           ) : null}
 
           {/* Dramatic Rizzler Finisher shockwave / opponent distraction overlay */}
@@ -2233,15 +2264,20 @@ function AktivtMoggernRom({
 
       {/* Lobby hint + secondary chrome below the fold so the faces dominate */}
       {!iDuell && !visResultat ? (
-        <p className="mx-auto max-w-xl px-2 text-center text-[13px] leading-5 text-neutral-500">
-          {erVert ? lobbyHint : gjesteHint}
-          {lokalStrom && landmarkerKlar
-            ? t(
-                " Live-poenget reagerer når du poserer — kvalifiserer du ved 13 s dukker gullringen opp på haka for Rizzler Finisher (+0,2, låser poengene). Prøv gjerne posen her i lobbyen først!",
-                " Live score reacts as you pose — qualify at 13 s and the gold chin ring unlocks Rizzler Finisher (+0.2, locks your score). Try practicing the pose in the lobby first!",
-              )
-            : ""}
-        </p>
+        <div className="mx-auto flex w-full max-w-xl items-start gap-3 rounded-[20px] border border-white/[0.07] bg-[#1f2023] px-4 py-3">
+          <span className="mog-blink mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#bef264]" aria-hidden="true" />
+          <div className="min-w-0 text-[13px] leading-5">
+            <p className="font-medium text-white">{erVert ? lobbyHint : gjesteHint}</p>
+            {lokalStrom && landmarkerKlar ? (
+              <p className="mt-1 text-xs leading-5 text-[#a5a5ac]">
+                {t(
+                  "🤫 Tips: Leder du ved 13 s, dukker en gullring opp på haka. Rizzler Finisher gir +0,2 og låser poengene — øv på posen her først.",
+                  "🤫 Pro tip: lead at 13 s and a gold ring pops up on your chin. Land the Rizzler Finisher for +0.2 and a locked score. Practice the pose here first.",
+                )}
+              </p>
+            ) : null}
+          </div>
+        </div>
       ) : null}
 
       {!iDuell ? (

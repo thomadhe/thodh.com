@@ -72,9 +72,14 @@ import {
 import { kartleggPunktTilVisning } from "../features/spill/lib/moggern/sporing-tegner"
 import {
   COOKED_DISSER,
+  COOKED_DISSER_EN,
   DELPOENG_DISSER,
+  DELPOENG_DISSER_EN,
+  HYPE_LINJER,
+  hypeLinje,
   lagTipsOgDiss,
   LYS_DISSER,
+  LYS_DISSER_EN,
   rangForPoeng,
   uttrykkDom,
   vinnerLinje,
@@ -1305,4 +1310,48 @@ test("Moggern 5G/Wi-Fi: Cloudflare/Metered TURN-støtte, port-53-filtrering og W
   // Share caption stays short and uncluttered because the PNG card carries photo, score, rank and roast
   assert.equal(deleTekstForKort(true), "Moggern (Solo-test) · thodh.com")
   assert.equal(deleTekstForKort(false), "Moggern · thodh.com")
+})
+
+test("Moggern tekster: seedede vinnerlinjer, hype-linjer og innholdsregler for disser", () => {
+  // Without a seed the classic line is kept; with a seed both players get the same variant.
+  assert.equal(vinnerLinje({ navn: "Ola", poeng: 7.8 }, { navn: "Kari", poeng: 6.4 }, "en"), "Ola mogged Kari by 1.4 points.")
+  const a = vinnerLinje({ navn: "Ola", poeng: 9.1 }, { navn: "Kari", poeng: 5.2 }, "en", "BCDF:3")
+  const b = vinnerLinje({ navn: "Kari", poeng: 5.2 }, { navn: "Ola", poeng: 9.1 }, "en", "BCDF:3")
+  assert.equal(a, b)
+  assert.ok(a.includes("Ola") && a.includes("Kari") && a.includes("3.9"))
+  for (let r = 0; r < 12; r++) {
+    assert.match(vinnerLinje({ navn: "Ola", poeng: 6.5 }, { navn: "Kari", poeng: 6.5 }, "no", `BCDF:${r}`), /Uavgjort/)
+  }
+
+  for (const fase of ["nedtelling", "maling"] as const) {
+    for (const sprak of ["no", "en"] as const) {
+      const linje = hypeLinje(fase, "BCDF:1", sprak)
+      assert.equal(linje, hypeLinje(fase, "BCDF:1", sprak))
+      assert.ok(HYPE_LINJER[fase][sprak].includes(linje))
+    }
+  }
+
+  // English copy has several variants per sub-score so rematches stay fresh.
+  for (const [id, liste] of Object.entries(DELPOENG_DISSER_EN)) {
+    assert.ok(liste.length >= (id === "oyeavstand" ? 3 : 5), `${id}: ${liste.length}`)
+  }
+  assert.ok(COOKED_DISSER_EN.length >= 6)
+  assert.ok(LYS_DISSER_EN.overeksponert.length >= 5 && LYS_DISSER_EN.undereksponert.length >= 5)
+
+  // Lighting roasts are about the image only: never skin tone, tanning or paleness.
+  const lysLinjer = [...Object.values(LYS_DISSER), ...Object.values(LYS_DISSER_EN)].flat()
+  for (const linje of lysLinjer) {
+    assert.doesNotMatch(linje, /brunkrem|hudfarge|\bblek|solbrun|hvit vegg|\bskin\b|\bpale\b|\btan\b|tanning|drywall/i, linje)
+  }
+  // Hard content rules across every roast list.
+  const alle = [
+    ...lysLinjer,
+    ...Object.values(DELPOENG_DISSER).flat(),
+    ...Object.values(DELPOENG_DISSER_EN).flat(),
+    ...COOKED_DISSER,
+    ...COOKED_DISSER_EN,
+  ]
+  for (const linje of alle) {
+    assert.doesNotMatch(linje, /\b(fat|fett|tjukk|overvekt|weight|vekt|race|rase|sexy|horny)\b/i, linje)
+  }
 })

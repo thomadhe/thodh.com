@@ -257,9 +257,40 @@ export function deleTekstForKort(solo: boolean, sprak: "no" | "en" = "no"): stri
   return solo ? "Moggern (Solo-test) · thodh.com" : "Moggern · thodh.com"
 }
 
+/** Reads the page's loaded display (Unbounded) and body (Outfit) font stacks so the PNG matches the screen. */
+async function kortSkrifter(): Promise<{ visning: string; tekst: string }> {
+  const reserve = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  let visning = reserve
+  let tekst = reserve
+  try {
+    const rot = document.querySelector(".spill-mork")
+    if (rot) {
+      const stil = getComputedStyle(rot)
+      const v = stil.getPropertyValue("--font-visning").trim()
+      if (v) visning = `${v}, ${reserve}`
+      if (stil.fontFamily) tekst = `${stil.fontFamily}, ${reserve}`
+    }
+    if (document.fonts?.load) {
+      await Promise.all([
+        document.fonts.load(`800 64px ${visning}`),
+        document.fonts.load(`600 20px ${tekst}`),
+        document.fonts.load(`500 20px ${tekst}`),
+      ])
+    }
+  } catch {
+    // Fall back to system fonts.
+  }
+  return { visning, tekst }
+}
+
+function settSporing(ctx: CanvasRenderingContext2D, px: number) {
+  const c = ctx as CanvasRenderingContext2D & { letterSpacing?: string }
+  if ("letterSpacing" in c) c.letterSpacing = `${px}px`
+}
+
 /**
- * Renders a clean, uncluttered dark-mode PNG result card (1200×640 for 1v1, 820×620 for solo)
- * completely client-side and returns it as a PNG Blob.
+ * Renders a bold dark-mode PNG result card (1200×630 for 1v1, 820×600 for solo) in the Moggern arena look,
+ * completely client-side, and returns it as a PNG Blob.
  */
 export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | null> {
   if (typeof document === "undefined" || input.spillere.length === 0) return null
@@ -267,6 +298,7 @@ export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | nu
   const harTittel = !erSolo && !!input.tittel?.trim()
   const W = erSolo ? 820 : 1200
   const H = erSolo ? 600 : 630
+  const sprak = input.sprak ?? "no"
 
   const lerret = document.createElement("canvas")
   lerret.width = W
@@ -274,43 +306,55 @@ export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | nu
   const ctx = lerret.getContext("2d")
   if (!ctx) return null
 
-  // Background + subtle top lime radial glow matching Gjetteløs dark theme
+  const { visning, tekst } = await kortSkrifter()
+
+  // Background: near-black, faint dot grid, lime spotlight from the top and a cyan hint bottom-right.
   ctx.fillStyle = "#111214"
   ctx.fillRect(0, 0, W, H)
-
-  const glod = ctx.createRadialGradient(W / 2, 0, 20, W / 2, 0, W * 0.65)
-  glod.addColorStop(0, "rgba(190, 242, 100, 0.14)")
+  ctx.fillStyle = "rgba(255, 255, 255, 0.035)"
+  for (let gx = 11; gx < W; gx += 22) {
+    for (let gy = 11; gy < H; gy += 22) ctx.fillRect(gx, gy, 1.5, 1.5)
+  }
+  const glod = ctx.createRadialGradient(W / 2, -40, 20, W / 2, -40, W * 0.7)
+  glod.addColorStop(0, "rgba(190, 242, 100, 0.22)")
   glod.addColorStop(1, "rgba(17, 18, 20, 0)")
   ctx.fillStyle = glod
   ctx.fillRect(0, 0, W, H)
+  const glod2 = ctx.createRadialGradient(W, H, 10, W, H, W * 0.45)
+  glod2.addColorStop(0, "rgba(34, 211, 238, 0.08)")
+  glod2.addColorStop(1, "rgba(17, 18, 20, 0)")
+  ctx.fillStyle = glod2
+  ctx.fillRect(0, 0, W, H)
 
-  const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-
-  // Minimal header
+  // Header label
   ctx.textAlign = "center"
-  ctx.fillStyle = "#bef264"
-  ctx.font = `600 17px ${font}`
-  ctx.fillText(input.underTittel.toUpperCase(), W / 2, 46)
+  ctx.fillStyle = "#a3e635"
+  ctx.font = `700 15px ${tekst}`
+  settSporing(ctx, 3)
+  ctx.fillText(input.underTittel.toUpperCase(), W / 2, 44)
+  settSporing(ctx, 0)
 
-  let kortTopp = 76
+  let kortTopp = 72
   if (harTittel && input.tittel) {
-    ctx.fillStyle = "#f4f4f5"
-    ctx.font = `700 34px ${font}`
-    const tittelLinjer = brytTekst(ctx, input.tittel, W - 120, 2)
+    ctx.fillStyle = "#ffffff"
+    ctx.font = `800 30px ${visning}`
+    settSporing(ctx, -1)
+    const tittelLinjer = brytTekst(ctx, input.tittel, W - 140, 2)
     tittelLinjer.forEach((linje, i) => {
-      ctx.fillText(linje, W / 2, 92 + i * 40)
+      ctx.fillText(linje, W / 2, 92 + i * 38)
     })
-    kortTopp = tittelLinjer.length > 1 ? 160 : 124
+    settSporing(ctx, 0)
+    kortTopp = tittelLinjer.length > 1 ? 152 : 118
   }
 
-  const kortBunn = H - 54
+  const kortBunn = H - 50
   const kortHoyde = kortBunn - kortTopp
 
   // Preload local peak portraits
   const bilder = await Promise.all(input.spillere.map((s) => (s.bildeUrl ? lastBilde(s.bildeUrl) : Promise.resolve(null))))
 
-  const marg = 44
-  const mellomrom = 26
+  const marg = 40
+  const mellomrom = 40
   const kortBredde = erSolo ? W - marg * 2 : (W - marg * 2 - mellomrom) / 2
 
   for (let i = 0; i < input.spillere.length; i++) {
@@ -318,26 +362,34 @@ export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | nu
     const img = bilder[i]
     const x = marg + i * (kortBredde + mellomrom)
     const y = kortTopp
+    const fremhev = s.erVinner || erSolo
 
-    // Card surface
+    // Card surface (+ soft lime glow for the winner)
     ctx.save()
-    tegnAvrundetRekt(ctx, x, y, kortBredde, kortHoyde, 28)
-    ctx.fillStyle = "#191b1e"
+    if (s.erVinner) {
+      ctx.shadowColor = "rgba(190, 242, 100, 0.35)"
+      ctx.shadowBlur = 36
+    }
+    tegnAvrundetRekt(ctx, x, y, kortBredde, kortHoyde, 30)
+    ctx.fillStyle = "#1b1c1f"
     ctx.fill()
+    ctx.restore()
+    ctx.save()
+    tegnAvrundetRekt(ctx, x, y, kortBredde, kortHoyde, 30)
     ctx.lineWidth = s.erVinner ? 2.5 : 1.5
-    ctx.strokeStyle = s.erVinner ? "rgba(190, 242, 100, 0.55)" : "rgba(255, 255, 255, 0.08)"
+    ctx.strokeStyle = s.erVinner ? "rgba(190, 242, 100, 0.6)" : "rgba(255, 255, 255, 0.09)"
     ctx.stroke()
     ctx.restore()
 
-    const pad = 28
-    const bildeW = erSolo ? 228 : 182
-    const bildeH = erSolo ? 285 : 228
+    const pad = 26
+    const bildeW = erSolo ? 216 : 196
+    const bildeH = erSolo ? 270 : 245
     const bildeX = x + pad
     const bildeY = y + pad
 
     // Portrait thumbnail (or monogram placeholder)
     ctx.save()
-    tegnAvrundetRekt(ctx, bildeX, bildeY, bildeW, bildeH, 20)
+    tegnAvrundetRekt(ctx, bildeX, bildeY, bildeW, bildeH, 22)
     ctx.clip()
     const iw = img ? img.naturalWidth || img.width : 0
     const ih = img ? img.naturalHeight || img.height : 0
@@ -347,70 +399,93 @@ export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | nu
       const th = ih * sk
       ctx.drawImage(img, bildeX + (bildeW - tw) / 2, bildeY + (bildeH - th) / 2, tw, th)
     } else {
-      ctx.fillStyle = "#24272c"
+      ctx.fillStyle = "#24262b"
       ctx.fillRect(bildeX, bildeY, bildeW, bildeH)
-      ctx.fillStyle = "rgba(255,255,255,0.28)"
-      ctx.font = `700 64px ${font}`
+      ctx.fillStyle = "rgba(255,255,255,0.25)"
+      ctx.font = `800 64px ${visning}`
       ctx.textAlign = "center"
       ctx.fillText(s.navn.slice(0, 1).toUpperCase(), bildeX + bildeW / 2, bildeY + bildeH / 2 + 22)
     }
     ctx.restore()
-
-    // Subtle border around portrait
     ctx.save()
-    tegnAvrundetRekt(ctx, bildeX, bildeY, bildeW, bildeH, 20)
+    tegnAvrundetRekt(ctx, bildeX, bildeY, bildeW, bildeH, 22)
     ctx.strokeStyle = "rgba(255,255,255,0.12)"
     ctx.lineWidth = 1.5
     ctx.stroke()
     ctx.restore()
 
-    // Right column: optional winner tag, name, big score, rank badge, optional Rizzler badge
-    const infoX = bildeX + bildeW + 26
+    // Right column: winner chip, name, big score, rank stamp, optional Rizzler badge
+    const infoX = bildeX + bildeW + 24
     const infoMaksW = x + kortBredde - pad - infoX
     ctx.textAlign = "left"
 
-    let curY = bildeY + 26
-    const sprak = input.sprak ?? "no"
+    let curY = bildeY + 18
     if (s.erVinner) {
+      const chip = sprak === "en" ? "★ WINNER" : "★ VINNER"
+      ctx.font = `700 13px ${tekst}`
+      settSporing(ctx, 2)
+      const cw = ctx.measureText(chip).width + 22
+      ctx.save()
+      tegnAvrundetRekt(ctx, infoX, curY - 4, cw, 26, 13)
       ctx.fillStyle = "#bef264"
-      ctx.font = `700 14px ${font}`
-      ctx.fillText(sprak === "en" ? "★ WINNER" : "★ VINNER", infoX, curY)
-      curY += 34
-    } else if (!erSolo) {
-      curY += 10
+      ctx.fill()
+      ctx.restore()
+      ctx.fillStyle = "#18191b"
+      ctx.fillText(chip, infoX + 11, curY + 13)
+      settSporing(ctx, 0)
+      curY += 56
+    } else {
+      curY += erSolo ? 20 : 38
     }
 
     ctx.fillStyle = "#f4f4f5"
-    ctx.font = `700 ${erSolo ? 34 : 30}px ${font}`
+    ctx.font = `600 ${erSolo ? 30 : 26}px ${tekst}`
     const navnLinje = brytTekst(ctx, s.navn, infoMaksW, 1)[0] ?? s.navn
     ctx.fillText(navnLinje, infoX, curY)
 
     // Score
-    const poengY = curY + (erSolo ? 94 : 82)
+    const poengY = curY + (erSolo ? 92 : 78)
     const poengTekst = formaterMoggernPoeng(s.poeng, sprak)
-    ctx.fillStyle = "#ffffff"
-    ctx.font = `700 ${erSolo ? 82 : 70}px ${font}`
+    ctx.save()
+    ctx.font = `800 ${erSolo ? 88 : 72}px ${visning}`
+    settSporing(ctx, -4)
+    if (fremhev) {
+      ctx.shadowColor = "rgba(190, 242, 100, 0.45)"
+      ctx.shadowBlur = 28
+    }
+    ctx.fillStyle = fremhev ? "#d9f99d" : "#ffffff"
     ctx.fillText(poengTekst, infoX, poengY)
     const poengW = ctx.measureText(poengTekst).width
-    ctx.fillStyle = "#71717a"
-    ctx.font = `600 22px ${font}`
-    ctx.fillText("/ 10", infoX + poengW + 10, poengY)
+    ctx.restore()
+    settSporing(ctx, 0)
+    ctx.fillStyle = "#8c8c94"
+    ctx.font = `600 20px ${tekst}`
+    ctx.fillText("/10", infoX + poengW + 8, poengY)
 
-    // Rank pill
+    // Rank stamp (slightly rotated, like on screen)
     const rang = rangForPoeng(s.poeng, sprak)
     const farge = RANG_HEX[rang.id] ?? { bg: "#fcd34d", fg: "#18191b" }
-    ctx.font = `700 18px ${font}`
-    const pillTekstW = ctx.measureText(rang.tittel).width
-    const pillW = pillTekstW + 32
-    const pillH = 38
-    const pillY = poengY + 24
+    ctx.font = `800 ${erSolo ? 19 : 17}px ${visning}`
+    const pillTekstW = Math.min(ctx.measureText(rang.tittel).width, infoMaksW - 30)
+    const pillW = pillTekstW + 30
+    const pillH = 40
+    const pillY = poengY + 22
     ctx.save()
-    tegnAvrundetRekt(ctx, infoX, pillY, pillW, pillH, 19)
+    ctx.translate(infoX + pillW / 2, pillY + pillH / 2)
+    ctx.rotate((-3 * Math.PI) / 180)
+    ctx.shadowColor = "rgba(0, 0, 0, 0.4)"
+    ctx.shadowBlur = 16
+    ctx.shadowOffsetY = 6
+    tegnAvrundetRekt(ctx, -pillW / 2, -pillH / 2, pillW, pillH, 14)
     ctx.fillStyle = farge.bg
     ctx.fill()
-    ctx.restore()
+    ctx.shadowColor = "transparent"
     ctx.fillStyle = farge.fg
-    ctx.fillText(rang.tittel, infoX + 16, pillY + 25)
+    ctx.textAlign = "center"
+    ctx.fillText(rang.tittel, 0, 7, pillTekstW)
+    ctx.restore()
+    ctx.textAlign = "left"
+    let infoBunn = pillY + pillH
 
     // Optional Rizzler Finisher / Rizz failed pill
     if (s.finisherBonus && s.finisherBonus !== 0) {
@@ -418,40 +493,75 @@ export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | nu
       const fTekst = erGull
         ? `🤫 Rizzler ${formaterBonus(s.finisherBonus, sprak)}`
         : `😂 Rizz failed ${formaterBonus(s.finisherBonus, sprak)}`
-      ctx.font = `700 14px ${font}`
+      ctx.font = `700 14px ${tekst}`
       const fW = Math.min(infoMaksW, ctx.measureText(fTekst).width + 22)
-      const fY = pillY + pillH + 10
+      const fY = pillY + pillH + 14
       ctx.save()
       tegnAvrundetRekt(ctx, infoX, fY, fW, 28, 14)
-      ctx.fillStyle = erGull ? "rgba(252, 211, 77, 0.22)" : "rgba(244, 63, 94, 0.22)"
+      ctx.fillStyle = erGull ? "rgba(252, 211, 77, 0.18)" : "rgba(244, 63, 94, 0.18)"
       ctx.fill()
       ctx.lineWidth = 1.2
-      ctx.strokeStyle = erGull ? "rgba(252, 211, 77, 0.65)" : "rgba(251, 113, 133, 0.55)"
+      ctx.strokeStyle = erGull ? "rgba(252, 211, 77, 0.6)" : "rgba(251, 113, 133, 0.55)"
       ctx.stroke()
       ctx.restore()
-      ctx.fillStyle = erGull ? "#fde68a" : "#fda4af"
+      ctx.fillStyle = erGull ? "#fde68a" : "#fecdd3"
       ctx.fillText(fTekst, infoX + 11, fY + 19)
+      infoBunn = fY + 28
     }
 
-    // Bottom section: roast quote only (clean, uncluttered)
+    // Roast quote with a rose accent bar
     if (s.diss) {
-      const dissY = bildeY + bildeH + 40
-      const bunnMaksW = kortBredde - pad * 2
-      ctx.fillStyle = "#fda4af"
-      ctx.font = `500 ${erSolo ? 21 : 18}px ${font}`
+      const dissTopp = Math.max(bildeY + bildeH, infoBunn) + 22
+      const bunnMaksW = kortBredde - pad * 2 - 18
+      const linjeH = erSolo ? 28 : 24
+      ctx.font = `600 ${erSolo ? 20 : 17}px ${tekst}`
       const sitat = sprak === "en" ? `“${s.diss}”` : `«${s.diss}»`
       const dLinjer = brytTekst(ctx, sitat, bunnMaksW, 3)
+      const blokkH = dLinjer.length * linjeH + 34
+      ctx.save()
+      tegnAvrundetRekt(ctx, x + pad, dissTopp, kortBredde - pad * 2, Math.min(blokkH, kortBunn - dissTopp - 18), 18)
+      ctx.fillStyle = "rgba(244, 63, 94, 0.10)"
+      ctx.fill()
+      ctx.restore()
+      ctx.fillStyle = "#fb7185"
+      ctx.fillRect(x + pad, dissTopp + 14, 3, Math.max(0, Math.min(blokkH, kortBunn - dissTopp - 18) - 28))
+      ctx.font = `700 11px ${tekst}`
+      settSporing(ctx, 2)
+      ctx.fillStyle = "#fda4af"
+      ctx.fillText(sprak === "en" ? "ROAST OF THE ROUND" : "DAGENS DISS", x + pad + 16, dissTopp + 22)
+      settSporing(ctx, 0)
+      ctx.fillStyle = "#ffffff"
+      ctx.font = `600 ${erSolo ? 20 : 17}px ${tekst}`
       dLinjer.forEach((l, idx) => {
-        ctx.fillText(l, x + pad, dissY + idx * (erSolo ? 29 : 25))
+        ctx.fillText(l, x + pad + 16, dissTopp + 30 + linjeH * (idx + 0.75))
       })
     }
   }
 
-  // Minimal footer
+  // VS badge between the two cards
+  if (!erSolo) {
+    const vx = W / 2
+    const vy = kortTopp + 140
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(vx, vy, 26, 0, Math.PI * 2)
+    ctx.fillStyle = "#111214"
+    ctx.fill()
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = "rgba(255,255,255,0.14)"
+    ctx.stroke()
+    ctx.restore()
+    ctx.textAlign = "center"
+    ctx.fillStyle = "rgba(255,255,255,0.7)"
+    ctx.font = `800 15px ${visning}`
+    ctx.fillText("VS", vx, vy + 5)
+  }
+
+  // Footer
   ctx.textAlign = "center"
-  ctx.fillStyle = "#71717a"
-  ctx.font = `500 15px ${font}`
-  ctx.fillText("thodh.com/spill/moggern", W / 2, H - 20)
+  ctx.fillStyle = "#8c8c94"
+  ctx.font = `500 15px ${tekst}`
+  ctx.fillText(sprak === "en" ? "thodh.com/spill/moggern · it's all a joke" : "thodh.com/spill/moggern · alt er tull", W / 2, H - 20)
 
   return new Promise<Blob | null>((resolve) => lerret.toBlob((b) => resolve(b), "image/png"))
 }

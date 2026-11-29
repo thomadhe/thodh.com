@@ -1,5 +1,9 @@
-// Rank titles, win lines, practical "Slik mogger du mer" tips, and playful over-the-top roasts ("disser")
+// Rank titles, win lines, hype lines, practical "Slik mogger du mer" tips, and playful over-the-top roasts ("disser")
 // for Moggern. Selection is 100% deterministic from a duel seed so both players see the exact same lines.
+//
+// Copy rules (owner-approved): over-the-top jokes and joke surgery are fine, behind the "Alt er tull" gate.
+// Never: slurs, race/ethnicity/skin colour, sexual content, weight. Roasts target the score, the camera angle,
+// the lighting or something absurd — never cruelty about fixed features.
 
 import type { LysStatus } from "./lys"
 import {
@@ -36,8 +40,8 @@ export const RANG_TITLER: readonly RangTittel[] = [
     tittelEn: "Gigamogger",
     minPoeng: 9.0,
     maksPoeng: 10.0,
-    linje: "Kameraet knelte og ba om autograf. Ren statistisk anomalitet.",
-    linjeEn: "The webcam knelt and asked for an autograph. Pure statistical anomaly.",
+    linje: "Kameraet knelte og ba om autograf. Ren statistisk anomali — det er over for alle andre.",
+    linjeEn: "The webcam knelt and asked for an autograph. Statistically this shouldn't exist. It's over for everyone else.",
     farge: "bg-lime-400 text-[#18191b]",
   },
   {
@@ -47,7 +51,7 @@ export const RANG_TITLER: readonly RangTittel[] = [
     minPoeng: 8.0,
     maksPoeng: 8.9,
     linje: "Sheesh. Linsa måtte blunke to ganger for å sjekke om det var filter.",
-    linjeEn: "Sheesh. The lens had to blink twice to make sure there wasn't a filter on.",
+    linjeEn: "Sheesh. The lens blinked twice to check for a filter. Lowkey unfair to the group chat.",
     farge: "bg-emerald-400 text-[#18191b]",
   },
   {
@@ -57,7 +61,7 @@ export const RANG_TITLER: readonly RangTittel[] = [
     minPoeng: 7.0,
     maksPoeng: 7.9,
     linje: "Høster aura uten å prøve engang. Solid kjeve-til-lys-forhold.",
-    linjeEn: "Farming aura without even trying. Strong jaw-to-lighting ratio.",
+    linjeEn: "Farming aura without even trying. The harvest is plentiful, fr fr.",
     farge: "bg-cyan-400 text-[#18191b]",
   },
   {
@@ -67,7 +71,7 @@ export const RANG_TITLER: readonly RangTittel[] = [
     minPoeng: 6.0,
     maksPoeng: 6.9,
     linje: "Over snittet i vennegjengen, men ikke si opp dagjobben helt ennå.",
-    linjeEn: "Above average in the group chat, but don't quit your day job just yet.",
+    linjeEn: "Above average in the group chat. Don't quit your day job just yet.",
     farge: "bg-sky-400 text-[#18191b]",
   },
   {
@@ -76,8 +80,8 @@ export const RANG_TITLER: readonly RangTittel[] = [
     tittelEn: "Normie",
     minPoeng: 5.0,
     maksPoeng: 5.9,
-    linje: "Trygg, klassisk, og akkurat midt på treet. Det finnes håp i godt lys.",
-    linjeEn: "Safe, classic, right down the middle. There is hope with better lighting.",
+    linje: "Trygg, klassisk og akkurat midt på treet. Du er én god lampe unna storhet.",
+    linjeEn: "Perfectly, aggressively average. You're one good lamp away from greatness.",
     farge: "bg-amber-300 text-[#18191b]",
   },
   {
@@ -87,7 +91,7 @@ export const RANG_TITLER: readonly RangTittel[] = [
     minPoeng: 4.0,
     maksPoeng: 4.9,
     linje: "Litt skjev vinkel eller litt sliten tirsdag? Vi skylder på webkameraet.",
-    linjeEn: "Awkward angle or rough Tuesday? Let's just blame the webcam.",
+    linjeEn: "Spawned in, said “nice weather today” and stood very still. We're blaming the webcam.",
     farge: "bg-orange-400 text-[#18191b]",
   },
   {
@@ -97,7 +101,7 @@ export const RANG_TITLER: readonly RangTittel[] = [
     minPoeng: 3.0,
     maksPoeng: 3.9,
     linje: "Huff da. Kalkulatoren trenger et øyeblikk for seg selv etter denne runden.",
-    linjeEn: "Oof. The calculator needs a moment alone after that round.",
+    linjeEn: "Oof. The calculator needs a moment alone after that one.",
     farge: "bg-rose-400 text-[#18191b]",
   },
   {
@@ -107,7 +111,7 @@ export const RANG_TITLER: readonly RangTittel[] = [
     minPoeng: 0.0,
     maksPoeng: 2.9,
     linje: "Voff. Enten gjorde du grimase med vilje, eller så er kameraet montert i gulvet.",
-    linjeEn: "Woof. Either you threw the round with a grimace or your camera is mounted on the floor.",
+    linjeEn: "Woof. Either that grimace was on purpose or your camera is mounted on the floor.",
     farge: "bg-red-500 text-white",
   },
 ] as const
@@ -139,32 +143,127 @@ function velgMedFro<T>(liste: readonly T[], fro: string): T {
   return liste[hashFro(fro) % liste.length]
 }
 
-/** Win line shown prominently on the result screen, e.g. "Ola mogget Kari med 1,4 poeng". */
+// ---- Win lines ----
+
+type VinnerMal = (v: string, t: string, d: string) => string
+type UavgjortMal = (a: string, b: string, p: string) => string
+
+/** The first template in each list is the classic line, used when no seed is given. */
+const VINNER_LINJER: Record<"no" | "en", { total: VinnerMal[]; knepen: VinnerMal[]; vanlig: VinnerMal[]; uavgjort: UavgjortMal[] }> = {
+  no: {
+    total: [
+      (v, t, d) => `${v} total-mogget ${t} med ${d} poeng.`,
+      (v, t, d) => `${v} sendte ${t} rett i skyggeriket med ${d} poeng.`,
+      (v, t, d) => `${v} kokte ${t} med ${d} poeng. Det er over.`,
+      (v, t, d) => `Åsted: ${v} mogget ${t} med ${d} poeng. Ring noen.`,
+    ],
+    knepen: [
+      (v, t, d) => `${v} snek seg forbi og mogget ${t} med ${d} poeng.`,
+      (v, t, d) => `${v} vant med en neseborbredde: ${d} poeng.`,
+      (v, t, d) => `${v} slo ${t} med ${d} poeng. ${t} krever ny opptelling.`,
+    ],
+    vanlig: [
+      (v, t, d) => `${v} mogget ${t} med ${d} poeng.`,
+      (v, t, d) => `${v} out-aura-et ${t} med ${d} poeng.`,
+      (v, t, d) => `${v} mogget ${t} med ${d} poeng. Omkamp eller cope?`,
+    ],
+    uavgjort: [
+      (a, b, p) => `Uavgjort! ${a} og ${b} landet på eksakt ${p} poeng.`,
+      (a, b, p) => `Uavgjort på ${p}! ${a} og ${b} har samme aura, bare forskjellige fjes.`,
+      (a, b, p) => `Uavgjort! ${a} og ${b} speilmogget hverandre til ${p} poeng.`,
+    ],
+  },
+  en: {
+    total: [
+      (v, t, d) => `${v} brutally mogged ${t} by ${d} points.`,
+      (v, t, d) => `${v} sent ${t} to the shadow realm by ${d} points.`,
+      (v, t, d) => `${v} cooked ${t} by ${d} points. It's over.`,
+      (v, t, d) => `Crime scene: ${v} mogged ${t} by ${d} points. Somebody call ${t}'s mom.`,
+    ],
+    knepen: [
+      (v, t, d) => `${v} barely edged out ${t} by ${d} points.`,
+      (v, t, d) => `${v} mogged ${t} by a nostril: ${d} points.`,
+      (v, t, d) => `${v} won by ${d}. ${t} is demanding a recount.`,
+    ],
+    vanlig: [
+      (v, t, d) => `${v} mogged ${t} by ${d} points.`,
+      (v, t, d) => `${v} out-aura'd ${t} by ${d} points.`,
+      (v, t, d) => `${v} mogged ${t} by ${d} points. Rematch or cope?`,
+    ],
+    uavgjort: [
+      (a, b, p) => `Tie! ${a} and ${b} both landed on exactly ${p} points.`,
+      (a, b, p) => `Dead heat at ${p}. ${a} and ${b}: same aura, different faces.`,
+      (a, b, p) => `Tie! ${a} and ${b} mirror-mogged each other to ${p} points.`,
+    ],
+  },
+}
+
+/**
+ * Win line shown prominently on the result screen, e.g. "Ola mogget Kari med 1,4 poeng".
+ * With a shared duel seed (`fro`), both players get the same variant; without it the classic line is used.
+ */
 export function vinnerLinje(
   spillerA: { navn: string; poeng: number },
   spillerB: { navn: string; poeng: number },
   sprak: "no" | "en" = "no",
+  fro?: string,
 ): string {
+  const maler = VINNER_LINJER[sprak === "en" ? "en" : "no"]
+  const velg = <T,>(liste: readonly T[], del: string): T => (fro ? velgMedFro(liste, `${fro}:vinner:${del}`) : liste[0])
   const diff = Math.round(Math.abs(spillerA.poeng - spillerB.poeng) * 10) / 10
   if (diff < 0.1) {
-    return sprak === "en"
-      ? `Tie! ${spillerA.navn} and ${spillerB.navn} landed on exactly ${formaterMoggernPoeng(spillerA.poeng, "en")} points.`
-      : `Uavgjort! ${spillerA.navn} og ${spillerB.navn} landet på eksakt ${formaterMoggernPoeng(spillerA.poeng)} poeng.`
+    return velg(maler.uavgjort, "uavgjort")(spillerA.navn, spillerB.navn, formaterMoggernPoeng(spillerA.poeng, sprak))
   }
   const [vinner, taper] = spillerA.poeng > spillerB.poeng ? [spillerA, spillerB] : [spillerB, spillerA]
   const diffTekst = formaterMoggernPoeng(diff, sprak)
-  if (sprak === "en") {
-    if (diff >= 2.5) return `${vinner.navn} brutally mogged ${taper.navn} by ${diffTekst} points.`
-    if (diff <= 0.3) return `${vinner.navn} barely edged out and mogged ${taper.navn} by ${diffTekst} points.`
-    return `${vinner.navn} mogged ${taper.navn} by ${diffTekst} points.`
-  }
-  if (diff >= 2.5) {
-    return `${vinner.navn} total-mogget ${taper.navn} med ${diffTekst} poeng.`
-  }
-  if (diff <= 0.3) {
-    return `${vinner.navn} snek seg forbi og mogget ${taper.navn} med ${diffTekst} poeng.`
-  }
-  return `${vinner.navn} mogget ${taper.navn} med ${diffTekst} poeng.`
+  const liste = diff >= 2.5 ? maler.total : diff <= 0.3 ? maler.knepen : maler.vanlig
+  return velg(liste, diff >= 2.5 ? "total" : diff <= 0.3 ? "knepen" : "vanlig")(vinner.navn, taper.navn, diffTekst)
+}
+
+// ---- Hype lines during the countdown and the scan ----
+
+export const HYPE_LINJER: Record<"nedtelling" | "maling", { no: readonly string[]; en: readonly string[] }> = {
+  nedtelling: {
+    no: [
+      "Lås inn. Se rett i linsa.",
+      "Hake frem. Ikke glis.",
+      "Null smil nå. Dette er seriøst tull.",
+      "Mewing-modus: på.",
+      "Pust ut. Finn din indre gigachad.",
+      "Øynene i linsa, ikke på motstanderen.",
+    ],
+    en: [
+      "Lock in. Eyes on the lens.",
+      "Chin forward. Phone face off.",
+      "No smiling. This is serious business.",
+      "Mewing mode: on.",
+      "Deep breath. Channel your inner gigachad.",
+      "Eyes on the lens, not on your opponent.",
+    ],
+  },
+  maling: {
+    no: [
+      "Måler — hold blikket!",
+      "Aura høstes …",
+      "Ikke blunk. Ikke glis. Ikke knekk.",
+      "Kalkulatoren koker …",
+      "Hold det. Mogging pågår.",
+      "Stå i det. Kjeven ser deg.",
+    ],
+    en: [
+      "Scanning — hold the stare!",
+      "Harvesting aura …",
+      "Don't blink. Don't grin. Don't fold.",
+      "The calculator is cooking …",
+      "Hold it. Mog in progress.",
+      "Stay locked in, fr fr.",
+    ],
+  },
+}
+
+/** Seeded hype line, so both players in the same round read the same one. */
+export function hypeLinje(fase: "nedtelling" | "maling", fro: string, sprak: "no" | "en" = "no"): string {
+  return velgMedFro(HYPE_LINJER[fase][sprak === "en" ? "en" : "no"], `${fro}:hype:${fase}`)
 }
 
 // ---- Practical tips ("Slik mogger du mer" / "How to mog harder") ----
@@ -209,39 +308,39 @@ const PRAKTISKE_TIPS_PER_DELPOENG: Record<DelpoengId, readonly string[]> = {
 
 const PRAKTISKE_TIPS_PER_DELPOENG_EN: Record<DelpoengId, readonly string[]> = {
   symmetri: [
-    "Put your light source straight in front (window or lamp behind the screen) — side light makes faces read as less symmetrical.",
-    "Square your shoulders and neck so your head isn't leaning slightly to one side.",
-    "A relaxed, composed expression gives much steadier symmetry readings than twitching mid-round.",
+    "Light from the front (window or lamp behind the screen). Side light makes the calculator think you're two different people.",
+    "Square your shoulders and neck. A head tilt reads as asymmetry, not as a vibe.",
+    "Keep a relaxed, neutral face. One raised eyebrow is a power move, but the symmetry score hates it.",
   ],
   oyevinkel: [
-    "Raise your camera to eye level or slightly above — low laptop angles drag canthal tilt down.",
-    "Relax your forehead and look directly into the lens instead of down at the screen.",
-    "Good sleep, hydration, and tidy brows do more for your gaze than any camera trick.",
+    "Raise the camera to eye level or just above. Low laptop angle = sad-puppy canthal tilt.",
+    "Relax your forehead and look into the lens, not at the screen. Hunter eyes need a target.",
+    "Sleep, water and tidy brows do more for your gaze than any filter. Boring, but true.",
   ],
   kjevelinje: [
-    "Push your chin slightly forward and down toward the lens — classic portrait photographer trick for instant jaw definition.",
-    "Keep your teeth lightly together, tongue on the roof of your mouth, and sit up straight.",
-    "A haircut or beard line that frames the jaw edge makes a huge visual difference.",
+    "Chin slightly forward and down toward the lens. Portrait photographers swear by it, and it works.",
+    "Teeth lightly together, tongue on the roof of your mouth, back straight. Yes, that's mewing. No, we won't make it weird.",
+    "A haircut or beard line that frames the jaw is free jawline. Ask your barber, not the algorithm.",
   ],
   midtansikt: [
-    "Back up to about arm's length from the camera — close wide-angle lenses stretch the midface.",
-    "Place the camera at eye height so the angle doesn't elongate or compress your midface.",
-    "Sleep and water cut puffiness and sharpen midface contrast on camera.",
+    "Back up to arm's length. A wide-angle webcam up close stretches the midface like a fish-eye selfie.",
+    "Put the camera at eye height so the angle doesn't stretch or squash your midface.",
+    "Sleep and water cut puffiness. Your midface will thank you in 4K.",
   ],
   ansiktstredjedeler: [
-    "Keep the camera straight at eye level — looking down into a laptop exaggerates the forehead.",
-    "Experiment with how your hair frames your forehead — the right cut balances thirds instantly.",
-    "Frame your whole head comfortably and stay steady so forehead-to-chin proportions read cleanly.",
+    "Keep the camera straight ahead at eye level. Looking down into a laptop inflates the forehead in frame.",
+    "Play with how your hair frames your forehead. The right cut rebalances the thirds instantly.",
+    "Fit your whole head in frame and sit still, so forehead-to-chin reads cleanly.",
   ],
   oyeavstand: [
-    "Look straight into the actual camera lens during the capture instead of peeking at your opponent.",
-    "Avoid leaning too close to a wide-angle webcam — it distorts eye spacing relative to your cheekbones.",
-    "Keep your head level and centered while the 15-second timer counts down.",
+    "Look into the actual lens during the scan, not at your opponent's tile. We know it's tempting.",
+    "Don't lean into a wide-angle webcam. Up close it warps eye spacing like a funhouse mirror.",
+    "Keep your head level and centered for the whole countdown. No side-eye.",
   ],
   harmoni: [
-    "Combine straight posture, front lighting, and an eye-level camera — it lifts every single sub-score at once.",
-    "Hold a calm, steady expression throughout the 15 seconds for a cleaner average.",
-    "Simple skincare, plenty of water, and real sleep beat any webcam angle.",
+    "Straight posture + front light + eye-level camera lifts every sub-score at once. The holy trinity.",
+    "Hold a calm, steady face for all 15 seconds. Main-character energy, minimum movement.",
+    "Basic skincare, water and actual sleep beat every webcam trick. Looksmaxxing, but make it boring.",
   ],
 }
 
@@ -252,9 +351,9 @@ const LIVSSTIL_TIPS: readonly string[] = [
 ]
 
 const LIVSSTIL_TIPS_EN: readonly string[] = [
-  "Daily tip: 7–8 hours of sleep and an extra glass of water work wonders on camera.",
-  "Daily tip: Basic skincare (cleanser + moisturizer) and clean brows/jawline edges instantly sharpen your look.",
-  "Daily tip: A haircut or beard trim that frames the jaw beats every camera hack.",
+  "Daily tip: 7–8 hours of sleep and an extra glass of water. Lowkey the most underrated looksmax there is.",
+  "Daily tip: cleanser + moisturizer and tidy brows or beard edges. Ten minutes, instant upgrade.",
+  "Daily tip: a haircut that frames the jaw beats every camera hack. Your barber is your strongest ally.",
 ]
 
 const KVALITET_TIPS = {
@@ -266,11 +365,11 @@ const KVALITET_TIPS = {
 } as const
 
 const KVALITET_TIPS_EN = {
-  overeksponert: "Dial down the brightness or step away from harsh backlight so the image isn't washed out.",
-  undereksponert: "Turn on a lamp in front of you or face a window — the camera needs front light to read cleanly.",
-  forLangtUnna: "Fill more of the frame next time — sit roughly one arm's length from the camera.",
-  forNaerme: "Sit a little further back (arm's length) so wide-angle distortion doesn't warp your proportions.",
-  ustabil: "Keep your head steady and look straight into the lens for the full 15 seconds.",
+  overeksponert: "Dial the brightness down or move away from harsh backlight. Right now the image is more flashbang than face.",
+  undereksponert: "Turn on a lamp in front of you or face a window. The camera can't measure what it can't see.",
+  forLangtUnna: "Fill more of the frame: sit about one arm's length away. Right now you're giving “guy in the background”.",
+  forNaerme: "Sit a bit further back (arm's length) so the wide-angle lens doesn't warp your proportions.",
+  ustabil: "Keep your head still and look into the lens for all 15 seconds. Less bobblehead, more statue.",
 } as const
 
 // ---- Expression verdict summary ----
@@ -327,43 +426,43 @@ const UTTRYKK_DOM_TEKSTER: Record<MogUttrykkId, { sterk: string; middels: string
 
 const UTTRYKK_DOM_TEKSTER_EN: Record<MogUttrykkId, { sterk: string; middels: string }> = {
   "the-rock": {
-    sterk: "Held the People's Eyebrow for almost the entire round.",
-    middels: "Flashed a solid 'The Rock' eyebrow mid-round.",
+    sterk: "Held the People's Eyebrow for basically the whole round. The Rock would be proud.",
+    middels: "Flashed a solid People's Eyebrow mid-round.",
   },
   jegeroyne: {
-    sterk: "Locked in Hunter Eyes for most of the round — ice-cold focus.",
-    middels: "Squeezed in solid Hunter Eyes seconds along the way.",
+    sterk: "Locked in hunter eyes for most of the round. Ice-cold, borderline illegal.",
+    middels: "Squeezed in a few seconds of hunter eyes.",
   },
   "innsugde-kinn": {
-    sterk: "Full Blue Steel cheek-suck from start to finish.",
+    sterk: "Full Blue Steel cheek-suck from start to finish. Zoolander felt that.",
     middels: "Snuck in a little Blue Steel for extra points.",
   },
   mewing: {
-    sterk: "Mewed with monk-like discipline all the way through.",
-    middels: "Kept the jaw tight with a solid mewing effort.",
+    sterk: "Mewed with monk-like discipline the whole way through. Tongue posture: elite.",
+    middels: "Kept the jaw tight with a respectable mewing effort.",
   },
   smiler: {
-    sterk: "Couldn't stop grinning — cost precious mog points!",
-    middels: "Let a smile slip mid-round and lost a bit of aura.",
+    sterk: "Couldn't stop grinning. Happiness is great, but it costs mog points!",
+    middels: "A smile slipped out mid-round. Cute. Costly.",
   },
   "oppblaste-kinn": {
-    sterk: "Ran full blowfish cheeks for most of the round.",
-    middels: "Puffed the cheeks out mid-round and softened the jaw.",
+    sterk: "Ran full blowfish cheeks for most of the round. Bold strategy.",
+    middels: "Puffed the cheeks mid-round and softened the jawline.",
   },
   "munn-puster": {
-    sterk: "Mouth hung open half the round — peak anti-mewing!",
-    middels: "Dropped the jaw open a bit and lost points.",
+    sterk: "Mouth open for half the round. The most anti-mewing performance on record.",
+    middels: "Let the jaw drop open a bit and lost points.",
   },
   grimase: {
-    sterk: "Delivered pure grimace self-sabotage almost the entire round.",
-    middels: "Scrunched the face or pulled a grimace that dragged the average down.",
+    sterk: "Pure grimace self-sabotage for almost the entire round. Respectfully: why?",
+    middels: "A scrunch or grimace snuck in and dragged the average down.",
   },
   bytteoyne: {
-    sterk: "Full wide-eyed panic aura for most of the round.",
-    middels: "Opened the eyes a little too wide mid-round.",
+    sterk: "Deer-in-headlights eyes for most of the round. Prey aura detected.",
+    middels: "Eyes went a little too wide mid-round.",
   },
   "sur-geip": {
-    sterk: "Held a heavy frown for most of the measurement.",
+    sterk: "Held a heavy frown for most of the scan. Grumpy-cat energy.",
     middels: "Slipped into a frown that cost a few tenths.",
   },
 }
@@ -398,12 +497,13 @@ export function uttrykkDom(
 }
 
 // ---- Over-the-top playful roasts ("disser") ----
+// Lighting roasts fire only from the grayscale exposure check and are about the image, never the person's skin.
 
 export const LYS_DISSER: Record<Exclude<LysStatus, "ok">, readonly string[]> = {
   overeksponert: [
-    "Ser ut som du ikke har sett sola siden juni. Brunkrem er noe for deg (eller skru ned lyset).",
+    "Kameraet ser bare lys og en vag anelse av et menneske. Skru ned lampa ett hakk.",
     "Overeksponert til tusen — du lyser som en mobilskjerm på 100 % i mørket. Demp lampa litt?",
-    "Så utvasket bilde at kameraet trodde du var en hvit vegg. Trekk for gardina før neste runde.",
+    "Så utvasket bilde at kameraet trodde det filmet en lyspære. Trekk for gardina før neste runde.",
     "Du skinner så sterkt på kamera at man trenger solbriller for å duellere mot deg. Demp lyset ett hakk.",
     "Det lyset der er rein flashbang. Snu deg litt bort fra vinduet før neste runde!",
   ],
@@ -416,15 +516,20 @@ export const LYS_DISSER: Record<Exclude<LysStatus, "ok">, readonly string[]> = {
 
 export const LYS_DISSER_EN: Record<Exclude<LysStatus, "ok">, readonly string[]> = {
   overeksponert: [
-    "Overexposed to the moon — you're glowing like a phone screen at 100% brightness at 3 AM.",
-    "So washed out the webcam thought you were a drywall sample. Close the blinds a bit!",
-    "That lighting is a literal flashbang. Turn slightly away from the window before the rematch!",
-    "You're shining so hard on camera your opponent needs sunglasses. Dial the lamp back one notch.",
+    "Overexposed to the moon. You're glowing like a phone at 100% brightness at 3 AM.",
+    "So washed out the webcam thought it was filming a lightbulb. Close the blinds a bit!",
+    "That lighting is a literal flashbang. Turn away from the window before the rematch.",
+    "Your opponent needs sunglasses just to duel you. Dial the lamp back one notch.",
+    "The camera saw pure light and the vague outline of a person. Heaven called; it wants its glow back.",
+    "Main-character lighting, except the main character is the sun. Dim it a little.",
   ],
   undereksponert: [
-    "Electricity prices can't be THAT high — treat yourself to one desk lamp?",
-    "Sitting so far in the dark you look like a locked fighter nobody has unlocked yet.",
-    "Batman called and asked for his cave back. Flip a light on before the next round!",
+    "Electricity can't be THAT expensive. Treat yourself to one desk lamp.",
+    "Sitting so deep in the dark you look like a locked character nobody has unlocked yet.",
+    "Batman called. He wants his cave back. Flip a light on before the next round!",
+    "Lowkey horror-movie lighting. The calculator got scared and left.",
+    "Giving “anonymous witness in a true-crime doc”. Front light, please.",
+    "The webcam is measuring pure vibes and a faint outline. Lamp. Now.",
   ],
 }
 
@@ -444,6 +549,7 @@ export const DELPOENG_DISSER: Record<DelpoengId, readonly string[]> = {
     "Halsen og haka har slått seg sammen til én kommune. Rett ryggen og løft kameraet litt opp!",
     "Kjeven møtte ikke opp på jobb i dag. Én pakke Extra om dagen og haka litt frem neste runde!",
     "Ingen skarpe kanter funnet — super trygt for småbarn, men dårlig for moggen. Stram til!",
+    "Kjevelinja bufrer fortsatt. Hake frem, tunga opp og prøv igjen!",
   ],
   symmetri: [
     "Picasso ringte — karakteren fra maleriet hans har rømt.",
@@ -464,6 +570,7 @@ export const DELPOENG_DISSER: Record<DelpoengId, readonly string[]> = {
     "Én tredjedel forsynte seg dobbelt på buffeten og lot de to andre sulte. Løft kameraet opp!",
     "Tredjedelene ser ut som når noen deler en kake i mørket. Sitt rett foran linsa neste runde!",
     "Panna og haka fikk aldri samme budsjett. Hold kameraet i øyehøyde så blir fordelinga mye jevnere!",
+    "Laptop-på-fanget-vinkel oppdaget. Tredjedelene har sendt inn en klage.",
   ],
   oyeavstand: [
     "Øynene dine har enten langdistanseforhold eller deler én liten hybel. Sitt litt lenger fra linsa!",
@@ -479,45 +586,60 @@ export const DELPOENG_DISSER: Record<DelpoengId, readonly string[]> = {
 
 export const DELPOENG_DISSER_EN: Record<DelpoengId, readonly string[]> = {
   oyevinkel: [
-    "Negative canthal tilt? Two-for-one flight to Turkey incoming.",
-    "Eyes sloping down like a Monday morning in November. Raise the webcam before booking Istanbul.",
-    "That eye tilt screams 'needs a double espresso'. Lift the lens up to eye level!",
-    "Gravity is paying zero rent on those eye corners. Raise your camera and lock in!",
+    "Negative canthal tilt? Two-for-one flights to Turkey incoming. (Or just raise the webcam.)",
+    "Eyes sloping like a Monday morning in November. Raise the camera before booking Istanbul.",
+    "That eye tilt screams “needs a double espresso”. Lift the lens to eye level.",
+    "Gravity is charging rent on those eye corners. Camera up, lock in.",
+    "Hunter eyes? More like hunted eyes. Camera at eye level and run it back.",
+    "The canthal tilt clocked out early today. Prop the laptop on some books, king.",
+    "Your eyes said “it's over”. A taller camera says “we're so back”.",
   ],
   kjevelinje: [
-    "Jawline status: called in sick today. Time for a 3 AM YouTube mewing marathon.",
+    "Jawline status: called in sick. Time for a 3 AM YouTube mewing marathon.",
     "Chin went into witness protection behind the neck. Push it slightly forward next round!",
-    "Jawline so soft the webcam flagged it as a freshly baked brioche bun. Sit up and lock in!",
-    "Zero sharp edges detected — completely toddler-safe, terrible for the mog.",
-    "Your neck and chin have officially merged into one municipality. Raise the camera a notch!",
+    "Jawline so soft the webcam flagged it as a fresh brioche bun. Sit up and lock in.",
+    "Zero sharp edges detected. Completely toddler-safe, terrible for the mog.",
+    "Your neck and chin just merged into one municipality. Raise the camera a notch!",
+    "The jawline is still buffering. Chin forward, tongue up, try again.",
+    "Jaw surgery consult booked for Tuesday. Or, you know, chew gum and sit up straight.",
+    "Mewing streak: 0 days. The calculator noticed.",
   ],
   symmetri: [
     "Picasso called — one of his portraits walked out of the museum.",
-    "Your left and right sides live in two different zip codes. Turn on front lighting!",
-    "Assembled without reading the IKEA manual. Level your head and light from the front!",
-    "Left side and right side are operating in different time zones. Straighten up and light evenly!",
-    "Your mirror reflection took some creative liberties. Center your face in front light next round!",
+    "Your left and right sides live in different zip codes. Front lighting, please!",
+    "Assembled without reading the IKEA manual. Level your head and light from the front.",
+    "Left side and right side are running on different time zones. Straighten up!",
+    "Your mirror image took some creative liberties. Center up in even light next round.",
+    "One side lit, the other side in witness protection. Fix the lamp, fix the symmetry.",
+    "Head tilt detected. Cute in a selfie, fatal in a mog battle.",
   ],
   midtansikt: [
-    "Long road from eyes to upper lip — either the webcam is glued to your nose or we need an architect.",
-    "You practically need a toll pass to get from eyes to upper lip. Take one step back from the lens!",
-    "That wide-angle lens stretched your midface into next week. Back up one arm's length!",
-    "Your midface just applied for its own bus route. A little more camera distance works wonders!",
+    "Long road from eyes to upper lip. Either the webcam is glued to your nose or we need an architect.",
+    "You practically need a toll pass to get from eyes to upper lip. Step back from the lens!",
+    "That wide-angle lens stretched your midface into next week. Back up one arm's length.",
+    "Your midface just applied for its own bus route. A little more camera distance works wonders.",
+    "Fish-eye lens moment. You're too close, bestie. Scoot back.",
+    "The webcam is so close it can read your thoughts. Arm's length, please.",
   ],
   ansiktstredjedeler: [
-    "Forehead, nose, and chin are fighting over square footage. Raise the camera immediately.",
+    "Forehead, nose and chin are fighting over square footage. Raise the camera immediately.",
     "One third went back for seconds at the buffet and left the other two starving.",
-    "Those facial thirds look like someone sliced a birthday cake in the dark. Eye-level camera next round!",
+    "Those thirds look like a birthday cake sliced in the dark. Eye-level camera next round!",
+    "The thirds didn't divide by three today. Bangs season starts tomorrow.",
+    "Laptop-on-lap angle detected. The thirds have filed a formal complaint.",
   ],
   oyeavstand: [
     "Your eyes are either in a long-distance relationship or sharing a studio apartment. Back up from the lens!",
-    "With that eye spacing … honestly, just wear sunglasses.",
+    "The wide-angle lens did something to your eye spacing. Honestly? Sunglasses. Instant aura.",
+    "Eye spacing reading: inconclusive. The webcam is blaming itself, and so are we.",
   ],
   harmoni: [
-    "Leonardo da Vinci tried sketching you and accidentally invented abstract art. Front lighting helps!",
-    "The Golden Ratio looked at the calculator and called in sick. Eye-level camera next round!",
-    "Every feature is solid solo — they just forgot to coordinate the group project.",
-    "Your facial geometry is playing free-form jazz today. Try a calm neutral look on the rematch!",
+    "Leonardo da Vinci tried sketching you and accidentally invented abstract art. Front light helps!",
+    "The golden ratio looked at the calculator and called in sick. Eye-level camera next round.",
+    "Every feature is solid solo. They just forgot to coordinate the group project.",
+    "Your facial geometry is playing free-form jazz today. Calm, neutral face on the rematch.",
+    "The vibes are there. The math is not. Classic.",
+    "Harmony score: a group chat with no admin. Everyone's talking, nobody's agreeing.",
   ],
 }
 
@@ -529,10 +651,14 @@ export const COOKED_DISSER: readonly string[] = [
 ]
 
 export const COOKED_DISSER_EN: readonly string[] = [
-  "You are officially cooked … time to sign up for a looksmaxxing bootcamp.",
+  "You are officially cooked. Time to sign up for a looksmaxxing bootcamp.",
   "Hey, someone has to keep the bell curve humble for the rest of us.",
   "That score practically qualifies for a paid sick day.",
   "Close the webcam and pretend this round never happened.",
+  "It's so over. (One rematch and it's so back. That's how this works.)",
+  "Not you getting mogged on your own Wi-Fi.",
+  "The calculator didn't roast you. It just quietly logged off.",
+  "Chopped, screwed and the aura is on airplane mode. Rematch?",
 ]
 
 export type TipsOgDiss = {
@@ -649,4 +775,4 @@ export const ANSVARSFRASKRIVELSE_PAAMINNELSE =
   "Husk: Alt her er tull — ingen vitenskap, ingen opptak, og tallene sier null om verdien din."
 
 export const ANSVARSFRASKRIVELSE_PAAMINNELSE_EN =
-  "Remember: Everything here is a joke — zero science, no recordings, and these numbers say nothing about your worth."
+  "Reminder: this is all a joke. Zero science, zero recordings, and these numbers say nothing about your worth. Touch grass, then rematch."

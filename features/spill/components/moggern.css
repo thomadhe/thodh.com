@@ -1,0 +1,153 @@
+/* Moggern: confident dark "arena" look. Explicit hex colours everywhere, since the neutral palette is inverted
+   inside .spill-mork. Every animation here is switched off under prefers-reduced-motion. */
+
+/* Lime-tinted spotlight behind hero surfaces. */
+.mog-spot {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgb(190 242 100 / 0.16), transparent 60%),
+    radial-gradient(70% 60% at 100% 110%, rgb(34 211 238 / 0.07), transparent 70%),
+    #1c1d20;
+}
+
+/* Big display numbers and titles. */
+.mog-visning {
+  font-family: var(--font-visning, system-ui), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Lime text with a soft glow for the score. */
+.mog-glod-tekst {
+  color: #d9f99d;
+  text-shadow: 0 0 32px rgb(190 242 100 / 0.35);
+}
+
+/* Small ticket-style step number. */
+.mog-steg {
+  background: #bef264;
+  color: #18191b;
+}
+
+@keyframes mog-stempel {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+/* Rank title lands like a rubber stamp, after the score count-up. */
+.mog-stempel {
+  display: inline-flex;
+  transform: rotate(-3deg);
+  animation: mog-stempel 520ms cubic-bezier(0.2, 1.4, 0.4, 1) var(--mog-forsinkelse, 0ms) backwards;
+}
+
+@keyframes mog-fyll {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Sub-score bars grow in one after another (set --i on each bar). */
+.mog-fyll {
+  transform-origin: left center;
+  animation: mog-fyll 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(700ms + var(--i, 0) * 70ms) backwards;
+}
+
+@keyframes mog-tall-inn {
+  0% {
+    opacity: 0;
+    transform: scale(2.2);
+    filter: blur(6px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92);
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Countdown digits slam in. Keyed per digit so it replays. */
+.mog-tall-inn {
+  animation: mog-tall-inn 520ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+@keyframes mog-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Shockwave ring behind each countdown digit. */
+.mog-ring {
+  animation: mog-ring 900ms ease-out;
+}
+
+@keyframes mog-puls {
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(190 242 100 / 0.5),
+      0 0 48px rgb(190 242 100 / 0.22);
+  }
+}
+
+/* Winner card breathes softly. */
+.mog-vinner {
+  box-shadow:
+    0 0 0 1px rgb(190 242 100 / 0.35),
+    0 0 28px rgb(190 242 100 / 0.12);
+  animation: mog-puls 2.6s ease-in-out 1.2s infinite;
+}
+
+@keyframes mog-skann {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+/* Thin scan line sweeping the stage while measuring. */
+.mog-skann {
+  animation: mog-skann 2.4s linear infinite;
+}
+
+@keyframes mog-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.mog-blink {
+  animation: mog-blink 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mog-stempel,
+  .mog-fyll,
+  .mog-tall-inn,
+  .mog-ring,
+  .mog-vinner,
+  .mog-skann,
+  .mog-blink {
+    animation: none;
+  }
+  .mog-skann {
+    display: none;
+  }
+}

@@ -16,6 +16,7 @@ import {
   MOG_UTTRYKK,
 } from "../lib/moggern/poeng"
 import { RANG_TITLER } from "../lib/moggern/tekster"
+import "./moggern.css"
 
 const TULL_NOKKEL = "moggern:tull-godkjent:v1"
 const TULL_HENDELSE = "moggern-tull-endret"
@@ -56,14 +57,16 @@ export function useHarGodkjentTull(): { godkjent: boolean; lastet: boolean } {
   return { godkjent: verdi === "ja", lastet: verdi !== "ssr" }
 }
 
-/** Calm Gjetteløs-style surface inside `.spill-mork` (Moggern pages). */
-export const MFLATE = "rounded-[28px] border border-white/[0.07] bg-[var(--spill-flate)]"
-/** High-contrast primary CTA (inverted neutral: light pill, dark text). */
+/** Lifted dark surface inside `.spill-mork` (explicit hex: the neutral palette is inverted there). */
+export const MFLATE = "rounded-[28px] border border-white/[0.08] bg-[#1f2023] shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]"
+/** Signature lime CTA with dark text (≈ 14:1 contrast). */
 export const MKNAPP =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#f4f4f5] px-6 text-sm font-semibold text-[#18191b] shadow-[0_1px_0_rgb(255_255_255/0.4)_inset] transition hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#bef264] px-6 text-[15px] font-semibold text-[#18191b] shadow-[0_10px_28px_-12px_rgb(190_242_100/0.7)] transition hover:bg-[#d9f99d] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bef264] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
 /** Quiet secondary pill. */
 export const MKNAPP_SEKUNDAR =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-5 text-sm font-medium text-white/85 transition hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.05] px-5 text-[15px] font-medium text-white/90 transition hover:border-white/30 hover:bg-white/[0.09] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 disabled:cursor-not-allowed disabled:opacity-40"
+/** Small uppercase label above headings. */
+export const METIKETT = "text-[11px] font-semibold tracking-[0.14em] text-[#a3e635] uppercase"
 
 const PUNKTER_TULL: { tittel: string; tittelEn: string; tekst: React.ReactNode; tekstEn: React.ReactNode }[] = [
   {
@@ -112,32 +115,31 @@ export function TullSkjerm({ onGodkjenn }: { onGodkjenn: () => void }) {
   const sprak = useSprak()
   const t = useT()
   return (
-    <section className={`${MFLATE} mel-inn mx-auto w-full max-w-xl p-6 sm:p-8`}>
-      <div className="flex items-center gap-3.5">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-lime-300 text-[#18191b]">
+    <section className={`${MFLATE} mog-spot mel-inn relative mx-auto w-full max-w-xl overflow-hidden p-6 sm:p-8`}>
+      <div className="flex items-center justify-between gap-3">
+        <p className={METIKETT}>{t("Før kameraet slås på", "Before the camera turns on")}</p>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#bef264] text-[#18191b]">
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
         </span>
-        <div>
-          <p className="text-xs font-medium text-neutral-500">{t("Før kameraet kan slås på", "Before turning on the camera")}</p>
-          <h2 className="text-[2rem] leading-[1.05] font-semibold tracking-[-0.04em] text-neutral-950">
-            {t("Alt her er tull.", "Everything here is a joke.")}
-          </h2>
-        </div>
       </div>
-
-      <p className="mt-5 text-[15px] leading-6 text-neutral-700">
+      <h2 className="mog-visning mt-3 text-[2rem] leading-[1.02] font-extrabold tracking-[-0.045em] text-white sm:text-[2.5rem]">
+        {t("Alt her er tull.", "It's all a joke.")}
+      </h2>
+      <p className="mt-3 text-[15px] leading-6 text-[#c3c3c8]">
         {t(
-          "Moggern er en helt useriøs kameraduell for venner. Før du går videre, må vi være helt enige om fire ting:",
-          "Moggern is a completely unserious 1v1 camera duel for friends. Before you jump in, let’s agree on four things:",
+          "Moggern er en helt useriøs kameraduell for venner. Fire ting vi må være enige om før du slår på kameraet:",
+          "Moggern is a deeply unserious camera duel for friends. Four things we agree on before your camera goes live:",
         )}
       </p>
 
-      <ol className="mt-4 divide-y divide-white/[0.06] rounded-[22px] border border-white/[0.06] bg-[#1f2124]">
+      <ol className="mt-5 grid gap-2">
         {PUNKTER_TULL.map((p, i) => (
-          <li key={p.tittel} className="flex gap-3.5 px-4 py-3.5">
-            <span className="mt-0.5 text-xs font-semibold text-lime-300 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-            <span className="text-sm leading-6 text-neutral-700">
-              <strong className="font-semibold text-neutral-950">{sprak === "en" ? p.tittelEn : p.tittel}:</strong>{" "}
+          <li key={p.tittel} className="flex gap-3 rounded-[20px] border border-white/[0.06] bg-[#17181b]/70 px-4 py-3.5">
+            <span className="mog-steg mog-visning mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold">
+              {i + 1}
+            </span>
+            <span className="min-w-0 text-sm leading-6 text-[#c3c3c8]">
+              <strong className="block font-semibold text-white">{sprak === "en" ? p.tittelEn : p.tittel}</strong>
               {sprak === "en" ? p.tekstEn : p.tekst}
             </span>
           </li>
@@ -154,9 +156,9 @@ export function TullSkjerm({ onGodkjenn }: { onGodkjenn: () => void }) {
           className={`${MKNAPP} w-full sm:w-auto`}
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" />
-          {t("Skjønner, kjør", "Got it, let’s go")}
+          {t("Skjønner, kjør", "Got it, let's mog")}
         </button>
-        <p className="text-xs text-neutral-500">{t("Huskes på denne enheten.", "Remembered on this device.")}</p>
+        <p className="text-center text-xs text-[#8c8c94] sm:text-right">{t("Huskes på denne enheten.", "Remembered on this device.")}</p>
       </div>
     </section>
   )
@@ -187,7 +189,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
       >
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <Eye className="h-4 w-4 shrink-0 text-lime-300" aria-hidden="true" />
-          <span className="text-[17px] font-semibold tracking-[-0.02em] text-neutral-950">{t("Slik regnes det", "How it’s scored")}</span>
+          <span className="mog-visning text-[15px] font-extrabold tracking-[-0.03em] text-white">{t("Slik regnes det", "How the math works")}</span>
           <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-500">
             {t("Matte for gøy", "Math for fun")}
           </span>
@@ -312,7 +314,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
           <div className="break-words rounded-[20px] border border-amber-300/20 bg-amber-300/[0.06] p-4 text-xs leading-5 text-neutral-700">
             {en ? (
               <>
-                <strong className="font-semibold text-amber-200">🤫 Rizzler Finisher (+0.2 / −0.3):</strong> Leading in 1v1 (or scoring ≥ 6.0 in solo
+                <strong className="font-semibold text-[#fde68a]">🤫 Rizzler Finisher (+0.2 / −0.3):</strong> Leading in 1v1 (or scoring ≥ 6.0 in solo
                 test) at <strong className="font-semibold text-neutral-950">13 seconds</strong> unlocks a gold ring on your chin. Curl your other
                 fingers and hold your index finger on the ring along your jaw/chin (or 🤫 to your lips) for ~1 s without smiling. The moment you start
                 the finisher, <strong className="font-semibold text-neutral-950">your base score locks</strong> — keep a straight face for +0.2 on top,
@@ -320,7 +322,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
               </>
             ) : (
               <>
-                <strong className="font-semibold text-amber-200">🤫 Rizzler Finisher (+0,2 / −0,3):</strong> Leder du i 1v1 (eller har ≥ 6,0 i solo-test)
+                <strong className="font-semibold text-[#fde68a]">🤫 Rizzler Finisher (+0,2 / −0,3):</strong> Leder du i 1v1 (eller har ≥ 6,0 i solo-test)
                 når klokka når <strong className="font-semibold text-neutral-950">13 sekunder</strong>, dukker det opp en gullring på haka di. Knytt de
                 andre fingrene og hold pekefingeren på gullringen på haka/kjevelinja (eller 🤫 mot leppa) i ~1 sek uten å smile. Så fort du starter
                 finisheren <strong className="font-semibold text-neutral-950">låses grunnsummen din</strong> — holder du maska får du +0,2 boost på toppen,
