@@ -84,7 +84,7 @@ export const erTekst = (x: unknown, maks: number): x is string => typeof x === "
 export const erTall = (x: unknown, min: number, maks: number): x is number => typeof x === "number" && Number.isFinite(x) && x >= min && x <= maks
 
 export function lesTilstede(x: unknown): Tilstede | null {
-  if (!erObjekt(x) || !erTekst(x.id, 40) || !x.id || !erTekst(x.navn, NAVN_MAKS) || typeof x.inn !== "number" || typeof x.klar !== "boolean" || !erHeltall(x.runde, 0, 999)) return null
+  if (!erObjekt(x) || !erTekst(x.id, 40) || !x.id || !erTekst(x.navn, NAVN_MAKS) || typeof x.inn !== "number" || typeof x.klar !== "boolean" || !erHeltall(x.runde, 0, 100_000)) return null
   // A client from before figures had none: it plays as the classic Stegern.
   return { id: x.id, navn: x.navn, inn: x.inn, klar: x.klar, runde: x.runde, figur: lesFigur(x.figur) ?? STANDARD_FIGUR }
 }

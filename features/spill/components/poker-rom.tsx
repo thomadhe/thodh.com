@@ -1,15 +1,18 @@
 "use client"
 
-import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js"
-import { Check, ChevronsUp, Coins, Copy, Crown, Equal, Eye, EyeOff, Play, Receipt, RotateCcw, Sparkles, Users, X } from "lucide-react"
+import { BookUser, Check, ChevronsUp, Coins, Copy, Crown, Equal, Eye, EyeOff, Lock, LogIn, Play, Receipt, RotateCcw, Send, Sparkles, Users, X } from "lucide-react"
+import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { figurFarge, lagreFigur, lesLagretFigur, STANDARD_FIGUR, tilfeldigFigur, type Figur as FigurValg } from "../lib/duell/figur"
-import { iRekkefolge, lesTilstede, NAVN_MAKS, rensNavn, vertAv, type Tilstede } from "../lib/duell/rom"
+import { erHeltall, erNyere, erObjekt, erTekst, iRekkefolge, lesTilstede, NAVN_MAKS, rensNavn, type Tilstede } from "../lib/duell/rom"
+import { ROLIG_MS, svarForsinkelse, velgVert } from "../lib/duell/tilkobling"
 import { lyder } from "../lib/lyd"
+import { erBidrag, lagBidrag, lesGateUtstedt, lesHandInnhold, lesPassInnhold, TIDSLAS_MS } from "../lib/poker/bidrag"
 import { vurderHand } from "../lib/poker/kort"
 import {
   aktiveIHand,
   apneNesteGate,
+  autoHandling,
   BLIND_VALG,
   erGateFerdig,
   fullforShowdown,
@@ -29,25 +32,55 @@ import {
   startShowdown,
   synkSpillere,
   TID_VALG,
+  turNokkel,
   utforHandling,
   type AvslortHand,
   type PokerSpiller,
   type PokerStatus,
   type SpillerHandling,
 } from "../lib/poker/spill"
-import { FigurVelger } from "./duell/duell-ui"
+import { useVertSynlighet } from "../lib/venne-bord"
+import { useSanntidskanal } from "./duell/bruk-sanntidskanal"
+import { FigurVelger, Tilkoblingsmerke } from "./duell/duell-ui"
 import { PokerFigur } from "./poker-figur"
 import { SpilleKort } from "./poker-kort"
+import { PokerRegler } from "./poker-regler"
 import type { Stemning } from "./stegern-bane"
 import "./stegern-bane.css"
 import "./poker.css"
 
 const NAVN_NOKKEL = "stegern:duell:navn"
 const REAKSJONER = ["👏", "👀", "🔥", "😅", "🃏"] as const
+/** A seat (secret, id, when it came) is kept this long on the device, so a closed tab gets its seat back. */
+const SETE_GYLDIG_MS = 12 * 3600_000
 
 type LokalIdentitet = { hemmelighet: string; id: string; inn: number }
 type MineKort = { handToken: string; kort: [number, number]; bevis: string }
 type AvsloringPakke = { runde: number; id: string; kort: [number, number]; bevis: string }
+type Gate = "flop" | "turn" | "river"
+type Opplasing = { n: number; g: Gate; id: string; sig: string }
+type Bidrag = { n: number; c: string }
+
+/** What each client tells the table through presence: the duel fields, plus its bidrag, unlock and seat pass. */
+type PokerTilstede = Tilstede & { bidrag: Bidrag | null; las: Opplasing | null; pass: string | null }
+
+const GATER: readonly Gate[] = ["flop", "turn", "river"]
+
+function lesPokerTilstede(x: unknown): PokerTilstede | null {
+  const t = lesTilstede(x)
+  if (!t || !erObjekt(x)) return null
+  const b = x.bidrag
+  const l = x.las
+  return {
+    ...t,
+    bidrag: erObjekt(b) && erHeltall(b.n, 1, 100_000) && erBidrag(b.c) ? { n: b.n, c: b.c } : null,
+    las:
+      erObjekt(l) && erHeltall(l.n, 1, 100_000) && GATER.includes(l.g as Gate) && l.id === t.id && erTekst(l.sig, 80)
+        ? { n: l.n, g: l.g as Gate, id: t.id, sig: l.sig }
+        : null,
+    pass: erTekst(x.pass, 800) && x.pass ? x.pass : null,
+  }
+}
 
 async function sha256Hex16(tekst: string): Promise<string> {
   const bytes = new TextEncoder().encode(tekst)
@@ -58,23 +91,88 @@ async function sha256Hex16(tekst: string): Promise<string> {
     .slice(0, 16)
 }
 
-async function hentEllerLagIdentitet(kode: string): Promise<LokalIdentitet> {
-  const nokkel = `poker:sete:${kode}`
+function lesIdentitet(lager: Storage, nokkel: string): LokalIdentitet | null {
   try {
-    const ra = JSON.parse(sessionStorage.getItem(nokkel) ?? "null") as LokalIdentitet | null
-    if (ra && typeof ra.hemmelighet === "string" && ra.hemmelighet.length >= 16 && typeof ra.id === "string" && typeof ra.inn === "number") {
-      return ra
+    const ra = JSON.parse(lager.getItem(nokkel) ?? "null") as LokalIdentitet | null
+    if (ra && typeof ra.hemmelighet === "string" && ra.hemmelighet.length >= 16 && typeof ra.id === "string" && typeof ra.inn === "number") return ra
+  } catch {}
+  return null
+}
+
+/** Holds a Web Lock on the seat for as long as this tab lives, so two tabs never share one seat. */
+function provLaas(navn: string): Promise<boolean> {
+  if (typeof navigator === "undefined" || !navigator.locks) return Promise.resolve(true)
+  return new Promise((resolve) => {
+    navigator.locks
+      .request(navn, { ifAvailable: true }, (laas) => {
+        if (!laas) {
+          resolve(false)
+          return
+        }
+        resolve(true)
+        return new Promise<void>(() => {})
+      })
+      .catch(() => resolve(true))
+  })
+}
+
+const identiteter = new Map<string, Promise<LokalIdentitet>>()
+
+/**
+ * This tab's seat at the table: kept in session storage (a reload keeps it) and on the device (a tab the phone
+ * closed gets the same seat, chips and host role back when the link is opened again), unless another open tab has it.
+ */
+function hentEllerLagIdentitet(kode: string): Promise<LokalIdentitet> {
+  const funnet = identiteter.get(kode)
+  if (funnet) return funnet
+  const lovet = (async () => {
+    const nokkel = `poker:sete:${kode}`
+    const lagre = (id: LokalIdentitet) => {
+      try {
+        sessionStorage.setItem(nokkel, JSON.stringify(id))
+        localStorage.setItem(nokkel, JSON.stringify(id))
+      } catch {}
     }
-  } catch {}
-  const tilfeldige = new Uint8Array(24)
-  crypto.getRandomValues(tilfeldige)
-  const hemmelighet = Array.from(tilfeldige, (b) => b.toString(16).padStart(2, "0")).join("")
-  const id = await sha256Hex16(hemmelighet)
-  const ny: LokalIdentitet = { hemmelighet, id, inn: Date.now() }
+    const kandidater: LokalIdentitet[] = []
+    try {
+      const fraFane = lesIdentitet(sessionStorage, nokkel)
+      if (fraFane) kandidater.push(fraFane)
+      const fraEnhet = lesIdentitet(localStorage, nokkel)
+      if (fraEnhet && fraEnhet.id !== fraFane?.id && Date.now() - fraEnhet.inn < SETE_GYLDIG_MS) kandidater.push(fraEnhet)
+    } catch {}
+    for (const k of kandidater) {
+      if (await provLaas(`poker-sete:${kode}:${k.id}`)) {
+        lagre(k)
+        return k
+      }
+    }
+    const tilfeldige = new Uint8Array(24)
+    crypto.getRandomValues(tilfeldige)
+    const hemmelighet = Array.from(tilfeldige, (b) => b.toString(16).padStart(2, "0")).join("")
+    const ny: LokalIdentitet = { hemmelighet, id: await sha256Hex16(hemmelighet), inn: Date.now() }
+    await provLaas(`poker-sete:${kode}:${ny.id}`)
+    lagre(ny)
+    return ny
+  })()
+  identiteter.set(kode, lovet)
+  return lovet
+}
+
+/** The table as this tab last saw it, so a reloaded tab (the host's too) starts from where the game was. */
+function lesLagretStatus(kode: string): PokerStatus | null {
   try {
-    sessionStorage.setItem(nokkel, JSON.stringify(ny))
+    const ra = JSON.parse(sessionStorage.getItem(`poker:status:${kode}`) ?? "null") as { status?: unknown; lagret?: number } | null
+    if (!ra || typeof ra.lagret !== "number" || Date.now() - ra.lagret > SETE_GYLDIG_MS) return null
+    return lesPokerStatus(ra.status)
+  } catch {
+    return null
+  }
+}
+
+function lagreStatus(kode: string, status: PokerStatus) {
+  try {
+    sessionStorage.setItem(`poker:status:${kode}`, JSON.stringify({ status, lagret: Date.now() }))
   } catch {}
-  return ny
 }
 
 function lesLagretNavn(fallback: string) {
@@ -93,16 +191,28 @@ function forsteFigur(): FigurValg {
   return ny
 }
 
+class PokerFeil extends Error {
+  constructor(
+    melding: string,
+    readonly status: number,
+    readonly data: { grunn?: string; ugyldige?: string[] } | null,
+  ) {
+    super(melding)
+  }
+}
+
 async function pokerApi<T>(body: Record<string, unknown>): Promise<T> {
   const res = await fetch("/spill/api/poker", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   })
-  const data = (await res.json().catch(() => null)) as (T & { melding?: string }) | null
-  if (!res.ok || !data) throw new Error(data?.melding ?? "Noe gikk galt med pokerbordet.")
+  const data = (await res.json().catch(() => null)) as (T & { melding?: string; grunn?: string; ugyldige?: string[] }) | null
+  if (!res.ok || !data) throw new PokerFeil(data?.melding ?? "Noe gikk galt med pokerbordet.", res.status, data)
   return data
 }
+
+const vent = (ms: number) => new Promise((r) => window.setTimeout(r, ms))
 
 /**
  * Seat centres (percent of the 440 px table box) for 1..7 opponents, clockwise from the bottom left. I sit at the
@@ -226,8 +336,7 @@ export function PokerRom({
   supabaseNokkel: string
 }) {
   const [identitet, setIdentitet] = useState<LokalIdentitet | null>(null)
-  const [tilstede, setTilstede] = useState<Tilstede[]>([])
-  const [tilkobling, setTilkobling] = useState<"kobler" | "klar" | "feil">("kobler")
+  const [tilstede, setTilstede] = useState<PokerTilstede[]>([])
   const [status, setStatus] = useState<PokerStatus>(() => startPokerStatus(STANDARD_INNSTILLINGER))
   const [navn, setNavn] = useState(() => lesLagretNavn(bruker?.visningsnavn ?? ""))
   const [figur, setFigur] = useState<FigurValg>(() => forsteFigur())
@@ -238,23 +347,39 @@ export function PokerRom({
   const [kopiert, setKopiert] = useState(false)
   const [hoynTil, setHoynTil] = useState(0)
   const [feil, setFeil] = useState<string | null>(null)
+  /** A warning that something did not add up (the host may be cheating). */
+  const [varsel, setVarsel] = useState<string | null>(null)
   const [opptatt, setOpptatt] = useState(false)
   const [reaksjoner, setReaksjoner] = useState<Record<string, { tekst: string; utloper: number }>>({})
   const [naMs, setNaMs] = useState(() => Date.now())
+  const [mittBidrag, setMittBidrag] = useState<Bidrag | null>(null)
+  const [minOpplasing, setMinOpplasing] = useState<Opplasing | null>(null)
+  /** My seat pass, for which owner ("eget" = I own the table), or why I did not get one. */
+  const [pass, setPass] = useState<{ for: string; pass: string | null; feil: string | null; minRef: string | null } | null>(null)
+  const [gateForsok, setGateForsok] = useState(0)
 
-  const kanalRef = useRef<RealtimeChannel | null>(null)
   const statusRef = useRef(status)
   const identitetRef = useRef(identitet)
   const mineKortRef = useRef(mineKort)
   const hostOpptattRef = useRef(false)
   const showdownSamletRef = useRef<{ runde: number; kart: Map<string, AvsloringPakke> }>({ runde: 0, kart: new Map() })
   const showdownStartetRef = useRef(0)
+  const tilstedeRef = useRef<Map<string, PokerTilstede>>(new Map())
+  const mittBidragRef = useRef(mittBidrag)
+  /** When each seated player was first seen missing from the room (the host checks or folds for them in time). */
+  const borteSidenRef = useRef<Map<string, number>>(new Map())
 
-  // Create or load per-tab secret & derived seat ID
+  // This tab's seat, and the table as it last saw it (after a reload)
   useEffect(() => {
     let aktiv = true
     void hentEllerLagIdentitet(kode).then((id) => {
-      if (aktiv) setIdentitet(id)
+      if (!aktiv) return
+      const lagret = lesLagretStatus(kode)
+      if (lagret && (lagret.runde > 0 || lagret.v > 0)) {
+        statusRef.current = lagret
+        setStatus(lagret)
+      }
+      setIdentitet(id)
     })
     return () => {
       aktiv = false
@@ -263,20 +388,70 @@ export function PokerRom({
 
   const meg = identitet?.id ?? null
   const ordnetTilstede = useMemo(() => iRekkefolge(tilstede), [tilstede])
-  const vert = useMemo(() => vertAv(ordnetTilstede), [ordnetTilstede])
+  const seteIder = useMemo(() => new Set(status.spillere.map((s) => s.id)), [status.spillere])
+  // Host: the oldest of those who know the newest hand, preferring seated players.
+  const vert = useMemo(() => velgVert(tilstede, (t) => seteIder.has(t.id)), [tilstede, seteIder])
   const erVert = Boolean(meg && vert && vert.id === meg)
-  const erVertRef = useRef(erVert)
+  const [styrer, setStyrer] = useState(false)
+  /** The host drives the game only after a short calm, so it has heard the room's latest state first. */
+  const styrerNa = erVert && styrer
+  const erVertRef = useRef(styrerNa)
 
   useEffect(() => {
     statusRef.current = status
     identitetRef.current = identitet
     mineKortRef.current = mineKort
-    erVertRef.current = erVert
-  }, [status, identitet, mineKort, erVert])
+    erVertRef.current = styrerNa
+    mittBidragRef.current = mittBidrag
+    tilstedeRef.current = new Map(tilstede.map((t) => [t.id, t]))
+  }, [status, identitet, mineKort, styrerNa, mittBidrag, tilstede])
 
-  const sendHendelse = useCallback((hendelse: string, payload: Record<string, unknown>) => {
-    void kanalRef.current?.send({ type: "broadcast", event: hendelse, payload })
-  }, [])
+  useEffect(() => {
+    if (identitet && (status.runde > 0 || status.v > 0)) lagreStatus(kode, status)
+  }, [kode, identitet, status])
+
+  // ---- the table on Realtime: rejoined automatically after sleep, network loss or a dropped channel ----
+  const presensRef = useRef<Record<string, unknown> | null>(null)
+  const hendelserRef = useRef<Record<string, (payload: unknown) => void>>({})
+  const { kanalRef, tilkobling, tilkobletSiden, kobleTilIgjen } = useSanntidskanal({
+    navn: `poker-bord:${kode}`,
+    nokkel: identitet?.id ?? null,
+    supabaseUrl,
+    supabaseNokkel,
+    oppsett: (ch) => {
+      ch.on("presence", { event: "sync" }, () => {
+        const liste = Object.values(ch.presenceState())
+          .map((metas) => lesPokerTilstede(metas[metas.length - 1]))
+          .filter((t): t is PokerTilstede => t !== null)
+        setTilstede(liste)
+      })
+      for (const hendelse of ["status", "sporr", "handling", "rebuy", "vis-kort", "reaksjon"]) {
+        ch.on("broadcast", { event: hendelse }, ({ payload }) => hendelserRef.current[hendelse]?.(payload))
+      }
+    },
+    vedTilkoblet: (ch) => {
+      // Every (re)join: be seen again straight away, then ask the room where the game is.
+      if (presensRef.current) void ch.track(presensRef.current)
+      void ch.send({ type: "broadcast", event: "sporr", payload: {} })
+    },
+  })
+
+  useEffect(() => {
+    if (!erVert || tilkobling !== "klar") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hand the table back at once
+      setStyrer(false)
+      return
+    }
+    const id = window.setTimeout(() => setStyrer(true), ROLIG_MS)
+    return () => window.clearTimeout(id)
+  }, [erVert, tilkobling, tilkobletSiden])
+
+  const sendHendelse = useCallback(
+    (hendelse: string, payload: Record<string, unknown>) => {
+      void kanalRef.current?.send({ type: "broadcast", event: hendelse, payload })
+    },
+    [kanalRef],
+  )
 
   const oppdaterOgKringkast = useCallback(
     (ny: PokerStatus) => {
@@ -287,40 +462,138 @@ export function PokerRom({
     [sendHendelse],
   )
 
-  // Host helper: start a new hand on the server and broadcast
-  const startHandSomVert = useCallback(
-    async (baseStatus?: PokerStatus) => {
-      if (!erVertRef.current || hostOpptattRef.current) return
-      const s = baseStatus ?? statusRef.current
-      const medSjetonger = s.spillere.filter((p) => p.stack > 0)
-      if (medSjetonger.length < POKER_MIN) {
-        setFeil("Minst to spillere med sjetonger trengs for å dele ut.")
-        return
-      }
-      hostOpptattRef.current = true
-      setOpptatt(true)
-      setFeil(null)
-      try {
-        const nesteNr = s.runde + 1
-        const { handToken, na } = await pokerApi<{ handToken: string; na: number }>({
-          type: "start-hand",
-          kode,
-          handNr: nesteNr,
-          deltakerIds: medSjetonger.map((p) => p.id),
-        })
-        showdownSamletRef.current = { runde: nesteNr, kart: new Map() }
-        const ny = startNyHand(s, handToken, na)
-        oppdaterOgKringkast(ny)
-        lyder.velg()
-      } catch (e) {
-        setFeil((e as Error).message)
-      } finally {
-        hostOpptattRef.current = false
-        setOpptatt(false)
-      }
+  // My bidrag for the next hand, published only between hands (see lib/poker/bidrag.ts)
+  const mellomHender = status.fase === "lobby" || status.fase === "oppgjor"
+  useEffect(() => {
+    if (!identitet || !mellomHender || mittBidrag?.n === status.runde + 1) return
+    let aktiv = true
+    const n = status.runde + 1
+    void lagBidrag(kode, n, identitet.hemmelighet).then((c) => {
+      if (aktiv) setMittBidrag({ n, c })
+    })
+    return () => {
+      aktiv = false
+    }
+  }, [identitet, kode, mellomHender, status.runde, mittBidrag])
+
+  // My seat pass: for a friends-only table's owner, or for myself (which also tells me my owner reference)
+  const eierRef = status.innstillinger.bareVenner && status.eier ? status.eier.ref : null
+  const passNokkel = eierRef ?? "eget"
+  useEffect(() => {
+    if (!bruker || !identitet || pass?.for === passNokkel) return
+    let aktiv = true
+    pokerApi<{ pass: string; eierRef: string }>({ type: "sete", kode, spillerHemmelighet: identitet.hemmelighet, eierRef: eierRef ?? undefined })
+      .then((r) => {
+        if (aktiv) setPass({ for: passNokkel, pass: r.pass, feil: null, minRef: r.eierRef })
+      })
+      .catch((e: unknown) => {
+        if (!aktiv) return
+        const grunn = e instanceof PokerFeil ? (e.data?.grunn ?? "feil") : "feil"
+        setPass((g) => ({ for: passNokkel, pass: null, feil: grunn, minRef: g?.minRef ?? null }))
+      })
+    return () => {
+      aktiv = false
+    }
+  }, [bruker, identitet, kode, eierRef, passNokkel, pass?.for])
+  const minEierRef = pass?.minRef ?? null
+  const gyldigPass = pass && pass.for === passNokkel ? pass.pass : null
+
+  /** Whether a player may sit at this table: anyone, or at a friends-only table a player with a pass for its owner. */
+  const harPass = useCallback(
+    (id: string) => {
+      const s = statusRef.current
+      if (!s.innstillinger.bareVenner || !s.eier) return true
+      const t = tilstedeRef.current.get(id)
+      const p = lesPassInnhold(id === identitetRef.current?.id ? (gyldigPass ?? t?.pass) : t?.pass)
+      return Boolean(p && p.kode === kode && p.id === id && p.eier === s.eier.ref)
     },
-    [kode, oppdaterOgKringkast],
+    [kode, gyldigPass],
   )
+
+  // What I tell the table
+  useEffect(() => {
+    if (!identitet) return
+    const p = {
+      id: identitet.id,
+      navn: rensNavn(navn),
+      inn: identitet.inn,
+      klar: true,
+      runde: status.runde,
+      figur,
+      bidrag: mellomHender && mittBidrag?.n === status.runde + 1 ? mittBidrag : null,
+      las: minOpplasing?.n === status.runde ? minOpplasing : null,
+      pass: gyldigPass,
+    }
+    presensRef.current = p
+    if (tilkobling !== "klar") return
+    const id = window.setTimeout(() => void kanalRef.current?.track(p), 120)
+    return () => window.clearTimeout(id)
+  }, [identitet, tilkobling, navn, figur, status.runde, mellomHender, mittBidrag, minOpplasing, gyldigPass, kanalRef])
+
+  /** A player's bidrag for hand `n`, as the room has it. */
+  const bidragFor = useCallback((id: string, n: number) => {
+    if (id === identitetRef.current?.id) return mittBidragRef.current?.n === n ? mittBidragRef.current.c : null
+    const b = tilstedeRef.current.get(id)?.bidrag
+    return b?.n === n ? b.c : null
+  }, [])
+
+  // Host helper: start a new hand on the server and broadcast
+  const startHandSomVert = useCallback(async () => {
+    if (!erVertRef.current || hostOpptattRef.current) return
+    hostOpptattRef.current = true
+    setOpptatt(true)
+    setFeil(null)
+    try {
+      const nesteNr = statusRef.current.runde + 1
+      const utelatt = new Set<string>()
+      for (let forsok = 0; forsok < 2; forsok++) {
+        // Everyone at the table with chips, once their bidrag is in (a few seconds at most); the rest sit out.
+        const frist = Date.now() + 2500
+        let kandidater: PokerSpiller[] = []
+        for (;;) {
+          const s = statusRef.current
+          kandidater = s.spillere.filter((p) => p.stack > 0 && !utelatt.has(p.id) && (p.id === identitetRef.current?.id || tilstedeRef.current.has(p.id)) && harPass(p.id))
+          if (kandidater.every((p) => bidragFor(p.id, nesteNr)) || Date.now() > frist) break
+          await vent(200)
+        }
+        const deltakere = kandidater.filter((p) => bidragFor(p.id, nesteNr))
+        if (deltakere.length < POKER_MIN) {
+          setFeil("Minst to spillere med sjetonger må være ved bordet for å dele ut.")
+          return
+        }
+        const s = statusRef.current
+        const eier = s.innstillinger.bareVenner && s.eier ? s.eier.ref : undefined
+        try {
+          const { handToken, na } = await pokerApi<{ handToken: string; na: number }>({
+            type: "start-hand",
+            kode,
+            handNr: nesteNr,
+            eierRef: eier,
+            deltakere: deltakere.map((p) => ({
+              id: p.id,
+              bidrag: bidragFor(p.id, nesteNr),
+              pass: eier ? (p.id === identitetRef.current?.id ? gyldigPass : tilstedeRef.current.get(p.id)?.pass) ?? undefined : undefined,
+            })),
+          })
+          if (!erVertRef.current || statusRef.current.runde + 1 !== nesteNr) return
+          showdownSamletRef.current = { runde: nesteNr, kart: new Map() }
+          oppdaterOgKringkast(startNyHand(statusRef.current, handToken, na, deltakere.map((p) => p.id)))
+          lyder.velg()
+          return
+        } catch (e) {
+          // Someone whose pass or bidrag the server did not accept sits this hand out; try once more without them.
+          const ugyldige = e instanceof PokerFeil ? (e.data?.ugyldige ?? []) : []
+          if (!ugyldige.length || forsok > 0) throw e
+          for (const id of ugyldige) utelatt.add(id)
+        }
+      }
+    } catch (e) {
+      setFeil((e as Error).message)
+    } finally {
+      hostOpptattRef.current = false
+      setOpptatt(false)
+    }
+  }, [kode, oppdaterOgKringkast, bidragFor, harPass, gyldigPass])
 
   // Host helper: verify & settle showdown once all remaining players revealed their cards
   const fullforShowdownSomVert = useCallback(async () => {
@@ -348,160 +621,82 @@ export function PokerRom({
     }
   }, [oppdaterOgKringkast])
 
-  // Subscribe to Supabase Realtime channel
+  // The table's broadcast messages (read through a ref, so a rebuilt channel always reaches the latest handlers)
   useEffect(() => {
-    if (!identitet) return
-    let lukket = false
-    let supabase: SupabaseClient | null = null
-    let ch: RealtimeChannel | null = null
-
-    void (async () => {
-      const { createClient } = await import("@supabase/supabase-js")
-      if (lukket) return
-      supabase = createClient(supabaseUrl, supabaseNokkel, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      })
-      ch = supabase.channel(`poker-bord:${kode}`, {
-        config: { broadcast: { self: false }, presence: { key: identitet.id } },
-      })
-      kanalRef.current = ch
-
-      ch.on("presence", { event: "sync" }, () => {
-        if (!ch) return
-        const liste = Object.values(ch.presenceState())
-          .map((metas) => lesTilstede(metas[0]))
-          .filter((t): t is Tilstede => t !== null)
-        setTilstede(liste)
-      })
-
-      ch.on("broadcast", { event: "status" }, ({ payload }) => {
+    hendelserRef.current = {
+      status: (payload) => {
         const ny = lesPokerStatus(payload)
         if (!ny) return
         const g = statusRef.current
-        if (ny.runde > g.runde || (ny.runde === g.runde && ny.v > g.v)) {
+        if (erNyere(ny, g)) {
           statusRef.current = ny
           setStatus(ny)
           if (ny.fase === "oppgjor" && g.fase !== "oppgjor") lyder.seier()
           else if (ny.bord.length > g.bord.length) lyder.velg()
         }
-      })
-
-      ch.on("broadcast", { event: "sporr" }, () => {
-        if (erVertRef.current) {
-          void ch?.send({ type: "broadcast", event: "status", payload: statusRef.current })
-        }
-      })
-
-      ch.on("broadcast", { event: "handling" }, ({ payload }) => {
-        if (!erVertRef.current || !payload || typeof payload !== "object") return
-        const p = payload as { spillerId?: string; runde?: number; handling?: SpillerHandling }
-        if (!p.spillerId || p.runde !== statusRef.current.runde || !p.handling) return
-        const ny = utforHandling(statusRef.current, p.spillerId, p.handling, Date.now())
-        if (ny !== statusRef.current) {
+      },
+      // Someone came in or back: everyone who knows the game answers (a little apart), not just the host, so a
+      // returning host with an old or empty table hears where the game really is.
+      sporr: () => {
+        const s = statusRef.current
+        if (s.v > 0 || s.runde > 0) window.setTimeout(() => sendHendelse("status", statusRef.current as unknown as Record<string, unknown>), svarForsinkelse())
+      },
+      handling: (payload) => {
+        if (!erVertRef.current || !erObjekt(payload)) return
+        const p = payload as { spillerId?: string; runde?: number; handling?: SpillerHandling; nokkel?: string }
+        const s = statusRef.current
+        if (!p.spillerId || p.runde !== s.runde || !p.handling) return
+        if (typeof p.nokkel === "string" && p.nokkel !== turNokkel(s)) return
+        const ny = utforHandling(s, p.spillerId, p.handling, Date.now())
+        if (ny !== s) {
           oppdaterOgKringkast(ny)
           lyder.velg()
         }
-      })
-
-      ch.on("broadcast", { event: "rebuy" }, ({ payload }) => {
-        if (!erVertRef.current || !payload || typeof payload !== "object") return
+      },
+      rebuy: (payload) => {
+        if (!erVertRef.current || !erObjekt(payload)) return
         const p = payload as { spillerId?: string }
         if (!p.spillerId) return
         const ny = rebuySpiller(statusRef.current, p.spillerId)
         if (ny !== statusRef.current) oppdaterOgKringkast(ny)
-      })
-
-      ch.on("broadcast", { event: "vis-kort" }, ({ payload }) => {
-        if (!erVertRef.current || !payload || typeof payload !== "object") return
+      },
+      "vis-kort": (payload) => {
+        if (!erVertRef.current || !erObjekt(payload)) return
         const p = payload as AvsloringPakke
         const s = statusRef.current
-        if (!p || p.runde !== s.runde || !p.id || !Array.isArray(p.kort) || p.kort.length !== 2 || typeof p.bevis !== "string") return
-
+        if (p.runde !== s.runde || !p.id || !Array.isArray(p.kort) || p.kort.length !== 2 || typeof p.bevis !== "string") return
         if (s.fase === "showdown") {
-          if (showdownSamletRef.current.runde !== s.runde) {
-            showdownSamletRef.current = { runde: s.runde, kart: new Map() }
-          }
+          if (showdownSamletRef.current.runde !== s.runde) showdownSamletRef.current = { runde: s.runde, kart: new Map() }
           showdownSamletRef.current.kart.set(p.id, p)
-          const aktive = aktiveIHand(s.spillere)
-          if (aktive.every((a) => showdownSamletRef.current.kart.has(a.id))) {
-            void fullforShowdownSomVert()
-          }
+          if (aktiveIHand(s.spillere).every((a) => showdownSamletRef.current.kart.has(a.id))) void fullforShowdownSomVert()
         } else if (s.fase === "oppgjor" && !s.avslorte.some((a) => a.id === p.id)) {
           // Voluntary bluff reveal after uncontested win: verify with server before adding to table
-          void pokerApi<{ ok: boolean }>({
-            type: "verifiser-vis",
-            handToken: s.handToken,
-            id: p.id,
-            kort: p.kort,
-            bevis: p.bevis,
-          })
+          void pokerApi<{ ok: boolean }>({ type: "verifiser-vis", handToken: s.handToken, id: p.id, kort: p.kort, bevis: p.bevis })
             .then(() => {
               const gj = statusRef.current
               if (gj.runde !== p.runde || gj.avslorte.some((a) => a.id === p.id)) return
-              oppdaterOgKringkast({
-                ...gj,
-                v: gj.v + 1,
-                avslorte: [...gj.avslorte, { id: p.id, kort: p.kort }],
-              })
+              oppdaterOgKringkast({ ...gj, v: gj.v + 1, avslorte: [...gj.avslorte, { id: p.id, kort: p.kort }] })
             })
             .catch(() => {})
         }
-      })
-
-      ch.on("broadcast", { event: "reaksjon" }, ({ payload }) => {
-        if (!payload || typeof payload !== "object") return
+      },
+      reaksjon: (payload) => {
+        if (!erObjekt(payload)) return
         const p = payload as { id?: string; tekst?: string }
         if (typeof p.id !== "string" || typeof p.tekst !== "string" || p.tekst.length > 8) return
         setReaksjoner((g) => ({ ...g, [p.id!]: { tekst: p.tekst!, utloper: Date.now() + 2600 } }))
-      })
-
-      ch.subscribe((st) => {
-        if (lukket) return
-        if (st === "SUBSCRIBED") {
-          setTilkobling("klar")
-          void ch?.track({
-            id: identitet.id,
-            navn: rensNavn(navn),
-            inn: identitet.inn,
-            klar: true,
-            runde: 0,
-            figur,
-          })
-          void ch?.send({ type: "broadcast", event: "sporr", payload: { id: identitet.id } })
-        } else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") {
-          setTilkobling("feil")
-        }
-      })
-    })()
-
-    return () => {
-      lukket = true
-      kanalRef.current = null
-      if (ch && supabase) void supabase.removeChannel(ch)
+      },
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- channel lifecycle is bound to room & identity
-  }, [identitet, kode, supabaseUrl, supabaseNokkel])
-
-  // Keep presence updated when name or figure changes
-  useEffect(() => {
-    if (!identitet || tilkobling !== "klar" || !kanalRef.current) return
-    void kanalRef.current.track({
-      id: identitet.id,
-      navn: rensNavn(navn),
-      inn: identitet.inn,
-      klar: true,
-      runde: status.runde,
-      figur,
-    })
-  }, [identitet, tilkobling, navn, figur, status.runde])
+  })
 
   // Host syncs presence list into seated players whenever players join or update their name/figure
   useEffect(() => {
-    if (!erVert || tilkobling !== "klar" || ordnetTilstede.length === 0) return
+    if (!styrerNa || ordnetTilstede.length === 0) return
     const s = statusRef.current
     const neste = synkSpillere(
       s,
       ordnetTilstede.map((t) => ({ id: t.id, navn: t.navn, figur: t.figur })),
+      harPass,
     )
     const endret =
       neste.spillere.length !== s.spillere.length ||
@@ -515,7 +710,29 @@ export function PokerRom({
           p.figur.ekstra !== s.spillere[i]?.figur.ekstra,
       )
     if (endret) oppdaterOgKringkast(neste)
-  }, [erVert, tilkobling, ordnetTilstede, oppdaterOgKringkast])
+  }, [styrerNa, ordnetTilstede, oppdaterOgKringkast, harPass, status.innstillinger.bareVenner, status.eier])
+
+  // A logged-in host makes a new table friends-only (it can be switched off in the lobby)
+  useEffect(() => {
+    if (!styrerNa || !bruker || !minEierRef || status.fase !== "lobby" || status.eier) return
+    const s = statusRef.current
+    oppdaterOgKringkast({
+      ...s,
+      v: s.v + 1,
+      eier: { ref: minEierRef, navn: rensNavn(bruker.visningsnavn) || "Verten" },
+      innstillinger: { ...s.innstillinger, bareVenner: true },
+    })
+  }, [styrerNa, bruker, minEierRef, status.fase, status.eier, oppdaterOgKringkast])
+
+  // Seated players gone from the room: noted, so the host can act for them on their turn
+  useEffect(() => {
+    const borte = borteSidenRef.current
+    const na = Date.now()
+    for (const s of status.spillere) {
+      if (tilstede.some((t) => t.id === s.id)) borte.delete(s.id)
+      else if (!borte.has(s.id)) borte.set(s.id, na)
+    }
+  }, [tilstede, status.spillere])
 
   // Fetch our own private 2 hole cards whenever a new handToken arrives
   const erMegIHand = Boolean(meg && status.spillere.some((s) => s.id === meg && s.iHand))
@@ -531,24 +748,52 @@ export function PokerRom({
       .then((res) => {
         if (!avbrutt) setMineKort({ handToken: status.handToken, kort: res.kort, bevis: res.bevis })
       })
-      .catch(() => {})
+      .catch((e: unknown) => {
+        if (!avbrutt && e instanceof PokerFeil && e.data?.grunn === "bidrag") setVarsel(e.message)
+      })
     return () => {
       avbrutt = true
     }
   }, [identitet, status.handToken, erMegIHand])
 
+  // When a betting round is over, everyone dealt in unlocks the next street (two unlocks are needed to reveal it)
+  const handInnhold = useMemo(() => lesHandInnhold(status.handToken), [status.handToken])
+  const iSpill = status.fase === "preflop" || status.fase === "flop" || status.fase === "turn" || status.fase === "river"
+  const venterPaGate = iSpill && Boolean(status.handToken) && erGateFerdig(status) ? nesteGateEtter(status.fase) : null
+  useEffect(() => {
+    if (!identitet || !venterPaGate || venterPaGate === "showdown" || !handInnhold?.deltakere.includes(identitet.id)) return
+    if (minOpplasing?.n === status.runde && minOpplasing.g === venterPaGate) return
+    let aktiv = true
+    const gate = venterPaGate
+    const runde = status.runde
+    void pokerApi<{ id: string; sig: string }>({ type: "las-opp", handToken: status.handToken, spillerHemmelighet: identitet.hemmelighet, gate })
+      .then((r) => {
+        if (aktiv) setMinOpplasing({ n: runde, g: gate, id: r.id, sig: r.sig })
+      })
+      .catch(() => {})
+    return () => {
+      aktiv = false
+    }
+  }, [identitet, venterPaGate, handInnhold, status.runde, status.handToken, minOpplasing])
+
   // Host automatically advances street (Flop -> Turn -> River -> Showdown) when betting round finishes
   useEffect(() => {
-    if (!erVert || !status.handToken) return
-    if (status.fase !== "preflop" && status.fase !== "flop" && status.fase !== "turn" && status.fase !== "river") return
-    if (!erGateFerdig(status)) return
-    const neste = nesteGateEtter(status.fase)
-    if (!neste) return
+    if (!styrerNa || !venterPaGate) return
+    const neste = venterPaGate
+    const opplasinger = new Map<string, { id: string; sig: string }>()
+    for (const t of tilstede) if (t.las?.n === status.runde && t.las.g === neste) opplasinger.set(t.id, { id: t.id, sig: t.las.sig })
+    if (minOpplasing?.n === status.runde && minOpplasing.g === neste) opplasinger.set(minOpplasing.id, { id: minOpplasing.id, sig: minOpplasing.sig })
+    // Not enough unlocks yet: wait for them (presence brings them), or for the time lock if players dropped out.
+    const fra = neste === "flop" ? handInnhold?.utstedt : lesGateUtstedt(status.gateToken)
+    const tidslasOm = fra ? Math.max(3000, fra + TIDSLAS_MS + 2000 - Date.now()) : 10_000
+    const ventMs = neste === "showdown" || opplasinger.size >= 2 ? 680 : tidslasOm
 
+    const runde = status.runde
+    const fase = status.fase
     const timer = window.setTimeout(async () => {
       if (!erVertRef.current || hostOpptattRef.current) return
       const s = statusRef.current
-      if (s.runde !== status.runde || s.fase !== status.fase || !erGateFerdig(s)) return
+      if (s.runde !== runde || s.fase !== fase || !erGateFerdig(s)) return
       if (neste === "showdown") {
         showdownStartetRef.current = Date.now()
         oppdaterOgKringkast(startShowdown(s))
@@ -561,19 +806,38 @@ export function PokerRom({
           handToken: s.handToken,
           gate: neste,
           forrigeGateToken: s.gateToken || undefined,
+          opplasinger: [...opplasinger.values()],
         })
         if (statusRef.current.runde === s.runde && statusRef.current.fase === s.fase) {
           oppdaterOgKringkast(apneNesteGate(statusRef.current, neste, res.bord, res.gateToken, res.na))
           lyder.velg()
         }
       } catch (e) {
-        setFeil((e as Error).message)
+        if (e instanceof PokerFeil && e.data?.grunn === "laast") window.setTimeout(() => setGateForsok((n) => n + 1), 5000)
+        else setFeil((e as Error).message)
       } finally {
         hostOpptattRef.current = false
       }
-    }, 680)
+    }, ventMs)
     return () => window.clearTimeout(timer)
-  }, [erVert, status, oppdaterOgKringkast])
+  }, [styrerNa, venterPaGate, status.runde, status.fase, status.gateToken, handInnhold, tilstede, minOpplasing, gateForsok, oppdaterOgKringkast])
+
+  // Everyone but the host checks the board against the server, so a host cannot show a board that is not real
+  useEffect(() => {
+    if (styrerNa || !status.handToken || !status.gateToken || status.bord.length < 3) return
+    let aktiv = true
+    const vist = status.bord
+    void pokerApi<{ bord: number[] }>({ type: "sjekk-bord", handToken: status.handToken, gateToken: status.gateToken })
+      .then((r) => {
+        if (aktiv && (r.bord.length !== vist.length || r.bord.some((c, i) => c !== vist[i]))) setVarsel("Bordkortene du ser, stemmer ikke med serveren.")
+      })
+      .catch((e: unknown) => {
+        if (aktiv && e instanceof PokerFeil && e.status === 403) setVarsel("Bordkortene kunne ikke bekreftes av serveren.")
+      })
+    return () => {
+      aktiv = false
+    }
+  }, [styrerNa, status.handToken, status.gateToken, status.bord])
 
   // On showdown: every remaining active player reveals their server-signed hole cards
   useEffect(() => {
@@ -598,40 +862,54 @@ export function PokerRom({
     }
     sendAvsloring()
     const retry = window.setTimeout(sendAvsloring, 1500)
-    return () => window.clearTimeout(retry)
+    // A host who took over mid-showdown asks again: resend now and then until the hand is settled.
+    const igjen = window.setInterval(sendAvsloring, 4000)
+    return () => {
+      window.clearTimeout(retry)
+      window.clearInterval(igjen)
+    }
   }, [status.fase, status.runde, status.handToken, status.spillere, meg, mineKort, sendHendelse, fullforShowdownSomVert])
 
   // Fallback on showdown if a player disconnected mid-showdown (settle with available proofs after 6s)
   useEffect(() => {
-    if (!erVert || status.fase !== "showdown") return
-    const timer = window.setTimeout(() => {
+    if (!styrerNa || status.fase !== "showdown") return
+    const timer = window.setInterval(() => {
       if (statusRef.current.fase === "showdown" && statusRef.current.runde === status.runde) {
         void fullforShowdownSomVert()
       }
     }, 6000)
-    return () => window.clearTimeout(timer)
-  }, [erVert, status.fase, status.runde, fullforShowdownSomVert])
+    return () => window.clearInterval(timer)
+  }, [styrerNa, status.fase, status.runde, fullforShowdownSomVert])
 
-  // Clock tick for turn countdown & expiring reaction bubbles + host timeout auto-check/fold
+  // Clock tick for turn countdown & expiring reaction bubbles + host auto-check/fold (clock out, or player gone)
   useEffect(() => {
     const id = window.setInterval(() => {
       const na = Date.now()
       setNaMs(na)
       if (erVertRef.current) {
         const s = statusRef.current
-        if (s.turFrist && s.turIdx >= 0 && na > s.turFrist + 600) {
-          const spiller = s.spillere[s.turIdx]
-          if (spiller) {
-            const g = handlingsGrenser(s, spiller.id)
-            const auto: SpillerHandling = g?.kanPass ? { type: "check" } : { type: "fold" }
-            const ny = utforHandling(s, spiller.id, auto, na)
-            if (ny !== s) oppdaterOgKringkast(ny)
-          }
+        const spiller = s.spillere[s.turIdx]
+        const auto = spiller ? autoHandling(s, na, borteSidenRef.current.get(spiller.id) ?? null) : null
+        if (spiller && auto) {
+          const ny = utforHandling(s, spiller.id, auto, na)
+          if (ny !== s) oppdaterOgKringkast(ny)
         }
       }
     }, 400)
     return () => window.clearInterval(id)
   }, [oppdaterOgKringkast])
+
+  // Friends can see the table and join in one tap while a logged-in host hosts it
+  const vertSynlighet = useVertSynlighet({
+    aktiv: Boolean(bruker) && erVert && tilkobling === "klar",
+    spillId: "poker",
+    kode,
+    antall: status.spillere.length || 1,
+    bareVenner: status.innstillinger.bareVenner,
+    navn: bruker?.visningsnavn,
+    supabaseUrl,
+    supabaseNokkel,
+  })
 
   // Derived bounds for my turn
   const grenser = useMemo(() => (meg ? handlingsGrenser(status, meg) : null), [status, meg])
@@ -664,9 +942,20 @@ export function PokerRom({
       if (erVertRef.current) {
         const ny = utforHandling(statusRef.current, meg, handling, Date.now())
         if (ny !== statusRef.current) oppdaterOgKringkast(ny)
-      } else {
-        sendHendelse("handling", { spillerId: meg, runde: statusRef.current.runde, handling })
+        return
       }
+      // Sent to the host, and sent again if nothing happened (the host may be reconnecting); the turn key makes sure
+      // a late copy is never applied to a later decision.
+      const s = statusRef.current
+      const payload = { spillerId: meg, runde: s.runde, handling, nokkel: turNokkel(s) }
+      const forsok = (n: number) => {
+        sendHendelse("handling", payload)
+        window.setTimeout(() => {
+          const g = statusRef.current
+          if (n < 3 && turNokkel(g) === payload.nokkel && handlingsGrenser(g, meg)) forsok(n + 1)
+        }, 2500)
+      }
+      forsok(0)
     },
     [meg, oppdaterOgKringkast, sendHendelse],
   )
@@ -728,8 +1017,18 @@ export function PokerRom({
     lagreFigur(f)
   }
 
+  const settBareVenner = (pa: boolean) => {
+    if (!styrerNa || status.fase !== "lobby" || (pa && !minEierRef)) return
+    oppdaterOgKringkast({
+      ...status,
+      v: status.v + 1,
+      eier: pa && minEierRef ? { ref: minEierRef, navn: rensNavn(bruker?.visningsnavn ?? navn) || "Verten" } : status.eier,
+      innstillinger: { ...status.innstillinger, bareVenner: pa },
+    })
+  }
+
   const oppdaterInnstillinger = (del: Partial<PokerStatus["innstillinger"]>) => {
-    if (!erVert || status.fase !== "lobby") return
+    if (!styrerNa || status.fase !== "lobby") return
     const nesteInn = { ...status.innstillinger, ...del }
     const spillere = status.spillere.map((s) => ({ ...s, stack: nesteInn.startStack, innkjop: nesteInn.startStack }))
     oppdaterOgKringkast({
@@ -887,6 +1186,25 @@ export function PokerRom({
     )
   }
 
+  const venneBord = status.innstillinger.bareVenner && !!status.eier
+  const eierNavn = status.eier?.navn || "verten"
+  const megSittende = Boolean(meg && seteIder.has(meg))
+  /** Why I cannot sit at this friends-only table (null when I can, or already do). */
+  const utestengt: "logg-inn" | "ikke-venn" | "feil" | "sjekker" | null =
+    !venneBord || megSittende || !identitet || erVert
+      ? null
+      : !bruker
+        ? "logg-inn"
+        : pass?.for === passNokkel && pass.feil
+          ? pass.feil === "ikke-venn"
+            ? "ikke-venn"
+            : pass.feil === "logg-inn"
+              ? "logg-inn"
+              : "feil"
+          : gyldigPass
+            ? null
+            : "sjekker"
+
   const valgKnapp = (valgt: boolean) =>
     `px-knapp px-knapp-liten !min-h-[32px] !px-2.5 px-tall !text-[13px] normal-case disabled:cursor-default ${valgt ? "disabled:[filter:none]" : "px-knapp-mork"}`
 
@@ -929,10 +1247,46 @@ export function PokerRom({
         </div>
       </div>
 
-      {tilkobling === "feil" ? (
-        <section className="px-panel px-panel-rosa p-3.5">
-          <p className="text-[16px] font-semibold text-white">Fikk ikke kontakt med bordet.</p>
-          <p className="mt-1 text-[14px] text-[#b9c3ea]">Sjekk nettet og last siden på nytt.</p>
+      <Tilkoblingsmerke tilkobling={tilkobling} kobleTilIgjen={kobleTilIgjen} />
+
+      {varsel ? (
+        <div role="alert" className="px-panel px-panel-rosa flex items-start justify-between gap-3 px-3.5 py-2.5">
+          <p className="text-[14px] font-medium text-[#fecdd3]">⚠ {varsel}</p>
+          <button type="button" onClick={() => setVarsel(null)} className="shrink-0 text-[#fecdd3] hover:text-white" aria-label="Lukk varselet">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : null}
+
+      {utestengt ? (
+        <section className="px-panel px-panel-gull px-hopp-inn flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="flex min-w-0 items-start gap-3">
+            <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#facc15]" aria-hidden="true" />
+            <div>
+              <p className="px-skrift text-[18px] leading-tight font-bold text-white">Venne-bord</p>
+              <p className="mt-1 text-[14px] leading-5 text-[#c7d2fe]">
+                {utestengt === "logg-inn"
+                  ? `Bare ${eierNavn} og vennene til ${eierNavn} kan sitte her. Logg inn for å ta plass.`
+                  : utestengt === "ikke-venn"
+                    ? `Bare venner av ${eierNavn} kan sitte ved dette bordet. Be ${eierNavn} legge deg til som venn, så kan du bli med.`
+                    : utestengt === "feil"
+                      ? "Fikk ikke sjekket vennepasset ditt. Prøv å laste siden på nytt."
+                      : "Sjekker at du er venn med verten …"}
+                {status.fase !== "lobby" ? " Du kan se på imens." : ""}
+              </p>
+            </div>
+          </div>
+          {utestengt === "logg-inn" ? (
+            <Link href={`/logg-inn?neste=${encodeURIComponent(`/spill/poker/${kode}`)}`} className="px-knapp px-knapp-gul px-knapp-liten">
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              Logg inn
+            </Link>
+          ) : utestengt === "ikke-venn" ? (
+            <Link href="/spill/venner" className="px-knapp px-knapp-mork px-knapp-liten">
+              <BookUser className="h-4 w-4" aria-hidden="true" />
+              Venner
+            </Link>
+          ) : null}
         </section>
       ) : null}
 
@@ -1062,7 +1416,7 @@ export function PokerRom({
                       <button
                         key={v}
                         type="button"
-                        disabled={!erVert}
+                        disabled={!styrerNa}
                         aria-pressed={status.innstillinger.startStack === v}
                         onClick={() => oppdaterInnstillinger({ startStack: v })}
                         className={valgKnapp(status.innstillinger.startStack === v)}
@@ -1079,7 +1433,7 @@ export function PokerRom({
                       <button
                         key={v}
                         type="button"
-                        disabled={!erVert}
+                        disabled={!styrerNa}
                         aria-pressed={status.innstillinger.litenBlind === v}
                         onClick={() => oppdaterInnstillinger({ litenBlind: v })}
                         className={valgKnapp(status.innstillinger.litenBlind === v)}
@@ -1096,7 +1450,7 @@ export function PokerRom({
                       <button
                         key={v}
                         type="button"
-                        disabled={!erVert}
+                        disabled={!styrerNa}
                         aria-pressed={status.innstillinger.tidSek === v}
                         onClick={() => oppdaterInnstillinger({ tidSek: v })}
                         className={valgKnapp(status.innstillinger.tidSek === v)}
@@ -1106,13 +1460,38 @@ export function PokerRom({
                     ))}
                   </div>
                 </div>
+                <div className="sm:col-span-3">
+                  <p className="px-etikett">Hvem kan sitte</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      disabled={!styrerNa || !minEierRef}
+                      aria-pressed={venneBord}
+                      onClick={() => settBareVenner(true)}
+                      className={valgKnapp(venneBord)}
+                    >
+                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Bare venner
+                    </button>
+                    <button type="button" disabled={!styrerNa} aria-pressed={!venneBord} onClick={() => settBareVenner(false)} className={valgKnapp(!venneBord)}>
+                      Alle med koden
+                    </button>
+                  </div>
+                  <p className="mt-1.5 text-[12px] leading-5 text-[#a5b4e8]">
+                    {venneBord
+                      ? `Bare ${eierNavn} og vennene til ${eierNavn} får plass, og de må være logget inn.`
+                      : erVert && !bruker
+                        ? "Logg inn for å gjøre bordet til et venne-bord."
+                        : "Alle som har koden eller lenken, får plass."}
+                  </p>
+                </div>
               </div>
 
               <div className="mt-4 space-y-2">
                 {erVert ? (
                   <button
                     type="button"
-                    disabled={opptatt || status.spillere.length < POKER_MIN}
+                    disabled={opptatt || !styrerNa || status.spillere.length < POKER_MIN}
                     onClick={() => void startHandSomVert()}
                     className="px-knapp px-knapp-rosa w-full"
                   >
@@ -1130,6 +1509,7 @@ export function PokerRom({
               </div>
             </section>
 
+            <div className="flex flex-col gap-4">
             {/* Name and figure */}
             <section className="px-panel px-hopp-inn p-4">
               <h2 className="px-skrift text-[20px] leading-none font-bold text-white">Din spiller ved bordet</h2>
@@ -1150,7 +1530,49 @@ export function PokerRom({
                 <FigurVelger figur={figur} settFigur={settFigurOgLagre} />
               </div>
             </section>
+
+            {/* Invite friends: they see the table on Dueller and can join in one tap */}
+            {erVert && bruker && vertSynlighet.innlogget ? (
+              <section className="px-panel px-hopp-inn p-4">
+                <h2 className="px-skrift text-[20px] leading-none font-bold text-white">Inviter venn</h2>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#a5b4e8]">Vennene dine ser bordet under Dueller og kan bli med på ett trykk.</p>
+                {vertSynlighet.venner.length === 0 ? (
+                  <p className="mt-3 text-[14px] text-[#c7d2fe]">
+                    Ingen venner ennå.{" "}
+                    <Link href="/spill/venner" className="font-semibold text-[#38e8ff] underline-offset-2 hover:underline">
+                      Legg til venner
+                    </Link>
+                  </p>
+                ) : (
+                  <ul className="mt-3 flex flex-col gap-1.5">
+                    {vertSynlighet.venner.map((v) => {
+                      const invitert = vertSynlighet.inviterte.includes(v.brukerId)
+                      return (
+                        <li key={v.brukerId} className="flex items-center justify-between gap-2 border-2 border-[#1d2757] py-1 pr-1 pl-2.5">
+                          <span className="min-w-0 truncate text-[15px] font-semibold text-white">{v.visningsnavn}</span>
+                          <button
+                            type="button"
+                            disabled={invitert}
+                            onClick={() => {
+                              lyder.velg()
+                              vertSynlighet.inviter(v.brukerId)
+                            }}
+                            className={`px-knapp px-knapp-liten !min-h-[34px] shrink-0 ${invitert ? "px-knapp-mork disabled:[filter:none]" : "px-knapp-cyan"}`}
+                          >
+                            {invitert ? <Check className="h-4 w-4" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
+                            {invitert ? "Invitert" : "Inviter"}
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </section>
+            ) : null}
+            </div>
           </div>
+
+          <PokerRegler />
         </>
       ) : (
         /* ---- THE TABLE ---- */
@@ -1225,7 +1647,7 @@ export function PokerRom({
                       ) : erVert ? (
                         <button
                           type="button"
-                          disabled={opptatt || medSjetongerAntall < POKER_MIN}
+                          disabled={opptatt || !styrerNa || medSjetongerAntall < POKER_MIN}
                           onClick={() => void startHandSomVert()}
                           className="px-knapp px-knapp-liten"
                         >
