@@ -36,6 +36,32 @@ function verifiserTekst(tekst: string, sig: string) {
   }
 }
 
+/**
+ * Signatures made before STEGERN_HEMMELIGHET was set (29 Nov 2026) used the chess gateway key. They still count for
+ * days before LEGACY_FOR, so November stays on the leaderboards; nothing from December on is accepted with it.
+ */
+export const LEGACY_FOR = "2026-12-01"
+let legacyNokkel: KeyObject | null | undefined
+
+function hentLegacyNokkel() {
+  if (legacyNokkel !== undefined) return legacyNokkel
+  const gammel = process.env.SJAKK_GATEWAY_KEY
+  if (!process.env.STEGERN_HEMMELIGHET || !gammel) return (legacyNokkel = null)
+  const fro = createHmac("sha256", gammel).update("spill-resultat:ed25519:v1").digest()
+  return (legacyNokkel = createPublicKey(createPrivateKey({ key: Buffer.concat([PKCS8_ED25519, fro]), format: "der", type: "pkcs8" })))
+}
+
+function verifiserLegacy(tekst: string, sig: string, dato: unknown) {
+  if (typeof dato !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(dato) || dato.slice(0, 10) >= LEGACY_FOR) return false
+  const nokkel = hentLegacyNokkel()
+  if (!nokkel) return false
+  try {
+    return verify(null, Buffer.from(tekst, "utf8"), nokkel, Buffer.from(sig, "base64url"))
+  } catch {
+    return false
+  }
+}
+
 export type SignertPakke = { j: string; s: string }
 
 function pakk(data: Record<string, unknown>): SignertPakke {
@@ -47,13 +73,16 @@ function pakkUt(pakke: unknown): Record<string, unknown> | null {
   if (!pakke || typeof pakke !== "object") return null
   const { j, s } = pakke as { j?: unknown; s?: unknown }
   if (typeof j !== "string" || typeof s !== "string" || j.length > 16_000 || s.length > 160) return null
-  if (!verifiserTekst(j, s)) return null
+  let parsed: unknown
   try {
-    const parsed = JSON.parse(j) as unknown
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null
+    parsed = JSON.parse(j) as unknown
   } catch {
     return null
   }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null
+  const obj = parsed as Record<string, unknown>
+  if (!verifiserTekst(j, s) && !verifiserLegacy(j, s, obj.d)) return null
+  return obj
 }
 
 // ---- 1. Signed in-progress session token (`okt`) ----
@@ -250,7 +279,8 @@ export function signerResultatRad(r: ResultatRadSignaturInput): string {
 
 export function verifiserResultatRad(r: ResultatRadSignaturInput, signatur: string | null | undefined): boolean {
   if (!signatur || typeof signatur !== "string" || signatur.length > 200) return false
-  return verifiserTekst(kanoniskRad(r), signatur)
+  const tekst = kanoniskRad(r)
+  return verifiserTekst(tekst, signatur) || verifiserLegacy(tekst, signatur, r.dato)
 }
 
 /** Computes clamped elapsed seconds from a server start timestamp (epoch ms). */
