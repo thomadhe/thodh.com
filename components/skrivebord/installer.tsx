@@ -105,14 +105,6 @@ export function InstallerApp({ lukk }: { lukk: () => void }) {
           </ol>
         )
       ) : null}
-      {!installert && nettleser === "safari-ny" ? (
-        <p className="text-[11px] leading-snug text-neutral-600">
-          {t(
-            "Ser du Del-knappen direkte nederst på skjermen, kan du hoppe over steg 1.",
-            "If you can see the Share button at the bottom of the screen, skip step 1.",
-          )}
-        </p>
-      ) : null}
       <div className="mt-auto flex justify-end">
         <OsKnapp onClick={lukk}>OK</OsKnapp>
       </div>
@@ -191,7 +183,7 @@ export function AppTips({ visMeg, bunn }: { visMeg: () => void; bunn: number }) 
           {t("Vis meg hvordan", "Show me how")}
         </button>
       </div>
-      {/* The tail points down at the tray, and at Safari's ⋯ button just below the page. */}
+      {/* The tail points down at the tray, towards Safari's toolbar just below the page. */}
       <span
         aria-hidden="true"
         className="absolute right-6 -bottom-[7px] h-3 w-3 rotate-45 border-r border-b border-black bg-[#ffffe1]"

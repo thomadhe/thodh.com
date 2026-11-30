@@ -1,7 +1,7 @@
 // Which "add to home screen" route this browser has. Pure, so it can be tested with plain user-agent strings.
 
 export type Nettleser =
-  | "safari-ny" // Safari on iPhone from iOS 26: Share sits behind the ⋯ button
+  | "safari-ny" // Safari on iPhone from iOS 26 (Share may sit behind the ⋯ button in the compact layout)
   | "safari" // older Safari on iPhone: Share is in the bottom toolbar
   | "safari-ipad" // Safari on iPad: Share is at the top right
   | "chrome-ios"
@@ -43,11 +43,13 @@ export function kjorerSomApp() {
 export type StegIkon = "mer" | "del" | "legg-til" | "meny" | "safari" | "ferdig"
 export type Steg = { ikon: StegIkon; no: string; en: string }
 
-const LEGG_TIL: Steg = {
-  ikon: "legg-til",
-  no: "Velg «Legg til på Hjem-skjerm». Ser du den ikke, bla ned eller trykk «Vis mer».",
-  en: "Choose “Add to Home Screen”. Can't see it? Scroll down or tap “View More”.",
+// In the share sheet "Add to Home Screen" hides behind ⋯ ("More") at the end of the row of action buttons.
+const MER_I_DEL: Steg = {
+  ikon: "mer",
+  no: "Bla til høyre i raden med knapper og trykk ⋯ («Mer»).",
+  en: "Scroll right along the row of buttons and tap ⋯ (“More”).",
 }
+const LEGG_TIL: Steg = { ikon: "legg-til", no: "Velg «Legg til på Hjem-skjerm».", en: "Choose “Add to Home Screen”." }
 const FERDIG: Steg = { ikon: "ferdig", no: "Trykk «Legg til». Nå ligger thodh på hjemskjermen.", en: "Tap “Add”. thodh is now on your home screen." }
 
 /** The steps to put thodh on the home screen in this browser. */
@@ -55,21 +57,26 @@ export function installasjonsSteg(n: Nettleser): Steg[] {
   switch (n) {
     case "safari-ny":
       return [
-        { ikon: "mer", no: "Trykk ⋯ nede til høyre i Safari.", en: "Tap ⋯ at the bottom right in Safari." },
-        { ikon: "del", no: "Trykk «Del».", en: "Tap “Share”." },
+        {
+          ikon: "del",
+          no: "Trykk Del-knappen nederst. Ser du den ikke, trykk ⋯ nede til høyre først.",
+          en: "Tap the Share button at the bottom. Can't see it? Tap ⋯ at the bottom right first.",
+        },
+        MER_I_DEL,
         LEGG_TIL,
         FERDIG,
       ]
     case "safari":
-      return [{ ikon: "del", no: "Trykk Del-knappen nederst på skjermen.", en: "Tap the Share button at the bottom of the screen." }, LEGG_TIL, FERDIG]
+      return [{ ikon: "del", no: "Trykk Del-knappen nederst på skjermen.", en: "Tap the Share button at the bottom of the screen." }, MER_I_DEL, LEGG_TIL, FERDIG]
     case "safari-ipad":
-      return [{ ikon: "del", no: "Trykk Del-knappen øverst til høyre.", en: "Tap the Share button at the top right." }, LEGG_TIL, FERDIG]
+      return [{ ikon: "del", no: "Trykk Del-knappen øverst til høyre.", en: "Tap the Share button at the top right." }, MER_I_DEL, LEGG_TIL, FERDIG]
     case "chrome-ios":
-      return [{ ikon: "del", no: "Trykk Del-ikonet i adressefeltet.", en: "Tap the Share icon in the address bar." }, LEGG_TIL, FERDIG]
+      return [{ ikon: "del", no: "Trykk Del-ikonet i adressefeltet.", en: "Tap the Share icon in the address bar." }, MER_I_DEL, LEGG_TIL, FERDIG]
     case "firefox-ios":
       return [
         { ikon: "meny", no: "Trykk menyen ☰ nede til høyre.", en: "Tap the ☰ menu at the bottom right." },
         { ikon: "del", no: "Velg «Del».", en: "Choose “Share”." },
+        MER_I_DEL,
         LEGG_TIL,
         FERDIG,
       ]
@@ -77,6 +84,7 @@ export function installasjonsSteg(n: Nettleser): Steg[] {
       return [
         { ikon: "meny", no: "Åpne nettleserens meny (⋯ eller ☰).", en: "Open the browser menu (⋯ or ☰)." },
         { ikon: "del", no: "Velg «Del».", en: "Choose “Share”." },
+        MER_I_DEL,
         LEGG_TIL,
         FERDIG,
       ]
@@ -105,16 +113,15 @@ export function installasjonsSteg(n: Nettleser): Steg[] {
 export function kortTips(n: Nettleser): { no: string; en: string } | null {
   switch (n) {
     case "safari-ny":
-      return { no: "Trykk ⋯ nede til høyre, så Del → «Legg til på Hjem-skjerm».", en: "Tap ⋯ at the bottom right, then Share → “Add to Home Screen”." }
     case "safari":
-      return { no: "Trykk Del-knappen nederst, så «Legg til på Hjem-skjerm».", en: "Tap Share at the bottom, then “Add to Home Screen”." }
+      return { no: "Trykk Del nederst, bla til høyre og trykk ⋯, så «Legg til på Hjem-skjerm».", en: "Tap Share at the bottom, scroll right and tap ⋯, then “Add to Home Screen”." }
     case "safari-ipad":
-      return { no: "Trykk Del-knappen øverst, så «Legg til på Hjem-skjerm».", en: "Tap Share at the top, then “Add to Home Screen”." }
+      return { no: "Trykk Del øverst, bla til høyre og trykk ⋯, så «Legg til på Hjem-skjerm».", en: "Tap Share at the top, scroll right and tap ⋯, then “Add to Home Screen”." }
     case "chrome-ios":
-      return { no: "Trykk Del-ikonet i adressefeltet, så «Legg til på Hjem-skjerm».", en: "Tap Share in the address bar, then “Add to Home Screen”." }
+      return { no: "Trykk Del i adressefeltet, bla til høyre og trykk ⋯, så «Legg til på Hjem-skjerm».", en: "Tap Share in the address bar, scroll right and tap ⋯, then “Add to Home Screen”." }
     case "firefox-ios":
     case "ios-annen":
-      return { no: "Åpne menyen, trykk Del og velg «Legg til på Hjem-skjerm».", en: "Open the menu, tap Share and choose “Add to Home Screen”." }
+      return { no: "Åpne menyen og trykk Del, bla til høyre og trykk ⋯, så «Legg til på Hjem-skjerm».", en: "Open the menu and tap Share, scroll right and tap ⋯, then “Add to Home Screen”." }
     default:
       return null
   }

@@ -21,8 +21,9 @@ test("app-installasjon: kjenner igjen nettleseren", () => {
   assert.equal(finnNettleser(ANDROID), "android")
 })
 
-test("app-installasjon: nye Safari går via ⋯, og tipsboblen bare på iOS der det går an", () => {
-  assert.deepEqual(installasjonsSteg("safari-ny").map((s) => s.ikon), ["mer", "del", "legg-til", "ferdig"])
+test("app-installasjon: Del først, så ⋯ i delingsarket, og tipsboblen bare på iOS der det går an", () => {
+  assert.deepEqual(installasjonsSteg("safari-ny").map((s) => s.ikon), ["del", "mer", "legg-til", "ferdig"])
+  assert.deepEqual(installasjonsSteg("chrome-ios").map((s) => s.ikon), ["del", "mer", "legg-til", "ferdig"])
   assert.equal(installasjonsSteg("safari")[0].ikon, "del")
   assert.equal(installasjonsSteg("inni-app")[1].ikon, "safari")
   assert.ok(kortTips("safari-ny")?.no.includes("⋯"))
