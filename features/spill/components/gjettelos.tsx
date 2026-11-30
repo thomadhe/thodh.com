@@ -37,11 +37,14 @@ import {
   NULL_VED,
   poengForAvstand,
   poengTrinn,
+  SKALA,
+  skalaFor,
   SKILLE,
   summer,
   tolkGjett,
   type Fasit,
   type KjentKategori,
+  type Skala,
   type SporsmalVisning,
 } from "../lib/gjettelos"
 import { useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
@@ -206,18 +209,41 @@ const KANT = Math.log10(NULL_VED)
 const KURVE_H = 64
 const kurveX = (x: number) => ((Math.max(-KANT, Math.min(KANT, x)) + KANT) / (2 * KANT)) * 100
 const kurveY = (poeng: number) => KURVE_H - 4 - (poeng / 100) * (KURVE_H - 12)
-const KURVE = Array.from({ length: 97 }, (_, i) => {
-  const x = -KANT + (2 * KANT * i) / 96
-  return `${i ? "L" : "M"}${kurveX(x).toFixed(2)} ${kurveY(poengForAvstand(x)).toFixed(2)}`
-}).join(" ")
+const kurveSti = (skala: Skala) =>
+  Array.from({ length: 97 }, (_, i) => {
+    const x = -KANT + (2 * KANT * i) / 96
+    return `${i ? "L" : "M"}${kurveX(x).toFixed(2)} ${kurveY(poengForAvstand(x, skala)).toFixed(2)}`
+  }).join(" ")
+/** The curve for each scale a day can be scored on (earlier days keep theirs). */
+const KURVER = new Map<Skala, string>()
+const kurveFor = (skala: Skala) => {
+  let sti = KURVER.get(skala)
+  if (!sti) KURVER.set(skala, (sti = kurveSti(skala)))
+  return sti
+}
 
 /**
- * The scoring curve on a log scale, from a hundred times too low to a hundred times too high, with a dot where the
+ * The scoring curve on a log scale, out to where the points reach zero either way, with a dot where the
  * guess landed. Years are drawn on their steeper scale, earlier to the left.
  */
-function Kurve({ gjett, fasit, aarstall, farge, vis }: { gjett: number; fasit: number; aarstall: boolean; farge: string; vis: boolean }) {
+function Kurve({
+  gjett,
+  fasit,
+  aarstall,
+  farge,
+  vis,
+  skala = SKALA,
+}: {
+  gjett: number
+  fasit: number
+  aarstall: boolean
+  farge: string
+  vis: boolean
+  skala?: Skala
+}) {
   const x = avstand(gjett, fasit, aarstall) ?? KANT
-  const poeng = poengForAvstand(x)
+  const poeng = poengForAvstand(x, skala)
+  const sti = kurveFor(skala)
   const venstre = vis ? kurveX(x) : 50
   const topp = vis ? kurveY(poeng) : kurveY(100)
   const merker = aarstall
@@ -254,8 +280,8 @@ function Kurve({ gjett, fasit, aarstall, farge, vis }: { gjett: number; fasit: n
               vectorEffect="non-scaling-stroke"
             />
           ))}
-          <path d={`${KURVE} L100 ${KURVE_H - 4} L0 ${KURVE_H - 4} Z`} fill="url(#gjettelos-fyll)" className="transition-opacity duration-500" />
-          <path d={KURVE} fill="none" stroke="currentColor" strokeWidth="1.75" className="text-neutral-600" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          <path d={`${sti} L100 ${KURVE_H - 4} L0 ${KURVE_H - 4} Z`} fill="url(#gjettelos-fyll)" className="transition-opacity duration-500" />
+          <path d={sti} fill="none" stroke="currentColor" strokeWidth="1.75" className="text-neutral-600" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
           <line x1="0" x2="100" y1={KURVE_H - 4} y2={KURVE_H - 4} stroke="currentColor" className="text-neutral-200" vectorEffect="non-scaling-stroke" />
         </svg>
         <span
@@ -498,7 +524,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
             </div>
 
             <div className="mt-6">
-              <Kurve gjett={vist.g} fasit={vist.f.fasit} aarstall={s.aarstall} farge={trinn!.farge} vis={ferdigVist} />
+              <Kurve gjett={vist.g} fasit={vist.f.fasit} aarstall={s.aarstall} farge={trinn!.farge} vis={ferdigVist} skala={skalaFor(dato)} />
             </div>
 
             {vist.f.info ? <p className="mt-5 text-sm leading-6 text-neutral-700">{vist.f.info}</p> : null}

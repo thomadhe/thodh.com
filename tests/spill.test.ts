@@ -29,6 +29,9 @@ import {
   markorEtterGruppering,
   SKILLE,
   poengFor,
+  SKALA,
+  SKALA_NOVEMBER,
+  skalaFor,
   summer,
   tolkAar,
   tolkGjett,
@@ -821,22 +824,36 @@ test("6/7-stegern: hver dag i banken er velformet", () => {
 
 test("Gjetteløs: poeng på en symmetrisk logaritmisk skala med én desimal", () => {
   assert.equal(poengFor(2469, 2469), 100)
-  // The table in the rules and the README.
+  // The table in the rules (the scale from December 2026).
   const tabell: [number, number][] = [
+    [1.25, 88.5],
+    [1.5, 80.6],
+    [2, 69.8],
+    [5, 44.6],
+    [10, 31.4],
+    [30, 16.3],
+  ]
+  for (const [r, p] of tabell) {
+    assert.equal(poengFor(100 * r, 100), p, `${r}× for høyt`)
+    assert.equal(poengFor(100 / r, 100), p, `${r}× for lavt`)
+  }
+  assert.equal(poengFor(20000, 100), 0)
+  assert.equal(poengFor(1, 1000), 0)
+  assert.equal(poengFor(1, 100), 4.9)
+  // November 2026 keeps the scale it was played on.
+  const november: [number, number][] = [
     [1.25, 80.1],
     [2, 55.9],
     [5, 30],
     [10, 18.7],
     [30, 7.5],
   ]
-  for (const [r, p] of tabell) {
-    assert.equal(poengFor(100 * r, 100), p, `${r}× for høyt`)
-    assert.equal(poengFor(100 / r, 100), p, `${r}× for lavt`)
-  }
-  assert.equal(poengFor(10000, 100), 0)
-  assert.equal(poengFor(1, 1000), 0)
+  for (const [r, p] of november) assert.equal(poengFor(100 * r, 100, false, SKALA_NOVEMBER), p, `november ${r}×`)
+  assert.equal(poengFor(10000, 100, false, SKALA_NOVEMBER), 0)
+  assert.equal(skalaFor("2026-11-30"), SKALA_NOVEMBER)
+  assert.equal(skalaFor("2026-12-01"), SKALA)
   // One decimal, and falling all the way out.
-  for (let r = 1; r < 120; r *= 1.07) {
+  for (let r = 1; r < 240; r *= 1.07) {
     const p = poengFor(r, 1)
     assert.equal(Math.round(p * 10) / 10, p)
     assert.ok(p >= 0 && p <= 100)
@@ -1097,7 +1114,10 @@ test("Gjetteløs: dagens spørsmål, repris og skjult fasit", () => {
   const svar = vurderGjett(GJETTELOS_START, 0, forste.fasit * 2)
   assert.equal(svar.fasit, forste.fasit)
   assert.equal(svar.kilde, forste.kilde)
-  assert.equal(svar.poeng, poengFor(forste.fasit * 2, forste.fasit, forste.aarstall))
+  // The first day is in November and keeps November's scale; a December day gets the new one.
+  assert.equal(svar.poeng, poengFor(forste.fasit * 2, forste.fasit, forste.aarstall, SKALA_NOVEMBER))
+  const [desember] = gjettelosFor("2026-12-01")
+  assert.equal(vurderGjett("2026-12-01", 0, desember.fasit * 2).poeng, poengFor(desember.fasit * 2, desember.fasit, desember.aarstall, SKALA))
   assert.equal(vurderGjett(GJETTELOS_START, 0, forste.fasit).poeng, 100)
 })
 

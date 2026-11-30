@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Fem tallspørsmål om dagen. Gjett så nær du kan, og få opptil 100 poeng for hvert.",
 }
 
-const EKSEMPLER = [1.25, 2, 5, 10, 30]
+const EKSEMPLER = [1.25, 1.5, 2, 5, 10, 30]
 
 // One cached page per date. Players use /spill/gjettelos(?dato=…); Proxy rewrites it here (features/spill/lib/ruting.ts).
 export function generateStaticParams() {
@@ -31,7 +31,7 @@ export default async function Page({ params }: PageProps<"/spill/gjettelos/[dag]
         <>
           <p>
             Poengene avhenger av hvor mange ganger for høyt eller lavt du bommer, ikke av hvor mange enheter. Jo nærmere fasit, jo høyere
-            poengsum — inntil 25 % bom gir grønt, og poengene flater ut mot null ved {NULL_VED} ganger. Én desimal.
+            poengsum — opptil halvannen gang for høyt eller lavt gir grønt, og poengene flater ut mot null ved {NULL_VED} ganger. Én desimal.
           </p>
           <table className="w-full text-left tabular-nums">
             <thead className="text-neutral-500">

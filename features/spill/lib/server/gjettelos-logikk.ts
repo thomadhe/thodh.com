@@ -6,7 +6,7 @@ import { gjettelosDuellBank } from "../../data/gjettelos-duell"
 import { gjettelosPlan } from "../../data/gjettelos/plan"
 import type { GjSporsmal } from "../../data/gjettelos/typer"
 import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager } from "../dag"
-import { ANTALL, GJETTELOS_START, poengFor, type Fasit, type SporsmalVisning } from "../gjettelos"
+import { ANTALL, GJETTELOS_START, poengFor, skalaFor, type Fasit, type SporsmalVisning } from "../gjettelos"
 import { signer as signerDom } from "./duell-signatur"
 
 const etterId = new Map(gjettelosSporsmal.map((s) => [s.id, s]))
@@ -60,7 +60,7 @@ export function vurder(dato: string, nr: number, gjett: number): Fasit {
   const s = dagFor(dato)[nr]
   return {
     fasit: s.fasit,
-    poeng: poengFor(gjett, s.fasit, s.aarstall),
+    poeng: poengFor(gjett, s.fasit, s.aarstall, skalaFor(dato)),
     kilde: s.kilde,
     ...(s.per ? { per: s.per } : {}),
     ...(s.ca ? { ca: true } : {}),

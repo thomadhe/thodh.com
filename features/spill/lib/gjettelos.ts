@@ -13,12 +13,26 @@ export const MAKS_SUM = ANTALL * MAKS_POENG
  */
 export const AARSTALL_REFERANSE = 2030
 
-/** A guess this many times too high or too low scores nothing. */
-export const NULL_VED = 100
-/** Ratio where the curve crosses 50 points before the soft zero-fade (gentler than 2x so close estimates earn green). */
-export const HALVERING = 2.35
-/** How the points bend: below 1 keeps far misses nonzero while still rewarding guesses within ~25 %. */
-export const KRUMNING = 0.85
+/**
+ * The shape of the points curve. `nullVed`: a guess this many times too high or too low scores nothing.
+ * `halvering`: the ratio where the curve would cross 50 before the soft fade to zero. `krumning`: how the points
+ * bend (below 1 keeps far misses above zero while close guesses still earn the most).
+ */
+export type Skala = { nullVed: number; halvering: number; krumning: number }
+
+/** From December 2026: kinder. Half again too high or low is still green (80.6), double or half 69.8. */
+export const SKALA: Skala = { nullVed: 200, halvering: 4, krumning: 0.95 }
+/** November 2026 (the first month): 25 % off was green, double or half 55.9, and 100 times off nothing. */
+export const SKALA_NOVEMBER: Skala = { nullVed: 100, halvering: 2.35, krumning: 0.85 }
+/** The first day on `SKALA`. Earlier days keep the scale they were played on, so a month is scored alike. */
+export const NY_SKALA_FRA = "2026-12-01"
+/** The scale a day is scored on. */
+export const skalaFor = (dato: string): Skala => (dato < NY_SKALA_FRA ? SKALA_NOVEMBER : SKALA)
+
+/** Today's scale, for the rules, the curve and the duels. */
+export const NULL_VED = SKALA.nullVed
+export const HALVERING = SKALA.halvering
+export const KRUMNING = SKALA.krumning
 /** Years count their ratio this many times over, since "how long ago" is a narrower scale than most numbers. */
 export const AARSTALL_FAKTOR = 2
 
@@ -105,30 +119,31 @@ export function avstand(gjett: number, fasit: number, aarstall = false): number 
 }
 
 /** Points for a distance from `avstand`, with one decimal. */
-export function poengForAvstand(x: number | null) {
+export function poengForAvstand(x: number | null, skala: Skala = SKALA) {
   if (x === null) return 0
   const a = Math.abs(x)
-  const kant = Math.log10(NULL_VED)
+  const kant = Math.log10(skala.nullVed)
   if (a >= kant) return 0
-  // Gentle logarithmic falloff (green within ~25 %, 55.9 at 2×) with a soft fade to nothing at NULL_VED.
-  const steg = a / Math.log10(HALVERING)
-  return Math.round(MAKS_POENG * 2 ** -(steg ** KRUMNING) * (1 - (a / kant) ** 4) * 10) / 10
+  // Logarithmic falloff with a soft fade to nothing at nullVed.
+  const steg = a / Math.log10(skala.halvering)
+  return Math.round(MAKS_POENG * 2 ** -(steg ** skala.krumning) * (1 - (a / kant) ** 4) * 10) / 10
 }
 
 /**
  * Points for one guess, from 0 to 100 with one decimal, on a symmetric logarithmic scale:
  *
- *   poeng = 100 · 2^(−d^0.85) · (1 − (log r / log 100)^4),   r = larger / smaller of guess and answer, d = log₂.₃₅ r
+ *   poeng = 100 · 2^(−d^0.95) · (1 − (log r / log 200)^4),   r = larger / smaller of guess and answer, d = log₄ r
  *
- * Exactly right is 100, 25 % off 80.1, double or half 55.9, five times 30, ten times 18.7, thirty times 7.5
- * and a hundred times or more 0. Being twice too high costs the same as being half, and the same
- * ratio scores the same whether the answer is 8 or 8 billion.
+ * Exactly right is 100, 25 % off 88.5, half again 80.6, double or half 69.8, five times 44.6, ten times 31.4,
+ * thirty times 16.3 and two hundred times or more 0. Being twice too high costs the same as being half, and the
+ * same ratio scores the same whether the answer is 8 or 8 billion. Days before `NY_SKALA_FRA` use
+ * `SKALA_NOVEMBER` (pass `skalaFor(dato)`).
  *
  * Years use r = how many years before 2030 the guess is against the answer, squared (`AARSTALL_FAKTOR`),
  * so years score like numbers on a scale twice as steep. A guess at or after 2030 scores 0.
  */
-export function poengFor(gjett: number, fasit: number, aarstall = false) {
-  return poengForAvstand(avstand(gjett, fasit, aarstall))
+export function poengFor(gjett: number, fasit: number, aarstall = false, skala: Skala = SKALA) {
+  return poengForAvstand(avstand(gjett, fasit, aarstall), skala)
 }
 
 /** A points value as Norwegians write it, always with one decimal: "74,6", "100,0". */
