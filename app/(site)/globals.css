@@ -82,43 +82,6 @@ body {
   color-scheme: dark;
 }
 
-/*
- * Night: a calm, slightly blue take on the dark game look, for every game without a look of its own (SpillRamme
- * adds .spill-natt when no `klasse` is given). Low-saturation slate instead of grey, softer corners and quiet keys.
- * Kept close to the plain dark look on purpose: games are played every day, and a busy page gets tiring.
- * Text contrast on #12151d: neutral-500 5.5:1, neutral-400 3.7:1 (as before for the faint labels).
- */
-.spill-mork.spill-natt {
-  --spill-flate: #1a1f2b;
-  --color-neutral-950: #f2f4f8;
-  --color-neutral-900: #e3e6ee;
-  --color-neutral-800: #cfd4df;
-  --color-neutral-700: #bac0cd;
-  --color-neutral-600: #a0a7b6;
-  --color-neutral-500: #8a91a2;
-  --color-neutral-400: #6c7385;
-  --color-neutral-300: #464c5b;
-  --color-neutral-200: #343a47;
-  --color-neutral-100: #2a2f3b;
-  --color-neutral-50: #232835;
-  --radius-lg: 0.45rem;
-  --radius-xl: 0.6rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 1rem;
-  /* Titles in Space Grotesk and labels/numbers in JetBrains Mono, the faces 6/7-stegern uses (set on this element). */
-  --font-visning: var(--font-piksel);
-  --font-geist-mono: var(--font-etikett);
-  background-color: #12151d;
-  background-image: radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px);
-}
-/* Pill buttons become soft keys; dots and badges stay round. */
-.spill-natt :is(button, a).rounded-full {
-  border-radius: 0.6rem;
-}
-.spill-natt :is(button, a).bg-neutral-950:not(:disabled) {
-  box-shadow: inset 0 -2px rgb(0 0 0 / 0.14);
-}
-
 @layer components {
   /* thodhOS: the retro desktop on the front page. Generic 90s bevels, original artwork. */
   .os {

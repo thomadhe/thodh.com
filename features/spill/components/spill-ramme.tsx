@@ -11,7 +11,6 @@ import { settLyd, useLydPa } from "../lib/lyd"
 import { finnSpill, spillTekst, type DuellSpillId, type QuizId, type SpillId } from "../lib/spill"
 import { Kalender } from "./kalender"
 import { visningsskrift } from "./skrift"
-import { stegernSkrift } from "./stegern-skrift"
 import { StegernLogo } from "./stegern-logo"
 
 type Panel = "kalender" | "regler" | null
@@ -74,26 +73,13 @@ export function SpillRamme({
   // Wide layouts (maps, camera duels) have room for the language toggle in the header from sm and up.
   const sprakIHeader = bred || fullbredde
 
-  // Games without a look of their own get the night theme, and the phone's status bar follows it.
-  const natt = !klasse
-  useEffect(() => {
-    if (!natt) return
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (!meta) return
-    const forrige = meta.content
-    meta.content = "#12151d"
-    return () => {
-      meta.content = forrige
-    }
-  }, [natt])
-
   useEffect(() => {
     // Today's page, prefetched before midnight, can still be in the router cache: fetch the new day's instead.
     if (erIDag && dato && iDagOslo() > dato) router.refresh()
   }, [erIDag, dato, router])
 
   return (
-    <div className={`spill-mork ${natt ? `spill-natt ${stegernSkrift}` : klasse} ${visningsskrift.variable} min-h-dvh`}>
+    <div className={`spill-mork ${visningsskrift.variable} min-h-dvh ${klasse}`}>
       <div
         className={`mx-auto flex min-h-dvh w-full flex-col ${
           fullbredde ? "px-2 sm:px-3" : bred ? "max-w-5xl px-4 sm:px-6" : "max-w-lg px-4 sm:px-6"
