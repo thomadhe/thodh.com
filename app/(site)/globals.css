@@ -105,6 +105,9 @@ body {
   --radius-xl: 0.6rem;
   --radius-2xl: 0.75rem;
   --radius-3xl: 1rem;
+  /* Titles in Space Grotesk and labels/numbers in JetBrains Mono, the faces 6/7-stegern uses (set on this element). */
+  --font-visning: var(--font-piksel);
+  --font-geist-mono: var(--font-etikett);
   background-color: #12151d;
   background-image: radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px);
 }

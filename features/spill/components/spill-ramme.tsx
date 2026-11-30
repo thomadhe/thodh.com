@@ -11,6 +11,7 @@ import { settLyd, useLydPa } from "../lib/lyd"
 import { finnSpill, spillTekst, type DuellSpillId, type QuizId, type SpillId } from "../lib/spill"
 import { Kalender } from "./kalender"
 import { visningsskrift } from "./skrift"
+import { stegernSkrift } from "./stegern-skrift"
 import { StegernLogo } from "./stegern-logo"
 
 type Panel = "kalender" | "regler" | null
@@ -92,7 +93,7 @@ export function SpillRamme({
   }, [erIDag, dato, router])
 
   return (
-    <div className={`spill-mork ${natt ? "spill-natt" : klasse} ${visningsskrift.variable} min-h-dvh`}>
+    <div className={`spill-mork ${natt ? `spill-natt ${stegernSkrift}` : klasse} ${visningsskrift.variable} min-h-dvh`}>
       <div
         className={`mx-auto flex min-h-dvh w-full flex-col ${
           fullbredde ? "px-2 sm:px-3" : bred ? "max-w-5xl px-4 sm:px-6" : "max-w-lg px-4 sm:px-6"
