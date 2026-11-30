@@ -21,13 +21,27 @@ type Vinner = {
 const settNokkel = (maned: string) => `manedsvinner:${maned}`
 
 /** Confetti pieces: fixed positions so server and client agree; only CSS moves them. */
-const KONFETTI = Array.from({ length: 36 }, (_, i) => ({
-  venstre: (i * 37) % 100,
-  forsinkelse: -((i * 0.53) % 4),
-  varighet: 3.2 + ((i * 7) % 10) / 6,
+const KONFETTI = Array.from({ length: 16 }, (_, i) => ({
+  venstre: (i * 37 + 5) % 100,
+  forsinkelse: -((i * 0.91) % 6),
+  varighet: 5 + ((i * 7) % 10) / 4,
   farge: ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#f8fafc"][i % 6],
   bredde: i % 3 === 0 ? 4 : 6,
 }))
+
+/** Placeholder podium for `?vinner=demo`: shows the look without anyone's real results. */
+const DEMO: Vinner[] = [
+  { plass: 1, visningsnavn: "Vinneren", erMeg: false, poeng: 412, dagsseiere: 9, spilt: 28, figur: { kropp: 2, hode: 3, oyne: 1, ekstra: 3 } },
+  { plass: 2, visningsnavn: "Nummer to", erMeg: false, poeng: 377, dagsseiere: 6, spilt: 27, figur: { kropp: 1, hode: 1, oyne: 0, ekstra: 2 } },
+  { plass: 3, visningsnavn: "Nummer tre", erMeg: false, poeng: 341, dagsseiere: 4, spilt: 25, figur: { kropp: 5, hode: 2, oyne: 3, ekstra: 1 } },
+]
+
+/** Podium block per place: height, colour and the darker bottom edge. */
+const PALL: Record<number, { hoyde: number; farge: string; kant: string }> = {
+  1: { hoyde: 72, farge: "#facc15", kant: "#b45309" },
+  2: { hoyde: 54, farge: "#d4d4d8", kant: "#71717a" },
+  3: { hoyde: 42, farge: "#f59e0b", kant: "#92400e" },
+}
 
 /**
  * The first week of a month, last month's overall winner pops up on the desktop with their 6/7-stegern figure.
@@ -42,6 +56,10 @@ export function Manedsvinner() {
   useEffect(() => {
     const test = new URLSearchParams(window.location.search).get("vinner")
     const iDag = iDagOslo()
+    if (test === "demo") {
+      const id = window.setTimeout(() => setData({ maned: forrigeManed(iDag), vinnere: DEMO }), 0)
+      return () => window.clearTimeout(id)
+    }
     const maned = test && /^\d{4}-\d{2}$/.test(test) ? test : forrigeManed(iDag)
     if (!test) {
       if (!erFeiringsuke(iDag)) return
@@ -75,7 +93,9 @@ export function Manedsvinner() {
   const mnd = manedsnavn(maned, sprak)
   const Mnd = mnd.charAt(0).toUpperCase() + mnd.slice(1)
   const forste = data.vinnere.filter((v) => v.plass === 1)
-  const resten = data.vinnere.filter((v) => v.plass > 1 && v.plass <= 3)
+  const topp = data.vinnere.filter((v) => v.plass <= 3).sort((a, b) => a.plass - b.plass).slice(0, 3)
+  // Podium order left to right: second, first, third.
+  const pall = [topp[1], topp[0], topp[2]].filter((v): v is Vinner => Boolean(v))
   const jegVant = forste.some((v) => v.erMeg)
 
   function lukk() {
@@ -117,7 +137,7 @@ export function Manedsvinner() {
           </button>
         </div>
 
-        <div className="mv-scene relative mt-[3px] overflow-hidden px-4 pt-6 pb-5 text-center text-white">
+        <div className="mv-scene relative mt-[3px] overflow-hidden px-4 pt-5 text-center text-white">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             {KONFETTI.map((k, i) => (
               <span
@@ -142,42 +162,39 @@ export function Manedsvinner() {
             {tittel}
           </h2>
 
-          <div className="relative mt-4 flex items-end justify-center gap-6">
-            {forste.map((v) => (
-              <div key={v.visningsnavn} className="flex flex-col items-center">
-                <span aria-hidden="true" className="mv-krone text-[28px] leading-none">
-                  👑
-                </span>
-                <div className="mv-figur">
-                  <Figur figur={v.figur ?? STANDARD_FIGUR} stemning="glad" className={forste.length > 1 ? "h-28" : "h-40"} />
-                </div>
-                <div className="mv-sokkel -mt-1 h-3 w-24 bg-[#facc15] shadow-[inset_0_-3px_#b45309]" />
-                <p className="mt-3 max-w-[11rem] truncate text-[24px] leading-none font-black">{v.visningsnavn}</p>
-                <p className="mt-1.5 text-[12px] text-white/75">
-                  {v.poeng} {en ? "points" : "poeng"} · {v.dagsseiere} {en ? (v.dagsseiere === 1 ? "day won" : "days won") : v.dagsseiere === 1 ? "dagsseier" : "dagsseiere"}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {resten.length ? (
-            <ul className="relative mt-5 space-y-1 border-t border-white/15 pt-3 text-left text-[12px]">
-              {resten.map((v) => (
-                <li key={v.visningsnavn} className="flex items-center gap-2">
-                  <span className="w-5 text-center" aria-hidden="true">
-                    {v.plass === 2 ? "🥈" : "🥉"}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-bold">
-                    {v.visningsnavn}
-                    {v.erMeg ? <span className="font-normal text-white/60">{en ? " (you)" : " (deg)"}</span> : null}
-                  </span>
-                  <span className="text-white/70 tabular-nums">
-                    {v.poeng} {en ? "pts" : "p"}
-                  </span>
+          {/* The podium: each character with their name over their head; they pop up third, second, first. */}
+          <ol aria-label={en ? "Top three" : "Topp tre"} className="relative mx-auto mt-5 flex max-w-[320px] items-end justify-center">
+            {pall.map((v) => {
+              const p = PALL[v.plass] ?? PALL[3]
+              const forsinkelse = `${v.plass === 1 ? 650 : v.plass === 2 ? 400 : 150}ms`
+              return (
+                <li key={v.visningsnavn} className="flex w-1/3 min-w-0 flex-col items-center">
+                  {v.plass === 1 ? (
+                    <span aria-hidden="true" className="mv-krone text-[22px] leading-none">
+                      👑
+                    </span>
+                  ) : null}
+                  <div className="mv-figur flex w-full min-w-0 flex-col items-center" style={{ animationDelay: forsinkelse }}>
+                    <p className={`max-w-full truncate px-1 leading-tight font-black ${v.plass === 1 ? "text-[16px]" : "text-[13px]"}`}>
+                      {v.visningsnavn}
+                    </p>
+                    {v.erMeg ? <p className="text-[10px] leading-tight text-white/70">{en ? "(you)" : "(deg)"}</p> : null}
+                    <Figur figur={v.figur ?? STANDARD_FIGUR} stemning="glad" className={`mt-1 ${v.plass === 1 ? "h-28" : "h-20"}`} />
+                  </div>
+                  <div
+                    className="flex w-full flex-col items-center pt-1.5 text-black"
+                    style={{ height: p.hoyde, background: p.farge, boxShadow: `inset 0 -4px ${p.kant}, inset 1px 1px #fff9` }}
+                  >
+                    <span className="text-[18px] leading-none font-black">{v.plass}</span>
+                    <span className="mt-0.5 text-[10px] font-bold tabular-nums">
+                      {v.poeng} {en ? "pts" : "p"}
+                    </span>
+                  </div>
                 </li>
-              ))}
-            </ul>
-          ) : null}
+              )
+            })}
+          </ol>
+          <div aria-hidden="true" className="relative -mx-4 h-2.5 bg-[#0d0c33]" />
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1 pt-[5px] pb-0.5">

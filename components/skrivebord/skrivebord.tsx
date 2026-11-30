@@ -13,7 +13,8 @@ import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { Ikon, type IkonNavn } from "./ikoner"
-import { InstallerApp, OmThodh, Papirkurv } from "./innhold"
+import { OmThodh, Papirkurv } from "./innhold"
+import { AppTips, InstallerApp } from "./installer"
 
 // thodh 98: the front page is a small desktop where games and apps are programs you open.
 // Games and pages open full screen; only the little system dialogs are movable windows.
@@ -77,7 +78,7 @@ const systemProgrammer: Program[] = [
   { id: "papirkurv", navn: "Papirkurv", navnEn: "Recycle Bin", mal: "papirkurv", ikon: "papirkurv", b: 340, h: 170 },
   { id: "om", navn: "Om thodh.com", navnEn: "About thodh.com", mal: "om", ikon: "datamaskin", b: 420, h: 330 },
   { id: "konto", navn: "Konto", navnEn: "Account", mal: "/konto", ikon: "person" },
-  { id: "installer", navn: "Installer som app", navnEn: "Install as app", mal: "installer", logo: "/app/ikon-192.png", b: 400, h: 300 },
+  { id: "installer", navn: "Installer som app", navnEn: "Install as app", mal: "installer", logo: "/app/ikon-192.png", b: 420, h: 380 },
 ]
 
 const alleProgrammer = [...dagligeProgrammer, ...spillProgrammer, ...flereSpillProgrammer, ...sosialProgrammer, ...appProgrammer, ...systemProgrammer]
@@ -727,6 +728,7 @@ export function Skrivebord() {
       ) : null}
 
       {feiringsuke ? <Manedsvinner /> : null}
+      <AppTips visMeg={() => apne("installer")} bunn={OPPGAVELINJE} />
 
       <footer className="os-ut absolute inset-x-0 bottom-0 z-[9999] flex items-center gap-1 px-1" style={{ height: OPPGAVELINJE }}>
         <button
