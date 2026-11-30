@@ -1,5 +1,5 @@
 import { Analytics } from "@vercel/analytics/next";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SprakSynk } from "@/components/sprak-knapp";
 import "./globals.css";
@@ -23,7 +23,11 @@ export const metadata: Metadata = {
   },
   description:
     "Student. Boler. Vibekoder.",
+  // Installed on an iPhone home screen it opens full screen, named "thodh".
+  appleWebApp: { capable: true, title: "thodh", statusBarStyle: "black" },
 };
+
+export const viewport: Viewport = { themeColor: "#14134a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

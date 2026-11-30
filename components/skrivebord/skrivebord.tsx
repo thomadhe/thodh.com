@@ -12,7 +12,7 @@ import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { Ikon, type IkonNavn } from "./ikoner"
-import { OmThodh, Papirkurv } from "./innhold"
+import { InstallerApp, OmThodh, Papirkurv } from "./innhold"
 
 // thodh 98: the front page is a small desktop where games and apps are programs you open.
 // Games and pages open full screen; only the little system dialogs are movable windows.
@@ -76,6 +76,7 @@ const systemProgrammer: Program[] = [
   { id: "papirkurv", navn: "Papirkurv", navnEn: "Recycle Bin", mal: "papirkurv", ikon: "papirkurv", b: 340, h: 170 },
   { id: "om", navn: "Om thodh.com", navnEn: "About thodh.com", mal: "om", ikon: "datamaskin", b: 420, h: 330 },
   { id: "konto", navn: "Konto", navnEn: "Account", mal: "/konto", ikon: "person" },
+  { id: "installer", navn: "Installer som app", navnEn: "Install as app", mal: "installer", logo: "/app/ikon-192.png", b: 400, h: 300 },
 ]
 
 const alleProgrammer = [...dagligeProgrammer, ...spillProgrammer, ...flereSpillProgrammer, ...sosialProgrammer, ...appProgrammer, ...systemProgrammer]
@@ -470,6 +471,7 @@ export function Skrivebord() {
 
   const innhold = (v: Vindu) => {
     if (v.mal === "om") return <OmThodh lukk={() => lukk(v.mal)} />
+    if (v.mal === "installer") return <InstallerApp lukk={() => lukk(v.mal)} />
     if (v.mal === "flere-spill") {
       return (
         <div className="flex h-full flex-col bg-[var(--os-flate)] p-1.5 text-[12px] text-black">
