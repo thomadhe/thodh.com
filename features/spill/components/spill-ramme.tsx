@@ -73,13 +73,26 @@ export function SpillRamme({
   // Wide layouts (maps, camera duels) have room for the language toggle in the header from sm and up.
   const sprakIHeader = bred || fullbredde
 
+  // Games without a look of their own get the night theme, and the phone's status bar follows it.
+  const natt = !klasse
+  useEffect(() => {
+    if (!natt) return
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) return
+    const forrige = meta.content
+    meta.content = "#0a0f26"
+    return () => {
+      meta.content = forrige
+    }
+  }, [natt])
+
   useEffect(() => {
     // Today's page, prefetched before midnight, can still be in the router cache: fetch the new day's instead.
     if (erIDag && dato && iDagOslo() > dato) router.refresh()
   }, [erIDag, dato, router])
 
   return (
-    <div className={`spill-mork ${visningsskrift.variable} min-h-dvh ${klasse}`}>
+    <div className={`spill-mork ${natt ? "spill-natt" : klasse} ${visningsskrift.variable} min-h-dvh`}>
       <div
         className={`mx-auto flex min-h-dvh w-full flex-col ${
           fullbredde ? "px-2 sm:px-3" : bred ? "max-w-5xl px-4 sm:px-6" : "max-w-lg px-4 sm:px-6"
