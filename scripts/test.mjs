@@ -23,6 +23,7 @@ try {
   const spillSikkerhet = path.join(temporary, "spill-sikkerhet.test.mjs");
   const resultatLegacy = path.join(temporary, "resultat-legacy.test.mjs");
   const duellTilkobling = path.join(temporary, "duell-tilkobling.test.mjs");
+  const manedsvinner = path.join(temporary, "manedsvinner.test.mjs");
   for (const [entry, outfile] of [
     ["tests/accounts.test.ts", accounts],
     ["tests/chess-relay.test.ts", chessRelay],
@@ -41,10 +42,11 @@ try {
     ["tests/spill-sikkerhet.test.ts", spillSikkerhet],
     ["tests/resultat-legacy.test.ts", resultatLegacy],
     ["tests/duell-tilkobling.test.ts", duellTilkobling],
+    ["tests/manedsvinner.test.ts", manedsvinner],
   ]) {
     await build({ entryPoints: [entry], outfile, bundle: true, platform: "node", format: "esm" });
   }
-  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, manedsvinner, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 } finally {
   // Only remove the dedicated directory created for this test run.

@@ -1,9 +1,13 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
+import { iDagOslo } from "@/features/spill/lib/dag"
+import { synkLagretFigurEnGang } from "@/features/spill/lib/duell/figur"
 import { useAlleResultater } from "@/features/spill/lib/lagring"
+import { erFeiringsuke } from "@/features/spill/lib/manedsvinner"
 import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
@@ -110,6 +114,19 @@ function ProgramIkon({ p, storrelse = 32 }: { p: Program; storrelse?: number }) 
     )
   }
   return <Ikon navn={p.ikon ?? "dokument"} storrelse={storrelse} />
+}
+
+// Last month's winner pops up the first week of a month; the code (with the pixel figure) loads only then.
+const Manedsvinner = dynamic(() => import("@/features/spill/components/manedsvinner").then((m) => m.Manedsvinner), { ssr: false })
+
+const ingenEndring = () => () => {}
+
+function useFeiringsuke() {
+  return useSyncExternalStore(
+    ingenEndring,
+    () => erFeiringsuke(iDagOslo()) || window.location.search.includes("vinner="),
+    () => false,
+  )
 }
 
 // ---- small external stores (no state set inside effects) ----
@@ -343,6 +360,7 @@ export function Skrivebord() {
   const router = useRouter()
   const liten = useLiten()
   const klokke = useKlokke()
+  const feiringsuke = useFeiringsuke()
   const [vinduer, setVinduer] = useState<Vindu[]>([])
   const [valgt, setValgt] = useState<string | null>(null)
   const [start, setStart] = useState(false)
@@ -392,6 +410,9 @@ export function Skrivebord() {
     },
     [router],
   )
+
+  // A figure made on this device before profiles stored figures reaches the profile (once per session).
+  useEffect(() => synkLagretFigurEnGang(), [])
 
   // The daily games are all on screen, so they are prefetched like visible links would be.
   useEffect(() => {
@@ -607,6 +628,8 @@ export function Skrivebord() {
           </div>
         </div>
       ) : null}
+
+      {feiringsuke ? <Manedsvinner /> : null}
 
       <footer className="os-ut absolute inset-x-0 bottom-0 z-[9999] flex items-center gap-1 px-1" style={{ height: OPPGAVELINJE }}>
         <button

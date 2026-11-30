@@ -71,4 +71,32 @@ export function lagreFigur(f: Figur) {
   try {
     localStorage.setItem(FIGUR_NOKKEL, JSON.stringify(f))
   } catch {}
+  synkFigur(f)
+}
+
+let synkTimer: ReturnType<typeof setTimeout> | undefined
+
+/** Copies the figure to the game profile (if logged in), so friends see it, e.g. when you win a month. Debounced. */
+export function synkFigur(f: Figur) {
+  if (typeof window === "undefined") return
+  clearTimeout(synkTimer)
+  synkTimer = setTimeout(() => {
+    void fetch("/spill/api/figur", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ figur: f }),
+    }).catch(() => undefined)
+  }, 1500)
+}
+
+/** Once per browser session: the figure on this device goes to the profile (covers figures made before syncing existed). */
+export function synkLagretFigurEnGang() {
+  try {
+    if (sessionStorage.getItem("duell:figur-synket")) return
+    sessionStorage.setItem("duell:figur-synket", "1")
+  } catch {
+    return
+  }
+  const f = lesLagretFigur()
+  if (f) synkFigur(f)
 }
