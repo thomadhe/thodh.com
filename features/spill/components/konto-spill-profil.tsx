@@ -29,9 +29,9 @@ export function KontoSpillProfil() {
   }, [])
 
   return (
-    <fieldset className="mt-4 border border-[#808080] px-3 pt-1 pb-3 shadow-[1px_1px_#fff,inset_1px_1px_#fff]">
-      <legend className="px-1 text-[12px] font-bold text-black">{t("Visningsnavn i spill", "Game display name")}</legend>
-      <p className="text-[12px] leading-snug text-[#444]">
+    <fieldset className="mt-5 min-w-0 border border-[#808080] px-3 pt-0.5 pb-3 shadow-[1px_1px_#fff,inset_1px_1px_#fff]">
+      <legend className="relative -top-[3px] px-1 text-[12px] leading-none font-bold text-black">{t("Visningsnavn i spill", "Game display name")}</legend>
+      <p className="mt-0.5 text-[12px] leading-snug text-[#444]">
         {t(
           "Dette navnet vises på ledertavler og i vennelister på thodh.com/spill. E-postadressen din vises aldri til andre.",
           "This name appears on leaderboards and friend lists on thodh.com/spill. Your email address is never shown to others.",
