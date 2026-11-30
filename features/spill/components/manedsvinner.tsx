@@ -71,6 +71,8 @@ function iPallrekkefolge(vinnere: Vinner[]) {
   return [topp[1], topp[0], topp[2]].filter((v): v is Vinner => Boolean(v))
 }
 
+const skjultNokkel = (maned: string) => `minipall-skjult:${maned}`
+
 const storForbokstav = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
 /**
@@ -234,7 +236,7 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
 
 /**
  * The corner of the desktop: last month's top three on a small podium, all month long. A click brings back the
- * big celebration.
+ * big celebration; the ✕ hides it on this device until next month's winners arrive.
  */
 export function VinnerPall({ apne }: { apne: () => void }) {
   const sprak = useSprak()
@@ -244,7 +246,11 @@ export function VinnerPall({ apne }: { apne: () => void }) {
   useEffect(() => {
     let aktiv = true
     void lastVinnere().then((d) => {
-      if (aktiv && d) setData(d)
+      if (!aktiv || !d) return
+      try {
+        if (localStorage.getItem(skjultNokkel(d.maned))) return
+      } catch {}
+      setData(d)
     })
     return () => {
       aktiv = false
@@ -253,39 +259,56 @@ export function VinnerPall({ apne }: { apne: () => void }) {
 
   if (!data) return null
   const Mnd = storForbokstav(manedsnavn(data.maned, sprak))
+  const skjul = () => {
+    try {
+      localStorage.setItem(skjultNokkel(data.maned), "1")
+    } catch {}
+    setData(null)
+  }
   const tittel = en ? `${Mnd}'s winners` : `${Mnd}s vinnere`
 
   return (
-    <button
-      type="button"
-      onClick={apne}
-      aria-label={en ? `See ${Mnd}'s winners` : `Se ${tittel.toLowerCase()}`}
-      className="mv-minipall group flex flex-col items-center rounded-[3px] px-1 pt-0.5 pb-1 hover:bg-white/10 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-dotted"
-    >
-      <span className="mb-0.5 text-[10px] tracking-[0.2em] text-white/70 uppercase">🏆 {tittel}</span>
-      <ol className="flex items-end">
-        {iPallrekkefolge(data.vinnere).map((v) => {
-          const p = PALL[v.plass] ?? PALL[3]
-          return (
-            <li key={v.visningsnavn} className="flex w-[52px] min-w-0 flex-col items-center">
-              <span className="max-w-full truncate px-0.5 text-[10px] leading-tight font-bold text-white [text-shadow:1px_1px_0_#000a]">
-                {v.visningsnavn}
-              </span>
-              <Figur
-                figur={v.figur ?? STANDARD_FIGUR}
-                stemning="glad"
-                className={`transition-transform duration-150 group-hover:-translate-y-0.5 ${v.plass === 1 ? "h-12" : "h-9"}`}
-              />
-              <span
-                className="flex w-full justify-center pt-px text-[9px] leading-none font-black text-black"
-                style={{ height: Math.round(p.hoyde / 4), background: p.farge, boxShadow: `inset 0 -2px ${p.kant}` }}
-              >
-                {v.plass}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-    </button>
+    <div className="group/pall relative">
+      <button
+        type="button"
+        onClick={apne}
+        aria-label={en ? `See ${Mnd}'s winners` : `Se ${tittel.toLowerCase()}`}
+        className="mv-minipall group flex flex-col items-center rounded-[3px] px-1 pt-0.5 pb-1 hover:bg-white/10 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-dotted"
+      >
+        <span className="mb-0.5 text-[10px] tracking-[0.2em] text-white/70 uppercase">🏆 {tittel}</span>
+        <ol className="flex items-end">
+          {iPallrekkefolge(data.vinnere).map((v) => {
+            const p = PALL[v.plass] ?? PALL[3]
+            return (
+              <li key={v.visningsnavn} className="flex w-[52px] min-w-0 flex-col items-center">
+                <span className="max-w-full truncate px-0.5 text-[10px] leading-tight font-bold text-white [text-shadow:1px_1px_0_#000a]">
+                  {v.visningsnavn}
+                </span>
+                <Figur
+                  figur={v.figur ?? STANDARD_FIGUR}
+                  stemning="glad"
+                  className={`transition-transform duration-150 group-hover:-translate-y-0.5 ${v.plass === 1 ? "h-12" : "h-9"}`}
+                />
+                <span
+                  className="flex w-full justify-center pt-px text-[9px] leading-none font-black text-black"
+                  style={{ height: Math.round(p.hoyde / 4), background: p.farge, boxShadow: `inset 0 -2px ${p.kant}` }}
+                >
+                  {v.plass}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+      </button>
+      <button
+        type="button"
+        onClick={skjul}
+        aria-label={en ? "Hide the podium" : "Skjul pallen"}
+        title={en ? "Hide until next month" : "Skjul til neste måned"}
+        className="os-knapp absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center p-0 text-[9px] leading-none font-bold text-black opacity-80 sm:opacity-0 sm:group-hover/pall:opacity-100 sm:focus-visible:opacity-100"
+      >
+        ✕
+      </button>
+    </div>
   )
 }
