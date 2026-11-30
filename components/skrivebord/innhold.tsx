@@ -53,16 +53,17 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
   )
 }
 
-export function Papirkurv() {
+export function Papirkurv({ apneFlereSpill }: { apneFlereSpill: () => void }) {
   const t = useT()
   return (
     <div className="flex h-full items-center gap-4 p-5 text-[12px] text-black">
       <Ikon navn="papirkurv" storrelse={40} className="shrink-0" />
-      <p>
-        {t(
-          "Papirkurven er tom. Alle dårlige ideer ble shippet likevel.",
-          "The Recycle Bin is empty. All bad ideas were shipped anyway.",
-        )}
+      <p className="leading-snug">
+        {t("Papirkurven er tom. Alle ideene ble shippet likevel, og nå ligger de i ", "The Recycle Bin is empty. Every idea got shipped anyway, and now they live in ")}
+        <button type="button" onClick={apneFlereSpill} className="text-[#000080] underline">
+          {t("Flere spill", "More games")}
+        </button>
+        .
       </p>
     </div>
   )

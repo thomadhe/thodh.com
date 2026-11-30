@@ -119,8 +119,10 @@ function ProgramIkon({ p, storrelse = 32 }: { p: Program; storrelse?: number }) 
   return <Ikon navn={p.ikon ?? "dokument"} storrelse={storrelse} />
 }
 
-// Last month's winner pops up the first week of a month; the code (with the pixel figure) loads only then.
+// Last month's podium: a popup the first week of a month, and a small podium in the corner all month.
+// Both come from one lazy chunk (the pixel figure is not needed for the first paint).
 const Manedsvinner = dynamic(() => import("@/features/spill/components/manedsvinner").then((m) => m.Manedsvinner), { ssr: false })
+const VinnerPall = dynamic(() => import("@/features/spill/components/manedsvinner").then((m) => m.VinnerPall), { ssr: false })
 
 const ingenEndring = () => () => {}
 
@@ -457,6 +459,8 @@ export function Skrivebord() {
   const [vinduer, setVinduer] = useState<Vindu[]>([])
   const [valgt, setValgt] = useState<string | null>(null)
   const [start, setStart] = useState(false)
+  const [autoVinnerLukket, setAutoVinnerLukket] = useState(false)
+  const [vinnereApen, setVinnereApen] = useState(false)
   const flate = useRef<HTMLDivElement>(null)
   const nesteZ = useRef(1)
 
@@ -595,7 +599,7 @@ export function Skrivebord() {
         </div>
       )
     }
-    return <Papirkurv />
+    return <Papirkurv apneFlereSpill={() => apne("flere-spill")} />
   }
 
   const ikon = (p: Program) => (
@@ -641,7 +645,7 @@ export function Skrivebord() {
               setStart(false)
             }
           }}
-          className="os-ikonflate absolute inset-0 flex flex-col gap-3 p-2 max-sm:overflow-y-auto max-sm:pb-24 sm:pointer-events-none sm:flex-row sm:gap-1"
+          className="os-ikonflate absolute inset-0 flex flex-col gap-3 p-2 max-sm:overflow-y-auto max-sm:pb-32 sm:pointer-events-none sm:flex-row sm:gap-1"
         >
           {grupper.map(([tittelNo, tittelEn, liste]) => (
             <div key={tittelNo} className="pointer-events-auto flex flex-col">
@@ -652,6 +656,9 @@ export function Skrivebord() {
         </nav>
 
         <div className="pointer-events-auto absolute right-2 bottom-2">{ikon(systemProgrammer[0])}</div>
+        <div className="pointer-events-auto absolute right-[100px] bottom-1.5">
+          <VinnerPall apne={() => setVinnereApen(true)} />
+        </div>
 
         {!liten ? (
           <div className="os-gadgeter pointer-events-auto absolute top-2.5 right-3 z-20 flex flex-col items-end gap-2">
@@ -727,7 +734,8 @@ export function Skrivebord() {
         </div>
       ) : null}
 
-      {feiringsuke ? <Manedsvinner /> : null}
+      {feiringsuke && !autoVinnerLukket ? <Manedsvinner onLukk={() => setAutoVinnerLukket(true)} /> : null}
+      {vinnereApen ? <Manedsvinner apen onLukk={() => setVinnereApen(false)} /> : null}
       <AppTips visMeg={() => apne("installer")} bunn={OPPGAVELINJE} />
 
       <footer className="os-ut absolute inset-x-0 bottom-0 z-[9999] flex items-center gap-1 px-1" style={{ height: OPPGAVELINJE }}>

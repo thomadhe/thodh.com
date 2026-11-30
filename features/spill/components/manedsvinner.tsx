@@ -43,43 +43,64 @@ const PALL: Record<number, { hoyde: number; farge: string; kant: string }> = {
   3: { hoyde: 42, farge: "#f59e0b", kant: "#92400e" },
 }
 
+type Data = { maned: string; vinnere: Vinner[] }
+
+// One request per month per page view, shared by the popup and the corner podium.
+const hentet = new Map<string, Promise<Data | null>>()
+
+/** Last month's top three (or `?vinner=YYYY-MM` / `?vinner=demo`); null when nobody won anything. */
+function lastVinnere(): Promise<Data | null> {
+  const test = new URLSearchParams(window.location.search).get("vinner")
+  const iDag = iDagOslo()
+  if (test === "demo") return Promise.resolve({ maned: forrigeManed(iDag), vinnere: DEMO })
+  const maned = test && /^d{4}-d{2}$/.test(test) ? test : forrigeManed(iDag)
+  let p = hentet.get(maned)
+  if (!p) {
+    p = fetch(`/spill/api/manedsvinner?maned=${maned}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: Data | null) => (d?.vinnere?.some((v) => v.plass === 1) ? d : null))
+      .catch(() => null)
+    hentet.set(maned, p)
+  }
+  return p
+}
+
+/** Top three in podium order, left to right: second, first, third. */
+function iPallrekkefolge(vinnere: Vinner[]) {
+  const topp = vinnere.filter((v) => v.plass <= 3).sort((a, b) => a.plass - b.plass).slice(0, 3)
+  return [topp[1], topp[0], topp[2]].filter((v): v is Vinner => Boolean(v))
+}
+
+const storForbokstav = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+
 /**
- * The first week of a month, last month's overall winner pops up on the desktop with their 6/7-stegern figure.
- * Shown once per device per month; `?vinner=YYYY-MM` shows any month (for checking how it looks).
+ * Last month's podium. On its own it pops up once per device the first week of a month; with `apen` it was
+ * opened from the corner podium and always shows. `?vinner=YYYY-MM` or `?vinner=demo` forces it (to check the look).
  */
-export function Manedsvinner() {
+export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?: () => void }) {
   const sprak = useSprak()
   const en = sprak === "en"
-  const [data, setData] = useState<{ maned: string; vinnere: Vinner[] } | null>(null)
+  const [data, setData] = useState<Data | null>(null)
   const [lukker, setLukker] = useState(false)
 
   useEffect(() => {
-    const test = new URLSearchParams(window.location.search).get("vinner")
-    const iDag = iDagOslo()
-    if (test === "demo") {
-      const id = window.setTimeout(() => setData({ maned: forrigeManed(iDag), vinnere: DEMO }), 0)
-      return () => window.clearTimeout(id)
-    }
-    const maned = test && /^\d{4}-\d{2}$/.test(test) ? test : forrigeManed(iDag)
-    if (!test) {
+    if (!apen && !window.location.search.includes("vinner=")) {
+      const iDag = iDagOslo()
       if (!erFeiringsuke(iDag)) return
       try {
-        if (localStorage.getItem(settNokkel(maned))) return
+        if (localStorage.getItem(settNokkel(forrigeManed(iDag)))) return
       } catch {
         return
       }
     }
     let aktiv = true
-    void fetch(`/spill/api/manedsvinner?maned=${maned}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { maned: string; vinnere: Vinner[] } | null) => {
-        if (aktiv && d?.vinnere?.some((v) => v.plass === 1)) setData(d)
-      })
-      .catch(() => undefined)
+    void lastVinnere().then((d) => {
+      if (aktiv && d) setData(d)
+    })
     return () => {
       aktiv = false
     }
-  }, [])
+  }, [apen])
 
   useEffect(() => {
     if (!data) return
@@ -91,11 +112,9 @@ export function Manedsvinner() {
   if (!data) return null
   const { maned } = data
   const mnd = manedsnavn(maned, sprak)
-  const Mnd = mnd.charAt(0).toUpperCase() + mnd.slice(1)
+  const Mnd = storForbokstav(mnd)
   const forste = data.vinnere.filter((v) => v.plass === 1)
-  const topp = data.vinnere.filter((v) => v.plass <= 3).sort((a, b) => a.plass - b.plass).slice(0, 3)
-  // Podium order left to right: second, first, third.
-  const pall = [topp[1], topp[0], topp[2]].filter((v): v is Vinner => Boolean(v))
+  const pall = iPallrekkefolge(data.vinnere)
   const jegVant = forste.some((v) => v.erMeg)
 
   function lukk() {
@@ -103,7 +122,10 @@ export function Manedsvinner() {
       localStorage.setItem(settNokkel(maned), "1")
     } catch {}
     setLukker(true)
-    window.setTimeout(() => setData(null), 180)
+    window.setTimeout(() => {
+      setData(null)
+      onLukk?.()
+    }, 180)
   }
 
   const tittel = jegVant
@@ -207,5 +229,63 @@ export function Manedsvinner() {
         </div>
       </section>
     </div>
+  )
+}
+
+/**
+ * The corner of the desktop: last month's top three on a small podium, all month long. A click brings back the
+ * big celebration.
+ */
+export function VinnerPall({ apne }: { apne: () => void }) {
+  const sprak = useSprak()
+  const en = sprak === "en"
+  const [data, setData] = useState<Data | null>(null)
+
+  useEffect(() => {
+    let aktiv = true
+    void lastVinnere().then((d) => {
+      if (aktiv && d) setData(d)
+    })
+    return () => {
+      aktiv = false
+    }
+  }, [])
+
+  if (!data) return null
+  const Mnd = storForbokstav(manedsnavn(data.maned, sprak))
+  const tittel = en ? `${Mnd}'s winners` : `${Mnd}s vinnere`
+
+  return (
+    <button
+      type="button"
+      onClick={apne}
+      aria-label={en ? `See ${Mnd}'s winners` : `Se ${tittel.toLowerCase()}`}
+      className="mv-minipall group flex flex-col items-center rounded-[3px] px-1 pt-0.5 pb-1 hover:bg-white/10 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-dotted"
+    >
+      <span className="mb-0.5 text-[10px] tracking-[0.2em] text-white/70 uppercase">🏆 {tittel}</span>
+      <ol className="flex items-end">
+        {iPallrekkefolge(data.vinnere).map((v) => {
+          const p = PALL[v.plass] ?? PALL[3]
+          return (
+            <li key={v.visningsnavn} className="flex w-[52px] min-w-0 flex-col items-center">
+              <span className="max-w-full truncate px-0.5 text-[10px] leading-tight font-bold text-white [text-shadow:1px_1px_0_#000a]">
+                {v.visningsnavn}
+              </span>
+              <Figur
+                figur={v.figur ?? STANDARD_FIGUR}
+                stemning="glad"
+                className={`transition-transform duration-150 group-hover:-translate-y-0.5 ${v.plass === 1 ? "h-12" : "h-9"}`}
+              />
+              <span
+                className="flex w-full justify-center pt-px text-[9px] leading-none font-black text-black"
+                style={{ height: Math.round(p.hoyde / 4), background: p.farge, boxShadow: `inset 0 -2px ${p.kant}` }}
+              >
+                {v.plass}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </button>
   )
 }
