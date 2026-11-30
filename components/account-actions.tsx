@@ -28,7 +28,7 @@ export function AccountActions() {
             setBusy(false);
           }
         }}
-        className="os-knapp h-[28px] px-3 text-[12px] text-black disabled:text-[#808080]"
+        className="os-knapp h-[30px] px-3 text-[12px] text-black disabled:text-[#808080]"
       >
         {busy ? t("Logger ut…", "Signing out…") : t("Logg ut av thodh.com", "Sign out of thodh.com")}
       </button>

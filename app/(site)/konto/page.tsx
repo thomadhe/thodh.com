@@ -33,16 +33,16 @@ export default async function AccountPage() {
             />
           </p>
           <KontoSpillProfil />
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Link href="/" className="os-knapp inline-flex h-[28px] items-center px-3 font-bold text-black">
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            <Link href="/" className="os-knapp inline-flex h-[30px] items-center px-3 font-bold text-black">
               <Tekst no="Til dagens spill" en="To today's games" />
             </Link>
-            <a href="https://karrierepiloten.com" className="os-knapp inline-flex h-[28px] items-center px-3 text-black">
-              <Tekst no="Karrierepiloten ↗" en="Karrierepiloten ↗" />
+            <a href="https://karrierepiloten.com" className="os-knapp inline-flex h-[30px] items-center px-3 text-black">
+              Karrierepiloten ↗
             </a>
-            <span className="ml-auto">
-              <AccountActions />
-            </span>
+          </div>
+          <div className="mt-3 flex justify-end border-t border-[#808080] pt-3 shadow-[inset_0_1px_#fff]">
+            <AccountActions />
           </div>
         </div>
       </section>

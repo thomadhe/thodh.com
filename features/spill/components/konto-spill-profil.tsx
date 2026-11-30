@@ -29,35 +29,35 @@ export function KontoSpillProfil() {
   }, [])
 
   return (
-    <section className="os-inn mt-3 bg-white p-3 sm:p-4">
-      <h2 className="text-[13px] font-bold text-black">{t("Visningsnavn i spill", "Game display name")}</h2>
-      <p className="mt-1 text-[12px] leading-snug text-[#444]">
+    <fieldset className="mt-4 border border-[#808080] px-3 pt-1 pb-3 shadow-[1px_1px_#fff,inset_1px_1px_#fff]">
+      <legend className="px-1 text-[12px] font-bold text-black">{t("Visningsnavn i spill", "Game display name")}</legend>
+      <p className="text-[12px] leading-snug text-[#444]">
         {t(
           "Dette navnet vises på ledertavler og i vennelister på thodh.com/spill. E-postadressen din vises aldri til andre.",
           "This name appears on leaderboards and friend lists on thodh.com/spill. Your email address is never shown to others.",
         )}
       </p>
-      <div className="mt-4">
+      <div className="mt-2.5">
         {laster ? (
-          <div className="h-10 animate-pulse rounded-xl bg-neutral-100" />
+          <div className="os-felt h-[30px] animate-pulse" />
         ) : (
-          <VisningsnavnSkjema profil={profil} onLagret={setProfil} tema="lys" />
+          <VisningsnavnSkjema profil={profil} onLagret={setProfil} tema="os" />
         )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-200 pt-2.5 text-[12px] text-[#000080] underline">
-        <Link href="/spill/historikk" className="hover:text-neutral-950 hover:underline">
-          {t("Historikk →", "History →")}
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        <Link href="/spill/historikk" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+          {t("Historikk", "History")}
         </Link>
-        <Link href="/spill/ledertavle" className="hover:text-neutral-950 hover:underline">
-          {t("Ledertavle →", "Leaderboard →")}
+        <Link href="/spill/ledertavle" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+          {t("Ledertavle", "Leaderboard")}
         </Link>
-        <Link href="/spill/venner" className="hover:text-neutral-950 hover:underline">
-          {t("Venner →", "Friends →")}
+        <Link href="/spill/venner" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+          {t("Venner", "Friends")}
         </Link>
-        <Link href="/spill/dueller" className="hover:text-neutral-950 hover:underline">
-          {t("Dueller →", "Duels →")}
+        <Link href="/spill/dueller" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+          {t("Dueller", "Duels")}
         </Link>
       </div>
-    </section>
+    </fieldset>
   )
 }

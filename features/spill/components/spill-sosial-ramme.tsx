@@ -222,7 +222,7 @@ export function VisningsnavnSkjema({
 }: {
   profil: ProfilInfo | null
   onLagret?: (p: ProfilInfo) => void
-  tema?: "mork" | "lys"
+  tema?: "mork" | "lys" | "os"
   visKode?: boolean
 }) {
   const t = useT()
@@ -279,6 +279,50 @@ export function VisningsnavnSkjema({
     } catch {
       // Ignore clipboard failure.
     }
+  }
+
+  if (tema === "os") {
+    // thodh98 controls for the account window.
+    return (
+      <div className="space-y-2.5 text-[12px] text-black">
+        <form onSubmit={lagre} className="flex items-center gap-1.5">
+          <input
+            value={navn}
+            onChange={(e) => {
+              setUtkast(e.target.value)
+              setMelding(null)
+              setFeil(null)
+            }}
+            minLength={VISNINGSNAVN_MIN}
+            maxLength={VISNINGSNAVN_MAKS}
+            placeholder={t("Velg et visningsnavn (f.eks. Ola)", "Choose a display name (e.g. Alex)")}
+            aria-label={t("Visningsnavn", "Display name")}
+            className="os-felt h-[30px] min-w-0 flex-1 px-2 text-[14px] text-black outline-none placeholder:text-[#808080]"
+          />
+          <button
+            type="submit"
+            disabled={lagrer || navn.trim().length < VISNINGSNAVN_MIN}
+            className="os-knapp h-[30px] shrink-0 px-3 text-[12px] font-bold text-black disabled:text-[#808080]"
+          >
+            {lagrer ? t("Lagrer…", "Saving…") : profil?.visningsnavn ? t("Oppdater", "Update") : t("Lagre", "Save")}
+          </button>
+        </form>
+        {feil ? <p className="text-[#9f1239]">⚠️ {feil}</p> : null}
+        {melding ? <p className="text-[#14532d]">✓ {melding}</p> : null}
+        {visKode && profil?.vennekode ? (
+          <div className="flex items-center gap-1.5">
+            <span className="os-felt flex h-[30px] min-w-0 flex-1 items-center gap-2 px-2">
+              <span className="text-[#444]">{t("Vennekode:", "Friend code:")}</span>
+              <strong className="font-mono text-[14px] tracking-[0.2em]">{profil.vennekode}</strong>
+            </span>
+            <button type="button" onClick={kopierKode} className="os-knapp inline-flex h-[30px] shrink-0 items-center gap-1.5 px-3 text-[12px] text-black">
+              {kopiert ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {kopiert ? t("Kopiert", "Copied") : t("Kopier", "Copy")}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    )
   }
 
   const lys = tema === "lys"
