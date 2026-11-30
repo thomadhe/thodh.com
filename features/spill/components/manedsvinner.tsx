@@ -76,7 +76,8 @@ const skjultNokkel = (maned: string) => `minipall-skjult:${maned}`
 const storForbokstav = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
 /**
- * Last month's podium. On its own it pops up once per device the first week of a month; with `apen` it was
+ * Last month's podium. On its own it pops up on every visit the first day of a month, then once per device the rest of
+ * the first week; with `apen` it was
  * opened from the corner podium and always shows. `?vinner=YYYY-MM` or `?vinner=demo` forces it (to check the look).
  */
 export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?: () => void }) {
@@ -89,10 +90,13 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
     if (!apen && !window.location.search.includes("vinner=")) {
       const iDag = iDagOslo()
       if (!erFeiringsuke(iDag)) return
-      try {
-        if (localStorage.getItem(settNokkel(forrigeManed(iDag)))) return
-      } catch {
-        return
+      // The first day of the month it comes up on every visit; after that once per device for the rest of the week.
+      if (!iDag.endsWith("-01")) {
+        try {
+          if (localStorage.getItem(settNokkel(forrigeManed(iDag)))) return
+        } catch {
+          return
+        }
       }
     }
     let aktiv = true
