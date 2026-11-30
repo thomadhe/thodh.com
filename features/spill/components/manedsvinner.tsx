@@ -21,12 +21,12 @@ type Vinner = {
 const settNokkel = (maned: string) => `manedsvinner:${maned}`
 
 /** Confetti pieces: fixed positions so server and client agree; only CSS moves them. */
-const KONFETTI = Array.from({ length: 56 }, (_, i) => ({
+const KONFETTI = Array.from({ length: 16 }, (_, i) => ({
   venstre: (i * 37 + 5) % 100,
-  forsinkelse: -((i * 0.61) % 5),
-  varighet: 3.4 + ((i * 7) % 10) / 4,
-  farge: ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#f8fafc", "#a78bfa"][i % 7],
-  bredde: i % 3 === 0 ? 4 : i % 3 === 1 ? 6 : 8,
+  forsinkelse: -((i * 0.91) % 6),
+  varighet: 5 + ((i * 7) % 10) / 4,
+  farge: ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#f8fafc"][i % 6],
+  bredde: i % 3 === 0 ? 4 : 6,
 }))
 
 /** Placeholder podium for `?vinner=demo`: shows the look without anyone's real results. */
@@ -73,11 +73,19 @@ function iPallrekkefolge(vinnere: Vinner[]) {
 
 const skjultNokkel = (maned: string) => `minipall-skjult:${maned}`
 
+/** Confetti over the corner podium: small pieces that fall a short way and fade, at fixed spots. */
+const MINI_KONFETTI = Array.from({ length: 30 }, (_, i) => ({
+  venstre: (i * 41 + 3) % 100,
+  forsinkelse: -((i * 0.47) % 3.2),
+  varighet: 2.2 + ((i * 7) % 10) / 6,
+  farge: ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#f8fafc", "#a78bfa"][i % 7],
+  bredde: i % 3 === 0 ? 3 : i % 3 === 1 ? 4 : 5,
+}))
+
 const storForbokstav = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
 /**
- * Last month's podium. On its own it pops up on every visit the first day of a month, then once per device the rest of
- * the first week; with `apen` it was
+ * Last month's podium. On its own it pops up once per device the first week of a month; with `apen` it was
  * opened from the corner podium and always shows. `?vinner=YYYY-MM` or `?vinner=demo` forces it (to check the look).
  */
 export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?: () => void }) {
@@ -90,13 +98,10 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
     if (!apen && !window.location.search.includes("vinner=")) {
       const iDag = iDagOslo()
       if (!erFeiringsuke(iDag)) return
-      // The first day of the month it comes up on every visit; after that once per device for the rest of the week.
-      if (!iDag.endsWith("-01")) {
-        try {
-          if (localStorage.getItem(settNokkel(forrigeManed(iDag)))) return
-        } catch {
-          return
-        }
+      try {
+        if (localStorage.getItem(settNokkel(forrigeManed(iDag)))) return
+      } catch {
+        return
       }
     }
     let aktiv = true
@@ -174,7 +179,7 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
                 style={{
                   left: `${k.venstre}%`,
                   width: k.bredde,
-                  height: k.bredde === 4 ? 4 : k.bredde === 8 ? 4 : 3,
+                  height: k.bredde === 4 ? 4 : 3,
                   background: k.farge,
                   animationDelay: `${k.forsinkelse}s`,
                   animationDuration: `${k.varighet}s`,
@@ -246,14 +251,21 @@ export function VinnerPall({ apne }: { apne: () => void }) {
   const sprak = useSprak()
   const en = sprak === "en"
   const [data, setData] = useState<Data | null>(null)
+  const [fest, setFest] = useState(false)
 
   useEffect(() => {
     let aktiv = true
+    const iDag = iDagOslo()
     void lastVinnere().then((d) => {
       if (!aktiv || !d) return
-      try {
-        if (localStorage.getItem(skjultNokkel(d.maned))) return
-      } catch {}
+      // The first day of the month it is back on every visit, even if it was hidden.
+      if (!iDag.endsWith("-01")) {
+        try {
+          if (localStorage.getItem(skjultNokkel(d.maned))) return
+        } catch {}
+      }
+      // Confetti the first week (or when `?vinner=` asks for the look).
+      setFest(erFeiringsuke(iDag) || window.location.search.includes("vinner="))
       setData(d)
     })
     return () => {
@@ -273,6 +285,24 @@ export function VinnerPall({ apne }: { apne: () => void }) {
 
   return (
     <div className="group/pall relative">
+      {fest ? (
+        <div aria-hidden="true" className="pointer-events-none absolute -inset-x-4 -top-14 bottom-2 overflow-hidden">
+          {MINI_KONFETTI.map((k, i) => (
+            <span
+              key={i}
+              className="mv-konfetti-liten absolute top-0"
+              style={{
+                left: `${k.venstre}%`,
+                width: k.bredde,
+                height: k.bredde === 5 ? 3 : k.bredde,
+                background: k.farge,
+                animationDelay: `${k.forsinkelse}s`,
+                animationDuration: `${k.varighet}s`,
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
       <button
         type="button"
         onClick={apne}

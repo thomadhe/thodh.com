@@ -267,6 +267,26 @@ body {
   .mv-konfetti {
     animation: mv-fall linear infinite;
   }
+  /* The corner podium's confetti: a short fall that fades before it reaches the floor. */
+  .mv-konfetti-liten {
+    animation: mv-fall-liten linear infinite;
+  }
+  @keyframes mv-fall-liten {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) rotate(0deg);
+    }
+    12% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(150px) rotate(420deg);
+    }
+  }
   @keyframes mv-inn {
     from {
       opacity: 0;
@@ -312,7 +332,8 @@ body {
     .jul-lysslynge {
       animation: none;
     }
-    .mv-konfetti {
+    .mv-konfetti,
+    .mv-konfetti-liten {
       display: none;
     }
   }
