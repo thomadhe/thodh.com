@@ -1,12 +1,9 @@
 /* Moggern: confident dark "arena" look. Explicit hex colours everywhere, since the neutral palette is inverted
    inside .spill-mork. Every animation here is switched off under prefers-reduced-motion. */
 
-/* Lime-tinted spotlight behind hero surfaces. */
+/* Hero surfaces: flat and calm, no spotlight. */
 .mog-spot {
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgb(190 242 100 / 0.16), transparent 60%),
-    radial-gradient(70% 60% at 100% 110%, rgb(34 211 238 / 0.07), transparent 70%),
-    #1c1d20;
+  background: #1f2023;
 }
 
 /* Big display numbers and titles. */
@@ -15,10 +12,9 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Lime text with a soft glow for the score. */
+/* Lime text for the score and the key word (flat, no glow). */
 .mog-glod-tekst {
   color: #d9f99d;
-  text-shadow: 0 0 32px rgb(190 242 100 / 0.35);
 }
 
 /* Small ticket-style step number. */

@@ -211,7 +211,7 @@ function LiveRating({ live, modell, aktiv }: { live: LivePoeng | null; modell: M
       }
     >
       <span className={`rounded-[14px] px-2.5 py-1 text-xs font-semibold tracking-[-0.01em] sm:text-[13px] ${rang.farge}`}>{rang.tittel}</span>
-      <span className="mog-visning text-[1.5rem] leading-none font-extrabold tracking-[-0.05em] sm:text-[1.85rem]">
+      <span className="mog-visning text-[1.5rem] leading-none font-semibold tracking-[-0.05em] sm:text-[1.85rem]">
         {formaterMoggernPoeng(live.total, sprak)}
       </span>
     </div>
@@ -1576,7 +1576,7 @@ function AktivtMoggernRom({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="inline-flex h-9 items-center gap-2 rounded-full border border-white/[0.07] bg-[var(--spill-flate)] pr-1 pl-3.5">
             <span className="text-[11px] font-medium text-neutral-500">{t("Rom", "Room")}</span>
-            <span className="mog-visning text-[14px] font-extrabold tracking-[0.14em] text-white">{kode}</span>
+            <span className="mog-visning text-[14px] font-semibold tracking-[0.14em] text-white">{kode}</span>
             <button
               type="button"
               onClick={kopierLenke}
@@ -1985,7 +1985,7 @@ function AktivtMoggernRom({
                 </p>
                 {!motstander ? (
                   <>
-                    <p className="mog-visning mog-glod-tekst text-[2.6rem] leading-none font-extrabold tracking-[0.16em]">{kode}</p>
+                    <p className="mog-visning mog-glod-tekst text-[2.6rem] leading-none font-semibold tracking-[0.16em]">{kode}</p>
                     <button type="button" onClick={kopierLenke} className={MKNAPP_SEKUNDAR}>
                       {kopiert ? <Check className="h-4 w-4 text-lime-400" /> : <Copy className="h-4 w-4" />}
                       {kopiert ? t("Kopiert!", "Copied!") : t("Kopier invitasjonslenke", "Copy invite link")}
@@ -2117,7 +2117,7 @@ function AktivtMoggernRom({
                 <span aria-hidden="true" className="absolute inset-3 rounded-full border border-white/10 bg-[#0d0e10]/55 backdrop-blur-md" />
                 <p
                   key={nedtellingTall}
-                  className="mog-visning mog-tall-inn mog-glod-tekst relative text-[6rem] leading-none font-extrabold tracking-[-0.06em] sm:text-[7.5rem]"
+                  className="mog-visning mog-tall-inn mog-glod-tekst relative text-[6rem] leading-none font-semibold tracking-[-0.06em] sm:text-[7.5rem]"
                 >
                   {nedtellingTall}
                 </p>
@@ -2150,7 +2150,7 @@ function AktivtMoggernRom({
                         {gjenstarMs > 0 ? malingHype : t("Beregner resultat …", "Crunching the numbers …")}
                       </p>
                     </div>
-                    <p className="mog-visning shrink-0 text-[2rem] leading-none font-extrabold tracking-[-0.05em] text-[#d9f99d]">
+                    <p className="mog-visning shrink-0 text-[2rem] leading-none font-semibold tracking-[-0.05em] text-[#d9f99d]">
                       {maalingSek}
                       <span className="ml-0.5 text-sm font-semibold text-white/60">s</span>
                     </p>
@@ -2169,10 +2169,10 @@ function AktivtMoggernRom({
                         <span className={`flex min-w-0 items-center gap-1.5 ${egenLeder ? "text-[#d9f99d]" : "text-white/75"}`}>
                           {egenLeder ? <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
                           <span className="truncate">{mittNavn || t("Deg", "You")}</span>
-                          <span className="mog-visning font-extrabold">{formaterMoggernPoeng(egenLive.total, sprak)}</span>
+                          <span className="mog-visning font-semibold">{formaterMoggernPoeng(egenLive.total, sprak)}</span>
                         </span>
                         <span className={`flex min-w-0 items-center justify-end gap-1.5 ${motLeder ? "text-[#a5f3fc]" : "text-white/75"}`}>
-                          <span className="mog-visning font-extrabold">{formaterMoggernPoeng(motLive.total, sprak)}</span>
+                          <span className="mog-visning font-semibold">{formaterMoggernPoeng(motLive.total, sprak)}</span>
                           <span className="truncate">{motNavn}</span>
                           {motLeder ? <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
                         </span>

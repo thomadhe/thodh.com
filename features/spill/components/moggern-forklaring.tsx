@@ -61,7 +61,7 @@ export function useHarGodkjentTull(): { godkjent: boolean; lastet: boolean } {
 export const MFLATE = "rounded-[28px] border border-white/[0.08] bg-[#1f2023] shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]"
 /** Signature lime CTA with dark text (≈ 14:1 contrast). */
 export const MKNAPP =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#bef264] px-6 text-[15px] font-semibold text-[#18191b] shadow-[0_10px_28px_-12px_rgb(190_242_100/0.7)] transition hover:bg-[#d9f99d] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bef264] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#bef264] px-6 text-[15px] font-semibold text-[#18191b] transition hover:bg-[#d9f99d] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#bef264] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
 /** Quiet secondary pill. */
 export const MKNAPP_SEKUNDAR =
   "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/[0.14] bg-white/[0.05] px-5 text-[15px] font-medium text-white/90 transition hover:border-white/30 hover:bg-white/[0.09] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 disabled:cursor-not-allowed disabled:opacity-40"
@@ -122,7 +122,7 @@ export function TullSkjerm({ onGodkjenn }: { onGodkjenn: () => void }) {
           <ShieldAlert className="h-5 w-5" aria-hidden="true" />
         </span>
       </div>
-      <h2 className="mog-visning mt-3 text-[2rem] leading-[1.02] font-extrabold tracking-[-0.045em] text-white sm:text-[2.5rem]">
+      <h2 className="mog-visning mt-3 text-[2rem] leading-[1.02] font-semibold tracking-[-0.045em] text-white sm:text-[2.5rem]">
         {t("Alt her er tull.", "It's all a joke.")}
       </h2>
       <p className="mt-3 text-[15px] leading-6 text-[#c3c3c8]">
@@ -135,7 +135,7 @@ export function TullSkjerm({ onGodkjenn }: { onGodkjenn: () => void }) {
       <ol className="mt-5 grid gap-2">
         {PUNKTER_TULL.map((p, i) => (
           <li key={p.tittel} className="flex gap-3 rounded-[20px] border border-white/[0.06] bg-[#17181b]/70 px-4 py-3.5">
-            <span className="mog-steg mog-visning mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold">
+            <span className="mog-steg mog-visning mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold">
               {i + 1}
             </span>
             <span className="min-w-0 text-sm leading-6 text-[#c3c3c8]">
@@ -189,7 +189,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
       >
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           <Eye className="h-4 w-4 shrink-0 text-lime-300" aria-hidden="true" />
-          <span className="mog-visning text-[15px] font-extrabold tracking-[-0.03em] text-white">{t("Slik regnes det", "How the math works")}</span>
+          <span className="mog-visning text-[15px] font-semibold tracking-[-0.03em] text-white">{t("Slik regnes det", "How the math works")}</span>
           <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-500">
             {t("Matte for gøy", "Math for fun")}
           </span>

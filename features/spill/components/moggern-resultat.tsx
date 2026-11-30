@@ -80,7 +80,7 @@ function TavleSide({ navn, poeng, vinner, side }: { navn: string; poeng: number 
         <span className="truncate">{navn}</span>
       </span>
       <span
-        className={`mog-visning mt-1 text-[2.6rem] leading-none font-extrabold tracking-[-0.06em] sm:text-[4rem] ${
+        className={`mog-visning mt-1 text-[2.6rem] leading-none font-semibold tracking-[-0.06em] sm:text-[4rem] ${
           vinner ? "mog-glod-tekst" : "text-white/55"
         }`}
       >
@@ -147,7 +147,7 @@ function SpillerResultatKort({
             </span>
           </div>
         ) : (
-          <span className="mog-visning flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[16px] border border-white/10 bg-[#17181b] text-xl font-extrabold text-white/50">
+          <span className="mog-visning flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[16px] border border-white/10 bg-[#17181b] text-xl font-semibold text-white/50">
             {res.deltaker.navn.slice(0, 1).toUpperCase()}
           </span>
         )}
@@ -179,7 +179,7 @@ function SpillerResultatKort({
             <p className="flex items-baseline gap-1.5" aria-label={`${formaterMoggernPoeng(maaling.total, sprak)} ${t("av 10", "out of 10")}`}>
               <span
                 aria-hidden="true"
-                className={`mog-visning text-[4.25rem] leading-[0.85] font-extrabold tracking-[-0.07em] sm:text-[5rem] ${
+                className={`mog-visning text-[4.25rem] leading-[0.85] font-semibold tracking-[-0.07em] sm:text-[5rem] ${
                   fremhev ? "mog-glod-tekst" : "text-white"
                 }`}
               >
@@ -191,7 +191,7 @@ function SpillerResultatKort({
             </p>
             <span className="mog-stempel" style={{ "--mog-forsinkelse": `${TELLE_MS - 100}ms` } as CSSProperties}>
               <span
-                className={`mog-visning rounded-[14px] px-3.5 py-2 text-[15px] font-extrabold tracking-[-0.02em] shadow-[0_8px_24px_rgb(0_0_0/0.35)] sm:text-base ${rang.farge}`}
+                className={`mog-visning rounded-[14px] px-3.5 py-2 text-[15px] font-semibold tracking-[-0.02em] shadow-[0_8px_24px_rgb(0_0_0/0.35)] sm:text-base ${rang.farge}`}
               >
                 {rang.tittel}
               </span>
@@ -278,7 +278,7 @@ function SpillerResultatKort({
                 <li key={d.id} className="min-w-0">
                   <div className="flex items-baseline justify-between gap-2 text-xs">
                     <span className="truncate text-[#c3c3c8]">{en ? d.navnEn : d.navn}</span>
-                    <span className="mog-visning shrink-0 text-[13px] font-extrabold text-white">{formaterMoggernPoeng(p, sprak)}</span>
+                    <span className="mog-visning shrink-0 text-[13px] font-semibold text-white">{formaterMoggernPoeng(p, sprak)}</span>
                   </div>
                   <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                     <div
@@ -297,7 +297,7 @@ function SpillerResultatKort({
       {tipsOgDiss ? (
         <div className="mt-auto min-w-0 space-y-2.5">
           <figure className="relative min-w-0 overflow-hidden rounded-[20px] border border-rose-400/25 bg-[linear-gradient(135deg,rgb(244_63_94/0.16),rgb(244_63_94/0.04))] p-4">
-            <span aria-hidden="true" className="mog-visning pointer-events-none absolute -top-3 right-3 text-[5rem] leading-none font-extrabold text-rose-400/15">
+            <span aria-hidden="true" className="mog-visning pointer-events-none absolute -top-3 right-3 text-[5rem] leading-none font-semibold text-rose-400/15">
               ”
             </span>
             <figcaption className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-rose-300 uppercase">
@@ -317,7 +317,7 @@ function SpillerResultatKort({
             <ol className="mt-2.5 space-y-2 text-[13px] leading-5 text-[#c3c3c8]">
               {tipsOgDiss.tips.map((tip, i) => (
                 <li key={i} className="flex min-w-0 gap-2.5">
-                  <span className="mog-visning mt-px shrink-0 text-[11px] font-extrabold text-[#bef264]">{i + 1}</span>
+                  <span className="mog-visning mt-px shrink-0 text-[11px] font-semibold text-[#bef264]">{i + 1}</span>
                   <span className="min-w-0 break-words">{tip}</span>
                 </li>
               ))}
@@ -535,7 +535,7 @@ export function MoggernResultat({
               vinner={utfall.vinnerId === tavle[0].deltaker.id}
               side="v"
             />
-            <span className="mog-visning mb-2 rounded-full border border-white/10 bg-[#17181b] px-2.5 py-1 text-[11px] font-extrabold tracking-[0.1em] text-white/60">
+            <span className="mog-visning mb-2 rounded-full border border-white/10 bg-[#17181b] px-2.5 py-1 text-[11px] font-semibold tracking-[0.1em] text-white/60">
               VS
             </span>
             <TavleSide
@@ -548,7 +548,7 @@ export function MoggernResultat({
         ) : null}
 
         <h2
-          className={`mog-visning mx-auto max-w-2xl break-words font-extrabold tracking-[-0.045em] text-white ${
+          className={`mog-visning mx-auto max-w-2xl break-words font-semibold tracking-[-0.045em] text-white ${
             tavle ? "mt-5 text-[1.2rem] leading-[1.2] sm:text-[1.7rem]" : "mt-3 text-[1.45rem] leading-[1.15] sm:text-[2.2rem]"
           }`}
         >
