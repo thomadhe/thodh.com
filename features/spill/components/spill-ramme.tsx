@@ -80,7 +80,7 @@ export function SpillRamme({
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (!meta) return
     const forrige = meta.content
-    meta.content = "#0a0f26"
+    meta.content = "#12151d"
     return () => {
       meta.content = forrige
     }
