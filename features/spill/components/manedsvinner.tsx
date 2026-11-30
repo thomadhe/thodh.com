@@ -21,12 +21,12 @@ type Vinner = {
 const settNokkel = (maned: string) => `manedsvinner:${maned}`
 
 /** Confetti pieces: fixed positions so server and client agree; only CSS moves them. */
-const KONFETTI = Array.from({ length: 16 }, (_, i) => ({
+const KONFETTI = Array.from({ length: 56 }, (_, i) => ({
   venstre: (i * 37 + 5) % 100,
-  forsinkelse: -((i * 0.91) % 6),
-  varighet: 5 + ((i * 7) % 10) / 4,
-  farge: ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#f8fafc"][i % 6],
-  bredde: i % 3 === 0 ? 4 : 6,
+  forsinkelse: -((i * 0.61) % 5),
+  varighet: 3.4 + ((i * 7) % 10) / 4,
+  farge: ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#f8fafc", "#a78bfa"][i % 7],
+  bredde: i % 3 === 0 ? 4 : i % 3 === 1 ? 6 : 8,
 }))
 
 /** Placeholder podium for `?vinner=demo`: shows the look without anyone's real results. */
@@ -170,7 +170,7 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
                 style={{
                   left: `${k.venstre}%`,
                   width: k.bredde,
-                  height: k.bredde === 4 ? 4 : 3,
+                  height: k.bredde === 4 ? 4 : k.bredde === 8 ? 4 : 3,
                   background: k.farge,
                   animationDelay: `${k.forsinkelse}s`,
                   animationDuration: `${k.varighet}s`,
