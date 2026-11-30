@@ -1,40 +1,51 @@
+import type { Viewport } from "next";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
 import { AccountActions } from "@/components/account-actions";
+import { OsSide } from "@/components/os-side";
 import { Tekst } from "@/components/sprak-knapp";
 import { KontoSpillProfil } from "@/features/spill/components/konto-spill-profil";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Kontoen din" };
+export const viewport: Viewport = { themeColor: "#14134a" };
 export default async function AccountPage() {
   const client = await createClient();
   const { data: { user } } = await client.auth.getUser();
   if (!user) redirect("/logg-inn?neste=/konto");
   return (
-    <div className="mx-auto min-h-screen max-w-5xl px-5">
-      <SiteHeader actionHref="/" actionLabel="Alle prosjekter" actionLabelEn="All projects" />
-      <main className="mx-auto max-w-xl py-14 sm:py-20">
-        <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">thodh.com + Karrierepiloten</p>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight"><Tekst no="Kontoen din" en="Your account" /></h1>
-        <p className="mt-4 break-all text-neutral-600">{user.email}</p>
-        <p className="mt-6 leading-relaxed text-neutral-600">
-          <Tekst
-            no="Samme e-post og passord fungerer begge steder. Spillresultatene dine her tilhører bare deg. Jobbsøknader og CV blir værende i Karrierepiloten."
-            en="The same email and password work on both sites. Your game results here belong only to you. Job applications and CVs stay in Karrierepiloten."
-          />
-        </p>
-        <KontoSpillProfil />
-        <div className="mt-8 grid gap-3">
-          <a href="/spill" className="rounded-2xl bg-[#3f5c45] p-5 font-medium text-white">
-            <Tekst no="Til dagens spill →" en="To today's games →" />
-          </a>
-          <a href="https://karrierepiloten.com" className="rounded-2xl border border-neutral-200 bg-white p-5 font-medium">
-            <Tekst no="Åpne Karrierepiloten ↗" en="Open Karrierepiloten ↗" />
-          </a>
+    <OsSide bred>
+      <section className="os-ut os-apne w-full p-[3px]" aria-labelledby="konto-tittel">
+        <div className="os-tittellinje flex h-7 items-center gap-1.5 pr-1 pl-2 text-[12px] font-bold" data-aktiv="true">
+          <span aria-hidden="true">👤</span>
+          <h1 id="konto-tittel" className="flex-1 truncate"><Tekst no="Kontoen din" en="Your account" /></h1>
+          <Link href="/" aria-label="Lukk" className="os-knapp flex h-[18px] w-5 items-center justify-center p-0 text-[11px] leading-none font-bold text-black">
+            ✕
+          </Link>
         </div>
-        <AccountActions />
-      </main>
-    </div>
+        <div className="px-3 pt-3 pb-3 text-[12px] text-black sm:px-4">
+          <p className="font-bold break-all">{user.email}</p>
+          <p className="mt-1.5 leading-snug text-[#444]">
+            <Tekst
+              no="Samme e-post og passord fungerer på thodh og i Karrierepiloten. Spillresultatene dine her tilhører bare deg. Jobbsøknader og CV blir værende i Karrierepiloten."
+              en="The same email and password work on thodh and Karrierepiloten. Your game results here belong only to you. Job applications and CVs stay in Karrierepiloten."
+            />
+          </p>
+          <KontoSpillProfil />
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <Link href="/" className="os-knapp inline-flex h-[28px] items-center px-3 font-bold text-black">
+              <Tekst no="Til dagens spill" en="To today's games" />
+            </Link>
+            <a href="https://karrierepiloten.com" className="os-knapp inline-flex h-[28px] items-center px-3 text-black">
+              <Tekst no="Karrierepiloten ↗" en="Karrierepiloten ↗" />
+            </a>
+            <span className="ml-auto">
+              <AccountActions />
+            </span>
+          </div>
+        </div>
+      </section>
+    </OsSide>
   );
 }

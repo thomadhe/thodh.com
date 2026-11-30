@@ -20,3 +20,10 @@ test("månedsvinner: figurer kan bare leses av innloggede, og maks ti om gangen"
   assert.match(sql, /p_brukere\[1:10\]/)
   assert.match(sql, /revoke all on function public\.spill_profil_figurer\(uuid\[\]\) from public, anon/)
 })
+
+test("månedsvinner: alle kan se ferdige måneder, men ikke måneden som pågår", () => {
+  const sql = readFileSync("supabase/migrations/20261130180000_spill_manedsvinner_offentlig.sql", "utf8")
+  assert.match(sql, /v_til >= \(now\(\) at time zone 'Europe\/Oslo'\)::date/)
+  assert.match(sql, /grant execute on function public\.spill_manedsvinner_rader\(text, text\) to anon, authenticated/)
+  assert.doesNotMatch(sql, /email/)
+})

@@ -27,12 +27,15 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "thodh", statusBarStyle: "black" },
 };
 
-export const viewport: Viewport = { themeColor: "#14134a" };
+// Matches the dark game pages; the desktop and the sign-in pages set their own dusk colour.
+export const viewport: Viewport = { themeColor: "#18191b" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="nb"
+      // The December script on the front page sets data-jul before React hydrates.
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background font-sans text-foreground">

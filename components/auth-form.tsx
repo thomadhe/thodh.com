@@ -41,57 +41,86 @@ export function AuthForm({ signup = false, next, linkError = false }: { signup?:
         )
       : "");
 
-  const inputClass = "mt-2 w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-base outline-none focus:border-neutral-600 focus:ring-2 focus:ring-neutral-200";
-  return <div className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm sm:p-9">
-    <p className="mb-3 font-mono text-xs uppercase tracking-widest text-neutral-500">{t("Én konto, flere prosjekter", "One account, multiple projects")}</p>
-    <h1 className="text-3xl font-semibold tracking-tight">
-      {signup
-        ? t("Opprett konto", "Create account")
-        : magic
-          ? t("Få en innloggingslenke", "Get a sign-in link")
-          : t("Velkommen tilbake", "Welcome back")}
-    </h1>
-    <p className="mt-4 leading-relaxed text-neutral-600">
-      {t(
-        "Har du konto hos Karrierepiloten? Bruk samme e-post og passord her. Spillresultatene dine er private og følger kontoen.",
-        "Have a Karrierepiloten account? Use the same email and password here. Your game results stay private and follow your account.",
-      )}
-    </p>
-    <form onSubmit={submit} className="mt-7 space-y-5">
-      <label className="block text-sm font-medium">{t("E-post", "Email")}<input className={inputClass} name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-      {!magic && (
-        <label className="block text-sm font-medium">
-          {t("Passord", "Password")}
-          <input className={inputClass} name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : 1} maxLength={1024} />
-          {signup && (
-            <span className="mt-2 block text-xs text-neutral-500">
-              {t("Minst 8 tegn. Kontoen kan også brukes i Karrierepiloten.", "At least 8 characters. This account also works on Karrierepiloten.")}
-            </span>
+  const inputClass = "os-felt mt-1 block w-full px-2 py-1.5 text-[14px] text-black outline-none";
+  const tittel = signup
+    ? t("Opprett konto", "Create account")
+    : magic
+      ? t("Få en innloggingslenke", "Get a sign-in link")
+      : t("Logg på thodh", "Sign in to thodh");
+  return (
+    <section className="os-ut os-apne w-full p-[3px]" aria-labelledby="auth-tittel">
+      <div className="os-tittellinje flex h-7 items-center gap-1.5 pr-1 pl-2 text-[12px] font-bold" data-aktiv="true">
+        <span aria-hidden="true">{signup ? "📝" : "🔑"}</span>
+        <h1 id="auth-tittel" className="flex-1 truncate">{tittel}</h1>
+        <Link href="/" aria-label={t("Lukk", "Close")} className="os-knapp flex h-[18px] w-5 items-center justify-center p-0 text-[11px] leading-none font-bold text-black">
+          ✕
+        </Link>
+      </div>
+      <div className="px-3 pt-3 pb-2.5 text-[12px] text-black sm:px-4">
+        <div className="flex gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny local icon */}
+          <img src="/app/ikon-192.png" alt="" width={36} height={36} className="mt-0.5 h-9 w-9 shrink-0 rounded-[7px]" />
+          <p className="leading-snug text-[#333]">
+            {t(
+              "Én konto for thodh og Karrierepiloten. Har du konto der, bruker du samme e-post og passord her. Spillresultatene dine er private og følger kontoen.",
+              "One account for thodh and Karrierepiloten. If you have an account there, use the same email and password. Your game results stay private and follow your account.",
+            )}
+          </p>
+        </div>
+        <form onSubmit={submit} className="mt-4 space-y-3">
+          <label className="block">{t("E-post:", "Email:")}<input className={inputClass} name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+          {!magic && (
+            <label className="block">
+              {t("Passord:", "Password:")}
+              <input className={inputClass} name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : 1} maxLength={1024} />
+              {signup && (
+                <span className="mt-1 block text-[11px] text-[#555]">
+                  {t("Minst 8 tegn. Kontoen kan også brukes i Karrierepiloten.", "At least 8 characters. This account also works on Karrierepiloten.")}
+                </span>
+              )}
+            </label>
           )}
-        </label>
-      )}
-      {displayedError && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{displayedError}</p>}
-      {message && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">{message} {t("Åpne lenken i denne nettleseren.", "Open the link in this browser.")}</p>}
-      <button disabled={busy} className="w-full rounded-xl bg-neutral-900 px-5 py-3 font-medium text-white hover:bg-neutral-700 disabled:opacity-50">
-        {busy
-          ? t("Et øyeblikk…", "One moment…")
-          : signup
-            ? t("Opprett konto", "Create account")
-            : magic
-              ? t("Send innloggingslenke", "Send sign-in link")
-              : t("Logg inn", "Sign in")}
-      </button>
-    </form>
-    {!signup && (
-      <button type="button" onClick={() => { setMagic(!magic); setMessage(""); setError(""); setShowLinkError(false); }} className="mt-5 text-sm text-neutral-600 underline underline-offset-4">
-        {magic ? t("Bruk passord i stedet", "Use password instead") : t("Glemt passord? Logg inn med en lenke", "Forgot password? Sign in with a link")}
-      </button>
-    )}
-    <p className="mt-6 border-t border-neutral-100 pt-5 text-sm text-neutral-600">
-      {signup ? t("Har du allerede konto? ", "Already have an account? ") : t("Første gang her? ", "New here? ")}
-      <Link href={`${signup ? "/logg-inn" : "/registrer"}?neste=${encodeURIComponent(next)}`} className="font-medium text-neutral-900 underline underline-offset-4">
-        {signup ? t("Logg inn", "Sign in") : t("Opprett konto", "Create account")}
-      </Link>
-    </p>
-  </div>;
+          {displayedError && (
+            <p role="alert" className="os-inn flex gap-2 bg-white p-2 text-[#9f1239]">
+              <span aria-hidden="true">⚠️</span>
+              {displayedError}
+            </p>
+          )}
+          {message && (
+            <p role="status" className="os-inn flex gap-2 bg-white p-2 text-[#14532d]">
+              <span aria-hidden="true">✉️</span>
+              <span>{message} {t("Åpne lenken i denne nettleseren.", "Open the link in this browser.")}</span>
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            {!signup ? (
+              <button type="button" onClick={() => { setMagic(!magic); setMessage(""); setError(""); setShowLinkError(false); }} className="text-left text-[12px] text-[#000080] underline">
+                {magic ? t("Bruk passord i stedet", "Use password instead") : t("Glemt passord?", "Forgot password?")}
+              </button>
+            ) : <span />}
+            <span className="ml-auto flex gap-1.5">
+              <Link href="/" className="os-knapp inline-flex h-[28px] min-w-[76px] items-center justify-center px-3 text-[12px] text-black">
+                {t("Avbryt", "Cancel")}
+              </Link>
+              <button disabled={busy} className="os-knapp h-[28px] min-w-[76px] px-3 text-[12px] font-bold text-black disabled:text-[#808080]">
+                {busy
+                  ? t("Vent…", "Wait…")
+                  : signup
+                    ? t("Opprett", "Create")
+                    : magic
+                      ? t("Send lenke", "Send link")
+                      : "OK"}
+              </button>
+            </span>
+          </div>
+        </form>
+        <p className="mt-4 border-t border-[#808080] pt-2.5 shadow-[inset_0_1px_#fff]">
+          {signup ? t("Har du allerede konto? ", "Already have an account? ") : t("Første gang her? ", "New here? ")}
+          <Link href={`${signup ? "/logg-inn" : "/registrer"}?neste=${encodeURIComponent(next)}`} className="font-bold text-[#000080] underline">
+            {signup ? t("Logg inn", "Sign in") : t("Opprett konto", "Create account")}
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
 }

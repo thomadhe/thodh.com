@@ -7,6 +7,7 @@ import { SprakKnapp } from "@/components/sprak-knapp"
 import { iDagOslo } from "@/features/spill/lib/dag"
 import { synkLagretFigurEnGang } from "@/features/spill/lib/duell/figur"
 import { useAlleResultater } from "@/features/spill/lib/lagring"
+import { settJul } from "@/features/spill/lib/jul"
 import { erFeiringsuke } from "@/features/spill/lib/manedsvinner"
 import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
@@ -335,7 +336,7 @@ function Skyer() {
     { top: "52%", varighet: 160, forsinkelse: -70, skala: 1.3 },
   ]
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden opacity-25">
+    <div aria-hidden="true" className="os-skyer pointer-events-none absolute inset-0 overflow-hidden opacity-25">
       {skyer.map((s, i) => (
         <div
           key={i}
@@ -349,6 +350,96 @@ function Skyer() {
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+/** Falling pixel snow: one tiny box whose shadows are the flakes, each twice (one screen apart) so the loop is seamless. */
+function snoSkygger(antall: number, fro: number) {
+  let x = fro
+  const tall = () => {
+    x = (x * 9301 + 49297) % 233280
+    return x / 233280
+  }
+  const ut: string[] = []
+  for (let i = 0; i < antall; i++) {
+    const vx = (tall() * 100).toFixed(1)
+    const vy = tall() * 100
+    ut.push(`${vx}vw ${vy.toFixed(1)}vh #fff`, `${vx}vw ${(vy - 100).toFixed(1)}vh #fff`)
+  }
+  return ut.join(",")
+}
+
+const SNO_NAER = snoSkygger(46, 7)
+const SNO_FJERN = snoSkygger(60, 31)
+
+/** Three stepped tiers of a pixel pine: [from y, to y, half width at the top, half width at the bottom]. */
+const GRAN_LAG = [
+  [0, 10, 1, 5],
+  [8, 20, 3, 8],
+  [17, 32, 5, 11],
+] as const
+
+const GRAN_RADER = Array.from({ length: 16 }, (_, i) => {
+  const y = i * 2
+  let halv = 0
+  for (const [fra, til, topp, bunn] of GRAN_LAG) {
+    if (y >= fra && y < til) halv = Math.max(halv, Math.round(topp + ((bunn - topp) * (y - fra)) / (til - fra - 2)))
+  }
+  return { y, halv }
+})
+
+/** A stepped pixel pine with snow on the tips of its branches. */
+function Gran({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 38" className={className} shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="10" y="31" width="4" height="7" fill="#4a2e1f" />
+      {GRAN_RADER.map(({ y, halv }) => (
+        <g key={y}>
+          <rect x={12 - halv} y={y} width={halv * 2} height="2" fill="#2a7a58" />
+          <rect x="12" y={y} width={halv} height="2" fill="#1f5e45" />
+        </g>
+      ))}
+      <rect x="11" y="0" width="2" height="1" fill="#f1f6fb" />
+      {GRAN_LAG.map(([, til]) => {
+        const halv = GRAN_RADER.find((r) => r.y === til - 2)?.halv ?? 0
+        return (
+          <g key={til} fill="#f1f6fb">
+            <rect x={12 - halv} y={til - 2} width="3" height="1" />
+            <rect x={12 + halv - 3} y={til - 2} width="3" height="1" />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/** December only (see settJul): snow, northern lights or snow night, pines, and sometimes a string of lights. */
+function Jul() {
+  return (
+    <div aria-hidden="true" className="jul-lag pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="jul-nordlys" />
+      <div className="jul-sno" style={{ boxShadow: SNO_FJERN }} data-lag="fjern" />
+      <div className="jul-sno" style={{ boxShadow: SNO_NAER }} />
+      <div className="absolute inset-x-0" style={{ bottom: OPPGAVELINJE + 10 }}>
+        <Gran className="absolute bottom-0 left-[3%] h-24" />
+        <Gran className="absolute bottom-0 left-[9%] h-16" />
+        <Gran className="absolute bottom-0 left-[58%] h-20 max-sm:hidden" />
+        <Gran className="absolute right-[18%] bottom-0 h-32" />
+        <Gran className="absolute right-[11%] bottom-0 h-20" />
+        <Gran className="absolute right-[3%] bottom-0 h-28" />
+      </div>
+      <svg
+        className="absolute inset-x-0 h-12 w-full"
+        style={{ bottom: OPPGAVELINJE }}
+        viewBox="0 0 360 34"
+        preserveAspectRatio="none"
+        shapeRendering="crispEdges"
+      >
+        <path fill="#eef4fb" d="M0 18h30v-4h40v-6h50v6h40v4h50v-8h60v4h40v-6h50v28H0z" />
+        <path fill="#cfe0f0" d="M0 26h60v-2h80v2h90v-4h70v4h60v8H0z" />
+      </svg>
+      <div className="jul-lysslynge" />
     </div>
   )
 }
@@ -411,6 +502,9 @@ export function Skrivebord() {
     },
     [router],
   )
+
+  // December decorations (the inline script already ran on a full page load; this covers client navigation).
+  useEffect(() => settJul(), [])
 
   // A figure made on this device before profiles stored figures reaches the profile (once per session).
   useEffect(() => synkLagretFigurEnGang(), [])
@@ -519,6 +613,7 @@ export function Skrivebord() {
     <div className="os os-skrivebord fixed inset-0 overflow-hidden text-black select-none">
       <h1 className="sr-only">{t("thodh.com – spill og apper", "thodh.com — games and apps")}</h1>
       <Skyer />
+      <Jul />
       <p
         aria-hidden="true"
         className="os-merke pointer-events-none absolute right-[-0.04em] bottom-[30px] text-[clamp(6rem,22vw,20rem)] leading-none font-black"
@@ -545,7 +640,7 @@ export function Skrivebord() {
               setStart(false)
             }
           }}
-          className="absolute inset-0 flex flex-col gap-3 p-2 max-sm:overflow-y-auto max-sm:pb-24 sm:pointer-events-none sm:flex-row sm:gap-1"
+          className="os-ikonflate absolute inset-0 flex flex-col gap-3 p-2 max-sm:overflow-y-auto max-sm:pb-24 sm:pointer-events-none sm:flex-row sm:gap-1"
         >
           {grupper.map(([tittelNo, tittelEn, liste]) => (
             <div key={tittelNo} className="pointer-events-auto flex flex-col">
@@ -558,7 +653,7 @@ export function Skrivebord() {
         <div className="pointer-events-auto absolute right-2 bottom-2">{ikon(systemProgrammer[0])}</div>
 
         {!liten ? (
-          <div className="pointer-events-auto absolute top-2.5 right-3 z-20 flex flex-col items-end gap-2">
+          <div className="os-gadgeter pointer-events-auto absolute top-2.5 right-3 z-20 flex flex-col items-end gap-2">
             <DagensSpill apne={apne} forvarsel={forvarsel} />
           </div>
         ) : null}

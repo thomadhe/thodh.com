@@ -16,7 +16,7 @@ export function AccountActions() {
     return () => { channel?.close(); window.removeEventListener("pageshow", pageShow); };
   }, []);
   return (
-    <div className="mt-8">
+    <div>
       <button
         disabled={busy}
         onClick={async () => {
@@ -28,11 +28,11 @@ export function AccountActions() {
             setBusy(false);
           }
         }}
-        className="rounded-xl border border-neutral-300 px-5 py-3 text-sm hover:bg-neutral-100 disabled:opacity-50"
+        className="os-knapp h-[28px] px-3 text-[12px] text-black disabled:text-[#808080]"
       >
         {busy ? t("Logger ut…", "Signing out…") : t("Logg ut av thodh.com", "Sign out of thodh.com")}
       </button>
-      {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-[12px] text-[#9f1239]">{error}</p>}
     </div>
   );
 }

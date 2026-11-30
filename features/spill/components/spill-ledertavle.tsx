@@ -543,22 +543,22 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
             ) : erTotalt ? (
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                    <th className="w-14 px-4 py-3 font-medium">#</th>
-                    <th className="px-4 py-3 font-medium">Spiller</th>
-                    {!erDag ? <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Dagsseiere</th> : null}
-                    <th className="px-4 py-3 text-right font-medium">Seiere</th>
-                    <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Spill</th>
-                    <th className="px-4 py-3 text-right font-medium">Poeng</th>
+                  <tr className="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-wide sm:tracking-wider text-neutral-400">
+                    <th className="w-9 sm:w-14 px-2.5 py-3 sm:px-4 font-medium">#</th>
+                    <th className="px-2.5 py-3 sm:px-4 font-medium">Spiller</th>
+                    {!erDag ? <th className="hidden px-2.5 py-3 sm:px-4 text-right font-medium sm:table-cell">Dagsseiere</th> : null}
+                    <th className="px-2.5 py-3 sm:px-4 text-right font-medium">Seiere</th>
+                    <th className="hidden px-2.5 py-3 sm:px-4 text-right font-medium sm:table-cell">Spill</th>
+                    <th className="px-2.5 py-3 sm:px-4 text-right font-medium">Poeng</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
                   {totaltRader.map((r) => (
                     <tr key={r.brukerId} className={r.erMeg ? "bg-emerald-500/[0.09]" : "hover:bg-white/[0.03]"}>
-                      <td className="px-4 py-3 font-mono text-xs tabular-nums text-neutral-300">
+                      <td className="px-2.5 py-3 sm:px-4 font-mono text-xs tabular-nums text-neutral-300">
                         {r.plass <= 3 ? MEDALJE[r.plass - 1] : `${r.plass}.`}
                       </td>
-                      <td className="px-4 py-3 font-medium text-neutral-100">
+                      <td className="px-2.5 py-3 font-medium [overflow-wrap:anywhere] text-neutral-100 sm:px-4">
                         {r.visningsnavn}
                         {r.erMeg ? (
                           <span className="ml-2 rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
@@ -567,17 +567,17 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                         ) : null}
                       </td>
                       {!erDag ? (
-                        <td className="hidden whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-amber-300 sm:table-cell">
+                        <td className="hidden whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-amber-300 sm:table-cell">
                           {r.dagsseiere > 0 ? `👑 ${r.dagsseiere}` : "–"}
                         </td>
                       ) : null}
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-neutral-300">
+                      <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-neutral-300">
                         {r.seiere}
                       </td>
-                      <td className="hidden whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
+                      <td className="hidden whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
                         {erDag ? `${r.spilt}/${TAVLE_SPILL.length}` : r.spilt}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-sm font-semibold tabular-nums text-neutral-50">
+                      <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-sm font-semibold tabular-nums text-neutral-50">
                         {r.poeng} p
                       </td>
                     </tr>
@@ -587,19 +587,19 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
             ) : (
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-wider text-neutral-400">
-                    <th className="w-14 px-4 py-3 font-medium">#</th>
-                    <th className="px-4 py-3 font-medium">Spiller</th>
+                  <tr className="border-b border-white/[0.08] font-mono text-[11px] uppercase tracking-wide sm:tracking-wider text-neutral-400">
+                    <th className="w-9 sm:w-14 px-2.5 py-3 sm:px-4 font-medium">#</th>
+                    <th className="px-2.5 py-3 sm:px-4 font-medium">Spiller</th>
                     {erDag && metrikk === "tid" && (valg === "anelseslos" || valg === "omriss") ? (
-                      <th className="px-4 py-3 text-right font-medium">{valg === "anelseslos" ? "Gjett" : "Forsøk"}</th>
+                      <th className="px-2.5 py-3 sm:px-4 text-right font-medium">{valg === "anelseslos" ? "Gjett" : "Forsøk"}</th>
                     ) : null}
-                    <th className="px-4 py-3 text-right font-medium">{metrikkEtikett(valg, metrikk, periode)}</th>
+                    <th className="px-2.5 py-3 sm:px-4 text-right font-medium">{metrikkEtikett(valg, metrikk, periode)}</th>
                     {erDag && metrikk !== "tid" && (valg === "anelseslos" || valg === "omriss") ? (
-                      <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Tid</th>
+                      <th className="hidden px-2.5 py-3 sm:px-4 text-right font-medium sm:table-cell">Tid</th>
                     ) : !erDag && metrikk !== "lost" ? (
-                      <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Løst</th>
+                      <th className="hidden px-2.5 py-3 sm:px-4 text-right font-medium sm:table-cell">Løst</th>
                     ) : null}
-                    {visDagPoeng ? <th className="px-4 py-3 text-right font-medium">Poeng</th> : null}
+                    {visDagPoeng ? <th className="px-2.5 py-3 sm:px-4 text-right font-medium">Poeng</th> : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
@@ -607,10 +607,10 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                     const p = PLASS_POENG[r.plass] ?? 0
                     return (
                       <tr key={r.brukerId} className={r.erMeg ? "bg-emerald-500/[0.09]" : "hover:bg-white/[0.03]"}>
-                        <td className="px-4 py-3 font-mono text-xs tabular-nums text-neutral-300">
+                        <td className="px-2.5 py-3 sm:px-4 font-mono text-xs tabular-nums text-neutral-300">
                           {r.plass <= 3 ? MEDALJE[r.plass - 1] : `${r.plass}.`}
                         </td>
-                        <td className="px-4 py-3 font-medium text-neutral-100">
+                        <td className="px-2.5 py-3 font-medium [overflow-wrap:anywhere] text-neutral-100 sm:px-4">
                           {r.visningsnavn}
                           {r.erMeg ? (
                             <span className="ml-2 rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
@@ -619,26 +619,26 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                           ) : null}
                         </td>
                         {erDag && metrikk === "tid" && (valg === "anelseslos" || valg === "omriss") ? (
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-neutral-400">
+                          <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-neutral-400">
                             {r.snittForsok !== null
                               ? `${r.snittForsok.toLocaleString("nb-NO", { maximumFractionDigits: 1 })} ${valg === "anelseslos" ? "gjett" : "forsøk"}`
                               : "–"}
                           </td>
                         ) : null}
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-sm font-semibold tabular-nums text-neutral-50">
+                        <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-sm font-semibold tabular-nums text-neutral-50">
                           {r.verdiTekst}
                         </td>
                         {erDag && metrikk !== "tid" && (valg === "anelseslos" || valg === "omriss") ? (
-                          <td className="hidden whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
+                          <td className="hidden whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
                             {formaterTidSek(r.snittTidSek)}
                           </td>
                         ) : !erDag && metrikk !== "lost" ? (
-                          <td className="hidden whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
+                          <td className="hidden whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
                             {r.lost} {r.lost === 1 ? "dag" : "dager"}
                           </td>
                         ) : null}
                         {visDagPoeng ? (
-                          <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-xs tabular-nums">
+                          <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums">
                             {p > 0 ? (
                               <span
                                 className={`inline-flex rounded-full px-2 py-0.5 font-semibold ${
