@@ -1,4 +1,5 @@
-// The desktop in December: snow night and northern lights take turns day by day, with Christmas lights some days.
+// The desktop in December: snow night and northern lights take turns day by day. The northern lights need no
+// decoration; every other snow night (the 4th, 8th … 24th, 28th) gets the Christmas lights, Christmas Eve included.
 // Runs as an inline script before the first paint (no flash of the normal dusk), and again on client navigation.
 // Must stay self-contained: it is serialised with toString().
 // Test any day with ?jul=nordlys or ?jul=sno, plus &julelys.
@@ -18,7 +19,7 @@ export function settJul() {
       return
     }
     r.dataset.jul = himmel
-    if (q.has("julelys") || (!t && (dag % 3 === 0 || dag >= 20))) r.dataset.julelys = ""
+    if (q.has("julelys") || (!t && himmel === "sno" && dag % 4 === 0)) r.dataset.julelys = ""
     else delete r.dataset.julelys
     const farge = document.querySelector('meta[name="theme-color"]')
     if (farge) farge.setAttribute("content", himmel === "nordlys" ? "#050b1c" : "#0a1230")
