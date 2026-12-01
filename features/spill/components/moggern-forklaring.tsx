@@ -167,7 +167,7 @@ export function TullSkjerm({ onGodkjenn }: { onGodkjenn: () => void }) {
 function Boks({ tittel, children }: { tittel: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0 rounded-[20px] border border-white/[0.06] bg-[#1f2124] p-3.5 sm:p-4">
-      <p className="text-xs font-semibold text-lime-300">{tittel}</p>
+      <p className="text-xs font-semibold text-white">{tittel}</p>
       <div className="mt-1.5 break-words text-xs leading-5 text-neutral-700">{children}</div>
     </div>
   )
@@ -188,7 +188,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
         className="flex w-full min-w-0 items-center justify-between gap-3 text-left"
       >
         <span className="flex min-w-0 flex-wrap items-center gap-2">
-          <Eye className="h-4 w-4 shrink-0 text-lime-300" aria-hidden="true" />
+          <Eye className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
           <span className="mog-visning text-[15px] font-semibold tracking-[-0.03em] text-white">{t("Slik regnes det", "How the math works")}</span>
           <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-500">
             {t("Matte for gøy", "Math for fun")}
@@ -277,7 +277,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
                     <span className="font-semibold text-neutral-950">{en ? d.navnEn : d.navn}</span>
                     <p className="mt-0.5 leading-5 text-neutral-600">{en ? d.kortForklaringEn : d.kortForklaring}</p>
                   </div>
-                  <span className="shrink-0 text-xs font-semibold text-lime-300 tabular-nums">{Math.round(d.vekt * 100)}%</span>
+                  <span className="shrink-0 text-xs font-semibold text-white tabular-nums">{Math.round(d.vekt * 100)}%</span>
                 </li>
               ))}
             </ul>
@@ -296,7 +296,7 @@ export function SlikRegnesDet({ aapenSomStandard = false }: { aapenSomStandard?:
                     <span className="font-semibold text-neutral-950">{en ? u.navnEn : u.navn}</span>
                     <p className="mt-0.5 leading-5 text-neutral-600">{en ? u.forklaringEn : u.forklaring}</p>
                   </div>
-                  <span className={`shrink-0 text-xs font-semibold tabular-nums ${u.maks > 0 ? "text-lime-300" : "text-rose-300"}`}>
+                  <span className={`shrink-0 text-xs font-semibold tabular-nums ${u.maks > 0 ? "text-white" : "text-rose-300"}`}>
                     {u.maks > 0 ? t("opptil ", "up to ") : t("ned til ", "down to ")}
                     {formaterBonus(u.maks, sprak)}
                   </span>

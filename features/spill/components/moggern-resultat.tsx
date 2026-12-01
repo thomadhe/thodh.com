@@ -75,7 +75,7 @@ function TavleSide({ navn, poeng, vinner, side }: { navn: string; poeng: number 
   const vist = useTelleOpp(poeng ?? 0)
   return (
     <div className={`flex min-w-0 flex-col ${side === "v" ? "items-start text-left" : "items-end text-right"}`}>
-      <span className={`flex max-w-full items-center gap-1 text-[13px] font-semibold ${vinner ? "text-[#d9f99d]" : "text-[#a5a5ac]"}`}>
+      <span className={`flex max-w-full items-center gap-1 text-[13px] font-semibold ${vinner ? "text-white" : "text-[#a5a5ac]"}`}>
         {vinner ? <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
         <span className="truncate">{navn}</span>
       </span>
@@ -142,7 +142,7 @@ function SpillerResultatKort({
           <div className="relative h-[72px] w-[58px] shrink-0 overflow-hidden rounded-[16px] border border-white/15 bg-[#111214] shadow-[0_8px_20px_rgb(0_0_0/0.4)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={bildeUrl} alt={t(`Toppøyeblikk for ${res.deltaker.navn}`, `Peak mog moment for ${res.deltaker.navn}`)} className="h-full w-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent pt-3 pb-0.5 text-center text-[9px] font-bold tracking-[0.12em] text-[#d9f99d] uppercase">
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent pt-3 pb-0.5 text-center text-[9px] font-bold tracking-[0.12em] text-white uppercase">
               Peak
             </span>
           </div>

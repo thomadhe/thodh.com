@@ -1,5 +1,5 @@
 /* Sjakk for én in the dark game look of the daily games: a near-black page, quiet grey cards, light keys and a
-   green board. Loaded last on the three Sjakk for én pages (body.morkt), so Sjakk for 2 keeps its own romantic look.
+   green board. Accents are plain white, as in the other games. Loaded last on the three Sjakk for én pages (body.morkt), so Sjakk for 2 keeps its own romantic look.
    The base styles are dark already; this turns their plum tints and pink accents neutral. */
 
 body.morkt {
@@ -15,8 +15,8 @@ body.morkt {
   --lesetekst: #d4d4d8;
   --muted: #a1a1aa;
   --dempet: #71717a;
-  --pink: #a3e635;
-  --accent: #a3e635;
+  --pink: #f4f4f5;
+  --accent: #f4f4f5;
   --ok: #4ade80;
   --bom: #fb7185;
   --plan: #4ade80;
@@ -30,8 +30,8 @@ body.morkt {
   background: #18191b radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 22px 22px;
   color: var(--text);
 }
-.morkt ::selection { background: #a3e635; color: #111; }
-.morkt :focus-visible { outline-color: #a3e635 !important; }
+.morkt ::selection { background: #f4f4f5; color: #111; }
+.morkt :focus-visible { outline-color: #f4f4f5 !important; }
 .morkt h1, .morkt h2, .morkt h3 { font-weight: 700; letter-spacing: -0.02em; }
 .morkt a { color: var(--pink); }
 .morkt .eyebrow { color: var(--dempet); letter-spacing: 0.16em; }
@@ -150,7 +150,7 @@ body.morkt {
 .morkt .ap-spor > span, .morkt #timer-progress { background: var(--pink); }
 .morkt .plassering span { background: var(--kant); }
 .morkt .plassering .ferdig { background: var(--pink); }
-.morkt .plassering .na { background: #5f7a30; }
+.morkt .plassering .na { background: #a1a1aa; }
 .morkt .ap-segment::before { background: var(--kant); }
 .morkt .ap-segment.s-vist::before, .morkt .ap-gj-spor .ap-segment.s-vist::before { background: #71717a; }
 .morkt .ap-segment.s-hint::before { background: var(--gull); }
@@ -164,7 +164,7 @@ body.morkt {
 .morkt .ap-gj-fasit-prikker .s-riktig, .morkt .ap-gj-kap-prikker i.sett { background: var(--plan); }
 .morkt .ap-gj-fasit-prikker .s-hint { background: var(--gull); }
 .morkt .ap-gj-fasit-prikker .s-feil { background: var(--fare); }
-.morkt .ap-gj-kap-prikker i.her { background: var(--pink); box-shadow: 0 0 0 3px rgb(163 230 53 / 0.2); }
+.morkt .ap-gj-kap-prikker i.her { background: var(--pink); box-shadow: 0 0 0 3px rgb(244 244 245 / 0.2); }
 .morkt .uke li > span:first-child { border-color: var(--kant); color: var(--muted); }
 .morkt .uke li.lost > span:first-child { border-color: var(--pink); background: var(--pink); color: #141416; }
 .morkt .uke li.feilet > span:first-child { border-color: #6a2a37; color: var(--bom); }

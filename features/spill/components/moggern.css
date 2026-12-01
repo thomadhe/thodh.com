@@ -12,9 +12,9 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Lime text for the score and the key word (flat, no glow). */
+/* The score and the key word: plain white, like the other games. */
 .mog-glod-tekst {
-  color: #d9f99d;
+  color: #ffffff;
 }
 
 /* Small ticket-style step number. */

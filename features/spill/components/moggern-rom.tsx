@@ -1606,7 +1606,7 @@ function AktivtMoggernRom({
             )}
           </span>
           {romStillingTekst ? (
-            <span className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-lime-300/20 bg-lime-300/[0.08] px-3 text-[11px] font-semibold text-lime-200 tabular-nums">
+            <span className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 text-[11px] font-semibold text-white tabular-nums">
               <span className="truncate">{romStillingTekst}</span>
             </span>
           ) : null}
@@ -1615,7 +1615,7 @@ function AktivtMoggernRom({
               className="hidden h-9 items-center gap-1.5 rounded-full border border-white/[0.07] bg-[var(--spill-flate)] px-3 text-[11px] font-medium text-neutral-600 tabular-nums sm:inline-flex"
               title={t("Din beste score på denne enheten i dag", "Your best score on this device today")}
             >
-              <Trophy className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />
+              <Trophy className="h-3.5 w-3.5 text-white" aria-hidden="true" />
               {t("I dag:", "Today:")}{" "}
               <strong className="text-neutral-950">{formaterMoggernPoeng(dagensBeste.poeng, sprak)}</strong>
             </span>
@@ -1861,7 +1861,7 @@ function AktivtMoggernRom({
                       aria-pressed={!!lydStrom}
                       title={lydStrom ? t("Skru av mikrofon", "Mute microphone") : t("Slå på mikrofon (valgfritt)", "Enable microphone (optional)")}
                       className={`${GLASS} inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium hover:bg-[#111214]/85 ${
-                        lydStrom ? "border-lime-300/40 text-lime-300" : "text-white/70"
+                        lydStrom ? "border-white/40 text-white" : "text-white/70"
                       }`}
                     >
                       {starterMik ? (
@@ -1894,9 +1894,9 @@ function AktivtMoggernRom({
                           type="button"
                           onClick={startSoloTest}
                           title={t("Kjør en 15 sekunders solo-test uten motstander", "Run a 15-second solo test without an opponent")}
-                          className={`${GLASS} inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-lime-200 transition hover:bg-[#111214]/85 active:scale-[0.98]`}
+                          className={`${GLASS} inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-white transition hover:bg-[#111214]/85 active:scale-[0.98]`}
                         >
-                          <Sparkles className="h-3.5 w-3.5 text-lime-300" aria-hidden="true" />
+                          <Sparkles className="h-3.5 w-3.5 text-white" aria-hidden="true" />
                           {t("Solo-test (15 s)", "Solo test (15 s)")}
                         </button>
                       ) : null}
@@ -2068,7 +2068,7 @@ function AktivtMoggernRom({
                             .then(() => setLydBlokkert(false))
                             .catch(() => {})
                         }}
-                        className={`${GLASS} inline-flex h-8 items-center gap-1.5 rounded-full border-lime-300/35 px-3 text-[11px] font-medium text-lime-200 hover:bg-[#111214]/85`}
+                        className={`${GLASS} inline-flex h-8 items-center gap-1.5 rounded-full border-white/20 px-3 text-[11px] font-medium text-white hover:bg-[#111214]/85`}
                       >
                         <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                         {t("Slå på lyd", "Unmute audio")}
@@ -2150,7 +2150,7 @@ function AktivtMoggernRom({
                         {gjenstarMs > 0 ? malingHype : t("Beregner resultat …", "Crunching the numbers …")}
                       </p>
                     </div>
-                    <p className="mog-visning shrink-0 text-[2rem] leading-none font-semibold tracking-[-0.05em] text-[#d9f99d]">
+                    <p className="mog-visning shrink-0 text-[2rem] leading-none font-semibold tracking-[-0.05em] text-white">
                       {maalingSek}
                       <span className="ml-0.5 text-sm font-semibold text-white/60">s</span>
                     </p>
@@ -2166,7 +2166,7 @@ function AktivtMoggernRom({
                   {harTautrekking ? (
                     <div className="space-y-1.5 pt-0.5">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
-                        <span className={`flex min-w-0 items-center gap-1.5 ${egenLeder ? "text-[#d9f99d]" : "text-white/75"}`}>
+                        <span className={`flex min-w-0 items-center gap-1.5 ${egenLeder ? "text-white" : "text-white/75"}`}>
                           {egenLeder ? <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : null}
                           <span className="truncate">{mittNavn || t("Deg", "You")}</span>
                           <span className="mog-visning font-semibold">{formaterMoggernPoeng(egenLive.total, sprak)}</span>
