@@ -1,0 +1,236 @@
+/* Sjakk for én in the dark game look of the daily games: a near-black page, quiet grey cards, light keys and a
+   green board. Loaded last on the three Sjakk for én pages (body.morkt), so Sjakk for 2 keeps its own romantic look.
+   The base styles are dark already; this turns their plum tints and pink accents neutral. */
+
+body.morkt {
+  color-scheme: dark;
+  --bg: #18191b;
+  --surface: #1f2023;
+  --flate: #1f2023;
+  --flate-2: #26282c;
+  --hover: #2c2d31;
+  --line: #2c2d31;
+  --kant: #3c3e43;
+  --text: #f4f4f5;
+  --lesetekst: #d4d4d8;
+  --muted: #a1a1aa;
+  --dempet: #71717a;
+  --pink: #a3e635;
+  --accent: #a3e635;
+  --ok: #4ade80;
+  --bom: #fb7185;
+  --plan: #4ade80;
+  --fare: #fb923c;
+  --gull: #facc15;
+  --nokkel: #f4f4f5;
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --lys: #eeeed2;
+  --mork: #769656;
+  background: #18191b radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px) 0 0 / 22px 22px;
+  color: var(--text);
+}
+.morkt ::selection { background: #a3e635; color: #111; }
+.morkt :focus-visible { outline-color: #a3e635 !important; }
+.morkt h1, .morkt h2, .morkt h3 { font-weight: 700; letter-spacing: -0.02em; }
+.morkt a { color: var(--pink); }
+.morkt .eyebrow { color: var(--dempet); letter-spacing: 0.16em; }
+
+/* ---- Header ---- */
+.morkt .site-header { height: auto; min-height: 72px; border-bottom-color: var(--line); }
+.morkt .brand { color: var(--text); font: 800 1.45rem/1.2 var(--sans); letter-spacing: -0.04em; gap: 10px; }
+.morkt .brand i { color: var(--pink); font-style: normal; font-weight: 800; }
+.morkt .brand-symbol { color: var(--pink); font-size: 2rem; }
+.morkt .ap-tittel { color: var(--muted); }
+.morkt .ap-tittel:hover { color: var(--text); }
+.morkt .hub-link { color: var(--muted); }
+.morkt .hub-link:hover { color: var(--text); }
+.morkt footer, .morkt footer.kreditt { border-top-color: var(--line); color: var(--muted); }
+.morkt footer.kreditt a { color: var(--muted); }
+
+/* ---- Text that was pinkish ---- */
+.morkt :is(.kort > p, .del-forhand, .ap-boble-tekst p, .ap-kort p, .ap-merker > span:not(.ap-skarphet), .ap-trekk, .ap-seksjon p, .ap-seksjon li, .ap-handling p:not(.eyebrow), .ap-forslag p, .ap-notat, .ap-neste-tekst p:last-child, .ap-dekning-rad p, .ap-alt-setning, .ap-bygg-dekning, .ap-fjern, .modal p:not(.eyebrow), .twist-card p) { color: var(--lesetekst); }
+.morkt :is(.ap-start, .ap-slot-rolig, .ap-gj-stemme, .ap-bygg-liste b.tom, .ap-eval-bryter, .empty-history, footer) { color: var(--dempet); }
+.morkt :is(.ap-fremdrift b, .ap-slot-valgte span b, .ap-valgstatus b) { color: var(--gull); }
+.morkt .ap-varsel { color: var(--fare) !important; }
+.morkt .form-error { color: var(--bom) !important; }
+.morkt .lynlop-klokke.urgent { color: var(--bom); }
+
+/* ---- Keys: light and round for the main action, outlined for the rest ---- */
+.morkt :is(.secondary, .faner button, .ap-filter button, .ap-faner a, .segment button, .ap-gj-knapp, .ap-gj-pille, .ap-fjern, .presets button, .promotion-option, .ap-felle, .ap-gj-alt, .ap-valgknapp) {
+  border-color: var(--kant); background: transparent; color: var(--text);
+}
+.morkt :is(.secondary, .faner button, .ap-filter button, .ap-faner a, .segment button, .ap-gj-knapp, .ap-gj-pille, .ap-fjern, .presets button, .promotion-option, .ap-felle, .ap-gj-alt, .ap-valgknapp):hover:not(:disabled) { border-color: #52525b; background: var(--hover); }
+.morkt :is(.faner button[aria-selected="true"], .ap-filter button[aria-pressed="true"], .ap-faner a[aria-current="page"], .segment button[aria-pressed="true"], .presets button[aria-pressed="true"], .ap-rep-faner a[aria-current="page"]) {
+  border-color: var(--nokkel); background: var(--nokkel); color: #141416;
+}
+.morkt .segment button[aria-pressed="true"] small { color: #52525b; }
+.morkt .segment button small { color: var(--muted); }
+.morkt .primary, .morkt .ap-gj-spill { border-color: var(--nokkel); background: var(--nokkel); color: #141416; }
+.morkt .primary:hover, .morkt .ap-gj-spill:hover:not(:disabled) { border-color: #fff; background: #fff; color: #141416; }
+.morkt .button { border-radius: 999px; }
+.morkt .ap-gj-pille[aria-pressed="true"] { border-color: var(--kant); }
+.morkt .ap-gj-pille[aria-pressed="true"] .ap-gj-pille-ikon, .morkt .ap-gj-pille[aria-pressed="true"] .ap-gj-pille-verdi { color: var(--pink); }
+.morkt .ap-lenke, .morkt .ap-kurs-lenke, .morkt .lenke { color: var(--pink); }
+.morkt .ap-kurs-ikon { background: var(--pink); }
+.morkt .ap-kurs-ikon::after { border-color: transparent transparent transparent #141416; }
+.morkt .ap-rep-faner { border-color: var(--kant); background: var(--bg); }
+.morkt .ap-rep-faner a:hover { background: var(--hover); }
+.morkt .ap-fane-tall { background: var(--flate-2); color: var(--text); }
+.morkt .ap-rep-faner a[aria-current="page"] .ap-fane-tall { background: #141416; color: var(--nokkel); }
+.morkt select, .morkt .felt select, .morkt .clock-topline select { border-color: var(--kant) !important; background: var(--flate) !important; color: var(--text) !important; }
+
+/* ---- Cards ---- */
+.morkt :is(.kort, .lynlop-kort, .ap-handling, .ap-dekning, .ap-slot, .ap-gj-kapitler, .ap-sidelinje, .en-boks, .clock-panel, .del-forhand, .ap-ovstatus span, .ap-bygg-liste a, .ap-kort, .ap-alt-knapp, .lynlop-klokke) {
+  border-color: var(--line); background: var(--flate); color: var(--text);
+}
+.morkt :is(.dagens-kort, .ap-neste) { border-color: var(--kant); background: var(--flate-2); }
+.morkt :is(.ap-kort, .ap-alt-knapp, .ap-bygg-liste a):hover { border-color: #52525b; background: var(--hover); }
+.morkt .ap-alt-knapp[aria-pressed="true"], .morkt .ap-valgknapp[aria-pressed="true"] { border-color: var(--pink); background: var(--hover); }
+.morkt .ap-slot.fylt { border-color: var(--kant); background: var(--flate); }
+.morkt .ap-slot.apen { border-color: var(--pink); }
+.morkt .ap-forslag { border-color: var(--kant); }
+.morkt .ap-forslag .eyebrow { color: var(--pink); }
+.morkt .ap-felle span, .morkt .ap-veiinn, .morkt .ap-slot-handling, .morkt .ap-alt .ap-apne { color: var(--pink); }
+.morkt .ap-hake { border-color: var(--dempet); }
+.morkt .ap-valgknapp[aria-pressed="true"] .ap-hake { border-color: var(--pink); background: var(--pink); }
+.morkt .ap-valgknapp[aria-pressed="true"] .ap-hake::after { border-color: #141416; }
+.morkt button.ap-slot-topp:hover, .morkt .ap-gj-kapitler summary:hover, .morkt .ap-gj-kap:hover { background: var(--hover); }
+.morkt .ap-slot-valgte a { border-left-color: var(--pink); }
+.morkt .ap-slot-valgte a:hover b { color: var(--pink); }
+.morkt .ap-gj-kap.her { border-color: var(--kant); background: var(--hover); }
+.morkt .ap-gj-kap-nr, .morkt .ap-gj-alt-nr { border-color: var(--dempet); color: var(--muted); }
+.morkt .ap-gj-kap.her .ap-gj-kap-nr { border-color: var(--nokkel); background: var(--nokkel); color: #141416; }
+.morkt .ap-gj-kap.sett .ap-gj-kap-nr { border-color: var(--plan); background: #15342b; color: var(--plan); }
+.morkt .ap-gj-alt.riktig { border-color: #1f5a44; background: #15342b; }
+.morkt .ap-gj-alt.feil { border-color: #6a2a37; background: #3a1c23; }
+.morkt .ap-gj-alt.riktig .ap-gj-alt-nr { border-color: var(--plan); background: var(--plan); color: #141416; }
+.morkt .ap-gj-regler li { border-top-color: var(--line); }
+.morkt .ap-gj-valgt { border-color: #1f5a44; background: #15342b; }
+.morkt .modal { border-color: var(--kant); background: var(--flate-2); color: var(--text); }
+.morkt .modal::backdrop { background: rgb(0 0 0 / 0.6); }
+
+/* Hub */
+.morkt .en-boks { border-color: var(--line); background: var(--flate); }
+.morkt .en-rad, .morkt .en-dagens, .morkt .en-henter { border-top-color: var(--line); color: var(--text); }
+.morkt .en-rad:hover, .morkt .en-dagens:hover { background: var(--hover); }
+.morkt .en-rad-tekst { color: var(--muted); }
+.morkt .en-rad-tekst b { color: var(--text); }
+.morkt .en-dagens .en-rad-tekst b { font-weight: 700; font-family: var(--sans); }
+.morkt .en-verdi { color: var(--pink); }
+.morkt .en-pil { color: var(--dempet); }
+.morkt .en-spill { background: var(--nokkel); color: #141416; }
+.morkt .en-spill::after { border-color: transparent transparent transparent #141416; }
+.morkt .en-spill.sett { background: #15342b; box-shadow: inset 0 0 0 1.5px var(--plan); color: var(--plan); }
+.morkt .en-tomt-brett { border-color: var(--kant); background: repeating-conic-gradient(var(--mork) 0 25%, var(--lys) 0 50%) 0 0 / 25% 25%; }
+.morkt .ap-fane-merke.w { background: #f4f4f5; box-shadow: 0 0 0 1px #52525b; }
+.morkt .ap-fane-merke.b { background: #141416; box-shadow: 0 0 0 1px #71717a; }
+
+/* ---- Coach Tora ---- */
+.morkt .ap-boble-tekst { border-color: var(--kant); background: var(--flate-2); }
+.morkt .ap-boble.bra .ap-boble-tekst, .morkt .ap-respons.bra { border-color: #1f5a44; background: #15342b; }
+.morkt .ap-boble.feil .ap-boble-tekst, .morkt .ap-respons.feil { border-color: #6a2a37; background: #3a1c23; }
+.morkt .ap-gj-scene.spor .ap-boble-tekst { border-color: #5a481b; background: #2a2414; }
+.morkt .ap-gj-scene.spor .ap-gjor { border-top-color: #5a481b; }
+.morkt .ap-motor, .morkt .ap-overgang, .morkt .ap-gjor { border-top-color: var(--kant); }
+.morkt .ap-sier strong, .morkt .ap-notasjon { color: var(--pink) !important; }
+.morkt .ap-etikett, .morkt .ap-alt-merke { background: var(--hover); color: var(--pink); }
+.morkt .ap-etikett.fare { background: #3b2414; color: var(--fare); }
+.morkt .ap-etikett.ærlig { background: #2a2414; color: var(--gull); }
+.morkt .ap-etikett.plan { background: #15342b; color: var(--plan); }
+.morkt .ap-alt-merke.valgt { background: var(--pink); color: #141416; }
+.morkt .ap-farge.w { background: #f4f4f5; color: #141416; }
+.morkt .ap-farge.b { background: #141416; color: #f4f4f5; border-color: #52525b; }
+.morkt .ap-merker > span:not(.ap-skarphet) { border-color: var(--kant); }
+.morkt .ap-skarphet i { background: var(--kant); }
+.morkt .ap-respons:not([hidden]) { border-color: var(--kant); background: var(--flate-2); }
+
+/* ---- Progress ---- */
+.morkt :is(.ap-spor, .clock-track) { background: var(--kant); }
+.morkt .ap-spor > span, .morkt #timer-progress { background: var(--pink); }
+.morkt .plassering span { background: var(--kant); }
+.morkt .plassering .ferdig { background: var(--pink); }
+.morkt .plassering .na { background: #5f7a30; }
+.morkt .ap-segment::before { background: var(--kant); }
+.morkt .ap-segment.s-vist::before, .morkt .ap-gj-spor .ap-segment.s-vist::before { background: #71717a; }
+.morkt .ap-segment.s-hint::before { background: var(--gull); }
+.morkt .ap-segment.ser::after { background: var(--text); }
+.morkt .ap-gj-spor .ap-segment.s-sett::before, .morkt .ap-gj-spor .ap-segment.s-naa::before { background: #52525b; }
+.morkt .ap-gj-spor .ap-segment.ser::after { background: var(--pink); }
+.morkt .ap-gj-spor .ap-segment.ap-gj-q { background: radial-gradient(circle at 50% 5px, var(--gull) 0 2.4px, transparent 3.2px); }
+.morkt .ap-gj-spor .ap-segment.ap-gj-q.s-ny::before, .morkt .ap-gj-spor .ap-segment.ap-gj-q.s-sett::before, .morkt .ap-gj-spor .ap-segment.ap-gj-q.s-naa::before { background: #3a3218; box-shadow: inset 0 0 0 1.5px var(--gull); }
+.morkt .ap-gj-spor .ap-segment.ap-gj-q.ser::after, .morkt .ap-gj-spor .ap-segment.s-hint.ser::after { background: var(--gull); }
+.morkt .ap-gj-fasit-prikker i, .morkt .ap-gj-kap-prikker i { background: #52525b; }
+.morkt .ap-gj-fasit-prikker .s-riktig, .morkt .ap-gj-kap-prikker i.sett { background: var(--plan); }
+.morkt .ap-gj-fasit-prikker .s-hint { background: var(--gull); }
+.morkt .ap-gj-fasit-prikker .s-feil { background: var(--fare); }
+.morkt .ap-gj-kap-prikker i.her { background: var(--pink); box-shadow: 0 0 0 3px rgb(163 230 53 / 0.2); }
+.morkt .uke li > span:first-child { border-color: var(--kant); color: var(--muted); }
+.morkt .uke li.lost > span:first-child { border-color: var(--pink); background: var(--pink); color: #141416; }
+.morkt .uke li.feilet > span:first-child { border-color: #6a2a37; color: var(--bom); }
+.morkt .uke li.i-dag > span:first-child { outline-color: var(--text); }
+.morkt .feil-merker span { color: var(--kant); }
+.morkt .lynlop-klokke { border-color: var(--kant); }
+.morkt .lynlop-logg .ok a { background: #15342b; }
+.morkt .lynlop-logg .bom a { background: #3a1c23; }
+.morkt .endring { background: var(--hover); }
+.morkt .endring.opp { background: #15342b; }
+.morkt .endring.ned { background: #3a1c23; }
+.morkt .sparkline polyline { stroke: var(--pink); }
+.morkt .sparkline circle { fill: var(--pink); stroke: var(--flate); }
+.morkt .tall-rad { border-top-color: var(--line); }
+
+/* ---- The board: green and cream ---- */
+.morkt :is(.board-frame, .ap-brett-ramme) { border-color: var(--kant); background: var(--flate-2); box-shadow: 0 18px 50px rgb(0 0 0 / 0.45); }
+.morkt .square { background: var(--lys); color: var(--mork); }
+.morkt .square.dark { background: var(--mork); color: var(--lys); }
+.morkt .square.last-move { box-shadow: inset 0 0 0 100px rgb(246 246 105 / 0.5); }
+.morkt .square.selected { background: #baca44; box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.35); }
+.morkt .square.in-check { background: #e04848; box-shadow: inset 0 0 18px #7a0f0f; }
+.morkt .square.drag-over { box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.35); }
+.morkt .square:focus-visible { outline: 3px solid #141416 !important; outline-offset: -4px !important; }
+.morkt .legal-dot { background: rgb(0 0 0 / 0.2); }
+.morkt .legal-capture { border-color: rgb(0 0 0 / 0.22); }
+.morkt .piece.white { color: #fff; -webkit-text-stroke: 1px #1a1a1a; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)); }
+.morkt .piece.black { color: #1a1a1a; -webkit-text-stroke: 0.5px #1a1a1a; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
+.morkt .piece.black.pawn { -webkit-text-stroke: 0.05em #1a1a1a; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
+.morkt .ap-mini { border-color: var(--kant); }
+.morkt .ap-mini .lys { background: var(--lys); }
+.morkt .ap-mini .mork { background: var(--mork); }
+.morkt .ap-mini .piece.white { -webkit-text-stroke: 0.4px #1a1a1a; }
+.morkt .ap-brett .square.ap-merket::after { box-shadow: inset 0 0 0 4px rgb(21 101 192 / 0.8); }
+/* Arrows that read on green: blue for the plan, red for danger, purple for a hint. */
+.morkt .ap-pil.plan { stroke: #1565c0; }
+.morkt .ap-pil.fare { stroke: #c62828; }
+.morkt .ap-pil.hint { stroke: #6a1b9a; }
+.morkt #ap-spiss-plan path { fill: #1565c0; }
+.morkt #ap-spiss-fare path { fill: #c62828; }
+.morkt #ap-spiss-hint path { fill: #6a1b9a; }
+.morkt .ap-brett-ramme[data-gj="tur"] { border-color: var(--gull); box-shadow: 0 0 0 3px rgb(250 204 21 / 0.24), 0 18px 50px rgb(0 0 0 / 0.45); }
+.morkt .ap-brett-ramme[data-gj="bra"] { border-color: var(--plan); box-shadow: 0 0 0 3px rgb(74 222 128 / 0.24), 0 18px 50px rgb(0 0 0 / 0.45); }
+.morkt .ap-brett-ramme[data-gj="feil"] { border-color: var(--bom); box-shadow: 0 0 0 3px rgb(251 113 133 / 0.24), 0 18px 50px rgb(0 0 0 / 0.45); }
+.morkt .ap-eval-spor { background: #141416; box-shadow: inset 0 0 0 1px var(--kant); }
+.morkt .ap-eval-spor::after { background: #71717a; }
+.morkt .ap-eval-hvit { background: #f4f4f5; }
+.morkt .ap-eval-dybde::before { background: var(--pink); }
+.morkt .ap-eval-bryter:hover { background: var(--hover); color: var(--text); }
+.morkt .ap-trekk:hover:not(:disabled) { background: var(--hover); }
+.morkt .ap-trekk.aktiv { background: var(--hover); color: var(--pink); }
+/* Cards that lie on the board keep a dark veil. */
+.morkt :is(.ap-plakat, .ap-kapittelkort, .ap-gj-sluttkort) { color: #fff; background: radial-gradient(circle at 50% 46%, rgb(24 25 27 / 0.76), rgb(14 14 16 / 0.86) 75%); }
+.morkt .ap-plakat-knapp { background: var(--nokkel); color: #141416; box-shadow: 0 0 0 9px rgb(244 244 245 / 0.14), 0 14px 34px #000a; }
+.morkt .ap-plakat-knapp::after { border-color: var(--nokkel); }
+.morkt .ap-plakat-meta span { border-color: rgb(255 255 255 / 0.16); background: rgb(24 25 27 / 0.7); color: var(--lesetekst); }
+.morkt .ap-kapittelkort span { color: var(--pink); }
+.morkt .ap-kapittelkort i { background: var(--pink); }
+.morkt .ap-gj-medalje { border-color: var(--plan); background: #15342b; color: var(--plan); }
+.morkt .ap-gj-snakker .ap-avatar::after { border-color: var(--pink); }
+
+@media (max-width: 850px) {
+  .morkt .ap-gj-aktiv .ap-avspiller { border-top-color: var(--line); background: #141416; }
+}
+@media (max-width: 520px) {
+  .morkt .site-header { min-height: 60px; }
+  .morkt .brand { font-size: 1.2rem; }
+  .morkt .brand-symbol { font-size: 1.6rem; }
+}
