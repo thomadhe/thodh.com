@@ -1,6 +1,7 @@
 // English for 6/7-Stegern. Each dager-N.ts has an English twin en/dager-N.ts exporting `enDagerN: EnDag[]` in the same
 // order as `dagerN`; the duel bank's X.ts has stegern-duell/en/X.ts exporting `en<X>: EnSp[]` in the same order as
-// its list. Nothing here changes the Norwegian game: tiers (how rare an answer is) always come from the Norwegian list.
+// its list. Nothing here changes the Norwegian game, which never reads these files: a game accepts only the language it
+// is played in. Tiers (how rare an answer is) come from the Norwegian list, except in a twin's own `svar` list.
 
 export type EnSp = {
   /** The prompt in English ("Name a fruit"). */
@@ -15,7 +16,7 @@ export type EnSp = {
   /**
    * Only for word play that does not survive translation (rhymes, first letters, letter counts, Norwegian words):
    * a full English answer list in the same format as `svar` (five tiers split by "|", answers by ",", aliases by "/").
-   * It is accepted in addition to the Norwegian list.
+   * English games use it in place of the Norwegian list; Norwegian games never see it.
    */
   svar?: string
   /** English look-alikes that are wrong, rejected like `nei`. */

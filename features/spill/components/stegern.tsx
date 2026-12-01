@@ -43,6 +43,11 @@ type Tilstand = {
   billett?: string
   finaleSvar: Svar | null
   resultat: Resultat
+  /**
+   * The language the game is played in, locked when it starts: answers count only in it. Only stored for English
+   * games, so Norwegian saves look exactly as before.
+   */
+  sprak?: "en"
 }
 
 const tom = (): Tilstand => ({
@@ -119,8 +124,8 @@ function Fremdrift({ t }: { t: Tilstand }) {
   )
 }
 
-const avsloring = (s: Svar, finale = false) => (
-  <Avsloring vanligste={s.v} sjeldneste={s.s} antall={s.a} vanligsteEn={s.ve} sjeldnesteEn={s.se} antallEn={s.ae} finale={finale} />
+const avsloring = (s: Svar, sprak: Sprak, finale = false) => (
+  <Avsloring vanligste={s.v} sjeldneste={s.s} antall={s.a} vanligsteEn={s.ve} sjeldnesteEn={s.se} antallEn={s.ae} finale={finale} sprak={sprak} />
 )
 
 function streak(resultater: Record<string, Resultat>, iDag: string) {
@@ -174,10 +179,13 @@ export function Stegern({
 }) {
   const tr = useT()
   const sprak = useSprak()
-  const sporsmal = sporsmalNo.map((s, i) => (sprak === "en" ? (sporsmalEn?.[i] ?? s) : s))
   const { verdi: t, lastet, oppdater } = useDagligTilstand<Tilstand>("67-stegern", dato, tom)
+  // The game keeps the language it started in (a game started before languages were locked is Norwegian); the
+  // prompts, answers and reveals follow it, while the rest of the page follows the reader.
+  const spillSprak: Sprak = t.sprak ?? (t.startet ? "no" : sprak)
+  const sporsmal = sporsmalNo.map((s, i) => (spillSprak === "en" ? (sporsmalEn?.[i] ?? s) : s))
   const [tekst, setTekst] = useState("")
-  const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; liste: string[]; en: string[] }>({ nr: -1, liste: [], en: [] })
+  const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; liste: string[] }>({ nr: -1, liste: [] })
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
   const [oppsummering, setOppsummering] = useState(false)
@@ -191,7 +199,7 @@ export function Stegern({
   // Live anti-fishing spelling suggestions ("Mente du …?") on normal prompts and the unlocked final.
   const sokTekst = tekst.trim().slice(0, 80)
   const kanForesla = t.apen && !ferdig && !opptatt && t.nr !== 5 && sokTekst.length >= 4
-  const forslag = kanForesla && forslagTilstand.nr === t.nr ? (sprak === "en" ? forslagTilstand.en : forslagTilstand.liste) : []
+  const forslag = kanForesla && forslagTilstand.nr === t.nr ? forslagTilstand.liste : []
   useEffect(() => {
     if (!kanForesla) return
     const nr = t.nr
@@ -201,14 +209,12 @@ export function Stegern({
       void fetch("/spill/api/67-stegern", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ type: "forslag", dato, nr, tekst: sokTekst, billett }),
+        body: JSON.stringify({ type: "forslag", dato, nr, tekst: sokTekst, billett, sprak: spillSprak }),
         signal: kontroller.signal,
       })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d: { forslag?: string[]; forslagEn?: string[] } | null) => {
-          if (!kontroller.signal.aborted && Array.isArray(d?.forslag)) {
-            setForslagTilstand({ nr, liste: d.forslag, en: Array.isArray(d.forslagEn) ? d.forslagEn : d.forslag })
-          }
+        .then((d: { forslag?: string[] } | null) => {
+          if (!kontroller.signal.aborted && Array.isArray(d?.forslag)) setForslagTilstand({ nr, liste: d.forslag })
         })
         .catch(() => {})
     }, 160)
@@ -216,7 +222,7 @@ export function Stegern({
       window.clearTimeout(timer)
       kontroller.abort()
     }
-  }, [kanForesla, dato, t.nr, t.billett, sokTekst])
+  }, [kanForesla, dato, t.nr, t.billett, sokTekst, spillSprak])
 
   // A game that was already over when the page loaded opens on the summary.
   const [lastetFerdig, setLastetFerdig] = useState<boolean | null>(null)
@@ -232,7 +238,7 @@ export function Stegern({
   const send = async (verdi: string) => {
     if (opptatt || !t.apen || ferdig) return
     const svarTekst = verdi.trim().slice(0, 80)
-    setForslagTilstand({ nr: -1, liste: [], en: [] })
+    setForslagTilstand({ nr: -1, liste: [] })
     setOpptatt(true)
     setMelding(null)
     lyder.velg()
@@ -245,6 +251,7 @@ export function Stegern({
           tidligere: tidligere?.t ?? "",
           kvittering: tidligere?.k ?? "",
           svar: svarTekst,
+          sprak: spillSprak,
         })
         const hopp: Hopp = { dm: r.riktig ? GJENTA_DM : hoppDm(0), nivaa: r.riktig ? 5 : 0, type: "gjenta" }
         window.setTimeout(() => (r.riktig ? lyder.seier() : lyder.feil()), tidTilLanding(hopp))
@@ -255,7 +262,7 @@ export function Stegern({
         })
       } else {
         const nr = t.nr
-        const v = await spor<Vurdering & { kvittering?: string }>({ type: "svar", dato, nr, svar: svarTekst, billett: nr === 6 ? t.billett : undefined })
+        const v = await spor<Vurdering & { kvittering?: string }>({ type: "svar", dato, nr, svar: svarTekst, billett: nr === 6 ? t.billett : undefined, sprak: spillSprak })
         const lyd = v.nivaa === 0 ? lyder.feil : v.nivaa >= 4 ? lyder.seier : v.nivaa >= 2 ? lyder.riktig : () => lyder.naer(0.4)
         window.setTimeout(lyd, tidTilLanding({ dm: hoppDm(v.nivaa, nr === 6), nivaa: v.nivaa, type: nr === 6 ? "finale" : "vanlig" }))
         oppdater((x) => {
@@ -309,7 +316,10 @@ export function Stegern({
 
   const start = () => {
     lyder.velg()
-    flushSync(() => oppdater((x) => (x.startet ? x : { ...x, startet: true, nr: 0, apen: true, frist: x.klokke ? Date.now() + SEKUNDER * 1000 : 0 })))
+    // The reader's language now becomes the game's for the rest of the day.
+    flushSync(() =>
+      oppdater((x) => (x.startet ? x : { ...x, startet: true, nr: 0, apen: true, frist: x.klokke ? Date.now() + SEKUNDER * 1000 : 0, ...(sprak === "en" ? { sprak: "en" as const } : {}) })),
+    )
     felt.current?.focus({ preventScroll: true })
   }
 
@@ -362,10 +372,10 @@ export function Stegern({
 
   const hopp = hoppene(t)
   const total = sumDm(t)
-  const finaleTekst = sprak === "en" ? (t.finaleEn ?? t.finale) : t.finale
+  const finaleTekst = spillSprak === "en" ? (t.finaleEn ?? t.finale) : t.finale
   const sporsmalTekst = t.nr === 5 ? tr(`Hva svarte du på spørsmål ${t.sjetteNr}?`, `What did you answer on question ${t.sjetteNr}?`) : t.nr === 6 ? finaleTekst : sporsmal[t.nr]
   const m = (dm: number) => meter(dm, sprak)
-  const sisteTreff = sisteSvarTreff(t, sprak)
+  const sisteTreff = sisteSvarTreff(t, spillSprak)
   const sisteSvar = t.nr === 6 ? t.finaleSvar : t.nr < NORMALE ? t.svar[t.nr] : null
   // Read out by screen readers when an answer is judged.
   const kunngjoring =
@@ -411,6 +421,12 @@ export function Stegern({
           )}
         </Bane>
       </div>
+
+      {t.startet && spillSprak !== sprak ? (
+        <p className="text-center text-[12px] text-[#a5b4e8]">
+          {tr("Dagens løp ble startet på engelsk, så svarene sjekkes på engelsk.", "You started today's run in Norwegian, so answers are checked in Norwegian.")}
+        </p>
+      ) : null}
 
       {!t.startet ? (
         <>
@@ -460,7 +476,7 @@ export function Stegern({
           <DuellInngang />
         </>
       ) : sammendrag ? (
-        <Oppsummering t={t} sporsmal={sporsmal} total={total} delTekst={delTekst} />
+        <Oppsummering t={t} sporsmal={sporsmal} total={total} delTekst={delTekst} spillSprak={spillSprak} />
       ) : (
         <section key={`${t.nr}-${t.apen}`} className={`px-panel px-hopp-inn p-4 ${t.nr === 6 ? "px-panel-rosa" : ""}`}>
           <div className="flex items-center justify-between gap-3">
@@ -498,7 +514,7 @@ export function Stegern({
                     if (e.key === "Tab" && forslag.length > 0) {
                       e.preventDefault()
                       setTekst(forslag[0])
-                      setForslagTilstand({ nr: -1, liste: [], en: [] })
+                      setForslagTilstand({ nr: -1, liste: [] })
                     }
                   }}
                   maxLength={80}
@@ -523,7 +539,7 @@ export function Stegern({
                       type="button"
                       disabled={opptatt}
                       onClick={() => {
-                        setForslagTilstand({ nr: -1, liste: [], en: [] })
+                        setForslagTilstand({ nr: -1, liste: [] })
                         setTekst(f)
                         void send(f)
                       }}
@@ -591,7 +607,7 @@ export function Stegern({
                   )}
                 </p>
               </div>
-              {avsloring(sisteSvar, t.nr === 6)}
+              {avsloring(sisteSvar, spillSprak, t.nr === 6)}
               <div ref={handling} className="flex justify-end">
                 {ferdig ? (
                   <button type="button" className="px-knapp" onClick={() => setOppsummering(true)}>
@@ -617,10 +633,9 @@ function sisteSvarTreff(t: Tilstand, sprak: Sprak) {
   return s ? vistTreff(s, sprak) : null
 }
 
-function Rad({ nr, tekst, s, finale }: { nr: number; tekst: string; s: Svar; finale: boolean }) {
+function Rad({ nr, tekst, s, finale, spillSprak }: { nr: number; tekst: string; s: Svar; finale: boolean; spillSprak: Sprak }) {
   const tr = useT()
-  const sprak = useSprak()
-  const treff = vistTreff(s, sprak)
+  const treff = vistTreff(s, spillSprak)
   return (
     <li className="px-panel px-panel-dempet px-3.5 py-3">
       <div className="flex items-start gap-3">
@@ -633,17 +648,17 @@ function Rad({ nr, tekst, s, finale }: { nr: number; tekst: string; s: Svar; fin
         </div>
         <NivaaMerke n={s.n} finale={finale} />
       </div>
-      <div className="mt-2 pl-8">{avsloring(s, finale)}</div>
+      <div className="mt-2 pl-8">{avsloring(s, spillSprak, finale)}</div>
     </li>
   )
 }
 
-function Oppsummering({ t, sporsmal, total, delTekst }: { t: Tilstand; sporsmal: string[]; total: number; delTekst: string }) {
+function Oppsummering({ t, sporsmal, total, delTekst, spillSprak }: { t: Tilstand; sporsmal: string[]; total: number; delTekst: string; spillSprak: Sprak }) {
   const tr = useT()
   const sprak = useSprak()
   const m = (dm: number) => meter(dm, sprak)
-  const rader = t.svar.map((s, i) => ({ nr: i + 1, tekst: sporsmal[i], s, finale: false }))
-  if (t.finaleSvar) rader.push({ nr: 7, tekst: sprak === "en" ? (t.finaleEn ?? t.finale) : t.finale, s: t.finaleSvar, finale: true })
+  const rader = t.svar.map((s, i) => ({ nr: i + 1, tekst: sporsmal[i], s, finale: false, spillSprak }))
+  if (t.finaleSvar) rader.push({ nr: 7, tekst: spillSprak === "en" ? (t.finaleEn ?? t.finale) : t.finale, s: t.finaleSvar, finale: true, spillSprak })
   const perfekt = total >= MAKS_DM
   return (
     <div className="px-hopp-inn flex flex-col gap-4">

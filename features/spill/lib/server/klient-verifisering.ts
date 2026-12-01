@@ -26,7 +26,7 @@ import { lesBevis } from "./resultat-signatur"
 import { dagensTur } from "./rusle"
 import { dagensSang, finnSang, vurderGjett as vurderSang } from "./sanglos"
 import { dagensSok, soketVersjon } from "./soket"
-import { erGjentatt, kanSpillesStegern, sjetteNr, vurderSvar } from "./stegern"
+import { erGjentatt, kanSpillesStegern, lesSprak, sjetteNr, vurderSvar } from "./stegern"
 import { dagensTilkoblinger } from "./tilkoblinger"
 
 export type VerifisertLagring = {
@@ -416,6 +416,8 @@ export function verifiserKlientResultat(
 
     case "67-stegern": {
       if (!kanSpillesStegern(dato)) return null
+      // Judged again in the language the game was played in (saved with the game; missing means Norwegian).
+      const sprak = lesSprak(tilstand.sprak)
       const svar = tilstand.svar
       if (!Array.isArray(svar) || svar.length !== NORMALE) return null
       let dm = 0
@@ -425,17 +427,17 @@ export function verifiserKlientResultat(
         if (!erObj(s) || typeof s.t !== "string") return null
         const t = s.t.slice(0, 80)
         tekster.push(t)
-        dm += hoppDm(vurderSvar(dato, i, t).nivaa)
+        dm += hoppDm(vurderSvar(dato, i, t, sprak).nivaa)
       }
       const sjette = tilstand.sjette
       if (!erObj(sjette) || typeof sjette.t !== "string") return null
       const sjNr = sjetteNr(dato) - 1
-      const ok = erGjentatt(dato, tekster[sjNr], sjette.t)
+      const ok = erGjentatt(dato, tekster[sjNr], sjette.t, sprak)
       dm += ok ? GJENTA_DM : hoppDm(0)
       if (ok) {
         const fin = tilstand.finaleSvar
         if (!erObj(fin) || typeof fin.t !== "string") return null
-        dm += hoppDm(vurderSvar(dato, 6, fin.t.slice(0, 80)).nivaa, true)
+        dm += hoppDm(vurderSvar(dato, 6, fin.t.slice(0, 80), sprak).nivaa, true)
       }
       return {
         spillId,

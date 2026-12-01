@@ -9,11 +9,11 @@ import {
   finaleTekst,
   finaleTekstEn,
   forslagFor,
-  forslagForEn,
   harFinaleBillett,
   harKvittering,
   kanSpillesStegern,
   kvittering,
+  lesSprak,
   sjetteNr,
   stegernDuellDom,
   vurderSvar,
@@ -23,6 +23,8 @@ import { GJENTA_DM, hoppDm, meter, NORMALE } from "@/features/spill/lib/stegern"
 const tekst = z.string().max(80)
 const signatur = z.string().max(100)
 const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
+// The language the game is played in: answers count only in it. "en" is English; missing or anything else Norwegian.
+const sprakSkjema = z.unknown().optional()
 
 const foresporsel = z.discriminatedUnion("type", [
   // nr 0–4 are the normal prompts and 6 the final, which needs the ticket question 6 handed out.
@@ -32,6 +34,7 @@ const foresporsel = z.discriminatedUnion("type", [
     nr: z.union([z.number().int().min(0).max(4), z.literal(6)]),
     svar: tekst,
     billett: signatur.optional(),
+    sprak: sprakSkjema,
     okt: oktSkjema,
   }),
   // Read-only live spelling suggestions ("Mente du …?") for normal prompts and the unlocked final.
@@ -41,10 +44,11 @@ const foresporsel = z.discriminatedUnion("type", [
     nr: z.union([z.number().int().min(0).max(4), z.literal(6)]),
     tekst,
     billett: signatur.optional(),
+    sprak: sprakSkjema,
   }),
   z.object({ type: z.literal("sjette"), dato: z.string(), okt: oktSkjema }),
   // `kvittering` is the receipt `svar` gave for the earlier answer, so the player cannot claim another one.
-  z.object({ type: z.literal("gjenta"), dato: z.string(), tidligere: tekst, kvittering: signatur, svar: tekst, okt: oktSkjema }),
+  z.object({ type: z.literal("gjenta"), dato: z.string(), tidligere: tekst, kvittering: signatur, svar: tekst, sprak: sprakSkjema, okt: oktSkjema }),
   // The prompts for one round of a duel, drawn from earlier days only (see duellSporsmal).
   // Startpistolen asks for more (`antall`), since a prompt changes after every bang.
   z.object({ type: z.literal("duell"), kode: z.string().refine(erGyldigKode), runde: z.number().int().min(0).max(999), antall: z.number().int().min(1).max(30).optional() }),
@@ -60,6 +64,7 @@ const foresporsel = z.discriminatedUnion("type", [
     nr: z.number().int().min(0).max(9999),
     id: z.string().min(1).max(40),
     svar: tekst,
+    sprak: sprakSkjema,
   }),
 ])
 
@@ -88,7 +93,7 @@ export async function POST(request: Request) {
   }
   if (data.type === "duell-svar") {
     if (!erDuellSporsmal(data.dato, data.nr)) return feil("Spørsmålet hører ikke til en duell.", "That prompt isn't part of a duel.", 400)
-    const { dom, vurdering: v } = stegernDuellDom(data)
+    const { dom, vurdering: v } = stegernDuellDom({ ...data, sprak: lesSprak(data.sprak) })
     return Response.json({
       dom,
       vanligste: v.vanligste,
@@ -102,10 +107,9 @@ export async function POST(request: Request) {
   }
   if (!kanSpillesStegern(data.dato)) return feil("Ugyldig forespørsel.", "Invalid request.", 400)
   if (data.type === "forslag") {
-    if (data.nr === 6 && !harFinaleBillett(data.dato, data.billett)) {
-      return Response.json({ forslag: [], forslagEn: [] })
-    }
-    return Response.json({ forslag: forslagFor(data.dato, data.nr, data.tekst), forslagEn: forslagForEn(data.dato, data.nr, data.tekst) })
+    if (data.nr === 6 && !harFinaleBillett(data.dato, data.billett)) return Response.json({ forslag: [] })
+    // Only the names of the language played, so "Mente du" never offers the other language's words.
+    return Response.json({ forslag: forslagFor(data.dato, data.nr, data.tekst, lesSprak(data.sprak)) })
   }
   const okt = await lastOkt(request, "67-stegern", data.dato, data.okt)
   const dm = lesDmKart(okt.data.dm)
@@ -113,7 +117,7 @@ export async function POST(request: Request) {
   if (data.type === "svar") {
     if (data.nr === 6) {
       if (!harFinaleBillett(data.dato, data.billett)) return feil("Finalen er ikke låst opp.", "The final isn't unlocked.", 403)
-      const res = vurderSvar(data.dato, 6, data.svar)
+      const res = vurderSvar(data.dato, 6, data.svar, lesSprak(data.sprak))
       if (dm["6"] === undefined) dm["6"] = hoppDm(res.nivaa, true)
       const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
       const ferdig = harAlleFem && okt.data.gjenta === true
@@ -139,7 +143,7 @@ export async function POST(request: Request) {
       }
       return Response.json({ ...res, okt: nyOkt })
     }
-    const res = vurderSvar(data.dato, data.nr, data.svar)
+    const res = vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
     if (dm[String(data.nr)] === undefined) dm[String(data.nr)] = hoppDm(res.nivaa)
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, {
       forsok: Object.keys(dm).length,
@@ -159,7 +163,7 @@ export async function POST(request: Request) {
       403,
     )
   }
-  const riktig = erGjentatt(data.dato, data.tidligere, data.svar)
+  const riktig = erGjentatt(data.dato, data.tidligere, data.svar, lesSprak(data.sprak))
   const gjenta = typeof okt.data.gjenta === "boolean" ? okt.data.gjenta : riktig
   const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
   const avsluttetUtenFinale = harAlleFem && !gjenta

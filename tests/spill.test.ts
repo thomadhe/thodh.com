@@ -63,7 +63,6 @@ import {
   finaleBillett,
   finnAlternativ,
   finnBoydKjent,
-  finnViaEngelsk,
   finnViaAlias,
   forslagFor,
   forslagForOppgave,
@@ -598,7 +597,7 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
         if (i === null) continue
         // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
         // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
-        if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k) || i === finnViaEngelsk(o, k)) continue
+        if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
         const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
         if (!godkjent.has(linje)) feil.push(linje)
       }
@@ -807,15 +806,14 @@ test("6/7-stegern: hver dag i banken er velformet", () => {
       const o = byggOppgave(s)
       assert.ok(o.alternativer.length >= 4, hvor)
       assert.ok(o.alternativer.some((a) => a.nivaa === 1), hvor)
-      assert.ok(o.alternativer.every((a) => a.kunEn || a.nokler.length > 0), hvor)
+      assert.ok(o.alternativer.every((a) => a.nokler.length > 0), hvor)
       assert.deepEqual(konflikter(s), [], hvor)
       // A listed wrong answer is never also a right one, and no answer is listed twice.
       assert.deepEqual([...o.nei].filter((k) => o.indeks.has(k)), [], hvor)
-      // English-only extra answers (word play lists) are not shown in Norwegian.
-      const viste = o.alternativer.filter((a) => !a.kunEn).map((a) => normaliser(a.vis))
+      const viste = o.alternativer.map((a) => normaliser(a.vis))
       assert.equal(new Set(viste).size, viste.length, `${hvor}: samme svar to ganger`)
       // Every answer is found from its own name.
-      for (const [j, a] of o.alternativer.entries()) if (!a.kunEn) assert.equal(finnAlternativ(o, a.vis), j, `${hvor}: ${a.vis}`)
+      for (const [j, a] of o.alternativer.entries()) assert.equal(finnAlternativ(o, a.vis), j, `${hvor}: ${a.vis}`)
       // A wrong answer never slips through.
       assert.equal(finnAlternativ(o, "xqzv"), null, hvor)
     }

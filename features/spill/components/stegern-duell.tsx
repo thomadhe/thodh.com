@@ -298,7 +298,7 @@ export function StegernDuell({
     setMelding(null)
     lyder.velg()
     try {
-      const v = await duellPost<DomSvar>(API, { type: "duell-svar", kode, runde, i: nr, dato: sporsmal.dato, nr: sporsmal.nr, id: meg, svar: svarTekst })
+      const v = await duellPost<DomSvar>(API, { type: "duell-svar", kode, runde, i: nr, dato: sporsmal.dato, nr: sporsmal.nr, id: meg, svar: svarTekst, sprak })
       settStatus((s) => (s.runde !== runde || s.svar[meg]?.[nr] ? s : { ...s, svar: slaSammenSvar(s.svar, { [meg]: { [nr]: v.dom } }) }))
       setAvsloringer((a) => ({
         ...a,
@@ -352,7 +352,7 @@ export function StegernDuell({
     setOpptatt(true)
     setPistolMelding(null)
     try {
-      const v = await duellPost<DomSvar>(API, { type: "duell-svar", kode, runde: s.runde, i: p.sp, dato: q.dato, nr: q.nr, id: meg, svar: t })
+      const v = await duellPost<DomSvar>(API, { type: "duell-svar", kode, runde: s.runde, i: p.sp, dato: q.dato, nr: q.nr, id: meg, svar: t, sprak })
       const na = statusRef.current
       const vurd = na.pistol ? vurderPistolsvar(apne(v.dom), kode, na.runde, na.pistol) : null
       if (vurd?.ok) {

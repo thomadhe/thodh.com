@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
-import { useSprak, useT } from "@/lib/sprak"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { lyder } from "../lib/lyd"
 import { hoppDm, meter, NIVAAER, nivaaNavn, SEKUNDER, type Nivaa } from "../lib/stegern"
 import { erGyldigKode, lagKode, normaliserKode } from "../lib/stegern-duell"
@@ -28,10 +28,14 @@ export function NivaaMerke({ n, finale = false, kort = false }: { n: Nivaa; fina
 /** The reveal as the server sent it, in both languages; the English lists are missing on answers saved before. */
 export type AvsloringData = { vanligste: string[]; sjeldneste: string[]; antall: number; vanligsteEn?: string[]; sjeldnesteEn?: string[]; antallEn?: number }
 
-/** The answer reveal: the most common and the rarest accepted answers, in the reader's language. */
-export function Avsloring({ finale = false, ...d }: AvsloringData & { finale?: boolean }) {
+/**
+ * The answer reveal: the most common and the rarest accepted answers, in the reader's language or in `sprak`, the
+ * language the game is played in, when that is locked.
+ */
+export function Avsloring({ finale = false, sprak, ...d }: AvsloringData & { finale?: boolean; sprak?: Sprak }) {
   const t = useT()
-  const en = useSprak() === "en" && d.vanligsteEn !== undefined
+  const leser = useSprak()
+  const en = (sprak ?? leser) === "en" && d.vanligsteEn !== undefined
   const vanligste = en ? (d.vanligsteEn ?? []) : d.vanligste
   const sjeldneste = en ? (d.sjeldnesteEn ?? []) : d.sjeldneste
   const antall = en ? (d.antallEn ?? d.antall) : d.antall
