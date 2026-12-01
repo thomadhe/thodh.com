@@ -338,7 +338,7 @@ export function Stegern({ dato, sporsmal, repris = false }: { dato: string; spor
           : ""
 
   const delTekst = [
-    `6/7-stegern · ${formaterDato(dato, "kort")} · ${meter(total)}`,
+    `6/7-Stegern · ${formaterDato(dato, "kort")} · ${meter(total)}`,
     `${t.svar.map((s) => NIVAAER[s.n].emoji).join("")} ${t.sjette?.ok ? "🔓" : "🔒"}${t.finaleSvar ? ` ${NIVAAER[t.finaleSvar.n].emoji}` : ""}`,
     "thodh.com/spill/67-stegern",
   ].join("\n")

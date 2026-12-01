@@ -441,7 +441,7 @@ export function StegernDuell({
 
   return (
     <div className="flex flex-col gap-4">
-      <Romlinje kode={kode} lenke={lenke} kompakt={status.fase !== "lobby"} delTekst={`Bli med i duellen min på 6/7-stegern! Kode ${kode}`} />
+      <Romlinje kode={kode} lenke={lenke} kompakt={status.fase !== "lobby"} delTekst={`Bli med i duellen min på 6/7-Stegern! Kode ${kode}`} />
 
       {status.modus === "pistol" && status.pistol && (status.fase === "pistol" || status.fase === "slutt") ? (
         <div className="px-panel overflow-hidden">
@@ -710,7 +710,7 @@ function Slutt({
   const stilling = rangering(status.deltakere, svar)
   const min = stilling.find((p) => p.id === meg)
   const delTekst = [
-    `6/7-stegern · duell · ${min ? `${min.plass}. plass av ${stilling.length}` : `${stilling.length} spillere`}`,
+    `6/7-Stegern · duell · ${min ? `${min.plass}. plass av ${stilling.length}` : `${stilling.length} spillere`}`,
     ...stilling.slice(0, 3).map((p) => `${["🥇", "🥈", "🥉"][p.plass - 1] ?? `${p.plass}.`} ${p.navn} ${meter(p.dm)}`),
     "thodh.com/spill/67-stegern",
   ].join("\n")
@@ -747,7 +747,7 @@ function Slutt({
       </ol>
       <p className="text-center text-[13px] text-[#a5b4e8]">
         <Link href="/spill/67-stegern" className="underline decoration-dotted underline-offset-4 hover:text-white">
-          Til dagens 6/7-stegern
+          Til dagens 6/7-Stegern
         </Link>
       </p>
     </div>

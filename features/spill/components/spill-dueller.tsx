@@ -67,7 +67,7 @@ const ARENA_SPILL: readonly ArenaSpill[] = [
   },
   {
     id: "67-stegern",
-    navn: "6/7-stegern",
+    navn: "6/7-Stegern",
     navnEn: "6/7-Stegern",
     merke: "2 moduser",
     merkeEn: "2 modes",

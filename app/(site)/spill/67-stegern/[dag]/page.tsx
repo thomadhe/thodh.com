@@ -8,7 +8,7 @@ import { dagensSporsmal, erRepris } from "@/features/spill/lib/server/stegern"
 import { FINALE_FAKTOR, GJENTA_DM, hoppDm, meter, NIVAAER, SEKUNDER, type Nivaa } from "@/features/spill/lib/stegern"
 
 export const metadata: Metadata = {
-  title: "6/7-stegern",
+  title: "6/7-Stegern",
   description: "Sju spørsmål om dagen. Jo sjeldnere svar, jo lengre hopper Stegern.",
 }
 

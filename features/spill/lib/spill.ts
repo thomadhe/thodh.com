@@ -44,7 +44,7 @@ export type Spill<Id extends string = SpillId> = {
 export const spill: Spill[] = [
   {
     id: "mer-eller-mindre",
-    navn: "Mer eller mindre",
+    navn: "Mer eller Mindre",
     href: "/spill/mer-eller-mindre",
     kort: "Hva er størst?",
     regel: "Velg den som har mest. Fem kategorier, fem runder.",
@@ -202,7 +202,7 @@ export const spill: Spill[] = [
   },
   {
     id: "heksagonal-jakt",
-    navn: "Heksagonal jakt",
+    navn: "Heksagonal Jakt",
     href: "/spill/heksagonal-jakt",
     kort: "Finn stedene på kartet.",
     regel: "Trykk på sekskanten der stedet ligger. Varmt eller kaldt forteller hvor nær du er.",
@@ -217,7 +217,7 @@ export const spill: Spill[] = [
   },
   {
     id: "67-stegern",
-    navn: "6/7-stegern",
+    navn: "6/7-Stegern",
     href: "/spill/67-stegern",
     kort: "Sjeldne svar, lange hopp.",
     regel: "Nevn noe som passer. Jo sjeldnere svaret er, jo lengre hopper Stegern. Husker du svaret ditt når spørsmål 6 spør, får du en finale.",
@@ -252,7 +252,7 @@ export const spill: Spill[] = [
 export const quizer: Spill<QuizId>[] = [
   {
     id: "verdens-land",
-    navn: "Verdens land",
+    navn: "Verdens Land",
     href: "/spill/verdens-land",
     kort: "Hvor mange av verdens 197 land klarer du?",
     regel: "Skriv land. 15 minutter.",

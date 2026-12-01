@@ -8,7 +8,7 @@ import { erGyldigKode, MAKS_SPILLERE, MIN_SPILLERE, normaliserKode } from "@/fea
 import { supabaseConfig } from "@/lib/supabase/config"
 
 export const metadata: Metadata = {
-  title: "Duell · 6/7-stegern",
+  title: "Duell · 6/7-Stegern",
   description: "Bli med i duellen: de samme fem spørsmålene samtidig, og lengste hopp vinner.",
   robots: { index: false },
 }

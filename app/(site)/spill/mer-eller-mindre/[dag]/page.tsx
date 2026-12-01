@@ -6,7 +6,7 @@ import { dagensMerEllerMindreVisning } from "@/features/spill/lib/mer-eller-mind
 import { dagForSide } from "@/features/spill/lib/server/side"
 
 export const metadata: Metadata = {
-  title: "Mer eller mindre",
+  title: "Mer eller Mindre",
   description: "Hva er størst? Fem kategorier, fem runder. Nytt spill hver dag.",
 }
 

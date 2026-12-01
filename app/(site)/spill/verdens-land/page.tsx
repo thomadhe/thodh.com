@@ -3,7 +3,7 @@ import { LandQuiz } from "@/features/spill/components/land-quiz"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 
 export const metadata: Metadata = {
-  title: "Verdens land",
+  title: "Verdens Land",
   description: "Hvor mange av verdens 197 land klarer du å skrive på 15 minutter?",
 }
 

@@ -45,7 +45,7 @@ export function lesVenneBord(brukerId: string, x: unknown): VenneBord | null {
 export function venneBordTekst(b: Pick<VenneBord, "navn" | "spillId" | "modus">) {
   if (b.spillId === "poker") return `${b.navn} sitter ved et pokerbord`
   if (b.spillId === "gjettelos") return `${b.navn} har en Gjetteløs-duell`
-  return `${b.navn} har en ${b.modus === "pistol" ? "Startpistolen" : "6/7-stegern"}-duell`
+  return `${b.navn} har en ${b.modus === "pistol" ? "Startpistolen" : "6/7-Stegern"}-duell`
 }
 
 export function venneBordLenke(b: Pick<VenneBord, "spillId" | "kode" | "modus">) {

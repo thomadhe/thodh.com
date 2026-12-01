@@ -6,7 +6,7 @@ import { dagensJakt } from "@/features/spill/lib/server/heksagonal-jakt"
 import { dagForSide } from "@/features/spill/lib/server/side"
 
 export const metadata: Metadata = {
-  title: "Heksagonal jakt",
+  title: "Heksagonal Jakt",
   description: "Sju steder om dagen. Finn sekskanten de ligger i.",
 }
 

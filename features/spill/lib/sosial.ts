@@ -392,13 +392,13 @@ export function duellRomLenke(spillId: DuellSpillId, romkode: string, modus: Due
 }
 
 export function duellSpillKortNavn(spillId: DuellSpillId) {
-  if (spillId === "67-stegern") return "6/7-stegern"
+  if (spillId === "67-stegern") return "6/7-Stegern"
   if (spillId === "moggern") return "Moggern"
   return "Gjetteløs"
 }
 
 export function duellSpillNavn(spillId: DuellSpillId, modus: DuellModus) {
-  if (spillId === "67-stegern") return modus === "pistol" ? "6/7-stegern · Startpistolen" : "6/7-stegern"
+  if (spillId === "67-stegern") return modus === "pistol" ? "6/7-Stegern · Startpistolen" : "6/7-Stegern"
   if (spillId === "moggern") return "Moggern (kamera)"
   return "Gjetteløs"
 }

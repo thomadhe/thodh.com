@@ -31,13 +31,15 @@ type Program = {
   h?: number
   /** Daily game whose status shows in the "I dag" gadget. */
   spill?: SpillId
+  /** Keep the label on one line; it may reach a few pixels past the icon. */
+  enLinje?: true
 }
 
 const dagligeProgrammer: Program[] = [
-  { id: "mel", navn: "Mer eller mindre", navnEn: "More or Less", mal: "/spill/mer-eller-mindre", ikon: "mel", spill: "mer-eller-mindre" },
+  { id: "mel", navn: "Mer eller Mindre", navnEn: "More or Less", mal: "/spill/mer-eller-mindre", ikon: "mel", spill: "mer-eller-mindre", enLinje: true },
   { id: "anelse", navn: "Anelsesløs", navnEn: "Clueless", mal: "/spill/anelseslos", ikon: "anelse", spill: "anelseslos" },
   { id: "omriss", navn: "Omriss", navnEn: "Outline", mal: "/spill/omriss", ikon: "form", spill: "omriss" },
-  { id: "67-stegern", navn: "6/7-stegern", navnEn: "6/7-Stegern", mal: "/spill/67-stegern", ikon: "stegern", spill: "67-stegern" },
+  { id: "67-stegern", navn: "6/7-Stegern", navnEn: "6/7-Stegern", mal: "/spill/67-stegern", ikon: "stegern", spill: "67-stegern" },
   { id: "gjettelos", navn: "Gjetteløs", navnEn: "Guessless", mal: "/spill/gjettelos", ikon: "anslag", spill: "gjettelos" },
 ]
 
@@ -58,8 +60,8 @@ const flereSpillProgrammer: Program[] = [
   { id: "rusle", navn: "Rusle", navnEn: "Wander", mal: "/spill/rusle", ikon: "sti", spill: "rusle" },
   { id: "tilkoblinger", navn: "Tilkoblinger", navnEn: "Connections", mal: "/spill/tilkoblinger", ikon: "grupper", spill: "tilkoblinger" },
   { id: "havet", navn: "Havet", navnEn: "The Ocean", mal: "/spill/havet", ikon: "bolge", spill: "havet" },
-  { id: "heksagonal-jakt", navn: "Heksagonal jakt", navnEn: "Hex Hunt", mal: "/spill/heksagonal-jakt", ikon: "sekskant", spill: "heksagonal-jakt" },
-  { id: "land", navn: "Verdens land", navnEn: "World Countries", mal: "/spill/verdens-land", ikon: "jord" },
+  { id: "heksagonal-jakt", navn: "Heksagonal Jakt", navnEn: "Hex Hunt", mal: "/spill/heksagonal-jakt", ikon: "sekskant", spill: "heksagonal-jakt" },
+  { id: "land", navn: "Verdens Land", navnEn: "World Countries", mal: "/spill/verdens-land", ikon: "jord" },
   { id: "hovedsteder", navn: "Hovedsteder", navnEn: "Capitals", mal: "/spill/hovedsteder", ikon: "stjerne" },
 ]
 
@@ -270,7 +272,7 @@ function SkrivebordIkon({
           </span>
         ) : null}
       </span>
-      <span className="os-ikon-tekst px-0.5 text-[12px] leading-tight text-white">{programNavn(p, sprak)}</span>
+      <span className={`os-ikon-tekst px-0.5 text-[12px] leading-tight text-white ${p.enLinje ? "whitespace-nowrap" : ""}`}>{programNavn(p, sprak)}</span>
     </button>
   )
 }

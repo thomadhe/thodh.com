@@ -420,7 +420,7 @@ function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelK
     poeng >= 23 ? "Helt rått." : poeng >= 19 ? "Sterkt!" : poeng >= 15 ? "Godt jobba." : poeng >= 11 ? "Ikke verst." : "Det var en tøff dag."
 
   const delTekst = [
-    `Mer eller mindre · ${formaterDato(dato, "kort")}`,
+    `Mer eller Mindre · ${formaterDato(dato, "kort")}`,
     `${poeng}/${totalt}`,
     ...rader.map((r) => `${r.merker.map((m) => (m ? "🟩" : "🟥")).join("")} ${r.k.title}`),
     "thodh.com/spill",

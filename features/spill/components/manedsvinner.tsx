@@ -84,6 +84,19 @@ const MINI_KONFETTI = Array.from({ length: 30 }, (_, i) => ({
 
 const storForbokstav = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
+/** Long single-word names get a soft hyphen in the middle, so a narrow column breaks them as "Thomas-heesh". */
+function delbartNavn(navn: string) {
+  const mykBindestrek = "­"
+  return navn
+    .split(" ")
+    .map((ord) => {
+      if (ord.length < 8) return ord
+      const midt = Math.ceil(ord.length / 2)
+      return ord.slice(0, midt) + mykBindestrek + ord.slice(midt)
+    })
+    .join(" ")
+}
+
 /**
  * Last month's podium. On its own it pops up once per device the first week of a month; with `apen` it was
  * opened from the corner podium and always shows. `?vinner=YYYY-MM` or `?vinner=demo` forces it (to check the look).
@@ -208,8 +221,8 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
                     </span>
                   ) : null}
                   <div className="mv-figur flex w-full min-w-0 flex-col items-center" style={{ animationDelay: forsinkelse }}>
-                    <p className={`max-w-full truncate px-1 leading-tight font-black ${v.plass === 1 ? "text-[16px]" : "text-[13px]"}`}>
-                      {v.visningsnavn}
+                    <p className={`max-w-full px-1 text-center leading-tight font-black [overflow-wrap:anywhere] ${v.plass === 1 ? "text-[16px]" : "text-[13px]"}`}>
+                      {delbartNavn(v.visningsnavn)}
                     </p>
                     {v.erMeg ? <p className="text-[10px] leading-tight text-white/70">{en ? "(you)" : "(deg)"}</p> : null}
                     <Figur figur={v.figur ?? STANDARD_FIGUR} stemning="glad" className={`mt-1 ${v.plass === 1 ? "h-28" : "h-20"}`} />
@@ -315,8 +328,8 @@ export function VinnerPall({ apne }: { apne: () => void }) {
             const p = PALL[v.plass] ?? PALL[3]
             return (
               <li key={v.visningsnavn} className="flex w-[52px] min-w-0 flex-col items-center">
-                <span className="max-w-full truncate px-0.5 text-[10px] leading-tight font-bold text-white [text-shadow:1px_1px_0_#000a]">
-                  {v.visningsnavn}
+                <span className="max-w-full px-0.5 text-center text-[10px] leading-tight font-bold text-white [overflow-wrap:anywhere] [text-shadow:1px_1px_0_#000a]">
+                  {delbartNavn(v.visningsnavn)}
                 </span>
                 <Figur
                   figur={v.figur ?? STANDARD_FIGUR}

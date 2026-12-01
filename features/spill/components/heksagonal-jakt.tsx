@@ -209,7 +209,7 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
 
   const blomstFarger = Array.from({ length: ANTALL }, (_, i) => (oppgjorte[i] ? KLASSE[oppgjorte[i]!.klasse].farge : null))
   const delTekst = [
-    `Heksagonal jakt · ${formaterDato(dato, "kort")} · ${total}/${ANTALL * MAKS_POENG}`,
+    `Heksagonal Jakt · ${formaterDato(dato, "kort")} · ${total}/${ANTALL * MAKS_POENG}`,
     oppgjorte.map((o) => (o ? KLASSE[o.klasse].emoji : "⬜")).join(""),
     `${verdi.runder.filter((r) => r.g.length === 1 && r.g[0].u === "funnet").length} på første · ${verdi.runder.reduce((s, r) => s + r.g.length, 0)}/${ANTALL * FORSOK} forsøk`,
     "thodh.com/spill/heksagonal-jakt",

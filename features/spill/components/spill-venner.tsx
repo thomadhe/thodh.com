@@ -116,7 +116,7 @@ export function SpillVenner({
         tekst={
           renKode
             ? `Logg inn for å legge til vennen din med kode ${renKode}, se venne-ledertavlen og utfordre til duell.`
-            : "Del vennekoden din for å sammenligne månedens resultater og utfordre hverandre til dueller i 6/7-stegern, Gjetteløs og Moggern."
+            : "Del vennekoden din for å sammenligne månedens resultater og utfordre hverandre til dueller i 6/7-Stegern, Gjetteløs og Moggern."
         }
       />
     )

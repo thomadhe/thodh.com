@@ -59,7 +59,7 @@ export const shippedProjects: Project[] = [
     id: "spill",
     name: "Daglige spill",
     href: "/spill",
-    description: "Nye små spill hver dag: Mer eller mindre, Anelsesløs, Omriss, 6/7-stegern, Gjetteløs og flere.",
+    description: "Nye små spill hver dag: Mer eller Mindre, Anelsesløs, Omriss, 6/7-Stegern, Gjetteløs og flere.",
     category: "Web app · Spill",
     status: "shipped",
     startedAt: "2026-10-28T13:00:00+01:00",

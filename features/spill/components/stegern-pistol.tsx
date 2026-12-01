@@ -239,7 +239,7 @@ export function PistolSlutt({ pistol, deltakere, meg, erVert, vertNavn, spillIgj
   const min = rader.find((r) => r.id === meg)
   const vinner = rader[0]
   const delTekst = [
-    `6/7-stegern · Startpistolen · ${min ? `${min.plass}. plass av ${rader.length}` : `${rader.length} spillere`}`,
+    `6/7-Stegern · Startpistolen · ${min ? `${min.plass}. plass av ${rader.length}` : `${rader.length} spillere`}`,
     ...rader.slice(0, 3).map((r) => `${["🥇", "🥈", "🥉"][r.plass - 1] ?? `${r.plass}.`} ${r.navn}`),
     "thodh.com/spill/67-stegern",
   ].join("\n")
@@ -275,7 +275,7 @@ export function PistolSlutt({ pistol, deltakere, meg, erVert, vertNavn, spillIgj
       </section>
       <p className="text-center text-[13px] text-[#a5b4e8]">
         <Link href="/spill/67-stegern" className="underline decoration-dotted underline-offset-4 hover:text-white">
-          Til dagens 6/7-stegern
+          Til dagens 6/7-Stegern
         </Link>
       </p>
     </div>

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Dueller · thodh.com",
-  description: "Utfordre venner i Moggern, 6/7-stegern, Gjetteløs og Sjakk for 2 — med romkode eller direkte invitasjon.",
+  description: "Utfordre venner i Moggern, 6/7-Stegern, Gjetteløs og Sjakk for 2 — med romkode eller direkte invitasjon.",
   robots: { index: false },
 }
 
