@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { Anelseslos } from "@/features/spill/components/anelseslos"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -26,12 +27,28 @@ export default async function Page({ params }: PageProps<"/spill/anelseslos/[dag
       regler={
         <>
           <p>
-            Grønt er veldig nært, gult nært, oransje lunkent og rødt langt unna. Bøyde former som «dogs» regnes som «dog». Et hint gir et ord omtrent dobbelt så nært som ditt beste, men bruk av hint disker deg fra dagens ledertavle (der raskest tid avgjør).
+            <T
+              no="Grønt er veldig nært, gult nært, oransje lunkent og rødt langt unna. Bøyde former som «dogs» regnes som «dog». Et hint gir et ord omtrent dobbelt så nært som ditt beste, men bruk av hint disker deg fra dagens ledertavle (der raskest tid avgjør)."
+              en="Green is very close, yellow close, orange lukewarm and red far off. Inflected forms like “dogs” count as “dog”. A hint gives a word about twice as close as your best, but using one takes you off today's leaderboard (where the fastest time wins)."
+            />
           </p>
           <p className="font-mono text-[11px] text-neutral-400">
-            Likhet beregnet med et ensemble av GloVe-ordvektorer (Pennington, Socher &amp; Manning 2014, PDDL 1.0),
-            mxbai-embed-large-v1 (Mixedbread, Apache 2.0) og Qwen3-Embedding-0.6B (Qwen-teamet, Alibaba, Apache 2.0).
-            Ordutvalg med WordNet 3.0, © 2006 Princeton University, og wordfreq (Robyn Speer, CC BY-SA 4.0).
+            <T
+              no={
+                <>
+                  Likhet beregnet med et ensemble av GloVe-ordvektorer (Pennington, Socher &amp; Manning 2014, PDDL 1.0),
+                  mxbai-embed-large-v1 (Mixedbread, Apache 2.0) og Qwen3-Embedding-0.6B (Qwen-teamet, Alibaba, Apache 2.0).
+                  Ordutvalg med WordNet 3.0, © 2006 Princeton University, og wordfreq (Robyn Speer, CC BY-SA 4.0).
+                </>
+              }
+              en={
+                <>
+                  Similarity from an ensemble of GloVe word vectors (Pennington, Socher &amp; Manning 2014, PDDL 1.0),
+                  mxbai-embed-large-v1 (Mixedbread, Apache 2.0) and Qwen3-Embedding-0.6B (the Qwen team, Alibaba, Apache 2.0).
+                  Word list from WordNet 3.0, © 2006 Princeton University, and wordfreq (Robyn Speer, CC BY-SA 4.0).
+                </>
+              }
+            />
           </p>
         </>
       }

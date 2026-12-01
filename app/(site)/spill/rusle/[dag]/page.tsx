@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { Rusle } from "@/features/spill/components/rusle"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -26,8 +27,10 @@ export default async function Page({ params }: PageProps<"/spill/rusle/[dag]">) 
       bred
       regler={
         <p>
-          Nevn land som henger sammen over landegrenser fra start til mål. Grønt er på korteste vei, oransje en liten omvei, rødt
-          en lang omvei. Tunneler og broer teller.
+          <T
+            no="Nevn land som henger sammen over landegrenser fra start til mål. Grønt er på korteste vei, oransje en liten omvei, rødt en lang omvei. Tunneler og broer teller."
+            en="Name countries that link up across land borders from start to finish. Green is on the shortest route, orange a small detour, red a long detour. Tunnels and bridges count."
+          />
         </p>
       }
     >

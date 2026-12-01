@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import { useSprak, useT } from "@/lib/sprak"
 import { formaterDato, stokk } from "../lib/dag"
 import type { Omrade as Land } from "../lib/geografi"
-import { omrader } from "../lib/geografi"
+import { hovedstadNavn, landNavn, omrader } from "../lib/geografi"
 import { avstand, landEtterId, naerhet, skjultNokkel } from "../lib/geografi-svar"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -27,6 +28,8 @@ const tom = (): Tilstand => ({ v: 2, gjetninger: [], resultat: { status: "pagar"
 
 export function Canvas({ dato, nokkel }: { dato: string; nokkel: string }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("canvas", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
   const [lastetBilde, setLastetBilde] = useState(false)
 
   const fasit = omrader.find((l) => skjultNokkel("canvas", l.id, dato) === nokkel)!
@@ -58,7 +61,7 @@ export function Canvas({ dato, nokkel }: { dato: string; nokkel: string }) {
   if (!lastet) return <div key="laster" className="h-96 animate-pulse rounded-3xl bg-white/5" />
 
   const delTekst = [
-    `Canvas · ${formaterDato(dato, "kort")} · ${verdi.resultat.status === "vunnet" ? gjettet.length : "X"}/${FORSOK}`,
+    `Canvas · ${formaterDato(dato, "kort", sprak)} · ${verdi.resultat.status === "vunnet" ? gjettet.length : "X"}/${FORSOK}`,
     ...gjettet.map((g) => delRad(g, fasit)),
     "thodh.com/spill/canvas",
   ].join("\n")
@@ -70,7 +73,7 @@ export function Canvas({ dato, nokkel }: { dato: string; nokkel: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- an SVG flag from our own route, sized by CSS */}
           <img
             src={`/spill/api/flagg?dato=${dato}`}
-            alt={ferdig ? `Flagget til ${fasit.navn}` : "Skjult flagg"}
+            alt={ferdig ? t(`Flagget til ${fasit.navn}`, `The flag of ${fasit.en}`) : t("Skjult flagg", "Hidden flag")}
             onLoad={() => setLastetBilde(true)}
             className={`block w-full ${lastetBilde ? "" : "absolute inset-0 h-full object-cover"}`}
           />
@@ -87,19 +90,24 @@ export function Canvas({ dato, nokkel }: { dato: string; nokkel: string }) {
         <p className="mt-3 text-center font-mono text-[11px] text-neutral-500" role="status">
           {ferdig
             ? verdi.resultat.status === "vunnet"
-              ? `Klart med ${RUTER - SYNLIGE[gjettet.length - 1]} ruter fortsatt skjult`
-              : "Hele flagget"
-            : `Forsøk ${gjettet.length + 1} av ${FORSOK} · ${antallApne} av ${RUTER} ruter åpne`}
+              ? t(`Klart med ${RUTER - SYNLIGE[gjettet.length - 1]} ruter fortsatt skjult`, `Got it with ${RUTER - SYNLIGE[gjettet.length - 1]} tiles still hidden`)
+              : t("Hele flagget", "The whole flag")
+            : t(
+                `Forsøk ${gjettet.length + 1} av ${FORSOK} · ${antallApne} av ${RUTER} ruter åpne`,
+                `Guess ${gjettet.length + 1} of ${FORSOK} · ${antallApne} of ${RUTER} tiles open`,
+              )}
         </p>
       </Kort>
 
       {ferdig ? (
         <Kort className="px-6 py-6 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-            {verdi.resultat.status === "vunnet" ? "Riktig!" : "Det var"}
+            {verdi.resultat.status === "vunnet" ? t("Riktig!", "Correct!") : t("Det var", "It was")}
           </p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{fasit.navn}</p>
-          <p className="mt-1 text-sm text-neutral-500">Hovedstad: {fasit.hovedstad}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{landNavn(fasit, sprak)}</p>
+          <p className="mt-1 text-sm text-neutral-500">
+            {t("Hovedstad", "Capital")}: {hovedstadNavn(fasit, sprak)}
+          </p>
           <div className="mt-5 flex justify-center">
             <DelKnapp tekst={delTekst} />
           </div>

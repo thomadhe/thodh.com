@@ -35,3 +35,7 @@ unntatt `tidssoner` som teller avhengige territorier med. `null` = ingen kilde h
 ## Steder (`steder.json`)
 
 Byer: koordinater og folketall (bykjerne, ikke storbyregion) fra [GeoNames](https://www.geonames.org) `cities15000` (CC BY 4.0, krever navngivelse: «Data fra GeoNames»). Små steder under 15 000 innbyggere og alle landemerker har håndskrevne koordinater (to desimaler) og `befolkning: null`. Norske navn er håndskrevne.
+
+## Engelske navn
+
+`steder-en.json` (engelsk navn for hvert sted, nøkkel = `id`) og `attraksjoner-en.json` (engelsk navn på severdigheten, nøkkel = land-id) er håndskrevne og ligger i egne filer, fordi `steder.json` og `attraksjoner.json` lages på nytt av skriptene. Nye steder eller severdigheter trenger en linje der også (testen `tests/geografi-engelsk.test.ts` sjekker det).

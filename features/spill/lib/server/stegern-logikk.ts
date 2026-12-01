@@ -2,10 +2,13 @@
 // Kept free of "server-only" so the tests can import it; only server code (./stegern.ts) uses it.
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
-import { stegernDager } from "../../data/stegern"
+import { stegernDager, stegernDagerFiler } from "../../data/stegern"
 import ekstraSvarData from "../../data/stegern/ekstra-svar.json"
+import { enStegernDagerFiler } from "../../data/stegern/en"
+import type { EnSp } from "../../data/stegern/en-typer"
 import ordbankBoyingData from "../../data/stegern/ordbank-boying.json"
-import { stegernDuellBank } from "../../data/stegern-duell"
+import { stegernDuellBank, stegernDuellFiler } from "../../data/stegern-duell"
+import { enStegernDuellFiler } from "../../data/stegern-duell/en"
 import type { StegernDag, StegernSporsmal } from "../../data/stegern/typer"
 import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager, tilfeldig } from "../dag"
 import { land, omrader, type Kontinent } from "../geografi"
@@ -366,7 +369,21 @@ function generiskKatRegel(tekst: string): KatRegel | null {
   return { re: /$^/, suff, generisk: true }
 }
 
-type Alternativ = { vis: string; nokler: string[]; nivaa: Exclude<Nivaa, 0>; geo: boolean; ekstra?: boolean }
+type Alternativ = {
+  vis: string
+  nokler: string[]
+  nivaa: Exclude<Nivaa, 0>
+  geo: boolean
+  ekstra?: boolean
+  /** The first alias exactly as written in `svar`, which the English twin's `alias` is keyed by. */
+  kilde?: string
+  /** The name shown to English players, when it differs from `vis`. */
+  en?: string
+  /** English names (aliases from the twin, or the names of an English-only answer), matched apart from `nokler`. */
+  enNavn?: string[]
+  /** Only on the English twin's own list (word play), so the Norwegian reveal never shows it. */
+  kunEn?: boolean
+}
 export type Oppgave = {
   tekst: string
   alternativer: Alternativ[]
@@ -406,6 +423,15 @@ export type Oppgave = {
   forbokstav: boolean
   streng: boolean
   nei: Set<string>
+  /** English names by normalised key. Kept apart from the Norwegian indexes, so Norwegian matching is unchanged. */
+  enIndeks: Map<string, number>
+  /** English names with numbers unified and a leading "the"/"a"/"an" dropped. */
+  enKanon: Map<string, number>
+  enTall: Map<string, string>
+  /** Whether the English twin has its own answer list (word play), which the English reveal then shows. */
+  harEnSvar: boolean
+  /** Whether that English list restricts answers to a starting letter. */
+  enForbokstav: boolean
 }
 
 const kontinenter = new Set<string>(["Europa", "Asia", "Afrika", "Nord-Amerika", "Sør-Amerika", "Oseania"])
@@ -417,20 +443,24 @@ const EKSTRA_LANDNAVN: Record<string, string[]> = { LI: ["Lichtenstein"] }
 function landNavn(id: string) {
   const o = landEtterId.get(id)
   if (!o) throw new Error(`Ukjent land: ${id}`)
-  return { vis: o.navn, navn: [o.navn, o.en, ...o.svar, ...(EKSTRA_LANDNAVN[id] ?? [])] }
+  return { vis: o.navn, en: o.en, navn: [o.navn, o.en, ...o.svar, ...(EKSTRA_LANDNAVN[id] ?? [])] }
 }
 
 function hovedstadNavn(id: string) {
   const o = landEtterId.get(id)
   if (!o?.hovedstad) throw new Error(`Ukjent hovedstad: ${id}`)
-  return { vis: o.hovedstad, navn: [o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar] }
+  return { vis: o.hovedstad, en: o.hovedstadEn, navn: [o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar] }
 }
 
 const oppgaveCache = new WeakMap<StegernSporsmal, Oppgave>()
 
-/** Expands a prompt's answer string into answers with tiers and a lookup from normalised text. */
-export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean }): Oppgave {
-  if (!valg?.utenEkstra) {
+/**
+ * Expands a prompt's answer string into answers with tiers and a lookup from normalised text. `en` gives the
+ * English twin (en-typer.ts); by default it is looked up in the bank, and null leaves English out.
+ */
+export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean; en?: EnSp | null }): Oppgave {
+  const medCache = !valg?.utenEkstra && valg?.en === undefined
+  if (medCache) {
     const hurtig = oppgaveCache.get(s)
     if (hurtig) return hurtig
   }
@@ -455,14 +485,14 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
         const id = forste.slice(1)
         const l = landNavn(id)
         brukteLand.add(id)
-        alternativer.push({ vis: l.vis, nokler: [...l.navn, ...ekstra], nivaa, geo: true })
+        alternativer.push({ vis: l.vis, nokler: [...l.navn, ...ekstra], nivaa, geo: true, en: l.en })
       } else if (/^\$[A-Z]{2}$/.test(forste)) {
         const id = forste.slice(1)
         const h = hovedstadNavn(id)
         brukteHovedsteder.add(id)
-        alternativer.push({ vis: h.vis, nokler: [...h.navn, ...ekstra], nivaa, geo: true })
+        alternativer.push({ vis: h.vis, nokler: [...h.navn, ...ekstra], nivaa, geo: true, en: h.en })
       } else {
-        alternativer.push({ vis: forste, nokler: [forste, ...ekstra], nivaa, geo: false })
+        alternativer.push({ vis: forste, nokler: [forste, ...ekstra], nivaa, geo: false, kilde: forste })
       }
     }
   })
@@ -476,7 +506,7 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
         if (brukteLand.has(id) || !landEtterId.get(id)?.suveren) continue
         brukteLand.add(id)
         const l = landNavn(id)
-        alternativer.push({ vis: l.vis, nokler: l.navn, nivaa, geo: true })
+        alternativer.push({ vis: l.vis, nokler: l.navn, nivaa, geo: true, en: l.en })
       }
     } else if (type === "kontinent" || type === "hovedstad") {
       if (!kontinenter.has(verdi)) throw new Error(`Ukjent kontinent: ${verdi}`)
@@ -484,11 +514,11 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
         if (l.kontinent !== (verdi as Kontinent)) continue
         if (type === "kontinent" && !brukteLand.has(l.id)) {
           brukteLand.add(l.id)
-          alternativer.push({ vis: l.navn, nokler: landNavn(l.id).navn, nivaa, geo: true })
+          alternativer.push({ vis: l.navn, nokler: landNavn(l.id).navn, nivaa, geo: true, en: l.en })
         } else if (type === "hovedstad" && !brukteHovedsteder.has(l.id)) {
           brukteHovedsteder.add(l.id)
           const h = hovedstadNavn(l.id)
-          alternativer.push({ vis: h.vis, nokler: h.navn, nivaa, geo: true })
+          alternativer.push({ vis: h.vis, nokler: h.navn, nivaa, geo: true, en: h.en })
         }
       }
     } else if (type === "start") {
@@ -496,7 +526,7 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
       for (const l of land) {
         if (brukteLand.has(l.id) || !normaliser(l.navn).startsWith(b)) continue
         brukteLand.add(l.id)
-        alternativer.push({ vis: l.navn, nokler: landNavn(l.id).navn, nivaa, geo: true })
+        alternativer.push({ vis: l.navn, nokler: landNavn(l.id).navn, nivaa, geo: true, en: l.en })
       }
     } else {
       throw new Error(`Ukjent utfylling: ${token}`)
@@ -669,6 +699,9 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
     }
     a.nokler = nokler
   })
+  const engelsk = leggTilEngelsk(alternativer, valg?.en === undefined ? engelskFor(s) : (valg.en ?? undefined), streng)
+  // English look-alikes are rejected too, but only after the Norwegian indexes are built, so those stay as they were.
+  engelsk.nei.forEach((k) => nei.add(k))
   const etternavnIndeks = new Map<string, number>()
   for (const [k, i] of etternavnTreff) {
     if (i >= 0 && !indeks.has(k) && !kanonIndeks.has(k)) etternavnIndeks.set(k, i)
@@ -696,9 +729,138 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean })
     forbokstav: Boolean(forbokstav),
     streng,
     nei,
+    enIndeks: engelsk.indeks,
+    enKanon: engelsk.kanon,
+    enTall: engelsk.tall,
+    harEnSvar: engelsk.harSvar,
+    enForbokstav: engelsk.forbokstav,
   }
-  if (!valg?.utenEkstra) oppgaveCache.set(s, oppgave)
+  if (medCache) oppgaveCache.set(s, oppgave)
   return oppgave
+}
+
+let engelskKart: WeakMap<StegernSporsmal, EnSp> | null = null
+
+/** The English twin of a prompt in the bank, lined up file by file and by position (en/index.ts). */
+export function engelskFor(s: StegernSporsmal): EnSp | undefined {
+  if (!engelskKart) {
+    const kart = new WeakMap<StegernSporsmal, EnSp>()
+    stegernDagerFiler.forEach((fil, f) =>
+      fil.forEach((d, i) => {
+        const e = enStegernDagerFiler[f]?.[i]
+        if (!e) return
+        d.sporsmal.forEach((q, j) => {
+          if (e.sporsmal?.[j]) kart.set(q, e.sporsmal[j])
+        })
+        if (e.finale) kart.set(d.finale, e.finale)
+      }),
+    )
+    stegernDuellFiler.forEach((fil, f) =>
+      fil.forEach((q, i) => {
+        const e = enStegernDuellFiler[f]?.[i]
+        if (e) kart.set(q, e)
+      }),
+    )
+    engelskKart = kart
+  }
+  return engelskKart.get(s)
+}
+
+/** The key an English name is also found by: numbers unified and a leading "the", "a" or "an" dropped. */
+function engelskKanon(n: string) {
+  const w = ordKanon(n)
+  return (w.length > 1 && ARTIKLER.has(w[0]) ? w.slice(1) : w).join("").replace(/aa/g, "a")
+}
+
+/**
+ * Adds the English twin to a prompt's answers: its aliases join the Norwegian answer they are keyed by (same tier),
+ * and its own list (word play) adds English-only answers after the Norwegian ones. Returns the English indexes.
+ */
+function leggTilEngelsk(alternativer: Alternativ[], en: EnSp | undefined, streng: boolean) {
+  const indeks = new Map<string, number>()
+  const kanon = new Map<string, number>()
+  const tall = new Map<string, string>()
+  const nei = new Set((en?.nei ?? "").split(",").map(normaliser).filter(Boolean))
+  if (!en) return { indeks, kanon, tall, nei, harSvar: false, forbokstav: false }
+
+  for (const [kilde, navn] of Object.entries(en.alias ?? {})) {
+    const a = alternativer.find((x) => !x.geo && !x.ekstra && x.kilde === kilde)
+    const liste = navn.split("/").map((t) => t.trim()).filter(Boolean)
+    if (!a || !liste.length) continue
+    a.en = liste[0]
+    a.enNavn = [...(a.enNavn ?? []), ...liste]
+  }
+
+  // The English list, parsed like `svar`; country tokens take the English names ("@start:S" goes by "Spain").
+  let forbokstav: string | null = null
+  const grupper = en.svar?.split("|") ?? []
+  if (grupper.length && grupper.length !== 5) throw new Error(`Fem nivåer trengs (engelsk): ${en.tekst}`)
+  const brukteLand = new Set<string>()
+  const brukteHovedsteder = new Set<string>()
+  const somLand = (id: string, nivaa: Alternativ["nivaa"], ekstra: string[] = []): Alternativ => {
+    brukteLand.add(id)
+    const l = landNavn(id)
+    return { vis: l.vis, nokler: [], nivaa, geo: true, en: l.en, enNavn: [...l.navn, ...ekstra], kunEn: true }
+  }
+  const somHovedstad = (id: string, nivaa: Alternativ["nivaa"], ekstra: string[] = []): Alternativ => {
+    brukteHovedsteder.add(id)
+    const h = hovedstadNavn(id)
+    return { vis: h.vis, nokler: [], nivaa, geo: true, en: h.en, enNavn: [...h.navn, ...ekstra], kunEn: true }
+  }
+  grupper.forEach((gruppe, g) => {
+    const nivaa = (g + 1) as Alternativ["nivaa"]
+    for (const token of gruppe.split(",").map((t) => t.trim()).filter(Boolean)) {
+      const [forste, ...ekstra] = token.split("/").map((t) => t.trim())
+      if (token.startsWith("@")) {
+        const [type, verdi] = token.slice(1).split(":")
+        if (type === "start") {
+          const b = normaliser(verdi)
+          forbokstav = b
+          for (const l of land) if (!brukteLand.has(l.id) && normaliser(l.en).startsWith(b)) alternativer.push(somLand(l.id, nivaa))
+        } else if (type === "naboer") {
+          const o = landEtterId.get(verdi)
+          if (!o) throw new Error(`Ukjent land: ${verdi}`)
+          for (const id of o.naboer) if (!brukteLand.has(id) && landEtterId.get(id)?.suveren) alternativer.push(somLand(id, nivaa))
+        } else if (type === "kontinent" || type === "hovedstad") {
+          if (!kontinenter.has(verdi)) throw new Error(`Ukjent kontinent: ${verdi}`)
+          for (const l of land) {
+            if (l.kontinent !== (verdi as Kontinent)) continue
+            if (type === "kontinent" && !brukteLand.has(l.id)) alternativer.push(somLand(l.id, nivaa))
+            else if (type === "hovedstad" && !brukteHovedsteder.has(l.id)) alternativer.push(somHovedstad(l.id, nivaa))
+          }
+        } else throw new Error(`Ukjent utfylling (engelsk): ${token}`)
+      } else if (/^#[A-Z]{2}$/.test(forste)) {
+        alternativer.push(somLand(forste.slice(1), nivaa, ekstra))
+      } else if (/^\$[A-Z]{2}$/.test(forste)) {
+        alternativer.push(somHovedstad(forste.slice(1), nivaa, ekstra))
+      } else {
+        alternativer.push({ vis: forste, nokler: [], nivaa, geo: false, en: forste, enNavn: [forste, ...ekstra], kunEn: true })
+      }
+    }
+  })
+  const start: string | null = forbokstav
+  // On a starting-letter list, a country is shown by a name with that letter.
+  if (start) {
+    for (const a of alternativer) {
+      if (a.kunEn && a.en && !normaliser(a.en).startsWith(start)) a.en = a.enNavn?.find((n) => normaliser(n).startsWith(start)) ?? a.en
+    }
+  }
+
+  alternativer.forEach((a, i) => {
+    for (const n of a.enNavn ?? []) {
+      const k = normaliser(n)
+      if (!k || nei.has(k) || (a.kunEn && start && !k.startsWith(start))) continue
+      if (!indeks.has(k)) {
+        indeks.set(k, i)
+        tall.set(k, tallIOrd(n))
+      }
+      if (!streng) {
+        const kk = engelskKanon(n)
+        if (kk && !kanon.has(kk) && !nei.has(kk)) kanon.set(kk, i)
+      }
+    }
+  })
+  return { indeks, kanon, tall, nei, harSvar: grupper.length > 0, forbokstav: start !== null }
 }
 
 /** Hand-written texts claimed by two different answers in one prompt, which would make matching ambiguous. */
@@ -761,6 +923,56 @@ function kjente() {
   raaKjenteOrd = raa
   raaEgennavnOrd = raaEgen
   return (kjenteOrd = ord)
+}
+
+let kjenteEngelskeOrd: Set<string> | null = null
+
+/** Every English name in the twins (and their look-alikes), so an English word is never read as a Norwegian typo. */
+function kjenteEngelske() {
+  if (kjenteEngelskeOrd) return kjenteEngelskeOrd
+  const ord = new Set<string>()
+  for (const s of allePrompter()) {
+    const o = oppgave(s)
+    o.enIndeks.forEach((_, k) => ord.add(k))
+  }
+  for (const s of allePrompter()) for (const k of (engelskFor(s)?.nei ?? "").split(",").map(normaliser)) if (k) ord.add(k)
+  return (kjenteEngelskeOrd = ord)
+}
+
+/** The answer a text finds by this prompt's English names (see finnEngelsk), for tests and reviews. */
+export function finnViaEngelsk(o: Oppgave, tekst: string): number | undefined {
+  return finnEngelsk(o, tekst, normaliser(tekst))
+}
+
+/** English plural and singular forms to try: "apples" for apple, "cherry" for cherries, "knives" for knife. */
+function engelskeFormer(k: string) {
+  if (k.length < 3 || /\d$/.test(k)) return []
+  const ut = [k + "s", k + "es"]
+  if (k.endsWith("y")) ut.push(k.slice(0, -1) + "ies")
+  if (k.endsWith("ies") && k.length > 4) ut.push(k.slice(0, -3) + "y")
+  if (k.endsWith("ves") && k.length > 4) ut.push(k.slice(0, -3) + "f", k.slice(0, -3) + "fe")
+  if (k.endsWith("es") && k.length > 4) ut.push(k.slice(0, -2))
+  if (k.endsWith("s") && !k.endsWith("ss") && k.length > 3) ut.push(k.slice(0, -1))
+  return ut
+}
+
+/**
+ * An answer by one of its English names: exact, then with numbers unified or a leading "the" dropped, then as an
+ * English plural or singular. Typos in English names are left to the end of `finnAlternativ`.
+ */
+function finnEngelsk(o: Oppgave, tekst: string, t: string): number | undefined {
+  if (!o.enIndeks.size) return undefined
+  const eksakt = o.enIndeks.get(t)
+  if (eksakt !== undefined || o.streng) return eksakt
+  const kk = engelskKanon(tekst)
+  if (kk.length < 3 || o.nei.has(kk)) return undefined
+  const kanon = o.enKanon.get(kk) ?? o.enIndeks.get(kk)
+  if (kanon !== undefined) return kanon
+  for (const v of engelskeFormer(kk)) {
+    const i = o.nei.has(v) ? undefined : (o.enIndeks.get(v) ?? o.enKanon.get(v))
+    if (i !== undefined) return i
+  }
+  return undefined
 }
 
 /**
@@ -975,7 +1187,15 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   if (!t) return null
   const direkte = o.indeks.get(t)
   if (direkte !== undefined) return direkte
-  if (o.nei.has(t) || o.streng) return null
+  // The twin's own list (word play with an English premise) goes before the Norwegian look-alikes: "hamburger" is
+  // wrong as a German word in Norwegian, but right as one in English.
+  const egen = o.enIndeks.get(t)
+  if (egen !== undefined && o.alternativer[egen].kunEn) return egen
+  if (o.nei.has(t)) return null
+  // The English names of the twin, right after the Norwegian ones: the server never knows which language is played.
+  const engelsk = finnEngelsk(o, tekst, t)
+  if (engelsk !== undefined) return engelsk
+  if (o.streng) return null
 
   const treffKanonDirekte = o.kanonIndeks.get(t) ?? o.tittelIndeks.get(t)
   if (treffKanonDirekte !== undefined) return treffKanonDirekte
@@ -1048,6 +1268,9 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   }
 
   if (erKjent(tekst, t)) return finnBoydKjent(o, tekst, t) ?? null
+  // An English word from the twins may still match by spelling ("chrysanthemum" → krysantemum), but never as a
+  // Norwegian inflection, compound or typo ("bear" is no bær, "genie" no and).
+  const engelskOrd = kjenteEngelske().has(t)
 
   if (o.katRegel?.kort && t.length >= 6) {
     const fraKatStamme = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
@@ -1069,6 +1292,7 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
     if (fon !== undefined) return fon
   }
 
+  if (engelskOrd) return null
   const boyd = finnBoyd(o, t)
   if (boyd !== undefined) return boyd
   const sammensatt = finnSammensatt(o, t, tVal)
@@ -1076,19 +1300,20 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
 
   let best: number | null = null
   let bestAvstand = Infinity
-  const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string>, sok: string) => {
+  const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string>, sok: string, engelsk = false) => {
     const fonStart = fonetisk(sok)[0]
     for (const [k, i] of kart) {
       if (tallKart.get(k) !== tVal) continue
       const sammeStart = k[0] === sok[0]
       // Short words keep the first-letter lock ("Mali" never matches "Bali"); longer non-bank words may slip on letter 1.
-      if (!sammeStart && (o.forbokstav || k.length < 6 || sok.length < 6)) continue
+      if (!sammeStart && ((engelsk ? o.enForbokstav : o.forbokstav) || k.length < 6 || sok.length < 6)) continue
       const baseTol = toleranse(k.length)
       const tol = sammeStart || fonStart === fonetisk(k)[0] ? baseTol : Math.min(baseTol, 1)
       if (tol === 0) continue
       const d = avstand(sok, k, tol)
       if (d > tol) continue
-      if (d < bestAvstand || (d === bestAvstand && best !== null && o.alternativer[i].nivaa < o.alternativer[best].nivaa)) {
+      // An English name only wins when it is strictly closer, so Norwegian typos land where they always did.
+      if (d < bestAvstand || (!engelsk && d === bestAvstand && best !== null && o.alternativer[i].nivaa < o.alternativer[best].nivaa)) {
         best = i
         bestAvstand = d
       }
@@ -1096,6 +1321,7 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   }
   sjekkKart(o.indeks, o.tall, t)
   if (kt && kt !== t) sjekkKart(o.kanonIndeks, o.kanonTall, kt)
+  if (!o.streng && o.enIndeks.size) sjekkKart(o.enIndeks, o.enTall, t, true)
   return best
 }
 
@@ -1113,10 +1339,20 @@ function forslagToleranse(lengde: number) {
  * Candidates are ordered by closeness first, then most common tier first (never rarest first).
  */
 export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
+  return forslagIndekser(o, tekst, false).map((i) => o.alternativer[i].vis)
+}
+
+/** The same for English players: English names count too, and each suggestion is shown by its English name. */
+export function forslagForOppgaveEn(o: Oppgave, tekst: string): string[] {
+  return forslagIndekser(o, tekst, true).map((i) => o.alternativer[i].en ?? o.alternativer[i].vis)
+}
+
+function forslagIndekser(o: Oppgave, tekst: string, engelsk: boolean): number[] {
   if (o.streng) return []
   const t = normaliser(tekst)
   if (t.length < 4 || o.nei.has(t)) return []
   if (o.indeks.has(t) || o.kanonIndeks.has(t) || o.tittelIndeks.has(t)) return []
+  if (engelsk && finnEngelsk(o, tekst, t) !== undefined) return []
 
   let kt = t
   let tVal = ""
@@ -1131,7 +1367,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   }
   if (!kt || kt.length < 4) return []
 
-  const erKjent = kjente().has(t)
+  const erKjent = kjente().has(t) || (engelsk && kjenteEngelske().has(t))
   type Kandidat = { prio: number; dist: number; nivaa: number }
   const treff = new Map<number, Kandidat>()
   const leggTil = (i: number, prio: number, dist: number) => {
@@ -1186,6 +1422,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   }
   sokKart(o.indeks, o.tall, t)
   if (kt !== t) sokKart(o.kanonIndeks, o.kanonTall, kt)
+  if (engelsk) sokKart(o.enIndeks, o.enTall, t)
 
   // 2. Distinctive last-word / surname matching on multi-word answers (e.g. "dostojevski" -> "Fjodor Dostojevskij").
   if (!o.forbokstav && t.length >= 5) {
@@ -1215,20 +1452,43 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   return [...treff.entries()]
     .sort(([, a], [, b]) => a.prio - b.prio || a.dist - b.dist || a.nivaa - b.nivaa)
     .slice(0, FORSLAG_MAKS_UT)
-    .map(([i]) => o.alternativer[i].vis)
+    .map(([i]) => i)
 }
 
-function vurderOppgave(o: Oppgave, tekst: string): Vurdering {
-  const i = finnAlternativ(o, tekst)
-  const a = i === null ? null : o.alternativer[i]
-  const etter = (n: number, bareKuratert = false) =>
-    o.alternativer.filter((x) => x.nivaa === n && (!bareKuratert || !x.ekstra)).map((x) => x.vis)
+type Alt = Oppgave["alternativer"][number]
+
+/** The reveal: up to four of the most common answers and four of the rarest, shown by `navn`. */
+function avsloring(liste: Alt[], navn: (a: Alt) => string) {
+  const etter = (n: number, bareKuratert = false) => liste.filter((x) => x.nivaa === n && (!bareKuratert || !x.ekstra)).map(navn)
   const vanligste = [...etter(1, true), ...etter(2, true)].slice(0, 4)
   const kuratertSjeldne = [5, 4, 3].flatMap((n) => etter(n, true)).filter((v) => !vanligste.includes(v))
   const sjeldneste = (
     kuratertSjeldne.length >= 4 ? kuratertSjeldne : [5, 4, 3].flatMap((n) => etter(n)).filter((v) => !vanligste.includes(v))
   ).slice(0, 4)
-  return { nivaa: a?.nivaa ?? 0, treff: a?.vis ?? null, vanligste, sjeldneste, antall: o.alternativer.length }
+  return { vanligste, sjeldneste, antall: liste.length }
+}
+
+/**
+ * One answer judged, with the reveal in both languages. The English reveal shows English names, and for word play
+ * the twin's own list, since the Norwegian rhymes mean nothing there.
+ */
+function vurderOppgave(o: Oppgave, tekst: string): Vurdering {
+  const i = finnAlternativ(o, tekst)
+  const a = i === null ? null : o.alternativer[i]
+  const norske = o.alternativer.filter((x) => !x.kunEn)
+  const no = avsloring(norske, (x) => x.vis)
+  const en = avsloring(o.harEnSvar ? o.alternativer.filter((x) => x.kunEn) : norske, (x) => x.en ?? x.vis)
+  return {
+    nivaa: a?.nivaa ?? 0,
+    treff: a?.vis ?? null,
+    vanligste: no.vanligste,
+    sjeldneste: no.sjeldneste,
+    antall: no.antall,
+    treffEn: a ? (a.en ?? a.vis) : null,
+    vanligsteEn: en.vanligste,
+    sjeldnesteEn: en.sjeldneste,
+    antallEn: en.antall,
+  }
 }
 
 export function kanSpillesStegern(dato: string, iDag = iDagOslo()) {
@@ -1280,6 +1540,11 @@ export function dagensSporsmal(dato: string) {
   return dagFor(dato).sporsmal.map((s) => s.tekst)
 }
 
+/** The same five in English, null where the twin is missing (the page then shows the Norwegian). */
+export function dagensSporsmalEn(dato: string) {
+  return dagFor(dato).sporsmal.map((s) => engelskFor(s)?.tekst ?? null)
+}
+
 /** Which earlier question (1–5) question 6 asks about. */
 export function sjetteNr(dato: string) {
   return 1 + Math.floor(tilfeldig(`stegern:sjette:${dato}`)() * NORMALE)
@@ -1298,6 +1563,14 @@ export function forslagFor(dato: string, nr: number, tekst: string): string[] {
   const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
   if (!s) return []
   return forslagForOppgave(oppgave(s), tekst)
+}
+
+/** The same for English players, shown by English names. */
+export function forslagForEn(dato: string, nr: number, tekst: string): string[] {
+  const dag = dagFor(dato)
+  const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
+  if (!s) return []
+  return forslagForOppgaveEn(oppgave(s), tekst)
 }
 
 // What counts as saying "nothing" when the earlier answer was left blank.
@@ -1326,6 +1599,10 @@ export function finaleTekst(dato: string) {
   return dagFor(dato).finale.tekst
 }
 
+export function finaleTekstEn(dato: string) {
+  return engelskFor(dagFor(dato).finale)?.tekst ?? null
+}
+
 /** Days ahead whose prompts a duel never uses, so it cannot spoil them once the bank starts over. */
 export const DUELL_SPERRE_DAGER = 14
 
@@ -1347,7 +1624,7 @@ export function duellDager(iDag = iDagOslo()) {
   return ut.reverse()
 }
 
-export type DuellSporsmal = { dato: string; nr: number; tekst: string }
+export type DuellSporsmal = { dato: string; nr: number; tekst: string; tekstEn?: string }
 
 /** Prompts of the duel bank are addressed with this in place of a date; `nr` is then the index in the bank. */
 export const BANK = "bank"
@@ -1378,7 +1655,9 @@ export function duellSporsmal(kode: string, runde: number, iDag = iDagOslo(), an
   const n = Math.min(antall, pulje.length)
   return Array.from({ length: n }, (_, i) => {
     const { dato, nr } = iRotasjon(pulje, runde * n + i, salt)
-    return { dato, nr, tekst: duellOppgaveFor(dato, nr).tekst }
+    const s = duellOppgaveFor(dato, nr)
+    const tekstEn = engelskFor(s)?.tekst
+    return { dato, nr, tekst: s.tekst, ...(tekstEn ? { tekstEn } : {}) }
   })
 }
 
@@ -1395,6 +1674,7 @@ export function erDuellSporsmal(dato: string, nr: number, iDag = iDagOslo()) {
  */
 export function stegernDuellDom(p: { kode: string; runde: number; i: number; dato: string; nr: number; id: string; svar: string }, na = Date.now()) {
   const v = vurderOppgave(oppgave(duellOppgaveFor(p.dato, p.nr)), p.svar)
-  const dom = signerDom({ s: "stegern", k: p.kode, r: p.runde, i: p.i, d: p.dato, nr: p.nr, id: p.id, t: p.svar, n: v.nivaa, tr: v.treff, ts: na })
+  // `te` is the English name of the matched answer, so English players see it; `tr` alone decides what counts.
+  const dom = signerDom({ s: "stegern", k: p.kode, r: p.runde, i: p.i, d: p.dato, nr: p.nr, id: p.id, t: p.svar, n: v.nivaa, tr: v.treff, te: v.treffEn ?? null, ts: na })
   return { dom, vurdering: v }
 }

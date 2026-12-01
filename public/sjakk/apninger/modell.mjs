@@ -1,5 +1,6 @@
 // Opening data model: builds and validates a repertoire tree. Shared by the browser, tests and scripts.
 import { Chess } from '../vendor/chess.mjs';
+import { t } from '../sprak.mjs';
 
 export const SCHEMA = 1;
 const NIVAER = ['lett', 'middels', 'vanskelig'];
@@ -144,7 +145,7 @@ export function lesApning(data) {
 function lagLinje(vei) {
   const navngitt = [...vei].reverse().find(node => tekst(node.entry.navn));
   const avvik = vei.filter(node => !node.rep && node.forelder.barn.length > 1).map(node => `${node.nummer}${node.san}`);
-  return { id: vei.at(-1).sti, noder: vei, navn: navngitt?.entry.navn ?? (avvik.at(-1) ?? 'Hovedlinjen'), repTrekk: vei.filter(node => node.rep).length };
+  return { id: vei.at(-1).sti, noder: vei, navn: navngitt?.entry.navn ?? (avvik.at(-1) ?? t('Hovedlinjen', 'Main line')), repTrekk: vei.filter(node => node.rep).length };
 }
 
 // "1.e4 e5 2.Nf3" for display.

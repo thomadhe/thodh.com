@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useSprak, type Sprak } from "@/lib/sprak"
 import { tilfeldig } from "../lib/dag"
 import { KROPPER, type Figur } from "../lib/duell/figur"
 import { serverNa } from "../lib/duell/signatur"
@@ -45,7 +46,18 @@ const ROYK = rgb("#e5e7eb")
 const KONFETTI = ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#ffffff"].map((c) => rgb(c))
 const BAR_BUNN = rgb("#1d2757")
 
-function tegnScene(b: Bilde, kulisse: Kulisse, spillere: Pistolspiller[], p: Pick<Pistol, "holder" | "smell" | "pluss" | "hopp" | "vinner">, neste: string | null, na: number, redusert: boolean) {
+function tegnScene(
+  b: Bilde,
+  kulisse: Kulisse,
+  spillere: Pistolspiller[],
+  p: Pick<Pistol, "holder" | "smell" | "pluss" | "hopp" | "vinner">,
+  neste: string | null,
+  na: number,
+  redusert: boolean,
+  sprak: Sprak,
+) {
+  const ute = sprak === "en" ? "OUT" : "UTE"
+  const pang = sprak === "en" ? "BANG!" : "PANG!"
   const geo = geometri(b.w, 1)
   const tid = na / 1000
   kulisse.tegn(b, geo, 0, redusert ? 0 : tid)
@@ -94,7 +106,7 @@ function tegnScene(b: Bilde, kulisse: Kulisse, spillere: Pistolspiller[], p: Pic
 
     // Hearts over the head, or "UTE".
     const hy = bakke - 33
-    if (s.ute) merkelapp(b, "UTE", x0, hy, rgb("#94a3b8"))
+    if (s.ute) merkelapp(b, ute, x0, hy, rgb("#94a3b8"))
     else for (let k = 0; k < MAKS_LIV; k++) tegnHjerte(b, x0 - 8 + k * 6, hy, k < s.liv)
     if (s.deg) for (let k = 0; k < 3; k++) for (let ddx = -2 + k; ddx <= 2 - k; ddx++) sett(b, x0 + ddx, hy - 5 + k, FARGE.hvit)
 
@@ -161,8 +173,8 @@ function tegnScene(b: Bilde, kulisse: Kulisse, spillere: Pistolspiller[], p: Pic
     }
     if (smellDt < 1100) {
       const skala = smellDt < 90 ? 3 : 2
-      const halv = Math.ceil((tekstBredde("PANG!") * skala) / 2) + 2
-      stortTekst(b, "PANG!", Math.min(b.w - halv, Math.max(halv, x0)), 4, rgb("#fde047"), skala)
+      const halv = Math.ceil((tekstBredde(pang) * skala) / 2) + 2
+      stortTekst(b, pang, Math.min(b.w - halv, Math.max(halv, x0)), 4, rgb("#fde047"), skala)
     }
   }
 }
@@ -187,7 +199,8 @@ export function Startlinje({
   const w = Math.max(60, Math.ceil(bredde / PIKSEL))
   const geo = geometri(w, 1)
   const dpr = useDpr()
-  const props = useRef({ spillere, pistol, neste })
+  const sprak = useSprak()
+  const props = useRef({ spillere, pistol, neste, sprak })
 
   useLayoutEffect(() => {
     const el = ramme.current
@@ -200,7 +213,7 @@ export function Startlinje({
   }, [])
 
   useLayoutEffect(() => {
-    props.current = { spillere, pistol, neste }
+    props.current = { spillere, pistol, neste, sprak }
   })
 
   useEffect(() => {
@@ -212,8 +225,8 @@ export function Startlinje({
     const kulisse = new Kulisse()
     let id = 0
     const tegn = () => {
-      const { spillere, pistol, neste } = props.current
-      tegnScene(skjerm.bilde, kulisse, spillere, pistol, neste, serverNa(), redusert)
+      const { spillere, pistol, neste, sprak } = props.current
+      tegnScene(skjerm.bilde, kulisse, spillere, pistol, neste, serverNa(), redusert, sprak)
       skjerm.vis()
       id = window.setTimeout(tegn, document.hidden ? 1000 : redusert ? 250 : TICK_MS)
     }

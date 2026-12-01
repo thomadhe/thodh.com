@@ -3,9 +3,10 @@
 import { Share2 } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { figurFarge } from "../lib/duell/figur"
 import { MAKS_SPILLERE, SLINGRING_MS, velgDeltakere, type Deltaker } from "../lib/duell/rom"
-import { apne, duellPost, lesSignert, serverNa, sjekkSignaturer, type Signert } from "../lib/duell/signatur"
+import { apne, duellPost, feilmelding, lesSignert, serverNa, sjekkSignaturer, type Signert } from "../lib/duell/signatur"
 import { lyder } from "../lib/lyd"
 import { hoppDm, meter, NIVAAER, NORMALE, SEKUNDER } from "../lib/stegern"
 import {
@@ -40,9 +41,9 @@ import {
   type PistolSporsmal,
 } from "../lib/stegern-pistol"
 import { Bane, tidTilLanding, type Hopp, type Loper } from "./stegern-bane"
-import { AVSLAG_TEKST, ModusVelger, PistolPanel, PistolRegler, PistolSlutt } from "./stegern-pistol"
+import { avslagTekst, ModusVelger, PistolPanel, PistolRegler, PistolSlutt } from "./stegern-pistol"
 import { Startlinje, type Pistolspiller } from "./stegern-pistol-scene"
-import { Avsloring, DelKnapp, Klokke, NivaaMerke } from "./stegern-ui"
+import { Avsloring, DelKnapp, Klokke, NivaaMerke, type AvsloringData } from "./stegern-ui"
 
 // The 6/7-stegern duel: up to six friends get the same five prompts at once and jump side by side. The room
 // (presence, host, reloads) is the shared duel room (duell/bruk-duellrom.ts). Each player sends their answer to the
@@ -51,8 +52,13 @@ import { Avsloring, DelKnapp, Klokke, NivaaMerke } from "./stegern-ui"
 
 const API = "/spill/api/67-stegern"
 
-type MinAvsloring = { vanligste: string[]; sjeldneste: string[]; antall: number }
+type MinAvsloring = AvsloringData
 type DomSvar = { dom: Signert } & MinAvsloring
+
+/** A prompt's text in the reader's language. */
+const sporsmalTekst = (q: DuellSporsmal | undefined, sprak: Sprak) => (sprak === "en" ? (q?.tekstEn ?? q?.tekst) : q?.tekst)
+/** A matched answer's name in the reader's language. */
+const treffTekst = (s: Pick<DuellSvar, "treff" | "treffEn">, sprak: Sprak) => (sprak === "en" ? (s.treffEn ?? s.treff) : s.treff)
 
 const signNokkel = (x: Signert) => `${x.s}|${x.j}`
 
@@ -89,6 +95,8 @@ export function StegernDuell({
   supabaseNokkel: string
   startModus?: "runder" | "pistol"
 }) {
+  const t = useT()
+  const sprak = useSprak()
   const lagStartStatus = useCallback((runde: number): Status => ({ ...startStatus(runde), modus: startModus }), [startModus])
   const rom = useDuellrom<Status>({
     kanal: "stegern-duell",
@@ -292,11 +300,14 @@ export function StegernDuell({
     try {
       const v = await duellPost<DomSvar>(API, { type: "duell-svar", kode, runde, i: nr, dato: sporsmal.dato, nr: sporsmal.nr, id: meg, svar: svarTekst })
       settStatus((s) => (s.runde !== runde || s.svar[meg]?.[nr] ? s : { ...s, svar: slaSammenSvar(s.svar, { [meg]: { [nr]: v.dom } }) }))
-      setAvsloringer((a) => ({ ...a, [`${runde}:${nr}`]: { vanligste: v.vanligste, sjeldneste: v.sjeldneste, antall: v.antall } }))
+      setAvsloringer((a) => ({
+        ...a,
+        [`${runde}:${nr}`]: { vanligste: v.vanligste, sjeldneste: v.sjeldneste, antall: v.antall, vanligsteEn: v.vanligsteEn, sjeldnesteEn: v.sjeldnesteEn, antallEn: v.antallEn },
+      }))
       send("svar", { runde, i: nr, id: meg, dom: v.dom })
       setTekst("")
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding(e, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -352,11 +363,11 @@ export function StegernDuell({
         lyder.riktig()
       } else {
         setRist((n) => n + 1)
-        setPistolMelding(AVSLAG_TEKST[vurd?.grunn ?? "ferdig"])
+        setPistolMelding(avslagTekst(vurd?.grunn ?? "ferdig", sprak))
         lyder.feil()
       }
     } catch (e) {
-      setPistolMelding((e as Error).message)
+      setPistolMelding(feilmelding(e, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -401,11 +412,11 @@ export function StegernDuell({
       lyder.velg()
       const deltakere = velgDeltakere(klare)
       if (pistol) {
-        const liste: PistolSporsmal[] = sporsmal.map(({ dato, nr, tekst }) => ({ dato, nr, tekst }))
+        const liste: PistolSporsmal[] = sporsmal.map(({ dato, nr, tekst, tekstEn }) => ({ dato, nr, tekst, ...(tekstEn ? { tekstEn } : {}) }))
         nyFase((s) => ({ ...s, fase: "pistol", nr: 0, sporsmal: [], deltakere, svar: {}, frister: [], pistol: nyPistol(deltakere, s.innst, liste, serverNa(), Math.random) }))
       } else nyFase((s) => ({ ...s, fase: "sporsmal", nr: 0, sporsmal, deltakere, svar: {}, frister: [serverNa() + SVAR_MS], pistol: null }))
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding(e, sprak))
     } finally {
       setStarter(false)
     }
@@ -441,7 +452,7 @@ export function StegernDuell({
 
   return (
     <div className="flex flex-col gap-4">
-      <Romlinje kode={kode} lenke={lenke} kompakt={status.fase !== "lobby"} delTekst={`Bli med i duellen min på 6/7-Stegern! Kode ${kode}`} />
+      <Romlinje kode={kode} lenke={lenke} kompakt={status.fase !== "lobby"} delTekst={t(`Bli med i duellen min på 6/7-Stegern! Kode ${kode}`, `Join my 6/7-Stegern duel! Code ${kode}`)} />
 
       {status.modus === "pistol" && status.pistol && (status.fase === "pistol" || status.fase === "slutt") ? (
         <div className="px-panel overflow-hidden">
@@ -452,19 +463,19 @@ export function StegernDuell({
             })}
             pistol={status.pistol}
             neste={nesteHolder(status.pistol, status.pistol.holder, tilstedeIder)}
-            etikett="Startstreken med alle spillerne"
+            etikett={t("Startstreken med alle spillerne", "The starting line with every player")}
           >
-            <p className="px-etikett pointer-events-none absolute top-2 right-2 bg-[#050817]/70 px-1.5 py-1">Startpistolen</p>
+            <p className="px-etikett pointer-events-none absolute top-2 right-2 bg-[#050817]/70 px-1.5 py-1">{t("Startpistolen", "Starting Pistol")}</p>
           </Startlinje>
         </div>
       ) : (
       <div className="px-panel overflow-hidden">
-        <Bane lopere={lopere.length ? lopere : [{ id: "tom", farge: 0, hopp: [], figur: rom.figur }]} mal={false} oversikt={status.fase === "slutt"} vekker={`${status.fase}|${status.nr}|${tekst}`} etikett="Banen med alle spillerne">
+        <Bane lopere={lopere.length ? lopere : [{ id: "tom", farge: 0, hopp: [], figur: rom.figur }]} mal={false} oversikt={status.fase === "slutt"} vekker={`${status.fase}|${status.nr}|${tekst}`} etikett={t("Banen med alle spillerne", "The track with every player")}>
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2">
             {status.fase === "lobby" ? (
-              <p className="px-etikett px-blink bg-[#050817]/70 px-1.5 py-1 text-[#ffd0f4]">Venter på spillere</p>
+              <p className="px-etikett px-blink bg-[#050817]/70 px-1.5 py-1 text-[#ffd0f4]">{t("Venter på spillere", "Waiting for players")}</p>
             ) : (
-              <ol className="flex gap-1" aria-label="Spørsmål">
+              <ol className="flex gap-1" aria-label={t("Spørsmål", "Questions")}>
                 {Array.from({ length: NORMALE }, (_, i) => {
                   const ferdig = i < synligeSvar
                   const aktiv = status.fase === "sporsmal" && i === status.nr
@@ -477,7 +488,7 @@ export function StegernDuell({
               </ol>
             )}
             <p className="px-etikett bg-[#050817]/70 px-1.5 py-1">
-              {status.fase === "lobby" ? `${Math.min(iRommet.length, MAKS_SPILLERE)}/${MAKS_SPILLERE}` : `Runde ${status.runde + 1}`}
+              {status.fase === "lobby" ? `${Math.min(iRommet.length, MAKS_SPILLERE)}/${MAKS_SPILLERE}` : t(`Runde ${status.runde + 1}`, `Round ${status.runde + 1}`)}
             </p>
           </div>
         </Bane>
@@ -487,7 +498,7 @@ export function StegernDuell({
       <Tilkoblingsmerke tilkobling={tilkobling} kobleTilIgjen={rom.kobleTilIgjen} />
       {tilkobling === "kobler" ? (
         <section className="px-panel p-4">
-          <p className="px-etikett px-blink">Kobler til rommet …</p>
+          <p className="px-etikett px-blink">{t("Kobler til rommet …", "Connecting to the room …")}</p>
         </section>
       ) : status.fase === "lobby" ? (
         <Lobby
@@ -512,8 +523,10 @@ export function StegernDuell({
               <PistolRegler innst={status.innst} />
             ) : (
               <p>
-                Fem spørsmål, {SEKUNDER} sekunder hver. Sjeldne svar gir lange hopp, og lengste sum vinner. Spørsmålene er fra tidligere dager, og duellen teller
-                ikke i statistikken din.
+                {t(
+                  `Fem spørsmål, ${SEKUNDER} sekunder hver. Sjeldne svar gir lange hopp, og lengste sum vinner. Spørsmålene er fra tidligere dager, og duellen teller ikke i statistikken din.`,
+                  `Five prompts, ${SEKUNDER} seconds each. Rare answers give long jumps, and the longest total wins. The prompts are from earlier days, and the duel doesn't count in your stats.`,
+                )}
               </p>
             )
           }
@@ -547,41 +560,43 @@ export function StegernDuell({
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                placeholder="Din tur!"
-                aria-label="Svar"
+                placeholder={t("Din tur!", "Your turn!")}
+                aria-label={t("Svar", "Answer")}
                 className="px-felt h-[50px] min-w-0 flex-1 px-3"
               />
               <button type="submit" disabled={opptatt} className="px-knapp h-[50px]">
-                Svar
+                {t("Svar", "Answer")}
               </button>
             </form>
           }
         />
       ) : status.fase === "slutt" && status.modus === "pistol" && status.pistol ? (
-        <PistolSlutt pistol={status.pistol} deltakere={status.deltakere} meg={meg} erVert={erVert} vertNavn={vert?.navn || "Verten"} spillIgjen={spillIgjen} />
+        <PistolSlutt pistol={status.pistol} deltakere={status.deltakere} meg={meg} erVert={erVert} vertNavn={vert?.navn || t("Verten", "The host")} spillIgjen={spillIgjen} />
       ) : status.fase === "sporsmal" ? (
         <section key={`${status.runde}-${status.nr}`} className="px-panel px-hopp-inn p-4">
           <div className="flex items-center justify-between gap-3">
-            <p className="px-etikett">
-              Spørsmål {status.nr + 1} av {NORMALE}
-            </p>
+            <p className="px-etikett">{t(`Spørsmål ${status.nr + 1} av ${NORMALE}`, `Question ${status.nr + 1} of ${NORMALE}`)}</p>
             {igjen !== null ? <p className={`px-skrift text-[22px] leading-none font-bold tabular-nums ${igjen <= 5 ? "text-[#ff4fd8]" : "text-white"}`}>{igjen}</p> : null}
           </div>
-          <p className="mt-2 text-[22px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance text-white sm:text-[24px]">{sporsmal?.tekst}</p>
+          <p className="mt-2 text-[22px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance text-white sm:text-[24px]">{sporsmalTekst(sporsmal, sprak)}</p>
           {fristNa ? (
             <div className="mt-3">
               <Klokke igjenMs={fristNa - na} />
             </div>
           ) : null}
           {!erDeltaker ? (
-            <p className="mt-3 text-sm leading-6 text-[#b9c3ea]">Runden er i gang, så du ser på denne gangen. Du er med fra neste runde.</p>
+            <p className="mt-3 text-sm leading-6 text-[#b9c3ea]">
+              {t("Runden er i gang, så du ser på denne gangen. Du er med fra neste runde.", "The round has started, so you're watching this time. You're in from the next round.")}
+            </p>
           ) : mittSvar ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <NivaaMerke n={mittSvar.n} />
-              <p className="min-w-0 text-[16px] leading-6 font-semibold text-white">{mittSvar.treff ?? (mittSvar.t ? `«${mittSvar.t}» er ikke på lista.` : "Ikke noe svar.")}</p>
+              <p className="min-w-0 text-[16px] leading-6 font-semibold text-white">
+                {treffTekst(mittSvar, sprak) ?? (mittSvar.t ? t(`«${mittSvar.t}» er ikke på lista.`, `"${mittSvar.t}" isn't on the list.`) : t("Ikke noe svar.", "No answer."))}
+              </p>
             </div>
           ) : mittRaa ? (
-            <p className="px-etikett px-blink mt-3">Sjekker svaret …</p>
+            <p className="px-etikett px-blink mt-3">{t("Sjekker svaret …", "Checking your answer …")}</p>
           ) : (
             <form
               className="mt-3 flex gap-2"
@@ -599,12 +614,12 @@ export function StegernDuell({
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                placeholder="Skriv et svar"
-                aria-label="Svar"
+                placeholder={t("Skriv et svar", "Type an answer")}
+                aria-label={t("Svar", "Answer")}
                 className="px-felt h-[50px] min-w-0 flex-1 px-3"
               />
               <button type="submit" disabled={opptatt} className="px-knapp h-[50px]">
-                Hopp!
+                {t("Hopp!", "Jump!")}
               </button>
             </form>
           )}
@@ -622,7 +637,7 @@ export function StegernDuell({
           neste={nesteSporsmal}
         />
       ) : (
-        <Slutt status={status} svar={godkjente} meg={meg} erVert={erVert} vertNavn={vert?.navn || "Verten"} spillIgjen={spillIgjen} />
+        <Slutt status={status} svar={godkjente} meg={meg} erVert={erVert} vertNavn={vert?.navn || t("Verten", "The host")} spillIgjen={spillIgjen} />
       )}
     </div>
   )
@@ -645,15 +660,15 @@ function Visning({
   sekunderIgjen: number
   neste: () => void
 }) {
+  const t = useT()
+  const sprak = useSprak()
   const stilling = rangering(status.deltakere, svar, status.nr + 1)
   const sporsmal = status.sporsmal[status.nr]
   const siste = status.nr === NORMALE - 1
   return (
     <section key={`${status.runde}-${status.nr}`} className="px-panel px-hopp-inn p-4">
-      <p className="px-etikett">
-        Spørsmål {status.nr + 1} av {NORMALE} · svarene
-      </p>
-      <p className="mt-1.5 text-[19px] leading-snug font-semibold text-balance text-white">{sporsmal?.tekst}</p>
+      <p className="px-etikett">{t(`Spørsmål ${status.nr + 1} av ${NORMALE} · svarene`, `Question ${status.nr + 1} of ${NORMALE} · the answers`)}</p>
+      <p className="mt-1.5 text-[19px] leading-snug font-semibold text-balance text-white">{sporsmalTekst(sporsmal, sprak)}</p>
       <ol className="mt-3 grid gap-1.5">
         {stilling.map((p) => {
           const s = svar[p.id]?.[status.nr]
@@ -663,11 +678,13 @@ function Visning({
               <span className="h-3 w-3 shrink-0" style={{ background: figurFarge(p.figur) }} aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium text-[#d7defa]">{p.navn}</p>
-                <p className="truncate text-[15px] leading-tight font-semibold text-white">{s ? (s.treff ?? (s.t ? `«${s.t}»` : "Ikke noe svar")) : "For sent"}</p>
+                <p className="truncate text-[15px] leading-tight font-semibold text-white">
+                  {s ? (treffTekst(s, sprak) ?? (s.t ? t(`«${s.t}»`, `"${s.t}"`) : t("Ikke noe svar", "No answer"))) : t("For sent", "Too late")}
+                </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <NivaaMerke n={s?.n ?? 0} />
-                <span className="text-[13px] leading-none font-semibold tabular-nums text-[#c7d2fe]">{meter(p.dm)}</span>
+                <span className="text-[13px] leading-none font-semibold tabular-nums text-[#c7d2fe]">{meter(p.dm, sprak)}</span>
               </div>
             </li>
           )
@@ -680,11 +697,11 @@ function Visning({
       ) : null}
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="px-etikett">
-          {siste ? "Pallen" : "Neste"} om {sekunderIgjen} s
+          {siste ? t(`Pallen om ${sekunderIgjen} s`, `Podium in ${sekunderIgjen} s`) : t(`Neste om ${sekunderIgjen} s`, `Next in ${sekunderIgjen} s`)}
         </p>
         {erVert ? (
           <button type="button" className="px-knapp" onClick={neste}>
-            {siste ? "Til pallen ▶" : "Neste ▶"}
+            {siste ? t("Til pallen ▶", "To the podium ▶") : t("Neste ▶", "Next ▶")}
           </button>
         ) : null}
       </div>
@@ -707,36 +724,43 @@ function Slutt({
   vertNavn: string
   spillIgjen: () => void
 }) {
+  const t = useT()
+  const sprak = useSprak()
   const stilling = rangering(status.deltakere, svar)
   const min = stilling.find((p) => p.id === meg)
   const delTekst = [
-    `6/7-Stegern · duell · ${min ? `${min.plass}. plass av ${stilling.length}` : `${stilling.length} spillere`}`,
-    ...stilling.slice(0, 3).map((p) => `${["🥇", "🥈", "🥉"][p.plass - 1] ?? `${p.plass}.`} ${p.navn} ${meter(p.dm)}`),
+    t(
+      `6/7-Stegern · duell · ${min ? `${min.plass}. plass av ${stilling.length}` : `${stilling.length} spillere`}`,
+      `6/7-Stegern · duel · ${min ? `place ${min.plass} of ${stilling.length}` : `${stilling.length} players`}`,
+    ),
+    ...stilling.slice(0, 3).map((p) => `${["🥇", "🥈", "🥉"][p.plass - 1] ?? `${p.plass}.`} ${p.navn} ${meter(p.dm, sprak)}`),
     "thodh.com/spill/67-stegern",
   ].join("\n")
   return (
     <div className="px-hopp-inn flex flex-col gap-4">
       <section className="px-panel px-panel-rosa p-4">
-        <p className="px-etikett text-center text-[#ffb3ee]">Duellen er over</p>
+        <p className="px-etikett text-center text-[#ffb3ee]">{t("Duellen er over", "The duel is over")}</p>
         <div className="mt-3">
-          <Pall rader={stilling.map((p) => ({ id: p.id, navn: p.navn, figur: p.figur, plass: p.plass, verdi: meter(p.dm) }))} />
+          <Pall rader={stilling.map((p) => ({ id: p.id, navn: p.navn, figur: p.figur, plass: p.plass, verdi: meter(p.dm, sprak) }))} />
         </div>
         {min ? (
           <p className="mt-4 text-center text-[17px] font-semibold text-white">
-            Du ble nummer <span className="px-neon px-neon-liten">{min.plass}</span> med {meter(min.dm)}
+            {t("Du ble nummer ", "You came ")}
+            <span className="px-neon px-neon-liten">{sprak === "en" ? ordenstall(min.plass) : min.plass}</span>
+            {t(` med ${meter(min.dm)}`, ` with ${meter(min.dm, sprak)}`)}
           </p>
         ) : null}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {erVert ? (
             <button type="button" className="px-knapp px-knapp-rosa" onClick={spillIgjen}>
-              Spill igjen ▶
+              {t("Spill igjen ▶", "Play again ▶")}
             </button>
           ) : (
-            <p className="px-etikett w-full text-center">Venter på at {vertNavn} starter en ny runde</p>
+            <p className="px-etikett w-full text-center">{t(`Venter på at ${vertNavn} starter en ny runde`, `Waiting for ${vertNavn} to start a new round`)}</p>
           )}
           <DelKnapp tekst={delTekst}>
             <Share2 className="h-4 w-4" />
-            Del
+            {t("Del", "Share")}
           </DelKnapp>
         </div>
       </section>
@@ -747,28 +771,36 @@ function Slutt({
       </ol>
       <p className="text-center text-[13px] text-[#a5b4e8]">
         <Link href="/spill/67-stegern" className="underline decoration-dotted underline-offset-4 hover:text-white">
-          Til dagens 6/7-Stegern
+          {t("Til dagens 6/7-Stegern", "To today's 6/7-Stegern")}
         </Link>
       </p>
     </div>
   )
 }
 
+/** "1st", "2nd", "3rd", "4th" … */
+function ordenstall(n: number) {
+  const ti = n % 100
+  return `${n}${ti >= 11 && ti <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`
+}
+
 function Plassrad({ p, status, svar, meg }: { p: Deltaker & { dm: number; plass: number }; status: Status; svar: SvarKart<DuellSvar>; meg: string | null }) {
+  const t = useT()
+  const sprak = useSprak()
   return (
     <li className={`px-panel px-panel-dempet p-2.5 ${p.id === meg ? "bg-[#14205a]" : ""}`}>
       <div className="flex items-center gap-2">
         <span className="px-skrift w-6 shrink-0 text-center text-[18px] text-[#a5b4e8]">{p.plass}</span>
         <span className="h-3 w-3 shrink-0" style={{ background: figurFarge(p.figur) }} aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate text-[16px] font-semibold text-white">{p.navn}</span>
-        <span className="px-skrift text-[17px] font-semibold tabular-nums text-white">{meter(p.dm)}</span>
+        <span className="px-skrift text-[17px] font-semibold tabular-nums text-white">{meter(p.dm, sprak)}</span>
       </div>
-      <ul className="mt-2 flex flex-wrap gap-1 pl-8" aria-label="Svarene">
+      <ul className="mt-2 flex flex-wrap gap-1 pl-8" aria-label={t("Svarene", "The answers")}>
         {status.sporsmal.map((q, i) => {
           const s = svar[p.id]?.[i]
           return (
-            <li key={i} className="px-merke normal-case" style={{ background: NIVAAER[s?.n ?? 0].farge }} title={q.tekst}>
-              <span className="max-w-[96px] truncate font-normal">{s ? (s.treff ?? (s.t || "–")) : "–"}</span>
+            <li key={i} className="px-merke normal-case" style={{ background: NIVAAER[s?.n ?? 0].farge }} title={sporsmalTekst(q, sprak)}>
+              <span className="max-w-[96px] truncate font-normal">{s ? (treffTekst(s, sprak) ?? (s.t || "–")) : "–"}</span>
             </li>
           )
         })}

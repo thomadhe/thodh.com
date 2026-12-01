@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { Soket } from "@/features/spill/components/soket"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -25,12 +26,26 @@ export default async function Page({ params }: PageProps<"/spill/soket/[dag]">) 
       iDag={iDag}
       regler={
         <>
-          <p>Grønn: riktig bokstav på riktig plass. Gul: bokstaven er med, men et annet sted. Seks forsøk.</p>
-          <p className="font-mono text-[11px] text-neutral-400">Søkene er skrevet for spillet, ikke hentet fra Google.</p>
+          <p>
+            <T
+              no="Grønn: riktig bokstav på riktig plass. Gul: bokstaven er med, men et annet sted. Seks forsøk."
+              en="Green: right letter, right spot. Yellow: the letter is in the word, just somewhere else. Six tries."
+            />
+          </p>
+          <p className="font-mono text-[11px] text-neutral-400">
+            <T no="Søkene er skrevet for spillet, ikke hentet fra Google." en="The searches are written for the game, not taken from Google." />
+          </p>
         </>
       }
     >
-      <Soket key={dato} dato={dato} prompt={sok.prompt} lengde={[...sok.svar].length} />
+      {/* Both versions go to the page, never the answers; the client plays the reader's language. */}
+      <Soket
+        key={dato}
+        dato={dato}
+        prompt={sok.prompt}
+        lengde={[...sok.svar].length}
+        en={{ prompt: sok.en.prompt, lengde: [...sok.en.svar].length }}
+      />
     </SpillRamme>
   )
 }

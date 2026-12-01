@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useSprak, type Sprak } from "@/lib/sprak"
 import type { Figur as FigurValg } from "../lib/duell/figur"
 import { NIVAAER } from "../lib/stegern"
 import { FOLG, hvile, klem, lagPlan, MAL_M, poseIHopp, STOV_TID, SYN, type Hopp, type Plan, type Pose } from "./stegern-motor"
@@ -54,7 +55,7 @@ export const useDpr = () =>
   )
 
 const landinger = (hopp: Hopp[]) => hopp.reduce<number[]>((acc, h) => [...acc, (acc.at(-1) ?? 0) + h.dm / 10], [])
-const metertekst = (m: number) => `+${m.toLocaleString("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} M`
+const metertekst = (m: number, sprak: Sprak) => `+${m.toLocaleString(sprak === "en" ? "en-GB" : "nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} M`
 
 export function Bane({
   lopere,
@@ -82,8 +83,9 @@ export function Bane({
   const baner = Math.max(1, lopere.length)
   const geo = geometri(w, baner)
   const dpr = useDpr()
+  const sprak = useSprak()
 
-  const props = useRef({ lopere, oversikt, mal })
+  const props = useRef({ lopere, oversikt, mal, sprak })
   const spor = useRef(new Map<string, Spor>())
   const kamera = useRef<{ x: number; b: number } | null>(null)
   const vaken = useRef(0)
@@ -101,7 +103,7 @@ export function Bane({
 
   // New jumps start playing before paint, so the trail they leave never flashes up ahead of the runner.
   useLayoutEffect(() => {
-    props.current = { lopere, oversikt, mal }
+    props.current = { lopere, oversikt, mal, sprak }
     const kjente = spor.current
     for (const l of lopere) {
       const s = kjente.get(l.id)
@@ -245,7 +247,7 @@ export function Bane({
         if (r.akt && !redusert) {
           const etter = r.t - r.akt.plan.landet
           if (etter >= 0 && etter < 1.6) {
-            const s = metertekst(r.akt.b - r.akt.a)
+            const s = metertekst(r.akt.b - r.akt.a, props.current.sprak)
             const a = etter < 1.1 ? 1 : 1 - (etter - 1.1) / 0.5
             merkelapp(bilde, s, tilPx(r.akt.b), gy - 31 - Math.round(etter * 5), rgb(NIVAAER[r.akt.h.nivaa].farge), a)
           }

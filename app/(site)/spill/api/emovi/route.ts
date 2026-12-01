@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { kanSpilles } from "@/features/spill/lib/dag"
-import { dagensFilm, enkelTittel, plakat } from "@/features/spill/lib/server/emovi"
+import { hintTekst } from "@/features/spill/lib/emovi"
+import { dagensFilm, erRiktigFilm, plakat } from "@/features/spill/lib/server/emovi"
 import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
 
 const LIV = 3
@@ -14,7 +15,7 @@ const foresporsel = z.discriminatedUnion("type", [
 
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   const film = dagensFilm(tolket.data.dato)
   const data = tolket.data
   const okt = await lastOkt(request, "emovi", data.dato, data.okt)
@@ -23,8 +24,7 @@ export async function POST(request: Request) {
 
   switch (data.type) {
     case "gjett": {
-      const tittel = enkelTittel(data.tittel)
-      const riktig = data.aar === film.aar && [film.tittel, film.originaltittel].some((t) => t && enkelTittel(t) === tittel)
+      const riktig = erRiktigFilm(film, data.tittel, data.aar)
       const forsok = okt.forsok + 1
       if (riktig) {
         const tapt = Math.min(LIV - 1, Math.max(hintNrFor, feilFor))
@@ -59,8 +59,8 @@ export async function POST(request: Request) {
       return Response.json({ riktig, okt: nyOkt })
     }
     case "hint": {
-      const tekst =
-        data.nr === 1 ? `Fra ${film.aar}` : data.nr === 2 ? `${film.regi} (regi) · ${film.skuespillere.join(", ")}` : `Sjanger: ${film.sjanger}`
+      // Norwegian text; the client translates it (hintPaEngelsk) when the reader uses English.
+      const tekst = hintTekst(film, data.nr)
       const hintNr = Math.max(hintNrFor, data.nr)
       const viaHint = Math.max(0, hintNr - feilFor)
       const tapt = hintNr >= LIV

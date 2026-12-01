@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { Sanglos } from "@/features/spill/components/sanglos"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { sanglosSanger } from "@/features/spill/data/sanglos/sanger"
@@ -28,8 +29,15 @@ export default async function Page({ params }: PageProps<"/spill/sanglos/[dag]">
       iDag={iDag}
       regler={
         <>
-          <p>Tre låter hver dag: Alle, Rock og Hip hop. Gult betyr riktig artist, feil låt.</p>
-          <p className="font-mono text-[11px] text-neutral-400">Klipp: forhåndslytting fra Apple Music.</p>
+          <p>
+            <T
+              no="Tre låter hver dag: Alle, Rock og Hip hop. Gult betyr riktig artist, feil låt."
+              en="Three songs every day: All, Rock and Hip hop. Yellow means right artist, wrong song."
+            />
+          </p>
+          <p className="font-mono text-[11px] text-neutral-400">
+            <T no="Klipp: forhåndslytting fra Apple Music." en="Clips: Apple Music previews." />
+          </p>
         </>
       }
     >

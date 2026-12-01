@@ -1,13 +1,15 @@
 import "server-only"
 
 import attraksjoner from "../../data/geografi/attraksjoner.json"
+import attraksjonerEn from "../../data/geografi/attraksjoner-en.json"
 import former from "../../data/geografi/former.json"
 import kart from "../../data/geografi/kart.json"
 import telefonkoder from "../../data/geografi/telefon.json"
 import { dagNummer, stokk } from "../dag"
 import { land, storeByer, type Land } from "../geografi"
-import { egenskaper } from "../geografi-egenskaper"
+import { SPRAK_EN } from "../geografi-en"
 import { normaliser } from "../geografi-svar"
+import { kategorier, type Kategori } from "../tilkoblinger-kategorier"
 
 // Tilkoblinger (our GeoConnections): 16 tiles, four hidden groups of four. Two kinds of day:
 // - Land day (most days, like GeoConnections): each group is one country, shown four ways. Which four
@@ -15,63 +17,22 @@ import { normaliser } from "../geografi-svar"
 // - Category day (about one in three): 16 countries with flag and name; four categories from
 //   different families, each with four countries that fit it and none of the other three.
 
-type Kategori = { id: string; navn: string; familie: string; niva: 1 | 2 | 3 | 4; passer: (l: Land) => boolean }
-
-const e = (l: Land) => egenskaper[l.id]
-const navnet = (l: Land) => l.navn.toLowerCase()
-
-const KONTINENTER = ["Europa", "Asia", "Afrika", "Nord-Amerika", "Sør-Amerika", "Oseania"] as const
-const HAV = ["Middelhavet", "Karibhavet", "Østersjøen", "Svartehavet", "Rødehavet", "Persiabukta", "Sørkinahavet"] as const
-const SPRAK = ["spansk", "fransk", "portugisisk", "arabisk", "engelsk", "tysk", "russisk"] as const
-const NABOER = ["CN", "DE", "RU", "BR", "FR", "IN", "TR", "SA", "ZA", "AT", "TZ", "CD", "SD"]
-
-const kategorier: Kategori[] = [
-  ...KONTINENTER.map((k): Kategori => ({ id: `kont-${k}`, navn: `Ligger i ${k}`, familie: "kontinent", niva: 1, passer: (l) => l.kontinent === k })),
-  ...NABOER.map((id): Kategori => {
-    const nabo = land.find((l) => l.id === id)!
-    return { id: `nabo-${id}`, navn: `Grenser til ${nabo.navn}`, familie: "nabo", niva: 2, passer: (l) => l.naboer.includes(id) }
-  }),
-  ...HAV.map((h): Kategori => ({ id: `hav-${h}`, navn: `Kyst mot ${h}`, familie: "hav", niva: 2, passer: (l) => e(l).hav.includes(h) })),
-  ...SPRAK.map((s): Kategori => ({ id: `sprak-${s}`, navn: `${s[0].toUpperCase()}${s.slice(1)} er offisielt språk`, familie: "sprak", niva: 2, passer: (l) => e(l).spraak.includes(s) })),
-  { id: "flagg-stjerne", navn: "Stjerne i flagget", familie: "flagg", niva: 2, passer: (l) => e(l).flaggStjerne },
-  { id: "flagg-mane", navn: "Måne i flagget", familie: "flagg", niva: 3, passer: (l) => e(l).flaggManeHalvmane },
-  { id: "flagg-dyr", navn: "Dyr i flagget", familie: "flagg", niva: 3, passer: (l) => e(l).flaggDyr },
-  { id: "flagg-kors", navn: "Kors i flagget", familie: "flagg", niva: 2, passer: (l) => e(l).flaggKors },
-  { id: "flagg-rodhvit", navn: "Flagget er bare rødt og hvitt", familie: "flagg", niva: 3, passer: (l) => e(l).flaggFarger.length === 2 && e(l).flaggFarger.includes("rød") && e(l).flaggFarger.includes("hvit") },
-  { id: "flagg-vertikal", navn: "Loddrette striper i flagget", familie: "flagg", niva: 3, passer: (l) => e(l).flaggVertikaleStriper },
-  { id: "innland", navn: "Uten kyst", familie: "geo", niva: 2, passer: (l) => e(l).innlandsstat },
-  { id: "oy", navn: "Øyland", familie: "geo", niva: 2, passer: (l) => e(l).oy },
-  { id: "ekvator", navn: "Ekvator går gjennom landet", familie: "geo", niva: 3, passer: (l) => e(l).ekvator },
-  { id: "ildringen", navn: "Ligger i Ildringen", familie: "geo", niva: 4, passer: (l) => e(l).ildringen },
-  { id: "monarki", navn: "Har kongehus", familie: "politikk", niva: 3, passer: (l) => e(l).monarki },
-  { id: "venstre", navn: "Kjører på venstre side", familie: "politikk", niva: 3, passer: (l) => e(l).venstrekjoring },
-  { id: "sovjet", navn: "Var en del av Sovjetunionen", familie: "politikk", niva: 2, passer: (l) => e(l).tidligereSovjet },
-  { id: "samveldet", navn: "Med i Samveldet", familie: "politikk", niva: 3, passer: (l) => e(l).samveldet },
-  { id: "nato", navn: "Med i NATO", familie: "org", niva: 2, passer: (l) => e(l).nato },
-  { id: "euro", navn: "Bruker euro", familie: "org", niva: 1, passer: (l) => l.valuta.kode === "EUR" },
-  { id: "dollar", navn: "Valutaen heter dollar", familie: "valuta", niva: 3, passer: (l) => /dollar/i.test(l.valuta.navn) && l.valuta.kode !== "EUR" },
-  { id: "franc", navn: "Valutaen heter franc", familie: "valuta", niva: 4, passer: (l) => /franc/i.test(l.valuta.navn) },
-  { id: "stan", navn: "Navnet slutter på -stan", familie: "navn", niva: 1, passer: (l) => navnet(l).endsWith("stan") },
-  { id: "fire", navn: "Navnet har fire bokstaver", familie: "navn", niva: 4, passer: (l) => /^[a-zæøå]{4}$/.test(navnet(l)) },
-  { id: "samme-bokstav", navn: "Hovedstaden starter på samme bokstav", familie: "navn", niva: 4, passer: (l) => Boolean(l.hovedstad) && l.hovedstad[0].toLowerCase() === navnet(l)[0] },
-  { id: "ol", navn: "Har arrangert OL", familie: "sport", niva: 3, passer: (l) => e(l).harArrangertOL },
-  { id: "vm", navn: "Har vunnet fotball-VM", familie: "sport", niva: 2, passer: (l) => e(l).harVunnetFotballVM },
-  { id: "atom", navn: "Har atomvåpen", familie: "politikk", niva: 3, passer: (l) => e(l).atomvapen },
-]
-
 // Countries most players know; smaller ones are still allowed when a category needs them.
 const kjent = (l: Land) => l.befolkning >= 2_000_000
 
 /** Photo credit for a famous sight (CC licences need it). */
 export type Kreditt = { navn: string; fotograf: string; lisens: string; kilde: string }
-/** `detaljer` is shown when the group is found: the country names, or what the tiles said. */
-export type Gruppe = { navn: string; niva: 1 | 2 | 3 | 4; ider: string[]; detaljer: string; kreditt?: Kreditt }
-/** What the page gets for a tile. Images come from /spill/api/tilkoblinger/bilde so the URL says nothing. */
-export type Brikke = { id: string; slag: "flagg" | "omriss" | "foto" | "tekst"; tekst?: string; etikett?: string }
+/**
+ * `detaljer` is shown when the group is found: the country names, or what the tiles said. The `En` fields are the
+ * English twins (optional: groups saved before they existed lack them).
+ */
+export type Gruppe = { navn: string; navnEn?: string; niva: 1 | 2 | 3 | 4; ider: string[]; detaljer: string; detaljerEn?: string; kreditt?: Kreditt }
+/** What the page gets for a tile, in both languages. Images come from /spill/api/tilkoblinger/bilde so the URL says nothing. */
+export type Brikke = { id: string; slag: "flagg" | "omriss" | "foto" | "tekst"; tekst?: string; tekstEn?: string; etikett?: string; etikettEn?: string }
 /** Server side: which country and how it is shown. */
 type Rute = { land: string; visning: Visning }
 
-type KategoriGruppe = { navn: string; niva: 1 | 2 | 3 | 4; ider: string[] }
+type KategoriGruppe = { navn: string; niva: 1 | 2 | 3 | 4; ider: string[]; kategori: Kategori }
 
 function bygg(dato: string, forsok: number): KategoriGruppe[] | null {
   const valgt: Kategori[] = []
@@ -91,7 +52,7 @@ function bygg(dato: string, forsok: number): KategoriGruppe[] | null {
     if (pulje.length < 4) return null
     const ider = stokk(pulje, `tilkoblinger:${dato}:${forsok}:${k.id}`).slice(0, 4).map((l) => l.id)
     ider.forEach((id) => brukt.add(id))
-    grupper.push({ navn: k.navn, niva: k.niva, ider })
+    grupper.push({ navn: k.navn, niva: k.niva, ider, kategori: k })
   }
   return grupper.sort((a, b) => a.niva - b.niva)
 }
@@ -103,16 +64,21 @@ function bygg(dato: string, forsok: number): KategoriGruppe[] | null {
 type Visning = "flagg" | "omriss" | "foto" | "hovedstad" | "by" | "valuta" | "domene" | "folketall" | "areal" | "sprak" | "telefon" | "koordinater"
 type Attraksjon = Kreditt & { bilde: string }
 const severdigheter = attraksjoner as Record<string, Attraksjon>
+/** English names of the sights; a file of its own, since attraksjoner.json is generated by scripts/geo/lag-attraksjoner.mjs. */
+const severdigheterEn: Record<string, string> = attraksjonerEn
 const formKart = former as Record<string, string>
 const telefon = telefonkoder as Record<string, string>
 const smaa = new Set(Object.keys((kart as { punkter: Record<string, unknown> }).punkter))
 
-const tall = (n: number) => n.toLocaleString("nb-NO")
+type Sprak = "no" | "en"
+const lokal = (sprak: Sprak) => (sprak === "en" ? "en-GB" : "nb-NO")
+const tall = (n: number, sprak: Sprak = "no") => n.toLocaleString(lokal(sprak))
 const tresiffer = (n: number) => Number(n.toPrecision(n >= 1000 ? 3 : 2))
-function folketall(n: number) {
-  if (n >= 1e9) return `${(n / 1e9).toLocaleString("nb-NO", { maximumFractionDigits: 1 })} mrd.`
-  if (n >= 1e6) return `${(n / 1e6).toLocaleString("nb-NO", { maximumFractionDigits: n >= 1e7 ? 0 : 1 })} mill.`
-  return tall(tresiffer(n))
+function folketall(n: number, sprak: Sprak) {
+  const en = sprak === "en"
+  if (n >= 1e9) return `${(n / 1e9).toLocaleString(lokal(sprak), { maximumFractionDigits: 1 })} ${en ? "billion" : "mrd."}`
+  if (n >= 1e6) return `${(n / 1e6).toLocaleString(lokal(sprak), { maximumFractionDigits: n >= 1e7 ? 0 : 1 })} ${en ? "million" : "mill."}`
+  return tall(tresiffer(n), sprak)
 }
 /** Drop the transliteration marks some city names carry (Ḩawallī → Hawalli); keep ordinary accents. */
 const rensBy = (navn: string) => navn.normalize("NFD").replace(/[̣̱̄]|(?<=h)̧/gi, "").normalize("NFC")
@@ -149,12 +115,27 @@ const ETIKETT: Partial<Record<Visning, string>> = {
   telefon: "Telefonkode",
   koordinater: "Midt i landet",
 }
+const ETIKETT_EN: Partial<Record<Visning, string>> = {
+  hovedstad: "Capital",
+  by: "City",
+  valuta: "Currency",
+  domene: "Domain",
+  folketall: "Population",
+  areal: "Area",
+  sprak: "Language",
+  telefon: "Phone code",
+  koordinater: "Midpoint",
+}
 
-/** The tile text for a country, or null if this way of showing it doesn't work for that country. */
-function tekstFor(l: Land, v: Visning): string | null {
+/**
+ * The tile text for a country, or null if this way of showing it doesn't work for that country. Whether it works is
+ * judged on the Norwegian text, so English never changes the day's puzzle.
+ */
+function tekstFor(l: Land, v: Visning, sprak: Sprak = "no"): string | null {
+  const en = sprak === "en"
   switch (v) {
     case "hovedstad":
-      return l.hovedstad && !avslorer(l.hovedstad, l) ? l.hovedstad : null
+      return l.hovedstad && !avslorer(l.hovedstad, l) ? (en ? l.hovedstadEn || l.hovedstad : l.hovedstad) : null
     case "by":
       return storBy(l)
     case "valuta":
@@ -163,18 +144,18 @@ function tekstFor(l: Land, v: Visning): string | null {
     case "domene":
       return `.${l.id === "GB" ? "uk" : l.id.toLowerCase()}`
     case "folketall":
-      return folketall(l.befolkning)
+      return folketall(l.befolkning, sprak)
     case "areal":
-      return `${tall(tresiffer(l.areal))} km²`
+      return `${tall(tresiffer(l.areal), sprak)} km²`
     case "telefon":
       return telefon[l.id] ?? null
     case "koordinater": {
       const grad = (v: number, pluss: string, minus: string) => `${Math.abs(Math.round(v))}° ${v >= 0 ? pluss : minus}`
-      return `${grad(l.lat, "N", "S")}, ${grad(l.lng, "Ø", "V")}`
+      return `${grad(l.lat, "N", "S")}, ${en ? grad(l.lng, "E", "W") : grad(l.lng, "Ø", "V")}`
     }
     case "sprak": {
-      const s = l.sprak.slice(0, 2)
-      const tekst = s.join(" og ")
+      const s = l.sprak.slice(0, 2).map((n) => (en ? (SPRAK_EN[n] ?? n) : n))
+      const tekst = s.join(en ? " and " : " og ")
       return tekst ? tekst[0].toUpperCase() + tekst.slice(1) : null
     }
     default:
@@ -246,9 +227,9 @@ const finn = (id: string) => land.find((l) => l.id === id)!
 
 function brikkeFor(r: Rute, slag: "land" | "kategori", id: string): Brikke {
   const l = finn(r.land)
-  if (slag === "kategori") return { id, slag: r.visning === "omriss" ? "omriss" : "flagg", tekst: l.navn }
+  if (slag === "kategori") return { id, slag: r.visning === "omriss" ? "omriss" : "flagg", tekst: l.navn, tekstEn: l.en }
   if (r.visning === "flagg" || r.visning === "omriss" || r.visning === "foto") return { id, slag: r.visning }
-  return { id, slag: "tekst", tekst: tekstFor(l, r.visning)!, etikett: ETIKETT[r.visning] }
+  return { id, slag: "tekst", tekst: tekstFor(l, r.visning)!, tekstEn: tekstFor(l, r.visning, "en")!, etikett: ETIKETT[r.visning], etikettEn: ETIKETT_EN[r.visning] }
 }
 
 function kreditt(id: string): Kreditt | undefined {
@@ -273,6 +254,17 @@ function sett(dato: string, slag: "land" | "kategori", ruterIGrupper: Rute[][], 
   return { slag, brikker, ruter, grupper: meta.map((m, g) => ({ ...m, ider: ider[g] })) }
 }
 
+/**
+ * A category day's English label. A name category only keeps its plain English label when it also holds for the
+ * English names: all four members fit, and no other tile does. Otherwise it says it's about the Norwegian names.
+ */
+function engelskNavn(g: KategoriGruppe, alle: KategoriGruppe[]): { navnEn: string; norsk: boolean } {
+  const { passerEn, navnEnNorsk, navnEn } = g.kategori
+  if (!passerEn || !navnEnNorsk) return { navnEn, norsk: false }
+  const holder = g.ider.every((id) => passerEn(finn(id))) && alle.every((a) => a === g || a.ider.every((id) => !passerEn(finn(id))))
+  return holder ? { navnEn, norsk: false } : { navnEn: navnEnNorsk, norsk: true }
+}
+
 function lagOppgave(dato: string): Tilkoblingsoppgave {
   if (!erKategoridag(dato)) {
     for (let forsok = 0; forsok < 200; forsok++) {
@@ -285,9 +277,14 @@ function lagOppgave(dato: string): Tilkoblingsoppgave {
         valgte.map((l) => visninger.map((visning) => ({ land: l.id, visning }))),
         valgte.map((l, i) => ({
           navn: l.navn,
+          navnEn: l.en,
           niva: (i + 1) as 1 | 2 | 3 | 4,
           detaljer: visninger
             .map((v) => (v === "foto" ? severdigheter[l.id].navn : v === "flagg" || v === "omriss" ? null : tekstFor(l, v)))
+            .filter(Boolean)
+            .join(" · "),
+          detaljerEn: visninger
+            .map((v) => (v === "foto" ? (severdigheterEn[l.id] ?? severdigheter[l.id].navn) : v === "flagg" || v === "omriss" ? null : tekstFor(l, v, "en")))
             .filter(Boolean)
             .join(" · "),
           kreditt: visninger.includes("foto") ? kreditt(l.id) : undefined,
@@ -308,7 +305,22 @@ function lagOppgave(dato: string): Tilkoblingsoppgave {
       dato,
       "kategori",
       grupper.map((g) => g.ider.map((id) => ({ land: id, visning }))),
-      grupper.map((g) => ({ navn: g.navn, niva: g.niva, detaljer: g.ider.map((id) => finn(id).navn).join(", ") })),
+      grupper.map((g) => {
+        const { navnEn, norsk } = engelskNavn(g, grupper)
+        return {
+          navn: g.navn,
+          navnEn,
+          niva: g.niva,
+          detaljer: g.ider.map((id) => finn(id).navn).join(", "),
+          // When the English label leans on the Norwegian names, show them too.
+          detaljerEn: g.ider
+            .map((id) => {
+              const l = finn(id)
+              return norsk && l.navn !== l.en ? `${l.en} (${l.navn})` : l.en
+            })
+            .join(", "),
+        }
+      }),
     )
   }
   throw new Error("Tilkoblinger: fant ingen gyldig oppgave")

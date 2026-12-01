@@ -1,20 +1,22 @@
 import { z } from "zod"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
-import { dagensSok } from "@/features/spill/lib/server/soket"
+import { dagensSok, soketVersjon } from "@/features/spill/lib/server/soket"
 import { normaliserSok, SOKET_FORSOK, vurderOrd } from "@/features/spill/lib/soket"
 
 const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
+// Which puzzle is played: English has its own search and answer. Missing means Norwegian (older clients).
+const sprakSkjema = z.enum(["no", "en"]).optional()
 
 const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("gjett"), dato: z.string(), ord: z.string().max(20), okt: oktSkjema }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), okt: oktSkjema }),
+  z.object({ type: z.literal("gjett"), dato: z.string(), ord: z.string().max(20), sprak: sprakSkjema, okt: oktSkjema }),
+  z.object({ type: z.literal("fasit"), dato: z.string(), sprak: sprakSkjema, okt: oktSkjema }),
 ])
 
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
-  const sok = dagensSok(tolket.data.dato)
+  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
+  const sok = soketVersjon(dagensSok(tolket.data.dato), tolket.data.sprak)
   const okt = await lastOkt(request, "soket", tolket.data.dato, tolket.data.okt)
 
   if (tolket.data.type === "fasit") {
@@ -31,7 +33,8 @@ export async function POST(request: Request) {
 
   const ord = normaliserSok(tolket.data.ord)
   if (!/^[a-zæøå]+$/.test(ord) || [...ord].length !== [...sok.svar].length) {
-    return Response.json({ melding: `Ordet har ${[...sok.svar].length} bokstaver.` }, { status: 400 })
+    const n = [...sok.svar].length
+    return Response.json({ melding: `Ordet har ${n} bokstaver.`, meldingEn: `The word has ${n} letters.` }, { status: 400 })
   }
   const farger = vurderOrd(sok.svar, ord)
   const forsok = okt.forsok + 1

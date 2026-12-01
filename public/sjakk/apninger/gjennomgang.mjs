@@ -9,6 +9,7 @@ import { lagSpor } from './spor.mjs';
 import { FARTER, lagTale, stemmeKortnavn } from './tale.mjs';
 import { erValgt, fordel, settValgt, velgApning } from './repertoar.mjs';
 import { startKortFor } from './kort-okt.mjs';
+import { erEngelsk, t } from '../sprak.mjs';
 
 const EVAL_BRYTER = 'sjakk-apninger-evalbar-gjennomgang';
 // A pause after speech, so one step does not run straight into the next.
@@ -25,13 +26,13 @@ const IKON = {
   lyd: svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
   stum: svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'),
 };
-const fartTekst = fart => `${String(fart).replace('.', ',')}×`;
+const fartTekst = fart => `${erEngelsk() ? String(fart) : String(fart).replace('.', ',')}×`;
 const rolig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // One column: the board on top, Tora under it and the controls at the bottom of the screen.
 const smal = () => window.matchMedia?.('(max-width: 850px)').matches;
 const minutter = ms => Math.max(1, Math.round(ms / 60000));
 const sporsmalI = steg => steg.filter(s => s.sporsmal).length;
-const kapittelMeta = kap => `ca. ${minutter(kap.steg.reduce((sum, s) => sum + stegTid(s), 0))} min${sporsmalI(kap.steg) ? ` · ${flertall(sporsmalI(kap.steg), 'spørsmål', 'spørsmål')}` : ''}`;
+const kapittelMeta = kap => `${t('ca.', 'about')} ${minutter(kap.steg.reduce((sum, s) => sum + stegTid(s), 0))} min${sporsmalI(kap.steg) ? ` · ${flertall(sporsmalI(kap.steg), t('spørsmål', 'question'), t('spørsmål', 'questions'))}` : ''}`;
 
 // One voice for the whole visit: the browser loads its voices once.
 let tale = null;
@@ -58,17 +59,17 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
   avspiller.hidden = false;
   ui.main.classList.add('ap-gj-aktiv');
   avspiller.innerHTML = `<div class="ap-gj-linje"><div class="ap-gj-spor"></div><span class="ap-gj-teller" aria-hidden="true"></span></div><div class="ap-gj-knapper">
-    <button type="button" class="ap-gj-knapp" data-gj="forrige" aria-label="Forrige steg" title="Forrige steg (pil venstre)">${IKON.forrige}</button>
+    <button type="button" class="ap-gj-knapp" data-gj="forrige" aria-label="${t('Forrige steg', 'Previous step')}" title="${t('Forrige steg (pil venstre)', 'Previous step (left arrow)')}">${IKON.forrige}</button>
     <button type="button" class="ap-gj-knapp ap-gj-spill" data-gj="spill"></button>
-    <button type="button" class="ap-gj-knapp" data-gj="neste" aria-label="Neste steg" title="Neste steg (pil høyre)">${IKON.neste}</button>
+    <button type="button" class="ap-gj-knapp" data-gj="neste" aria-label="${t('Neste steg', 'Next step')}" title="${t('Neste steg (pil høyre)', 'Next step (right arrow)')}">${IKON.neste}</button>
     <span class="ap-gj-luft"></span>
-    <button type="button" class="ap-gj-pille" data-gj="tale"><span class="ap-gj-pille-ikon"></span><span class="ap-gj-pille-navn">Tale</span><span class="ap-gj-pille-verdi"></span></button>
-    <button type="button" class="ap-gj-pille" data-gj="fart"><span class="ap-gj-pille-navn">Tempo</span><span class="ap-gj-pille-verdi"></span></button>
+    <button type="button" class="ap-gj-pille" data-gj="tale"><span class="ap-gj-pille-ikon"></span><span class="ap-gj-pille-navn">${t('Tale', 'Voice')}</span><span class="ap-gj-pille-verdi"></span></button>
+    <button type="button" class="ap-gj-pille" data-gj="fart"><span class="ap-gj-pille-navn">${t('Tempo', 'Speed')}</span><span class="ap-gj-pille-verdi"></span></button>
   </div>`;
   // Tora and the chapter she is in are one scene: beside each other on a wide screen, the chapter next to her face on a phone.
   panel.innerHTML = `<div class="ap-boble ap-gj-scene"><header class="ap-gj-hode"><p class="eyebrow"></p><h2></h2></header><span class="ap-avatar">${AVATAR}</span><div class="ap-boble-tekst"></div></div>
     <div class="ap-gj-handling"></div>
-    <details class="ap-gj-kapitler" open><summary><span class="ap-gj-kap-tittel">Kapitler</span><span class="ap-gj-kap-prikker" aria-hidden="true"></span><span class="ap-gj-kap-antall"></span></summary><ol></ol></details>
+    <details class="ap-gj-kapitler" open><summary><span class="ap-gj-kap-tittel">${t('Kapitler', 'Chapters')}</span><span class="ap-gj-kap-prikker" aria-hidden="true"></span><span class="ap-gj-kap-antall"></span></summary><ol></ol></details>
     <p class="ap-gj-stemme"></p>`;
   const el = {
     spor: avspiller.querySelector('.ap-gj-spor'),
@@ -91,7 +92,7 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
   };
   // The text is announced when a step changes, never while the clock runs.
   el.tekst.setAttribute('aria-live', 'polite');
-  const spor = lagSpor(el.spor, { naarValgt: i => gaaTil(tilstand.k, i), navn: segmentNavn, etikett: 'Stegene i kapitlet. Piltastene går frem og tilbake.' });
+  const spor = lagSpor(el.spor, { naarValgt: i => gaaTil(tilstand.k, i), navn: segmentNavn, etikett: t('Stegene i kapitlet. Piltastene går frem og tilbake.', 'The steps in this chapter. The arrow keys go back and forth.') });
   evalbar.brukBryter(EVAL_BRYTER, false);
   evalbar.hold(false);
 
@@ -197,19 +198,19 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
   }
   function hode() {
     const k = tilstand.k;
-    if (tilstand.fase === 'slutt') { el.eyebrow.textContent = 'GJENNOMGANG · FERDIG'; el.tittel.textContent = kurs.tittel; return; }
-    if (tilstand.fase === 'plakat') { el.eyebrow.textContent = `GJENNOMGANG · CA. ${kurs.minutter} MIN`; el.tittel.textContent = kurs.tittel; return; }
-    el.eyebrow.textContent = `KAPITTEL ${k + 1} AV ${kurs.kapitler.length} · ${tilstand.fase === 'kapittelslutt' ? 'SETT' : `STEG ${tilstand.i + 1} AV ${kapittel(k).steg.length}`}`;
+    if (tilstand.fase === 'slutt') { el.eyebrow.textContent = t('GJENNOMGANG · FERDIG', 'WALKTHROUGH · DONE'); el.tittel.textContent = kurs.tittel; return; }
+    if (tilstand.fase === 'plakat') { el.eyebrow.textContent = t(`GJENNOMGANG · CA. ${kurs.minutter} MIN`, `WALKTHROUGH · ABOUT ${kurs.minutter} MIN`); el.tittel.textContent = kurs.tittel; return; }
+    el.eyebrow.textContent = t(`KAPITTEL ${k + 1} AV ${kurs.kapitler.length} · ${tilstand.fase === 'kapittelslutt' ? 'SETT' : `STEG ${tilstand.i + 1} AV ${kapittel(k).steg.length}`}`, `CHAPTER ${k + 1} OF ${kurs.kapitler.length} · ${tilstand.fase === 'kapittelslutt' ? 'SEEN' : `STEP ${tilstand.i + 1} OF ${kapittel(k).steg.length}`}`);
     el.tittel.textContent = kapittel(k).tittel;
   }
   // How long the rest of the chapter takes at this tempo. A guess, and said as one.
   function igjen() {
     const ms = kapittel().steg.slice(tilstand.i).reduce((sum, s) => sum + stegTid(s, stemme.fart), 0);
-    return ms < 50000 ? 'under 1 min igjen' : `ca. ${minutter(ms)} min igjen`;
+    return ms < 50000 ? t('under 1 min igjen', 'under 1 min left') : t(`ca. ${minutter(ms)} min igjen`, `about ${minutter(ms)} min left`);
   }
   function segmentNavn(segment, plass, antall) {
-    const status = { ny: '', sett: ', sett', naa: '', riktig: ', riktig svar', hint: ', riktig med hint', feil: ', bom', vist: ', vist' }[segment.status] ?? '';
-    return `Steg ${plass + 1} av ${antall}${segment.sporsmal ? ', spørsmål' : ''}${status}${segment.aktiv ? ', du er her' : ''}`;
+    const status = t({ ny: '', sett: ', sett', naa: '', riktig: ', riktig svar', hint: ', riktig med hint', feil: ', bom', vist: ', vist' }, { ny: '', sett: ', seen', naa: '', riktig: ', right answer', hint: ', right with a hint', feil: ', miss', vist: ', shown' })[segment.status] ?? '';
+    return t(`Steg ${plass + 1} av ${antall}${segment.sporsmal ? ', spørsmål' : ''}${status}${segment.aktiv ? ', du er her' : ''}`, `Step ${plass + 1} of ${antall}${segment.sporsmal ? ', question' : ''}${status}${segment.aktiv ? ', you are here' : ''}`);
   }
   function tegnSpor() {
     const k = tilstand.k;
@@ -233,32 +234,32 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
   function tegnKnapper() {
     const { fase } = tilstand;
     const ikon = fase === 'slutt' ? IKON.igjen : spiller ? IKON.pause : IKON.spill;
-    const navn = fase === 'slutt' ? 'Se gjennomgangen igjen' : fase === 'kapittelslutt' ? 'Spill neste kapittel' : spiller ? 'Pause' : 'Spill av';
+    const navn = fase === 'slutt' ? t('Se gjennomgangen igjen', 'Watch the walkthrough again') : fase === 'kapittelslutt' ? t('Spill neste kapittel', 'Play the next chapter') : spiller ? t('Pause', 'Pause') : t('Spill av', 'Play');
     el.spill.innerHTML = ikon;
-    el.spill.setAttribute('aria-label', `${navn} (mellomrom)`);
+    el.spill.setAttribute('aria-label', `${navn} (${t('mellomrom', 'space')})`);
     el.spill.title = navn;
     const forst = tilstand.k === 0 && tilstand.i === 0 && !['kapittelslutt', 'slutt'].includes(fase);
     el.forrige.disabled = forst || fase === 'plakat';
     el.neste.disabled = fase === 'slutt';
-    el.teller.textContent = fase === 'slutt' ? 'Ferdig' : fase === 'plakat' ? `ca. ${kurs.minutter} min` : fase === 'kapittelslutt' ? `Kapittel ${tilstand.k + 1} ✓` : igjen();
-    el.teller.title = ['slutt', 'plakat', 'kapittelslutt'].includes(fase) ? '' : 'Omtrent så lenge er det igjen av kapitlet';
+    el.teller.textContent = fase === 'slutt' ? t('Ferdig', 'Done') : fase === 'plakat' ? `${t('ca.', 'about')} ${kurs.minutter} min` : fase === 'kapittelslutt' ? `${t('Kapittel', 'Chapter')} ${tilstand.k + 1} ✓` : igjen();
+    el.teller.title = ['slutt', 'plakat', 'kapittelslutt'].includes(fase) ? '' : t('Omtrent så lenge er det igjen av kapitlet', 'About this much of the chapter is left');
     const leser = stemme.paa && stemme.kan;
     el.tale.querySelector('.ap-gj-pille-ikon').innerHTML = leser ? IKON.lyd : IKON.stum;
-    el.tale.querySelector('.ap-gj-pille-verdi').textContent = !stemme.kan ? 'ingen' : leser ? 'på' : 'av';
+    el.tale.querySelector('.ap-gj-pille-verdi').textContent = !stemme.kan ? t('ingen', 'none') : leser ? t('på', 'on') : t('av', 'off');
     el.tale.disabled = !stemme.kan;
     el.tale.setAttribute('aria-pressed', String(leser));
-    el.tale.setAttribute('aria-label', 'Tale: Tora leser opp');
-    el.tale.title = !stemme.kan ? 'Ingen norsk stemme' : stemme.paa ? 'Leser opp – trykk for bare tekst' : 'Bare tekst – trykk for å lese opp';
+    el.tale.setAttribute('aria-label', t('Tale: Tora leser opp', 'Voice: Tora reads aloud'));
+    el.tale.title = !stemme.kan ? t('Ingen norsk stemme', 'No English voice') : stemme.paa ? t('Leser opp – trykk for bare tekst', 'Reading aloud – press for text only') : t('Bare tekst – trykk for å lese opp', 'Text only – press to read aloud');
     el.fart.querySelector('.ap-gj-pille-verdi').textContent = fartTekst(stemme.fart);
-    el.fart.setAttribute('aria-label', `Tempo ${fartTekst(stemme.fart)}. Trykk for å bytte.`);
-    el.fart.title = 'Tempo – trykk for å bytte';
+    el.fart.setAttribute('aria-label', t(`Tempo ${fartTekst(stemme.fart)}. Trykk for å bytte.`, `Speed ${fartTekst(stemme.fart)}. Press to change.`));
+    el.fart.title = t('Tempo – trykk for å bytte', 'Speed – press to change');
   }
   function tegnStemme() {
     let linje = '';
     if (!stemme.lastet) linje = '';
-    else if (!stemme.finnes) linje = 'Nettleseren kan ikke lese opp, så det blir bare tekst.';
-    else if (!stemme.kan) linje = 'Fant ingen norsk stemme i nettleseren, så det blir bare tekst.';
-    else linje = `${TRENER.navn} leses opp med stemmen ${esc(stemmeKortnavn(stemme.stemme) || stemme.stemme.name)} fra nettleseren.${stemme.paa ? '' : ' Opplesing er av.'}`;
+    else if (!stemme.finnes) linje = t('Nettleseren kan ikke lese opp, så det blir bare tekst.', "Your browser can't read aloud, so it's text only.");
+    else if (!stemme.kan) linje = t('Fant ingen norsk stemme i nettleseren, så det blir bare tekst.', "Found no English voice in your browser, so it's text only.");
+    else linje = t(`${TRENER.navn} leses opp med stemmen ${esc(stemmeKortnavn(stemme.stemme) || stemme.stemme.name)} fra nettleseren.${stemme.paa ? '' : ' Opplesing er av.'}`, `${TRENER.navn} is read aloud by the browser voice ${esc(stemmeKortnavn(stemme.stemme) || stemme.stemme.name)}.${stemme.paa ? '' : ' Reading aloud is off.'}`);
     el.stemme.innerHTML = linje;
   }
   function tegnKapitler() {
@@ -268,10 +269,10 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     el.kapitler.innerHTML = kurs.kapitler.map((kap, k) => {
       const sett = Boolean(post?.kapitler?.[kap.id]);
       const her = k === tilstand.k && tilstand.fase !== 'plakat' && tilstand.fase !== 'slutt';
-      return `<li><button type="button" class="ap-gj-kap${her ? ' her' : ''}${sett ? ' sett' : ''}" data-kap="${k}"${her ? ' aria-current="step"' : ''}><span class="ap-gj-kap-nr" aria-hidden="true">${sett ? '✓' : k + 1}</span><span class="ap-gj-kap-tekst"><b>${esc(kap.tittel)}</b><small>${kapittelMeta(kap)}${sett ? ' · sett' : ''}</small></span></button></li>`;
+      return `<li><button type="button" class="ap-gj-kap${her ? ' her' : ''}${sett ? ' sett' : ''}" data-kap="${k}"${her ? ' aria-current="step"' : ''}><span class="ap-gj-kap-nr" aria-hidden="true">${sett ? '✓' : k + 1}</span><span class="ap-gj-kap-tekst"><b>${esc(kap.tittel)}</b><small>${kapittelMeta(kap)}${sett ? t(' · sett', ' · seen') : ''}</small></span></button></li>`;
     }).join('');
     el.prikker.innerHTML = kurs.kapitler.map((kap, k) => `<i class="${post?.kapitler?.[kap.id] ? 'sett' : ''}${k === tilstand.k && tilstand.fase !== 'plakat' && tilstand.fase !== 'slutt' ? ' her' : ''}"></i>`).join('');
-    el.kapAntall.textContent = `${status.sett} av ${status.antall} sett`;
+    el.kapAntall.textContent = t(`${status.sett} av ${status.antall} sett`, `${status.sett} of ${status.antall} seen`);
     el.kapitler.querySelectorAll('[data-kap]').forEach(knapp => knapp.addEventListener('click', () => velgKapittel(Number(knapp.dataset.kap))));
     if (fokus !== null) el.kapitler.querySelector(`[data-kap="${fokus}"]`)?.focus({ preventScroll: true });
   }
@@ -299,7 +300,7 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
   // ---------- Steps ----------
   const brettVist = s => vis(s.vist, { piler: s.piler, merket: s.felt });
   // The moves first for a screen reader, then what Tora says. Hidden, so the bubble keeps its shape.
-  const stegHtml = s => `${s.trekk.length ? `<p class="sr-only">På brettet: ${esc(trekkTekst(s))}.</p>` : ''}<p class="ap-sier">${esc(s.tekst)}</p>`;
+  const stegHtml = s => `${s.trekk.length ? `<p class="sr-only">${t('På brettet', 'On the board')}: ${esc(trekkTekst(s))}.</p>` : ''}<p class="ap-sier">${esc(s.tekst)}</p>`;
 
   // Plays a step: the moves in, the arrows, the text and its time. animer false shows the moves at once.
   async function kjor(k, i, { animer = true } = {}) {
@@ -316,11 +317,11 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     evalbar.hold(false);
     if (i === 0 && animer && nyttKapittel) {
       vis(kapittel().start);
-      tekst(`<p class="eyebrow">KAPITTEL ${k + 1} AV ${kurs.kapitler.length}</p><p class="ap-sier"><strong>${esc(kapittel().tittel)}</strong></p><p class="ap-kilde">${kapittelMeta(kapittel())}</p>`);
+      tekst(`<p class="eyebrow">${t('KAPITTEL', 'CHAPTER')} ${k + 1} ${t('AV', 'OF')} ${kurs.kapitler.length}</p><p class="ap-sier"><strong>${esc(kapittel().tittel)}</strong></p><p class="ap-kilde">${kapittelMeta(kapittel())}</p>`);
       if (!rolig()) {
-        ramme.insertAdjacentHTML('beforeend', `<div class="ap-kapittelkort" aria-hidden="true"><span>Kapittel ${k + 1} av ${kurs.kapitler.length}</span><b>${esc(kapittel().tittel)}</b><i></i></div>`);
+        ramme.insertAdjacentHTML('beforeend', `<div class="ap-kapittelkort" aria-hidden="true"><span>${t('Kapittel', 'Chapter')} ${k + 1} ${t('av', 'of')} ${kurs.kapitler.length}</span><b>${esc(kapittel().tittel)}</b><i></i></div>`);
       }
-      await Promise.all([vent(KAPITTELKORT), si(`Kapittel ${k + 1}: ${kapittel().tittel}${/[.!?]$/.test(kapittel().tittel) ? '' : '.'}`)]);
+      await Promise.all([vent(KAPITTELKORT), si(`${t('Kapittel', 'Chapter')} ${k + 1}: ${kapittel().tittel}${/[.!?]$/.test(kapittel().tittel) ? '' : '.'}`)]);
       if (g !== gen) return;
       ramme.querySelector('.ap-kapittelkort')?.remove();
     }
@@ -384,22 +385,22 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
       // The board is the answer sheet, and says so.
       ramme.dataset.gj = 'tur';
       vis(s.vist, { piler: s.piler, merket: s.felt, laast: false });
-      tekst(`<p class="eyebrow">SPØRSMÅL</p><p class="ap-sier">${esc(s.tekst)}</p><p class="ap-gjor">Spill trekket på brettet.</p>`, 'spor');
-      el.handling.innerHTML = `<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-q="hint">Hint</button><button type="button" class="button secondary" data-q="vis">Vis meg</button></div>`;
+      tekst(`<p class="eyebrow">${t('SPØRSMÅL', 'QUESTION')}</p><p class="ap-sier">${esc(s.tekst)}</p><p class="ap-gjor">${t('Spill trekket på brettet.', 'Play the move on the board.')}</p>`, 'spor');
+      el.handling.innerHTML = `<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-q="hint">Hint</button><button type="button" class="button secondary" data-q="vis">${t('Vis meg', 'Show me')}</button></div>`;
       el.handling.querySelector('[data-q="hint"]').addEventListener('click', () => hint(s));
       el.handling.querySelector('[data-q="vis"]').addEventListener('click', () => visMeg(s));
       ui.settTrekk(trekk => svarTrekk(s, trekk));
       // On a phone the panel is under the board; the question stays in sight in the line right under it.
-      ui.respons(`Spørsmål: ${s.tekst}`);
+      ui.respons(`${t('Spørsmål', 'Question')}: ${s.tekst}`);
       visTekst();
       si(s.tekst);
       return;
     }
     brettVist(s);
-    tekst(`<p class="eyebrow">SPØRSMÅL</p><p class="ap-sier">${esc(s.tekst)}</p>`, 'spor');
-    el.handling.innerHTML = `<div class="ap-gj-valg" role="group" aria-label="Svaralternativer">${q.valg.map((v, n) => `<button type="button" class="ap-gj-alt" data-valg="${n}"><span class="ap-gj-alt-nr" aria-hidden="true">${n + 1}</span><span>${esc(v)}</span></button>`).join('')}</div>`;
+    tekst(`<p class="eyebrow">${t('SPØRSMÅL', 'QUESTION')}</p><p class="ap-sier">${esc(s.tekst)}</p>`, 'spor');
+    el.handling.innerHTML = `<div class="ap-gj-valg" role="group" aria-label="${t('Svaralternativer', 'Answer options')}">${q.valg.map((v, n) => `<button type="button" class="ap-gj-alt" data-valg="${n}"><span class="ap-gj-alt-nr" aria-hidden="true">${n + 1}</span><span>${esc(v)}</span></button>`).join('')}</div>`;
     el.handling.querySelectorAll('[data-valg]').forEach(knapp => knapp.addEventListener('click', () => svarValg(s, Number(knapp.dataset.valg))));
-    ui.respons(`Spørsmål: ${s.tekst} Svarene står under.`);
+    ui.respons(t(`Spørsmål: ${s.tekst} Svarene står under.`, `Question: ${s.tekst} The answers are below.`));
     visSvar();
     si(`${s.tekst} ${q.valg.map((v, n) => `${n + 1}: ${v}`).join('. ')}.`);
   }
@@ -410,10 +411,10 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     tilstand.hint = true;
     vis(s.vist, { piler: s.piler, merket: [...s.felt, s.sporsmal.riktig.from], laast: false });
     const knapp = el.handling.querySelector('[data-q="hint"]');
-    if (knapp) { knapp.disabled = true; knapp.textContent = 'Brikken er merket'; }
+    if (knapp) { knapp.disabled = true; knapp.textContent = t('Brikken er merket', 'The piece is marked'); }
     const linjeHint = s.sporsmal.hint ? `<p><span class="ap-etikett">Hint</span>${esc(s.sporsmal.hint)}</p>` : '';
-    tekst(`<p class="eyebrow">SPØRSMÅL</p><p class="ap-sier">${esc(s.tekst)}</p>${linjeHint}<p class="ap-gjor">Brikken som skal flyttes, er merket.</p>`, tilstand.forsok ? 'feil' : 'spor');
-    ui.respons(`Brikken er merket.${s.sporsmal.hint ? ` ${s.sporsmal.hint}` : ''}`);
+    tekst(`<p class="eyebrow">${t('SPØRSMÅL', 'QUESTION')}</p><p class="ap-sier">${esc(s.tekst)}</p>${linjeHint}<p class="ap-gjor">${t('Brikken som skal flyttes, er merket.', 'The piece to move is marked.')}</p>`, tilstand.forsok ? 'feil' : 'spor');
+    ui.respons(`${t('Brikken er merket.', 'The piece is marked.')}${s.sporsmal.hint ? ` ${s.sporsmal.hint}` : ''}`);
     if (s.sporsmal.hint) si(s.sporsmal.hint);
   }
 
@@ -427,34 +428,34 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
       const merket = tilstand.hint || tilstand.forsok >= 2 ? [...s.felt, q.riktig.from] : s.felt;
       vis(s.vist, { piler: [...s.piler, { fra: trekk.from, til: trekk.to, type: 'fare' }], merket, laast: false });
       const hjelp = tilstand.forsok >= 2 && q.hint ? `<p><span class="ap-etikett">Hint</span>${esc(q.hint)}</p>` : '';
-      tekst(`<p class="eyebrow">SPØRSMÅL</p><p class="ap-sier">${esc(norsk(trekk.san))} er ikke det jeg ser etter. ${tilstand.forsok >= 2 ? 'Brikken som skal flyttes, er merket.' : 'Prøv igjen, eller ta et hint.'}</p>${hjelp}<p class="ap-kilde">${esc(s.tekst)}</p>`, 'feil');
-      ui.respons(`${norsk(trekk.san)} er ikke det jeg ser etter. ${tilstand.forsok >= 2 ? `Brikken er merket.${q.hint ? ` ${q.hint}` : ''}` : 'Prøv igjen.'}`, 'feil');
-      si(`Ikke helt. ${tilstand.forsok >= 2 && q.hint ? q.hint : 'Prøv igjen.'}`);
-      if (tilstand.forsok >= 2) { tilstand.hint = true; const knapp = el.handling.querySelector('[data-q="hint"]'); if (knapp) { knapp.disabled = true; knapp.textContent = 'Brikken er merket'; } }
+      tekst(`<p class="eyebrow">${t('SPØRSMÅL', 'QUESTION')}</p><p class="ap-sier">${esc(norsk(trekk.san))} ${t("er ikke det jeg ser etter.", "isn't what I'm looking for.")} ${tilstand.forsok >= 2 ? t('Brikken som skal flyttes, er merket.', 'The piece to move is marked.') : t('Prøv igjen, eller ta et hint.', 'Try again, or take a hint.')}</p>${hjelp}<p class="ap-kilde">${esc(s.tekst)}</p>`, 'feil');
+      ui.respons(`${norsk(trekk.san)} ${t('er ikke det jeg ser etter.', "isn't what I'm looking for.")} ${tilstand.forsok >= 2 ? `${t('Brikken er merket.', 'The piece is marked.')}${q.hint ? ` ${q.hint}` : ''}` : t('Prøv igjen.', 'Try again.')}`, 'feil');
+      si(`${t('Ikke helt.', 'Not quite.')} ${tilstand.forsok >= 2 && q.hint ? q.hint : t('Prøv igjen.', 'Try again.')}`);
+      if (tilstand.forsok >= 2) { tilstand.hint = true; const knapp = el.handling.querySelector('[data-q="hint"]'); if (knapp) { knapp.disabled = true; knapp.textContent = t('Brikken er merket', 'The piece is marked'); } }
       return;
     }
     noter(tilstand.hint ? 'hint' : 'riktig');
     const annet = trekk.san !== q.riktig.san;
-    const ros = tilstand.hint ? 'Riktig, med litt hjelp.' : 'Riktig!';
+    const ros = tilstand.hint ? t('Riktig, med litt hjelp.', 'Right, with a little help.') : t('Riktig!', 'Right!');
     const nr = trekkNummer(s.vist.fen);
     ui.respons(`${ros} ${nr}${norsk(trekk.san)}`, 'bra');
     vis(s.etter, { piler: annet ? [{ fra: q.riktig.from, til: q.riktig.to, type: 'hint' }] : [], gli: !annet });
-    forklar(s, `<p class="ap-sier"><strong>${ros}</strong> ${annet ? `${esc(nr + norsk(trekk.san))} virker også. Vi går videre med ${esc(nr + norsk(q.riktig.san))}.` : `${esc(nr + norsk(trekk.san))}.`}</p>`, 'bra', annet ? `${ros} Vi går videre med ${norsk(q.riktig.san)}.` : ros);
+    forklar(s, `<p class="ap-sier"><strong>${ros}</strong> ${annet ? t(`${esc(nr + norsk(trekk.san))} virker også. Vi går videre med ${esc(nr + norsk(q.riktig.san))}.`, `${esc(nr + norsk(trekk.san))} works too. We go on with ${esc(nr + norsk(q.riktig.san))}.`) : `${esc(nr + norsk(trekk.san))}.`}</p>`, 'bra', annet ? t(`${ros} Vi går videre med ${norsk(q.riktig.san)}.`, `${ros} We go on with ${norsk(q.riktig.san)}.`) : ros);
   }
 
   function visMeg(s) {
     noter('vist');
     vis(s.etter, { piler: [{ fra: s.sporsmal.riktig.from, til: s.sporsmal.riktig.to, type: 'hint' }], gli: true });
     const trekk = trekkNummer(s.vist.fen) + norsk(s.sporsmal.riktig.san);
-    ui.respons(`Trekket er ${trekk}.`);
-    forklar(s, `<p class="ap-sier">Trekket er <strong>${esc(trekk)}</strong>.</p>`, '', `Trekket er ${trekk}.`);
+    ui.respons(t(`Trekket er ${trekk}.`, `The move is ${trekk}.`));
+    forklar(s, `<p class="ap-sier">${t('Trekket er', 'The move is')} <strong>${esc(trekk)}</strong>.</p>`, '', t(`Trekket er ${trekk}.`, `The move is ${trekk}.`));
   }
 
   function svarValg(s, n) {
     const q = s.sporsmal;
     const riktig = n === q.riktig;
     noter(riktig ? 'riktig' : 'feil');
-    ui.respons(riktig ? 'Riktig!' : `Ikke helt. Svaret er: ${q.valg[q.riktig]}.`, riktig ? 'bra' : 'feil');
+    ui.respons(riktig ? t('Riktig!', 'Right!') : t(`Ikke helt. Svaret er: ${q.valg[q.riktig]}.`, `Not quite. The answer is: ${q.valg[q.riktig]}.`), riktig ? 'bra' : 'feil');
     el.handling.querySelectorAll('[data-valg]').forEach(knapp => {
       const m = Number(knapp.dataset.valg);
       knapp.disabled = true;
@@ -462,7 +463,7 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
       if (m === n && !riktig) knapp.classList.add('feil');
       if (m === n) knapp.setAttribute('aria-pressed', 'true');
     });
-    forklar(s, `<p class="ap-sier"><strong>${riktig ? 'Riktig!' : 'Ikke helt.'}</strong>${riktig ? '' : ` Svaret er: ${esc(q.valg[q.riktig])}.`}</p>`, riktig ? 'bra' : 'feil', riktig ? 'Riktig!' : `Ikke helt. Svaret er: ${q.valg[q.riktig]}.`, false);
+    forklar(s, `<p class="ap-sier"><strong>${riktig ? t('Riktig!', 'Right!') : t('Ikke helt.', 'Not quite.')}</strong>${riktig ? '' : ` ${t('Svaret er', 'The answer is')}: ${esc(q.valg[q.riktig])}.`}</p>`, riktig ? 'bra' : 'feil', riktig ? t('Riktig!', 'Right!') : t(`Ikke helt. Svaret er: ${q.valg[q.riktig]}.`, `Not quite. The answer is: ${q.valg[q.riktig]}.`), false);
   }
 
   // After an answer: why, then on. The board is the right answer's position, so the next step starts from there.
@@ -476,7 +477,7 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     if (stemning) ramme.dataset.gj = stemning;
     tekst(`${topp}<p>${esc(s.sporsmal.forklaring)}</p>`, stemning);
     const siste = tilstand.i + 1 >= kapittel().steg.length;
-    const videreKnapp = `<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary" data-q="videre">${siste ? 'Fullfør kapitlet ▶' : 'Fortsett ▶'}</button></div>`;
+    const videreKnapp = `<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary" data-q="videre">${siste ? t('Fullfør kapitlet ▶', 'Finish the chapter ▶') : t('Fortsett ▶', 'Continue ▶')}</button></div>`;
     if (fjernKnapper) el.handling.innerHTML = videreKnapp;
     else el.handling.insertAdjacentHTML('beforeend', videreKnapp);
     const knapp = el.handling.querySelector('[data-q="videre"]');
@@ -502,8 +503,8 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     settSpiller(false);
     tegnAlt();
     const neste = kurs.kapitler[tilstand.k + 1];
-    tekst(`<p class="eyebrow">KAPITTEL ${tilstand.k + 1} ER SETT</p><p class="ap-sier"><strong>Godt.</strong> Neste kapittel er «${esc(neste.tittel)}».</p>${fasit(svarI(tilstand.k))}<p>Ta en pust i bakken, eller fortsett med en gang.</p>`, 'bra');
-    el.handling.innerHTML = `<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary ap-gj-videre" data-q="neste-kap"><span class="ap-gj-videre-tekst"><small>Neste kapittel</small>${esc(neste.tittel)}</span><span aria-hidden="true">▶</span></button></div>`;
+    tekst(t(`<p class="eyebrow">KAPITTEL ${tilstand.k + 1} ER SETT</p><p class="ap-sier"><strong>Godt.</strong> Neste kapittel er «${esc(neste.tittel)}».</p>${fasit(svarI(tilstand.k))}<p>Ta en pust i bakken, eller fortsett med en gang.</p>`, `<p class="eyebrow">CHAPTER ${tilstand.k + 1} SEEN</p><p class="ap-sier"><strong>Good.</strong> The next chapter is “${esc(neste.tittel)}”.</p>${fasit(svarI(tilstand.k))}<p>Take a breather, or carry straight on.</p>`), 'bra');
+    el.handling.innerHTML = `<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary ap-gj-videre" data-q="neste-kap"><span class="ap-gj-videre-tekst"><small>${t('Neste kapittel', 'Next chapter')}</small>${esc(neste.tittel)}</span><span aria-hidden="true">▶</span></button></div>`;
     const knapp = el.handling.querySelector('[data-q="neste-kap"]');
     knapp.addEventListener('click', () => start(tilstand.k + 1, 0));
     if (el.handling.contains(document.activeElement) || avspiller.contains(document.activeElement) || document.activeElement === document.body) knapp.focus({ preventScroll: true });
@@ -512,7 +513,7 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
 
   // The answers given in this visit, as dots and a count. Nothing answered says nothing.
   const svarI = k => [...tilstand.resultat].filter(([nokkel]) => k === null || nokkel.startsWith(`${k}:`)).map(([, status]) => status);
-  const fasit = svar => (svar.length ? `<p class="ap-gj-fasit"><span class="ap-gj-fasit-prikker" aria-hidden="true">${svar.map(status => `<i class="s-${status}"></i>`).join('')}</span>${svar.filter(status => status === 'riktig').length} av ${flertall(svar.length, 'spørsmål', 'spørsmål')} riktig på første forsøk</p>` : '');
+  const fasit = svar => (svar.length ? `<p class="ap-gj-fasit"><span class="ap-gj-fasit-prikker" aria-hidden="true">${svar.map(status => `<i class="s-${status}"></i>`).join('')}</span>${t(`${svar.filter(status => status === 'riktig').length} av ${flertall(svar.length, 'spørsmål', 'spørsmål')} riktig på første forsøk`, `${svar.filter(status => status === 'riktig').length} of ${flertall(svar.length, 'question', 'questions')} right on the first try`)}</p>` : '');
 
   function slutt() {
     avbryt();
@@ -532,20 +533,20 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     tegnSlutt();
     const status = kursStatus(kurs, ui.fremgang());
     const svar = svarI(null);
-    ramme.insertAdjacentHTML('beforeend', `<div class="ap-gj-sluttkort" aria-hidden="true"><span class="ap-gj-medalje">✓</span><b>${alle ? 'Ferdig!' : 'Slutten er nådd'}</b><span class="ap-plakat-meta"><span>${status.sett} av ${flertall(status.antall, 'kapittel', 'kapitler')} sett</span>${svar.length ? `<span>${svar.filter(s => s === 'riktig').length} av ${svar.length} riktige</span>` : ''}</span></div>`);
-    if (lest) si(`Det var gjennomgangen. Her er det viktigste å huske. ${kurs.huskeregler.join(' ')}`).then(() => { if (tilstand.fase === 'slutt') settSpiller(false); });
+    ramme.insertAdjacentHTML('beforeend', `<div class="ap-gj-sluttkort" aria-hidden="true"><span class="ap-gj-medalje">✓</span><b>${alle ? t('Ferdig!', 'Done!') : t('Slutten er nådd', 'You reached the end')}</b><span class="ap-plakat-meta"><span>${t(`${status.sett} av ${flertall(status.antall, 'kapittel', 'kapitler')} sett`, `${status.sett} of ${flertall(status.antall, 'chapter', 'chapters')} seen`)}</span>${svar.length ? `<span>${t(`${svar.filter(s => s === 'riktig').length} av ${svar.length} riktige`, `${svar.filter(s => s === 'riktig').length} of ${svar.length} right`)}</span>` : ''}</span></div>`);
+    if (lest) si(`${t('Det var gjennomgangen. Her er det viktigste å huske.', "That was the walkthrough. Here's what matters most to remember.")} ${kurs.huskeregler.join(' ')}`).then(() => { if (tilstand.fase === 'slutt') settSpiller(false); });
     else settSpiller(false);
   }
   function tegnSlutt() {
     const valgt = erValgt(ui.fremgang(), apning.id);
     const status = kursStatus(kurs, ui.fremgang());
     const mangler = kurs.kapitler.filter(k => !ui.fremgang().kurs?.[apning.id]?.kapitler?.[k.id]);
-    tekst(`<p class="eyebrow">HUSKEREGLER</p>${status.sett === status.antall ? '<p class="ap-sier"><strong>Da har du sett hele gjennomgangen.</strong> Her er det viktigste å ta med seg:</p>' : `<p class="ap-sier"><strong>Det var slutten.</strong> Her er det viktigste å ta med seg:</p>`}<ol class="ap-gj-regler">${kurs.huskeregler.map(r => `<li>${esc(r)}</li>`).join('')}</ol>${mangler.length ? `<p class="ap-kilde">Du har ikke sett ${mangler.length === 1 ? 'kapitlet' : 'kapitlene'} ${mangler.map(k => `«${esc(k.tittel)}»`).join(' og ')} ennå. ${mangler.length === 1 ? 'Det' : 'De'} står i lista under.</p>` : ''}`, 'bra');
+    tekst(t(`<p class="eyebrow">HUSKEREGLER</p>${status.sett === status.antall ? '<p class="ap-sier"><strong>Da har du sett hele gjennomgangen.</strong> Her er det viktigste å ta med seg:</p>' : `<p class="ap-sier"><strong>Det var slutten.</strong> Her er det viktigste å ta med seg:</p>`}<ol class="ap-gj-regler">${kurs.huskeregler.map(r => `<li>${esc(r)}</li>`).join('')}</ol>${mangler.length ? `<p class="ap-kilde">Du har ikke sett ${mangler.length === 1 ? 'kapitlet' : 'kapitlene'} ${mangler.map(k => `«${esc(k.tittel)}»`).join(' og ')} ennå. ${mangler.length === 1 ? 'Det' : 'De'} står i lista under.</p>` : ''}`, `<p class="eyebrow">KEY RULES</p>${status.sett === status.antall ? '<p class="ap-sier"><strong>You have seen the whole walkthrough.</strong> Here is what matters most to take with you:</p>' : `<p class="ap-sier"><strong>That was the end.</strong> Here is what matters most to take with you:</p>`}<ol class="ap-gj-regler">${kurs.huskeregler.map(r => `<li>${esc(r)}</li>`).join('')}</ol>${mangler.length ? `<p class="ap-kilde">You haven't seen ${mangler.length === 1 ? 'the chapter' : 'the chapters'} ${mangler.map(k => `“${esc(k.tittel)}”`).join(' and ')} yet. ${mangler.length === 1 ? "It's" : "They're"} in the list below.</p>` : ''}`), 'bra');
     const tilOkt = kom.startsWith('#/repertoar/kort');
     el.handling.innerHTML = `${kvittering ? `<p class="ap-bygg-kvittering" role="status">${esc(kvittering)}</p>` : ''}<div class="ap-kontroller ap-gj-slutt">
-      <button type="button" class="button primary" data-slutt="kort">Start kortene ▶</button>
-      ${valgt ? '<p class="ap-gj-valgt">✓ I repertoaret ditt</p>' : '<button type="button" class="button secondary" data-slutt="legg">Legg til i repertoaret</button>'}
-      <div class="ap-gj-sluttlenker"><button type="button" class="ap-lenke" data-slutt="igjen">Se igjen fra start</button>${tilOkt ? ` · <a href="${kom}">Tilbake til dagens økt</a>` : ''} · <a href="#/a/${apning.id}/laer">Bla i trekkene</a></div>
+      <button type="button" class="button primary" data-slutt="kort">${t('Start kortene ▶', 'Start the cards ▶')}</button>
+      ${valgt ? `<p class="ap-gj-valgt">${t('✓ I repertoaret ditt', '✓ In your repertoire')}</p>` : `<button type="button" class="button secondary" data-slutt="legg">${t('Legg til i repertoaret', 'Add to your repertoire')}</button>`}
+      <div class="ap-gj-sluttlenker"><button type="button" class="ap-lenke" data-slutt="igjen">${t('Se igjen fra start', 'Watch again from the start')}</button>${tilOkt ? ` · <a href="${kom}">${t('Tilbake til dagens økt', "Back to today's session")}</a>` : ''} · <a href="#/a/${apning.id}/laer">${t('Bla i trekkene', 'Browse the moves')}</a></div>
     </div>`;
     el.handling.querySelector('[data-slutt="legg"]')?.addEventListener('click', () => { leggTil(); tegnSlutt(); el.handling.querySelector('[data-slutt="kort"]')?.focus({ preventScroll: true }); });
     el.handling.querySelector('[data-slutt="kort"]').addEventListener('click', () => { if (!erValgt(ui.fremgang(), apning.id)) leggTil(); location.hash = startKortFor(ui, apning); });
@@ -556,7 +557,7 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
     const slot = fordel(ui.alle()).find(s => s.apninger.includes(apning));
     const byttet = slot ? velgApning(fremgang, apning, slot) : (settValgt(fremgang, apning.id, true), []);
     ui.lagre();
-    kvittering = byttet.length ? `${apning.navn} er med i repertoaret, i stedet for ${byttet.map(a => a.navn).join(' og ')}.` : `${apning.navn} er med i repertoaret.`;
+    kvittering = byttet.length ? t(`${apning.navn} er med i repertoaret, i stedet for ${byttet.map(a => a.navn).join(' og ')}.`, `${apning.navn} is in your repertoire, instead of ${byttet.map(a => a.navn).join(' and ')}.`) : t(`${apning.navn} er med i repertoaret.`, `${apning.navn} is in your repertoire.`);
   }
 
   // ---------- Controls ----------
@@ -615,11 +616,11 @@ export function visGjennomgang(ui, { apning, kurs, brett, evalbar, panel, linje,
   function plakat() {
     const s = kapittel().steg[tilstand.i];
     vis(tilstand.i ? s.foer : kapittel().start);
-    const merke = forst.ferdig ? 'Se igjen' : forst.startet ? `Fortsett · kapittel ${tilstand.k + 1}` : 'Spill av';
+    const merke = forst.ferdig ? t('Se igjen', 'Watch again') : forst.startet ? t(`Fortsett · kapittel ${tilstand.k + 1}`, `Continue · chapter ${tilstand.k + 1}`) : t('Spill av', 'Play');
     ramme.insertAdjacentHTML('beforeend', `<button type="button" class="ap-plakat"><span class="ap-plakat-knapp" aria-hidden="true">${forst.ferdig ? IKON.igjen : IKON.spill}</span><span class="ap-plakat-tekst">${merke}</span>${kursMeta(kurs)}</button>`);
     ramme.querySelector('.ap-plakat').addEventListener('click', spillPause);
     const fortsetter = forst.startet && !forst.ferdig;
-    tekst(`<p class="ap-sier">Brettet spiller av og jeg forklarer, steg for steg. Innimellom spør jeg deg, og da venter jeg på svaret ditt. Du kan pause og spole når du vil.</p>${fortsetter ? `<p class="ap-kilde">Du har sett ${forst.sett} av ${flertall(forst.antall, 'kapittel', 'kapitler')}. Vi fortsetter der du slapp.</p>` : forst.ferdig ? '<p class="ap-kilde">Du har sett hele. Se den igjen, eller velg et kapittel.</p>' : ''}<p class="ap-kilde ap-gj-tastatur">Tastatur: mellomrom spiller og pauser, piltastene blar.</p>`);
+    tekst(t(`<p class="ap-sier">Brettet spiller av og jeg forklarer, steg for steg. Innimellom spør jeg deg, og da venter jeg på svaret ditt. Du kan pause og spole når du vil.</p>${fortsetter ? `<p class="ap-kilde">Du har sett ${forst.sett} av ${flertall(forst.antall, 'kapittel', 'kapitler')}. Vi fortsetter der du slapp.</p>` : forst.ferdig ? '<p class="ap-kilde">Du har sett hele. Se den igjen, eller velg et kapittel.</p>' : ''}<p class="ap-kilde ap-gj-tastatur">Tastatur: mellomrom spiller og pauser, piltastene blar.</p>`, `<p class="ap-sier">The board plays and I explain, step by step. Now and then I ask you something, and then I wait for your answer. You can pause and skip whenever you like.</p>${fortsetter ? `<p class="ap-kilde">You have seen ${forst.sett} of ${flertall(forst.antall, 'chapter', 'chapters')}. We pick up where you left off.</p>` : forst.ferdig ? '<p class="ap-kilde">You have seen it all. Watch it again, or pick a chapter.</p>' : ''}<p class="ap-kilde ap-gj-tastatur">Keyboard: space plays and pauses, the arrow keys skip.</p>`));
     tegnAlt();
     tegnStemme();
   }

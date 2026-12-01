@@ -1,8 +1,10 @@
 import { Chess } from './vendor/chess.mjs';
-import { colorName, pieceNames, premoveTargets } from './game-logic.mjs';
+import { premoveTargets } from './game-logic.mjs';
 import { createSession, defaults, validateSettings, applyAction, applyPending, advanceTime, clockValues, containsAction, formatClock, noticeFacesOpposite, other, rebuild } from './session.mjs';
 import { lesFen, lesRokade, trekkFor, TYPER } from './casino.mjs';
 import { casinolyd, forbered, lydPa, settLyd, sjakklyd } from './lyd.mjs';
+import { t, vedSprakbytte } from './sprak.mjs';
+import { brikkeNavn as pieceName, fargeNavn as colorName, feilTekst, varselTekst } from './tekst.mjs';
 
 const $ = selector => document.querySelector(selector);
 const apiBase = $('meta[name="chess-api-base"]')?.content ?? '/api/rooms';
@@ -46,7 +48,7 @@ const storage = { read(key) { try { return JSON.parse(localStorage.getItem(key))
 let messageTimer = null;
 function message(text = '', clearAfter = 0) {
   clearTimeout(messageTimer);
-  $('#connection-status').textContent = text; $('#connection-status').hidden = !text;
+  $('#connection-status').textContent = feilTekst(text); $('#connection-status').hidden = !text;
   if (text && clearAfter) messageTimer = setTimeout(() => message(), clearAfter);
 }
 function pieceMarkup(piece) { return `<span aria-hidden="true" class="piece ${piece.color === 'w' ? 'white' : 'black'}${piece.type === 'p' ? ' pawn' : ''}">${glyphs[piece.type]}</span>`; }
@@ -104,7 +106,7 @@ function premoveView() {
 function renderPlayer(target, color) {
   const lost = state.moves.filter(move => move.captured && move.color !== color).map(move => move.captured);
   const active = state.status === 'playing' && state.turn === color;
-  setHtml($(target), `<div class="player-info"><span class="player-avatar ${color === 'w' ? 'white' : 'black'}" aria-hidden="true">♟</span><div><div class="player-name">${colorName(color)}${mode === 'online' && color === playerColor ? ' · deg' : ''}</div><div class="player-meta">${lost.length} ${lost.length === 1 ? 'brikke' : 'brikker'} mistet</div></div></div><div class="captured-pieces" aria-label="Mistede brikker: ${lost.length ? lost.map(type => pieceNames[type]).join(', ') : 'ingen'}">${lost.map(type => glyphs[type]).join(' ')}</div><span class="player-clock" data-clock="${color}" role="timer" aria-label="${colorName(color)} sin partitid"></span>${active ? '<span class="turn-badge">Din tur</span>' : ''}`);
+  setHtml($(target), `<div class="player-info"><span class="player-avatar ${color === 'w' ? 'white' : 'black'}" aria-hidden="true">♟</span><div><div class="player-name">${colorName(color)}${mode === 'online' && color === playerColor ? t(' · deg', ' · you') : ''}</div><div class="player-meta">${lost.length} ${lost.length === 1 ? t('brikke', 'piece') : t('brikker', 'pieces')} ${t('mistet', 'lost')}</div></div></div><div class="captured-pieces" aria-label="${t('Mistede brikker', 'Lost pieces')}: ${lost.length ? lost.map(pieceName).join(', ') : t('ingen', 'none')}">${lost.map(type => glyphs[type]).join(' ')}</div><span class="player-clock" data-clock="${color}" role="timer" aria-label="${t(`${colorName(color)} sin partitid`, `${colorName(color)}'s game clock`)}"></span>${active ? `<span class="turn-badge">${t('Din tur', 'Your turn')}</span>` : ''}`);
 }
 
 let boardOrder = '';
@@ -147,7 +149,7 @@ function renderBoard(restoreFocus = false) {
     const hint = hints && piece?.color === state.turn && chess.moves({ square, verbose: true }).length > 0;
     const next = {
       className: ['square', (file.charCodeAt(0) - 97 + rank) % 2 === 0 ? 'light' : 'dark', selected === square ? 'selected' : '', last && [last.from, last.to].includes(square) ? 'last-move' : '', queued.has(square) ? 'premove' : '', check ? 'in-check' : '', hint ? 'kan-flyttes' : ''].filter(Boolean).join(' '),
-      'aria-label': `${square}${piece ? `, ${colorName(piece.color).toLowerCase()} ${pieceNames[piece.type]}` : ', tomt felt'}${hint ? ', kan flyttes' : ''}${destination ? (premoving ? ', mulig forhåndstrekk' : ', lovlig trekk') : ''}${check ? ', i sjakk' : ''}`,
+      'aria-label': `${square}${piece ? `, ${colorName(piece.color).toLowerCase()} ${pieceName(piece.type)}` : t(', tomt felt', ', empty square')}${hint ? t(', kan flyttes', ', can move') : ''}${destination ? (premoving ? t(', mulig forhåndstrekk', ', possible premove') : t(', lovlig trekk', ', legal move')) : ''}${check ? t(', i sjakk', ', in check') : ''}`,
       'aria-pressed': String(selected === square),
       'aria-disabled': String(!movable && !premoving),
       tabindex: square === focusSquare ? '0' : '-1',
@@ -192,8 +194,8 @@ function renderClocks() {
     if (element) { setText(element, formatClock(values.remaining[color])); element.classList.toggle('urgent', values.remaining[color] !== null && values.remaining[color] <= 10000); }
   }
   setText($('#turn-timer'), formatClock(values.deadline));
-  setText($('#timer-state'), state.status === 'finished' ? 'Ferdig' : state.startedAt === null ? 'Pause' : colorName(state.turn));
-  setText($('#clock-increment'), state.settings.players[state.turn].increment ? `+${state.settings.players[state.turn].increment} s / trekk` : '');
+  setText($('#timer-state'), state.status === 'finished' ? t('Ferdig', 'Finished') : state.startedAt === null ? t('Pause', 'Paused') : colorName(state.turn));
+  setText($('#clock-increment'), state.settings.players[state.turn].increment ? `+${state.settings.players[state.turn].increment} s / ${t('trekk', 'move')}` : '');
   const duration = state.settings.players[state.turn].deadline * 1000;
   const width = `${duration ? Math.min(100, values.deadline / duration * 100).toFixed(1) : 100}%`;
   if ($('#timer-progress').style.width !== width) $('#timer-progress').style.width = width;
@@ -220,19 +222,24 @@ function syncNotice() {
     pendingPromotion = null;
     selected = null;
     shownNotice = notice.id;
-    $('#notice-icon').textContent = notice.icon;
-    $('#notice-title').textContent = notice.title;
-    $('#notice-description').textContent = notice.description;
-    $('#notice-label').textContent = `TIL ${colorName(notice.recipient).toUpperCase()}`;
+    writeNotice(notice);
     noticeDialog.classList.toggle('facing-black', noticeFacesOpposite(notice, mode));
     if (!noticeDialog.open) noticeDialog.showModal();
   }
   const mine = mode === 'local' || notice.recipient === playerColor;
   $('#notice-continue').hidden = !mine;
   $('#notice-continue').disabled = busy;
-  $('#notice-continue').textContent = 'Fortsett';
+  $('#notice-continue').textContent = t('Fortsett', 'Continue');
   $('#notice-waiting').hidden = mine;
-  $('#notice-waiting').textContent = `Venter på at ${colorName(notice.recipient).toLowerCase()} trykker Fortsett.`;
+  $('#notice-waiting').textContent = t(`Venter på at ${colorName(notice.recipient).toLowerCase()} trykker Fortsett.`, `Waiting for ${colorName(notice.recipient)} to press Continue.`);
+}
+
+function writeNotice(notice) {
+  const { title, description } = varselTekst(notice);
+  $('#notice-icon').textContent = notice.icon;
+  $('#notice-title').textContent = title;
+  $('#notice-description').textContent = description;
+  $('#notice-label').textContent = t(`TIL ${colorName(notice.recipient).toUpperCase()}`, `FOR ${colorName(notice.recipient).toUpperCase()}`);
 }
 
 function render() {
@@ -243,12 +250,13 @@ function render() {
   renderBoard(board.contains(document.activeElement));
   renderPlayer('#top-player', mode === 'online' ? other(playerColor) : 'b');
   renderPlayer('#bottom-player', mode === 'online' ? playerColor : 'w');
-  const title = state.status === 'setup' ? 'Klar for et parti?' : state.status === 'waiting' ? 'Venter på en venn' : state.result?.title ?? `${colorName(state.turn)} sin tur`;
+  const result = state.result ? varselTekst(state.result) : null;
+  const title = state.status === 'setup' ? t('Klar for et parti?', 'Ready for a game?') : state.status === 'waiting' ? t('Venter på en venn', 'Waiting for a friend') : result?.title ?? t(`${colorName(state.turn)} sin tur`, `${colorName(state.turn)} to move`);
   setText($('#status'), title);
-  setText($('#status-detail'), state.status === 'setup' ? 'Velg tid og variant for å starte.' : state.status === 'waiting' ? 'Del invitasjonslenken for å starte.' : state.result?.description ?? (state.notices.length ? 'Spillet er på pause mens beskjeden vises.' : chess.isCheck() ? `${colorName(state.turn)} står i sjakk. Beskytt kongen.` : mode === 'online' && state.turn !== playerColor ? (premoves.length ? `Forhåndstrekk: ${premoves.map(move => `${move.from}–${move.to}`).join(', ')}. Trykk på et tomt felt for å avbryte.` : 'Venter på motspillerens trekk.') : state.settings.minispill === 'casino' ? 'Flytt brikkene hjulene viser. Sjakk er lov – den som slår kongen, vinner.' : 'Velg en brikke for å se lovlige trekk.'));
+  setText($('#status-detail'), state.status === 'setup' ? t('Velg tid og variant for å starte.', 'Pick time and variant to start.') : state.status === 'waiting' ? t('Del invitasjonslenken for å starte.', 'Share the invite link to start.') : result?.description ?? (state.notices.length ? t('Spillet er på pause mens beskjeden vises.', 'The game is paused while the message is shown.') : chess.isCheck() ? t(`${colorName(state.turn)} står i sjakk. Beskytt kongen.`, `${colorName(state.turn)} is in check. Protect the king.`) : mode === 'online' && state.turn !== playerColor ? (premoves.length ? t(`Forhåndstrekk: ${premoves.map(move => `${move.from}–${move.to}`).join(', ')}. Trykk på et tomt felt for å avbryte.`, `Premoves: ${premoves.map(move => `${move.from}–${move.to}`).join(', ')}. Tap an empty square to cancel.`) : t('Venter på motspillerens trekk.', "Waiting for your opponent's move.")) : state.settings.minispill === 'casino' ? t('Flytt brikkene hjulene viser. Sjakk er lov – den som slår kongen, vinner.', 'Move the pieces the reels show. Check is allowed – whoever captures the king wins.') : t('Velg en brikke for å se lovlige trekk.', 'Pick a piece to see its legal moves.')));
   setText($('#turn-piece'), state.result?.icon ?? '♟');
-  setText($('#mode-label'), mode === 'online' ? `NETTSPILL · DU ER ${colorName(playerColor).toUpperCase()}` : 'PÅ SAMME SKJERM');
-  setText($('#seat-help'), mode === 'online' ? 'Hver spiller har sitt eget brett.' : 'Hvit sitter her. Svart sitter på motsatt side.');
+  setText($('#mode-label'), mode === 'online' ? t(`NETTSPILL · DU ER ${colorName(playerColor).toUpperCase()}`, `ONLINE · YOU ARE ${colorName(playerColor).toUpperCase()}`) : t('PÅ SAMME SKJERM', 'ON ONE SCREEN'));
+  setText($('#seat-help'), mode === 'online' ? t('Hver spiller har sitt eget brett.', 'Each player has their own board.') : t('Hvit sitter her. Svart sitter på motsatt side.', 'White sits here. Black sits on the opposite side.'));
   $('#flip').hidden = mode === 'online';
   $('#resign').hidden = state.status !== 'playing';
   // An index.html cached from before the button existed still loads this script.
@@ -256,8 +264,8 @@ function render() {
   if (rematchButton) rematchButton.hidden = !rematchReady();
   $('#invite-panel').hidden = !(mode === 'online' && state.status === 'waiting' && room?.inviteToken);
   if (room?.inviteToken) $('#invite-link').value = `${location.origin}${location.pathname}#room=${room.id}&invite=${room.inviteToken}`;
-  setText($('#move-count'), `${state.moves.length} trekk`);
-  let historyHtml = state.moves.length ? Array.from({ length: Math.ceil(state.moves.length / 2) }, (_, i) => `<div class="move-row"><span class="move-number">${i + 1}.</span><span>${state.moves[2 * i].san.replace('#', '')}</span><span>${(state.moves[2 * i + 1]?.san ?? '—').replace('#', '')}</span></div>`).join('') : '<p class="empty-history">Ingen trekk ennå.</p>';
+  setText($('#move-count'), t(`${state.moves.length} trekk`, `${state.moves.length} ${state.moves.length === 1 ? 'move' : 'moves'}`));
+  let historyHtml = state.moves.length ? Array.from({ length: Math.ceil(state.moves.length / 2) }, (_, i) => `<div class="move-row"><span class="move-number">${i + 1}.</span><span>${state.moves[2 * i].san.replace('#', '')}</span><span>${(state.moves[2 * i + 1]?.san ?? '—').replace('#', '')}</span></div>`).join('') : `<p class="empty-history">${t('Ingen trekk ennå.', 'No moves yet.')}</p>`;
   if (state.settings.minispill === 'casino' && state.moves.length) {
     // Up to three moves per turn, so group by turn instead of white/black pairs.
     const turer = [];
@@ -269,11 +277,11 @@ function render() {
   }
   if (setHtml($('#history'), historyHtml)) $('#history').scrollTop = $('#history').scrollHeight;
   const training = state.settings.variant === 'training';
-  setText($('#variant-label'), training ? 'EN AKTIV RUNDE' : 'EN LITEN VRI');
+  setText($('#variant-label'), training ? t('EN AKTIV RUNDE', 'AN ACTIVE ROUND') : t('EN LITEN VRI', 'A LITTLE TWIST'));
   setText($('#variant-icon'), training ? '💪' : '😈');
-  setText($('#variant-title'), training ? 'En brikke mindre. En øvelse mer.' : 'En brikke mindre. Et plagg mindre.');
-  setText($('#variant-description'), training ? Object.entries(state.settings.exercises).filter(([, reps]) => reps).map(([name, reps]) => `${reps} ${name}`).join(' · ') : 'Vinneren får massasje.');
-  setText($('#variant-prize'), training ? 'Sjakk for hodet. Bevegelse for kroppen.' : 'Vinneren? Massasjetid.');
+  setText($('#variant-title'), training ? t('En brikke mindre. En øvelse mer.', 'One piece down. One exercise up.') : t('En brikke mindre. Et plagg mindre.', 'One piece down. One piece of clothing off.'));
+  setText($('#variant-description'), training ? Object.entries(state.settings.exercises).filter(([, reps]) => reps).map(([name, reps]) => `${reps} ${name === 'pushups' ? t(name, 'push-ups') : name}`).join(' · ') : t('Vinneren får massasje.', 'The winner gets a massage.'));
+  setText($('#variant-prize'), training ? t('Sjakk for hodet. Bevegelse for kroppen.', 'Chess for the mind. Movement for the body.') : t('Vinneren? Massasjetid.', 'The winner? Massage time.'));
   renderCasino();
   renderClocks();
   syncNotice();
@@ -330,7 +338,7 @@ function visHjul(hjul, status, color) {
   reels().forEach((el, i) => {
     visBrikke(el, hjul[i], color);
     el.className = `hjul ${status[i]}`;
-    el.setAttribute('aria-label', `${pieceNames[hjul[i]]}: ${status[i] === 'klar' ? 'skal flyttes' : status[i] === 'brukt' ? 'flyttet' : 'kan ikke flytte'}`);
+    el.setAttribute('aria-label', `${pieceName(hjul[i])}: ${status[i] === 'klar' ? t('skal flyttes', 'to move') : status[i] === 'brukt' ? t('flyttet', 'moved') : t('kan ikke flytte', "can't move")}`);
   });
 }
 
@@ -348,7 +356,7 @@ function trekkSpak() {
   const start = performance.now() + 250;
   let sisteKlikk = 0;
   reels().forEach(el => { el.className = 'hjul spinner'; });
-  $('#casino-tekst').textContent = 'Lykke til …';
+  $('#casino-tekst').textContent = t('Lykke til …', 'Good luck …');
   const steg = () => {
     const t = performance.now() - start;
     let ruller = false;
@@ -401,19 +409,19 @@ function renderCasino() {
   $('#casino-panel').classList.toggle('mot-svart', mode === 'local' && farge === 'b');
   if (tapt) {
     visHjul(tapt.hjul, tapt.hjul.map(() => 'tom'), tapt.recipient);
-    $('#casino-tekst').textContent = 'Ingen gevinst';
+    $('#casino-tekst').textContent = t('Ingen gevinst', 'No win');
     return;
   }
   // A spin nobody has pulled the lever for stays hidden, also behind another notice.
   if (venter || trukketRunde !== state.casino.runde) {
-    reels().forEach(el => { el.innerHTML = '<span class="spm" aria-hidden="true">?</span>'; el.className = 'hjul skjult'; el.setAttribute('aria-label', 'Ikke spunnet ennå'); });
-    $('#casino-tekst').textContent = venter ? `${colorName(venter.farge)}: trekk i spaken!` : state.result?.title ?? '';
+    reels().forEach(el => { el.innerHTML = '<span class="spm" aria-hidden="true">?</span>'; el.className = 'hjul skjult'; el.setAttribute('aria-label', t('Ikke spunnet ennå', 'Not spun yet')); });
+    $('#casino-tekst').textContent = venter ? t(`${colorName(venter.farge)}: trekk i spaken!`, `${colorName(venter.farge)}: pull the lever!`) : varselTekst(state.result).title;
     return;
   }
   const { hjul, status } = state.casino;
   visHjul(hjul, status, state.turn);
-  const igjen = hjul.filter((_, i) => status[i] === 'klar').map(type => pieceNames[type]);
-  $('#casino-tekst').textContent = state.status !== 'playing' ? state.result?.title ?? '' : igjen.length ? `Flytt: ${igjen.join(', ')}` : 'Turen går videre';
+  const igjen = hjul.filter((_, i) => status[i] === 'klar').map(pieceName);
+  $('#casino-tekst').textContent = state.status !== 'playing' ? varselTekst(state.result).title : igjen.length ? `${t('Flytt', 'Move')}: ${igjen.join(', ')}` : t('Turen går videre', 'The turn passes');
 }
 
 $('#spak').addEventListener('click', trekkSpak);
@@ -436,12 +444,12 @@ async function request(path, data, credentials, timeout = 12000) {
   const sent = Date.now();
   let response;
   try { response = await fetch(path.replace(/^\/api\/rooms/, apiBase), { method: data === undefined ? 'GET' : 'POST', headers: { ...(data !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(credentials ? { Authorization: `Bearer ${credentials.token}` } : {}) }, ...(data !== undefined ? { body: JSON.stringify(data) } : {}), signal: AbortSignal.timeout(timeout), cache: 'no-store' }); }
-  catch { throw new Error('Kunne ikke nå nettspillet. Prøv igjen om litt.'); }
-  if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('Kunne ikke nå nettspillet. Prøv igjen om litt.');
+  catch { throw new Error(feilTekst('Kunne ikke nå nettspillet. Prøv igjen om litt.')); }
+  if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error(feilTekst('Kunne ikke nå nettspillet. Prøv igjen om litt.'));
   const result = await response.json();
   noteServerTime(result.serverNow, sent, Date.now());
   // 5xx is the gateway or game server being unavailable: worth retrying. 4xx is the server's answer.
-  if (!response.ok) throw Object.assign(new Error(result.error ?? 'Kunne ikke nå nettspillet.'), { snapshot: result.state ? result : null, status: response.status < 500 ? response.status : undefined });
+  if (!response.ok) throw Object.assign(new Error(feilTekst(result.error ?? 'Kunne ikke nå nettspillet.')), { snapshot: result.state ? result : null, status: response.status < 500 ? response.status : undefined });
   return result;
 }
 
@@ -449,8 +457,8 @@ function setConnected(value) {
   if (connected === value) return;
   connected = value;
   if (mode !== 'online') return;
-  if (value) message('Tilkoblet igjen. Partiet er oppdatert.', 2500);
-  else message('Mistet forbindelsen. Kobler til igjen …');
+  if (value) message(t('Tilkoblet igjen. Partiet er oppdatert.', 'Back online. The game is up to date.'), 2500);
+  else message(t('Mistet forbindelsen. Kobler til igjen …', 'Lost the connection. Reconnecting …'));
 }
 
 /** What the full render depends on, apart from clocks. */
@@ -751,7 +759,7 @@ function chooseSquare(square) {
     if (moves.length) {
       if (moves.some(move => move.promotion)) {
         pendingPromotion = { from: selected, to: square };
-        $('#promotion-options').innerHTML = ['q', 'r', 'b', 'n'].map(type => `<button type="button" class="promotion-option" data-promotion="${type}" aria-label="Velg ${pieceNames[type]}">${pieceMarkup({ type, color: state.turn })}<span>${pieceNames[type]}</span></button>`).join('');
+        $('#promotion-options').innerHTML = ['q', 'r', 'b', 'n'].map(type => `<button type="button" class="promotion-option" data-promotion="${type}" aria-label="${t('Velg', 'Choose')} ${pieceName(type)}">${pieceMarkup({ type, color: state.turn })}<span>${pieceName(type)}</span></button>`).join('');
         promotionDialog.classList.toggle('facing-black', mode === 'local' && state.turn === 'b');
         promotionDialog.showModal();
       } else perform({ type: 'move', from: selected, to: square });
@@ -871,7 +879,13 @@ $('#resign').addEventListener('click', () => { $('#resign-dialog').classList.tog
 $('#resign-cancel').addEventListener('click', () => $('#resign-dialog').close());
 $('#resign-confirm').addEventListener('click', () => { $('#resign-dialog').close(); perform({ type: 'resign' }); });
 
-$('#player-settings').innerHTML = ['w', 'b'].map(color => `<section class="time-player"><h3>${colorName(color)}</h3>${[['total', 'Partitid'], ['increment', 'Tillegg per trekk'], ['deadline', 'Trekkfrist']].map(([key, label]) => `<label>${label}<span class="input-with-unit"><input id="${color}-${key}" aria-label="${colorName(color)}: ${label}" type="number" min="0" step="any" value="${key === 'deadline' ? 60 : 0}" required /><select id="${color}-${key}-unit" aria-label="Enhet for ${colorName(color).toLowerCase()}: ${label.toLowerCase()}"><option value="1">sek</option><option value="60">min</option></select></span></label>`).join('')}</section>`).join('');
+// Drawn again when the language changes; what has been typed stays.
+function timeFields() {
+  const typed = [...$('#player-settings').querySelectorAll('input, select')].map(field => [field.id, field.value]);
+  $('#player-settings').innerHTML = ['w', 'b'].map(color => `<section class="time-player"><h3>${colorName(color)}</h3>${[['total', t('Partitid', 'Game time')], ['increment', t('Tillegg per trekk', 'Increment per move')], ['deadline', t('Trekkfrist', 'Move timer')]].map(([key, label]) => `<label>${label}<span class="input-with-unit"><input id="${color}-${key}" aria-label="${colorName(color)}: ${label}" type="number" min="0" step="any" value="${key === 'deadline' ? 60 : 0}" required /><select id="${color}-${key}-unit" aria-label="${t('Enhet for', 'Unit for')} ${colorName(color).toLowerCase()}: ${label.toLowerCase()}"><option value="1">${t('sek', 'sec')}</option><option value="60">min</option></select></span></label>`).join('')}</section>`).join('');
+  for (const [id, value] of typed) document.getElementById(id).value = value;
+}
+timeFields();
 function loadSettingsForm(settings) {
   $('#variant').value = settings.variant;
   $('#minispill').value = settings.minispill ?? 'vanlig';
@@ -898,8 +912,8 @@ function refreshSetup() {
   // Casinosjakk is for two people on one screen.
   $('#minispill').disabled = $('#play-mode').value === 'online';
   if ($('#play-mode').value === 'online') $('#minispill').value = 'vanlig';
-  $('#start-game').textContent = $('#play-mode').value === 'online' ? 'Opprett invitasjonslenke' : 'Start parti';
-  $('#setup-note').textContent = state.status === 'playing' ? (mode === 'online' ? 'Nettpartiet som pågår, fortsetter.' : 'Partiet som pågår, avsluttes.') : '';
+  $('#start-game').textContent = $('#play-mode').value === 'online' ? t('Opprett invitasjonslenke', 'Create invite link') : t('Start parti', 'Start game');
+  $('#setup-note').textContent = state.status === 'playing' ? (mode === 'online' ? t('Nettpartiet som pågår, fortsetter.', 'The online game in progress carries on.') : t('Partiet som pågår, avsluttes.', 'The game in progress will end.')) : '';
 }
 function openSetup() {
   if (mode === 'local' && state.startedAt !== null) {
@@ -956,7 +970,7 @@ $('#setup-form').addEventListener('submit', async event => {
   if (busy) return;
   $('#setup-error').textContent = '';
   let settings;
-  try { settings = readSettingsForm(); } catch (error) { $('#setup-error').textContent = error.message; return; }
+  try { settings = readSettingsForm(); } catch (error) { $('#setup-error').textContent = feilTekst(error.message); return; }
   storage.write('sjakk-settings-v2', settings);
   if ($('#play-mode').value === 'local') {
     closePush();
@@ -969,12 +983,12 @@ $('#setup-form').addEventListener('submit', async event => {
   setupDialog.close();
   message();
   const failure = await createRoom(settings, $('#host-color').value);
-  if (failure) { openSetup(); $('#setup-error').textContent = failure.message; }
+  if (failure) { openSetup(); $('#setup-error').textContent = feilTekst(failure.message); }
 });
 
 $('#copy-invite').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#invite-link').value); $('#invite-feedback').textContent = 'Kopiert! Send lenken til en venn.'; }
-  catch { $('#invite-link').select(); $('#invite-feedback').textContent = 'Marker og kopier lenken ovenfor.'; }
+  try { await navigator.clipboard.writeText($('#invite-link').value); $('#invite-feedback').textContent = t('Kopiert! Send lenken til en venn.', 'Copied! Send the link to a friend.'); }
+  catch { $('#invite-link').select(); $('#invite-feedback').textContent = t('Marker og kopier lenken ovenfor.', 'Select and copy the link above.'); }
 });
 
 // Rematch: a new room with the colours swapped. Both seats derive the same room ID and invite from the old
@@ -1059,7 +1073,7 @@ async function poll() {
 }
 
 function settingsSummary(settings) {
-  return ['w', 'b'].map(color => { const p = settings.players[color]; return `<p><strong>${colorName(color)}:</strong> ${p.total ? formatClock(p.total * 1000) : 'ubegrenset'} partitid · +${p.increment} sek · ${p.deadline ? `${p.deadline} sek trekkfrist` : 'ingen trekkfrist'}</p>`; }).join('');
+  return ['w', 'b'].map(color => { const p = settings.players[color]; return t(`<p><strong>${colorName(color)}:</strong> ${p.total ? formatClock(p.total * 1000) : 'ubegrenset'} partitid · +${p.increment} sek · ${p.deadline ? `${p.deadline} sek trekkfrist` : 'ingen trekkfrist'}</p>`, `<p><strong>${colorName(color)}:</strong> ${p.total ? formatClock(p.total * 1000) : 'unlimited'} game time · +${p.increment} sec · ${p.deadline ? `${p.deadline} sec move timer` : 'no move timer'}</p>`); }).join('');
 }
 $('#join-game').addEventListener('click', async () => {
   if (!joining?.preview || busy) return;
@@ -1070,7 +1084,7 @@ $('#join-game').addEventListener('click', async () => {
   $('#join-dialog').close();
   message();
   try { await joinRoom(credentials, invitation.inviteToken, invitation.preview); joining = null; }
-  catch (error) { joining = invitation; $('#join-dialog').showModal(); $('#join-error').textContent = error.message; }
+  catch (error) { joining = invitation; $('#join-dialog').showModal(); $('#join-error').textContent = feilTekst(error.message); }
 });
 $('#join-cancel').addEventListener('click', () => { joining = null; if (mode !== 'online') closePush(); $('#join-dialog').close(); history.replaceState(null, '', location.pathname); openSetup(); });
 
@@ -1088,17 +1102,34 @@ async function initialize() {
     catch (error) { closePush(); mode = 'local'; room = null; connected = true; if (!invitation) message(error.message); }
   }
   if (id && invitation) {
-    joining = { id, inviteToken: invitation }; $('#join-dialog').showModal();
+    joining = { id, inviteToken: invitation }; showInvitation(); $('#join-dialog').showModal();
     openPush();
     try {
       const preview = await request(`/api/rooms/${id}/preview`, { inviteToken: invitation });
       if (joining?.id !== id) return;
       joining.preview = preview;
-      $('#join-description').textContent = `Du spiller ${colorName(preview.color).toLowerCase()}. Variant: ${preview.settings.variant === 'training' ? 'trening' : 'leken'}.`;
-      $('#join-settings').innerHTML = settingsSummary(preview.settings); $('#join-game').disabled = false;
-    } catch (error) { $('#join-error').textContent = error.message; }
+      showInvitation();
+      $('#join-game').disabled = false;
+    } catch (error) { $('#join-error').textContent = feilTekst(error.message); }
   } else openSetup();
 }
+
+function showInvitation() {
+  const preview = joining?.preview;
+  if (!preview) { $('#join-description').textContent = t('Henter spilloppsettet …', 'Loading the game setup …'); return; }
+  $('#join-description').textContent = t(`Du spiller ${colorName(preview.color).toLowerCase()}. Variant: ${preview.settings.variant === 'training' ? 'trening' : 'leken'}.`, `You play ${colorName(preview.color)}. Variant: ${preview.settings.variant === 'training' ? 'workout' : 'playful'}.`);
+  $('#join-settings').innerHTML = settingsSummary(preview.settings);
+}
+
+// Another tab switched the site language: everything this page wrote is written again.
+vedSprakbytte(() => {
+  timeFields();
+  refreshSetup();
+  if (state.notices[0] && shownNotice === state.notices[0].id) writeNotice(state.notices[0]);
+  if (joining) showInvitation();
+  $('#invite-feedback').textContent = '';
+  render();
+});
 
 let expiryPoll = 0;
 setInterval(() => {

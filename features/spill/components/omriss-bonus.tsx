@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { stokk } from "../lib/dag"
 import { useErKlient } from "../lib/lagring"
-import { omrader, storeByer, type Omrade } from "../lib/geografi"
+import { hovedstadNavn, landNavn, omrader, sprakNavn, storeByer, valutaNavn, type Omrade, type Valuta } from "../lib/geografi"
 import { landEtterId, normaliser } from "../lib/geografi-svar"
 import { lyder } from "../lib/lyd"
 import { LandVelger } from "./land-gjetting"
@@ -15,6 +16,7 @@ import { Knapp, Kort, sekundarKnapp } from "./spill-ramme"
 type RundeId = "naboer" | "hovedstad" | "flagg" | "folketall" | "valuta" | "areal" | "sprak" | "byer"
 type Utfall = { ferdig: boolean; riktig: boolean; svar: string[] }
 type Lagret = Partial<Record<RundeId, Utfall>>
+type Velg = <T>(no: T, en: T) => T
 
 const NAVN: Record<RundeId, string> = {
   naboer: "Naboland",
@@ -26,9 +28,29 @@ const NAVN: Record<RundeId, string> = {
   sprak: "Språk",
   byer: "Største byer",
 }
+const NAVN_EN: Record<RundeId, string> = {
+  naboer: "Neighbours",
+  hovedstad: "Capital",
+  flagg: "Flag",
+  folketall: "Population",
+  valuta: "Currency",
+  areal: "Area",
+  sprak: "Language",
+  byer: "Biggest cities",
+}
 
+// Stored answers stay the Norwegian strings in both languages (so a round started in one language can be finished
+// in the other); English only changes what is shown.
 const tall = new Intl.NumberFormat("nb-NO", { notation: "compact", maximumSignificantDigits: 2 })
-const navnPa = (id: string) => landEtterId.get(id)?.navn ?? id
+const tallEn = new Intl.NumberFormat("en-GB", { notation: "compact", maximumSignificantDigits: 2 })
+const tallFor = (sprak: Sprak) => (sprak === "en" ? tallEn : tall)
+const navnPa = (id: string, sprak: Sprak) => {
+  const o = landEtterId.get(id)
+  return o ? landNavn(o, sprak) : id
+}
+/** Currencies by their Norwegian name, which is what the currency round stores. */
+const valutaEtterNavn = new Map<string, Valuta>(omrader.flatMap((o) => (o.valuta ? [[o.valuta.navn, o.valuta] as const] : [])))
+const forsokIgjen = (n: number, t: Velg) => t(`${n} forsøk igjen`, `${n} ${n === 1 ? "try" : "tries"} left`)
 
 function naboerFor(o: Omrade) {
   return o.naboer.length ? { ider: o.naboer, overHav: false } : { ider: o.naboerSjo.slice(0, 5), overHav: true }
@@ -43,6 +65,7 @@ function lesLagret(dato: string): Lagret {
 }
 
 export function OmrissBonus({ fasit, dato }: { fasit: Omrade; dato: string }) {
+  const t = useT()
   const klient = useErKlient()
   // Mounted after a client render (the game is finished), so storage can be read at once; while hydrating it waits.
   const [lagret, setLagret] = useState<{ dato: string; klient: boolean; verdi: Lagret }>(() => ({
@@ -100,7 +123,7 @@ export function OmrissBonus({ fasit, dato }: { fasit: Omrade; dato: string }) {
                     : "bg-neutral-100 text-neutral-600 hover:text-neutral-900"
               }`}
             >
-              {NAVN[r]}
+              {t(NAVN[r], NAVN_EN[r])}
             </button>
           )
         })}
@@ -120,7 +143,7 @@ export function OmrissBonus({ fasit, dato }: { fasit: Omrade; dato: string }) {
       {utfall.ferdig && neste ? (
         <div className="flex justify-end">
           <button type="button" onClick={() => setAktiv(neste)} className={sekundarKnapp}>
-            {NAVN[neste]} →
+            {t(NAVN[neste], NAVN_EN[neste])} →
           </button>
         </div>
       ) : null}
@@ -137,6 +160,9 @@ function Sporsmal({ children }: { children: React.ReactNode }) {
 // ---- Neighbours: type them all, a few spare guesses ----
 
 function Naboer({ fasit, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
+  const navn = landNavn(fasit, sprak)
   const { ider, overHav } = naboerFor(fasit)
   const forsok = ider.length + 4
   const funnet = utfall.svar.filter((s) => ider.includes(s))
@@ -151,7 +177,12 @@ function Naboer({ fasit, utfall, lagre }: RundeProps) {
   return (
     <div className="flex flex-col gap-3">
       <Sporsmal>
-        {overHav ? `${fasit.navn} har ingen landegrense. Hvilke ${ider.length} land ligger nærmest over havet?` : `Hvilke ${ider.length} land grenser til ${fasit.navn}?`}
+        {overHav
+          ? t(
+              `${navn} har ingen landegrense. Hvilke ${ider.length} land ligger nærmest over havet?`,
+              `${navn} has no land borders. Which ${ider.length} countries are closest across the sea?`,
+            )
+          : t(`Hvilke ${ider.length} land grenser til ${navn}?`, `Which ${ider.length} countries border ${navn}?`)}
       </Sporsmal>
       <ul className="flex flex-wrap gap-1.5">
         {ider.map((i) => {
@@ -161,23 +192,27 @@ function Naboer({ fasit, utfall, lagre }: RundeProps) {
               key={i}
               className={`rounded-lg px-2.5 py-1 text-sm ${funnet.includes(i) ? "bg-emerald-600 text-white" : vist ? "bg-rose-600/80 text-white" : "bg-neutral-100 text-transparent"}`}
             >
-              {vist ? navnPa(i) : "??????"}
+              {vist ? navnPa(i, sprak) : "??????"}
             </li>
           )
         })}
       </ul>
       {!utfall.ferdig ? (
         <>
-          <LandVelger id="bonus-naboer" utelat={utfall.svar} onVelg={gjett} plassholder="Skriv et naboland" />
+          <LandVelger id="bonus-naboer" utelat={utfall.svar} onVelg={gjett} plassholder={t("Skriv et naboland", "Type a neighbour")} />
           <p className="font-mono text-[11px] text-neutral-500">
-            {funnet.length}/{ider.length} funnet · {igjen} forsøk igjen
+            {t(`${funnet.length}/${ider.length} funnet`, `${funnet.length}/${ider.length} found`)} · {forsokIgjen(igjen, t)}
           </p>
         </>
       ) : (
-        <p className="text-sm text-neutral-600">{utfall.riktig ? "Alle sammen!" : `Du fant ${funnet.length} av ${ider.length}.`}</p>
+        <p className="text-sm text-neutral-600">
+          {utfall.riktig ? t("Alle sammen!", "All of them!") : t(`Du fant ${funnet.length} av ${ider.length}.`, `You found ${funnet.length} of ${ider.length}.`)}
+        </p>
       )}
       {utfall.svar.some((s) => !ider.includes(s)) ? (
-        <p className="text-xs text-neutral-500">Bom: {utfall.svar.filter((s) => !ider.includes(s)).map(navnPa).join(", ")}</p>
+        <p className="text-xs text-neutral-500">
+          {t("Bom", "Missed")}: {utfall.svar.filter((s) => !ider.includes(s)).map((s) => navnPa(s, sprak)).join(", ")}
+        </p>
       ) : null}
     </div>
   )
@@ -186,31 +221,33 @@ function Naboer({ fasit, utfall, lagre }: RundeProps) {
 // ---- Capital: free text, three tries ----
 
 function Hovedstad({ fasit, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
   const [tekst, setTekst] = useState("")
   const godkjent = [fasit.hovedstad, fasit.hovedstadEn, ...fasit.hovedstadSvar].map(normaliser)
   const send = (e: React.FormEvent) => {
     e.preventDefault()
-    const t = tekst.trim()
-    if (!t || utfall.ferdig) return
-    const riktig = godkjent.includes(normaliser(t))
-    const svar = [...utfall.svar, t]
+    const ord = tekst.trim()
+    if (!ord || utfall.ferdig) return
+    const riktig = godkjent.includes(normaliser(ord))
+    const svar = [...utfall.svar, ord]
     lagre({ svar, riktig, ferdig: riktig || svar.length >= 3 })
     setTekst("")
   }
   return (
     <div className="flex flex-col gap-3">
-      <Sporsmal>Hva heter hovedstaden i {fasit.navn}?</Sporsmal>
+      <Sporsmal>{t(`Hva heter hovedstaden i ${fasit.navn}?`, `What's the capital of ${fasit.en}?`)}</Sporsmal>
       {!utfall.ferdig ? (
         <form onSubmit={send} className="flex gap-2">
           <input
             value={tekst}
             onChange={(e) => setTekst(e.target.value)}
-            placeholder="Hovedstad"
+            placeholder={t("Hovedstad", "Capital")}
             autoComplete="off"
             className="h-11 min-w-0 flex-1 rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-neutral-950 outline-none focus:border-neutral-900"
           />
           <Knapp type="submit" className="h-11 rounded-2xl">
-            Svar
+            {t("Svar", "Answer")}
           </Knapp>
         </form>
       ) : null}
@@ -221,7 +258,11 @@ function Hovedstad({ fasit, utfall, lagre }: RundeProps) {
           </li>
         ))}
       </ul>
-      {utfall.ferdig ? <p className="text-sm text-neutral-600">Hovedstaden er {fasit.hovedstad}.</p> : <p className="font-mono text-[11px] text-neutral-500">{3 - utfall.svar.length} forsøk igjen</p>}
+      {utfall.ferdig ? (
+        <p className="text-sm text-neutral-600">{t(`Hovedstaden er ${fasit.hovedstad}.`, `The capital is ${hovedstadNavn(fasit, sprak)}.`)}</p>
+      ) : (
+        <p className="font-mono text-[11px] text-neutral-500">{forsokIgjen(3 - utfall.svar.length, t)}</p>
+      )}
     </div>
   )
 }
@@ -245,6 +286,7 @@ function Valg({
   vis?: (a: string) => React.ReactNode
   rutenett?: boolean
 }) {
+  const t = useT()
   const velg = (a: string) => {
     if (utfall.ferdig || utfall.svar.includes(a)) return
     const svar = [...utfall.svar, a]
@@ -274,7 +316,7 @@ function Valg({
           )
         })}
       </div>
-      {!utfall.ferdig ? <p className="font-mono text-[11px] text-neutral-500">{forsok - utfall.svar.length} forsøk igjen</p> : null}
+      {!utfall.ferdig ? <p className="font-mono text-[11px] text-neutral-500">{forsokIgjen(forsok - utfall.svar.length, t)}</p> : null}
     </div>
   )
 }
@@ -288,12 +330,13 @@ function andre(fasit: Omrade, dato: string, salt: string, n: number, filter: (o:
 }
 
 function Flagg({ fasit, dato, utfall, lagre }: RundeProps) {
+  const t = useT()
   const nabo = [...fasit.naboer, ...fasit.naboerSjo].map((i) => landEtterId.get(i)).filter((o): o is Omrade => Boolean(o))
   const ekstra = andre(fasit, dato, "flagg", 7, (o) => !nabo.includes(o) && o.kontinent === fasit.kontinent)
   const valg = stokk([fasit, ...[...nabo, ...ekstra].slice(0, 7)], `bonus:${dato}:flagg:rekke`).map((o) => o.flagg)
   return (
     <div>
-      <Sporsmal>Hvilket flagg tilhører {fasit.navn}?</Sporsmal>
+      <Sporsmal>{t(`Hvilket flagg tilhører ${fasit.navn}?`, `Which flag belongs to ${fasit.en}?`)}</Sporsmal>
       <Valg
         alternativer={valg}
         riktig={fasit.flagg}
@@ -309,34 +352,66 @@ function Flagg({ fasit, dato, utfall, lagre }: RundeProps) {
 }
 
 function Folketall({ fasit, dato, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
   const faktorer = stokk([0.2, 0.45, 2.2, 5], `bonus:${dato}:folk`).slice(0, 3)
-  const verdier = stokk([fasit.befolkning, ...faktorer.map((f) => fasit.befolkning * f)], `bonus:${dato}:folk:rekke`).map((v) => tall.format(Math.max(1, v)))
+  const tallene = stokk([fasit.befolkning, ...faktorer.map((f) => fasit.befolkning * f)], `bonus:${dato}:folk:rekke`).map((v) => Math.max(1, v))
+  // The Norwegian string is what gets stored; English shows the same number in its own style ("1.2m").
+  const vist = new Map(tallene.map((v) => [tall.format(v), tallFor(sprak).format(v)]))
   return (
     <div>
-      <Sporsmal>Omtrent hvor mange bor i {fasit.navn}?</Sporsmal>
-      <Valg alternativer={verdier} riktig={tall.format(fasit.befolkning)} forsok={2} utfall={utfall} lagre={lagre} />
+      <Sporsmal>{t(`Omtrent hvor mange bor i ${fasit.navn}?`, `Roughly how many people live in ${fasit.en}?`)}</Sporsmal>
+      <Valg
+        alternativer={tallene.map((v) => tall.format(v))}
+        riktig={tall.format(fasit.befolkning)}
+        forsok={2}
+        utfall={utfall}
+        lagre={lagre}
+        vis={(a) => vist.get(a) ?? a}
+      />
     </div>
   )
 }
 
 function ValutaRunde({ fasit, dato, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
   const riktig = fasit.valuta?.navn ?? ""
   const navn = [...new Set(andre(fasit, dato, "valuta", 40, (o) => Boolean(o.valuta) && o.valuta!.navn !== riktig).map((o) => o.valuta!.navn))].slice(0, 3)
   return (
     <div>
-      <Sporsmal>Hvilken valuta bruker {fasit.navn}?</Sporsmal>
-      <Valg alternativer={stokk([riktig, ...navn], `bonus:${dato}:valuta:rekke`)} riktig={riktig} forsok={2} utfall={utfall} lagre={lagre} />
+      <Sporsmal>{t(`Hvilken valuta bruker ${fasit.navn}?`, `Which currency does ${fasit.en} use?`)}</Sporsmal>
+      <Valg
+        alternativer={stokk([riktig, ...navn], `bonus:${dato}:valuta:rekke`)}
+        riktig={riktig}
+        forsok={2}
+        utfall={utfall}
+        lagre={lagre}
+        vis={(a) => {
+          const v = valutaEtterNavn.get(a)
+          return v ? valutaNavn(v, sprak) : a
+        }}
+      />
     </div>
   )
 }
 
 function Sprak({ fasit, dato, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
   const riktig = fasit.sprak[0]
   const andreSprak = [...new Set(andre(fasit, dato, "sprak", 60, (o) => o.sprak.length > 0 && !fasit.sprak.includes(o.sprak[0])).map((o) => o.sprak[0]))].slice(0, 3)
   return (
     <div>
-      <Sporsmal>Hvilket språk snakkes mest i {fasit.navn}?</Sporsmal>
-      <Valg alternativer={stokk([riktig, ...andreSprak], `bonus:${dato}:sprak:rekke`)} riktig={riktig} forsok={2} utfall={utfall} lagre={lagre} />
+      <Sporsmal>{t(`Hvilket språk snakkes mest i ${fasit.navn}?`, `Which language is spoken most in ${fasit.en}?`)}</Sporsmal>
+      <Valg
+        alternativer={stokk([riktig, ...andreSprak], `bonus:${dato}:sprak:rekke`)}
+        riktig={riktig}
+        forsok={2}
+        utfall={utfall}
+        lagre={lagre}
+        vis={(a) => sprakNavn(a, sprak)}
+      />
     </div>
   )
 }
@@ -344,6 +419,8 @@ function Sprak({ fasit, dato, utfall, lagre }: RundeProps) {
 // ---- Area: two outlines, which is bigger? ----
 
 function Areal({ fasit, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
   const nabo = landEtterId.get(naboerFor(fasit).ider[0])!
   const [former, setFormer] = useState<Record<string, string>>({})
   useEffect(() => {
@@ -361,7 +438,7 @@ function Areal({ fasit, utfall, lagre }: RundeProps) {
   const storst = fasit.areal >= nabo.areal ? fasit.id : nabo.id
   return (
     <div>
-      <Sporsmal>Hvilket er størst i areal?</Sporsmal>
+      <Sporsmal>{t("Hvilket er størst i areal?", "Which one is bigger by area?")}</Sporsmal>
       <Valg
         alternativer={[fasit.id, nabo.id]}
         riktig={storst}
@@ -375,8 +452,10 @@ function Areal({ fasit, utfall, lagre }: RundeProps) {
               <svg viewBox="0 0 200 200" className="h-20 w-20">
                 {former[id] ? <path d={former[id]} className="fill-sky-400" /> : null}
               </svg>
-              <span className="font-medium">{o.navn}</span>
-              {utfall.ferdig ? <span className="font-mono text-[11px] text-neutral-500">{Math.round(o.areal).toLocaleString("nb-NO")} km²</span> : null}
+              <span className="font-medium">{landNavn(o, sprak)}</span>
+              {utfall.ferdig ? (
+                <span className="font-mono text-[11px] text-neutral-500">{Math.round(o.areal).toLocaleString(sprak === "en" ? "en-GB" : "nb-NO")} km²</span>
+              ) : null}
             </span>
           )
         }}
@@ -388,6 +467,8 @@ function Areal({ fasit, utfall, lagre }: RundeProps) {
 // ---- Biggest cities: tap them from largest to smallest ----
 
 function Byer({ fasit, dato, utfall, lagre }: RundeProps) {
+  const sprak = useSprak()
+  const t = useT()
   const byer = (storeByer[fasit.id] ?? []).slice(0, 4)
   const riktigRekke = [...byer].sort((a, b) => b.folketall - a.folketall).map((b) => b.navn)
   const vist = stokk(byer, `bonus:${dato}:byer`)
@@ -399,7 +480,7 @@ function Byer({ fasit, dato, utfall, lagre }: RundeProps) {
   }
   return (
     <div className="flex flex-col gap-2">
-      <Sporsmal>Trykk byene i {fasit.navn} fra størst til minst.</Sporsmal>
+      <Sporsmal>{t(`Trykk byene i ${fasit.navn} fra størst til minst.`, `Tap the cities in ${fasit.en} from biggest to smallest.`)}</Sporsmal>
       {vist.map((b) => {
         const plass = utfall.svar.indexOf(b.navn)
         const korrekt = utfall.ferdig && riktigRekke.indexOf(b.navn) === plass
@@ -417,7 +498,7 @@ function Byer({ fasit, dato, utfall, lagre }: RundeProps) {
               {plass >= 0 ? <span className="mr-2 font-mono text-xs text-neutral-500">{plass + 1}.</span> : null}
               {b.navn}
             </span>
-            {utfall.ferdig ? <span className="font-mono text-xs text-neutral-500">{tall.format(b.folketall)}</span> : null}
+            {utfall.ferdig ? <span className="font-mono text-xs text-neutral-500">{tallFor(sprak).format(b.folketall)}</span> : null}
           </button>
         )
       })}

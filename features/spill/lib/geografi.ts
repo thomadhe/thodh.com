@@ -1,5 +1,7 @@
+import type { Sprak } from "@/lib/sprak"
 import landJson from "../data/geografi/land.json"
 import byerJson from "../data/geografi/byer.json"
+import { KONTINENT_EN, SPRAK_EN, VALUTA_EN } from "./geografi-en"
 
 export type Kontinent = "Europa" | "Asia" | "Afrika" | "Nord-Amerika" | "Sør-Amerika" | "Oseania"
 
@@ -80,3 +82,20 @@ export const territorier: Territorium[] = omrader.filter((o): o is Territorium =
 
 /** Top cities by population, keyed by id (all 248 entries; fewer than four for the smallest places). */
 export const storeByer: Record<string, By[]> = byerJson
+
+// The data is Norwegian first; these pick the English twin when the reader has chosen English.
+
+/** A country's or territory's name in the reader's language. */
+export const landNavn = (o: Pick<Omrade, "navn" | "en">, sprak: Sprak) => (sprak === "en" ? o.en : o.navn)
+
+/** The capital in the reader's language ("" when there is none). */
+export const hovedstadNavn = (o: Pick<Omrade, "hovedstad" | "hovedstadEn">, sprak: Sprak) =>
+  sprak === "en" ? o.hovedstadEn || o.hovedstad : o.hovedstad
+
+export const kontinentNavn = (k: Kontinent, sprak: Sprak) => (sprak === "en" ? KONTINENT_EN[k] : k)
+
+/** Currency name in the reader's language; English falls back to the ISO code. */
+export const valutaNavn = (v: Valuta, sprak: Sprak) => (sprak === "en" ? (VALUTA_EN[v.kode] ?? v.kode) : v.navn)
+
+/** One of the Norwegian names in `sprak` in the reader's language (falls back to the Norwegian name). */
+export const sprakNavn = (navn: string, sprak: Sprak) => (sprak === "en" ? (SPRAK_EN[navn] ?? navn) : navn)

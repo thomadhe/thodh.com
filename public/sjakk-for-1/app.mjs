@@ -1,5 +1,7 @@
 // The home of everything you do alone. It saves nothing of its own: the numbers are the trainer's and the puzzles'.
 import { lesApning } from '../sjakk/apninger/modell.mjs';
+import { oversettData } from '../sjakk/apninger/engelsk.mjs';
+import { lastPaNyttVedSprakbytte, lokale, t as tekst } from '../sjakk/sprak.mjs';
 import { lagKort } from '../sjakk/apninger/kort.mjs';
 import { lagKursLager } from '../sjakk/apninger/kurs.mjs';
 import { erValgt } from '../sjakk/apninger/repertoar.mjs';
@@ -44,10 +46,10 @@ async function lastValgte() {
     if (!liste) {
       const svar = await fetch(`${APNING_DATA}manifest.json`);
       if (!svar.ok) throw new Error(`manifest ${svar.status}`);
-      liste = await svar.json();
+      liste = await oversettData(await svar.json(), 'manifest');
     }
     const mangler = liste.apninger.filter(id => erValgt(fremgang, id) && !apninger.has(id));
-    const filer = await Promise.all(mangler.map(id => fetch(`${APNING_DATA}${id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)));
+    const filer = await Promise.all(mangler.map(id => fetch(`${APNING_DATA}${id}.json`).then(r => (r.ok ? r.json() : null)).then(data => oversettData(data, id)).catch(() => null)));
     for (const data of filer.filter(Boolean)) {
       const { apning } = lesApning(data);
       if (apning) apninger.set(apning.id, apning);
@@ -88,7 +90,7 @@ function tegn() {
   const dato = iDagOslo();
   const t = les(lager);
   const oversikt = oppgaveOversikt(t, dato);
-  $('#en-dato').textContent = new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
+  $('#en-dato').textContent = new Intl.DateTimeFormat(lokale(), { timeZone: 'Europe/Oslo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
   $('#en-hilsen').textContent = `${hilsen(new Date().getHours())}!`;
   $('#en-intro').hidden = harValgt() || t.antall > 0;
   sett('#en-neste', venter ? venterHtml : feilet && harValgt() ? feilHtml : nesteHtml(ui));
@@ -103,8 +105,8 @@ function tegn() {
 function visKonto(status) {
   const felt = $('#ap-konto');
   felt.hidden = !status;
-  if (status === 'inne') felt.innerHTML = 'Repertoaret er lagret på <a href="/konto">kontoen din</a>.';
-  if (status === 'ute') felt.innerHTML = 'Vil du ha repertoaret på alle enhetene dine? <a href="/logg-inn?neste=/sjakk-for-1">Logg inn</a>.';
+  if (status === 'inne') felt.innerHTML = tekst('Repertoaret er lagret på <a href="/konto">kontoen din</a>.', 'Your repertoire is saved to <a href="/konto">your account</a>.');
+  if (status === 'ute') felt.innerHTML = tekst('Vil du ha repertoaret på alle enhetene dine? <a href="/logg-inn?neste=/sjakk-for-1">Logg inn</a>.', 'Want your repertoire on all your devices? <a href="/logg-inn?neste=/sjakk-for-1">Log in</a>.');
 }
 
 async function oppdater() {
@@ -130,6 +132,8 @@ document.addEventListener('visibilitychange', () => {
   synk.synlig(synlig);
 });
 
+// Everything here is built from data fetched in one language, so another language starts the page again.
+lastPaNyttVedSprakbytte();
 tegn();
 await oppdater();
 synk.start();

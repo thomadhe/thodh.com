@@ -2,8 +2,10 @@
 
 import { Lightbulb } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { filmtitler, type Filmtittel } from "../data/emovi/titler"
 import { formaterDato } from "../lib/dag"
+import { hintPaEngelsk } from "../lib/emovi"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
 import { spillSpor } from "../lib/resultat-klient"
@@ -29,18 +31,33 @@ const enkel = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9æøå ]/g, "")
 
+// English titles by Norwegian title and year. Guesses and saves always use `tittel`, so they work in both languages.
+const ENGELSK = new Map(filmtitler.flatMap((f) => (f.en ? [[`${f.tittel}|${f.aar}`, f.en] as const] : [])))
+
+/** The title to show: the English release title in English, otherwise the Norwegian one. */
+const visTittel = (f: { tittel: string; aar: number }, sprak: Sprak) =>
+  sprak === "en" ? (ENGELSK.get(`${f.tittel}|${f.aar}`) ?? f.tittel) : f.tittel
+
+/** Server messages are Norwegian; English readers get a short English line instead. */
+const feilmelding = (melding: string, sprak: Sprak) =>
+  sprak === "en" && /[æøå]|^Noe gikk galt|^Ugyldig/i.test(melding) ? "Something went wrong. Try again." : melding
+
 function FilmVelger({ utelat, onVelg, deaktivert }: { utelat: Filmtittel[]; onVelg: (f: Filmtittel) => void; deaktivert: boolean }) {
   const [tekst, setTekst] = useState("")
   const [valgt, setValgt] = useState(0)
   const felt = useRef<HTMLInputElement>(null)
+  const sprak = useSprak()
+  const t = useT()
   const q = enkel(tekst).trim()
+  // English finds a film by its English or Norwegian title and sorts by the one shown.
+  const navn = (f: Filmtittel) => enkel(visTittel(f, sprak))
   const treff =
     q.length < 2
       ? []
       : filmtitler
           .filter((f) => !utelat.some((u) => u.tittel === f.tittel && u.aar === f.aar))
-          .filter((f) => enkel(f.tittel).includes(q))
-          .sort((a, b) => Number(!enkel(a.tittel).startsWith(q)) - Number(!enkel(b.tittel).startsWith(q)))
+          .filter((f) => navn(f).includes(q) || (sprak === "en" && enkel(f.tittel).includes(q)))
+          .sort((a, b) => Number(!navn(a).startsWith(q)) - Number(!navn(b).startsWith(q)))
           .slice(0, 7)
 
   const velg = (f: Filmtittel | undefined) => {
@@ -70,18 +87,18 @@ function FilmVelger({ utelat, onVelg, deaktivert }: { utelat: Filmtittel[]; onVe
           if (e.key === "ArrowDown") setValgt((v) => Math.min(v + 1, treff.length - 1))
           if (e.key === "ArrowUp") setValgt((v) => Math.max(v - 1, 0))
         }}
-        placeholder="Hvilken film?"
+        placeholder={t("Hvilken film?", "Which film?")}
         disabled={deaktivert}
         autoComplete="off"
         spellCheck={false}
         role="combobox"
         aria-expanded={treff.length > 0}
         aria-controls="emovi-forslag"
-        aria-label="Søk etter en film"
+        aria-label={t("Søk etter en film", "Search for a film")}
         className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-base text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
       />
       <Knapp type="submit" disabled={!treff.length || deaktivert} className="h-12 rounded-2xl">
-        Gjett
+        {t("Gjett", "Guess")}
       </Knapp>
       {treff.length ? (
         <ul id="emovi-forslag" role="listbox" className="absolute top-14 right-0 left-0 z-10 overflow-hidden rounded-2xl border border-black/10 bg-[var(--spill-flate)] py-1 shadow-xl">
@@ -93,7 +110,7 @@ function FilmVelger({ utelat, onVelg, deaktivert }: { utelat: Filmtittel[]; onVe
                 onClick={() => velg(f)}
                 className={`flex w-full justify-between px-4 py-2 text-left text-sm ${i === valgt ? "bg-neutral-100 text-neutral-950" : "text-neutral-700"}`}
               >
-                <span>{f.tittel}</span>
+                <span>{visTittel(f, sprak)}</span>
                 <span className="font-mono text-xs text-neutral-400">{f.aar}</span>
               </button>
             </li>
@@ -106,6 +123,8 @@ function FilmVelger({ utelat, onVelg, deaktivert }: { utelat: Filmtittel[]; onVe
 
 export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("emovi", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
   const [knust, setKnust] = useState<number | null>(null)
@@ -138,7 +157,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
       mistLiv()
       oppdater((t) => (t.resultat.status !== "pagar" || t.hint.length !== tapt ? t : { ...t, hint: [...t.hint, tekst] }))
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding((e as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -150,7 +169,9 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
     oppdater((t) => (t.resultat.status !== "pagar" ? t : { ...t, resultat: { status: "tapt", etikett: `X/${LIV}`, poeng: 0 } }))
   }
 
-  const gjett = async (f: Filmtittel) => {
+  const gjett = async (valgt: Filmtittel) => {
+    // Saves keep only the Norwegian title and year, as before; the English title is looked up when shown.
+    const f: Filmtittel = { tittel: valgt.tittel, aar: valgt.aar }
     if (ferdig || opptatt) return
     setOpptatt(true)
     setMelding(null)
@@ -170,7 +191,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
       const { tekst } = await spor<{ tekst: string }>({ type: "hint", dato, nr: tapt + 1 })
       lyder.feil()
       mistLiv()
-      setMelding("Feil film!")
+      setMelding(t("Feil film!", "Wrong film!"))
       oppdater((t) => {
         if (t.resultat.status !== "pagar" || t.hint.length !== tapt) return t
         const gjetninger = [...t.gjetninger, { ...f, riktig }]
@@ -178,7 +199,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
         return hint.length >= LIV ? { ...t, gjetninger, hint, resultat: { status: "tapt", etikett: `X/${LIV}`, poeng: 0 } } : { ...t, gjetninger, hint }
       })
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding((e as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -190,7 +211,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
   const viaHint = Math.max(0, tapt - verdi.gjetninger.filter((g) => !g.riktig).length)
   const ruter = [...Array<string>(viaHint).fill("💡"), ...verdi.gjetninger.map((g) => (g.riktig ? "🟩" : "🟥"))]
   const delTekst = [
-    `Emovi · ${formaterDato(dato, "kort")} · ${verdi.resultat.status === "vunnet" ? tapt + 1 : "X"}/${LIV}`,
+    `Emovi · ${formaterDato(dato, "kort", sprak)} · ${verdi.resultat.status === "vunnet" ? tapt + 1 : "X"}/${LIV}`,
     emoji,
     [...ruter, ...Array<string>(Math.max(0, LIV - ruter.length)).fill("⬜")].join(""),
     "thodh.com/spill/emovi",
@@ -200,7 +221,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
     <div className="flex flex-col gap-4">
       <Kort className="px-3 py-8">
         {/* One emoji per cell so the five always sit on one line, shrinking on narrow screens. */}
-        <p className="flex flex-nowrap items-center justify-center gap-[2vw] sm:gap-3" role="img" aria-label="Dagens emojier">
+        <p className="flex flex-nowrap items-center justify-center gap-[2vw] sm:gap-3" role="img" aria-label={t("Dagens emojier", "Today's emojis")}>
           {[...new Intl.Segmenter("nb", { granularity: "grapheme" }).segment(emoji)].map((s, i) => (
             <span key={i} className="text-[clamp(2rem,12vw,3.75rem)] leading-none" aria-hidden="true">
               {s.segment}
@@ -214,7 +235,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
           {verdi.hint.map((h, i) => (
             <li key={i} className="mel-inn flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
               <Lightbulb className="h-4 w-4 shrink-0" />
-              {h}
+              {t(h, hintPaEngelsk(h))}
             </li>
           ))}
         </ul>
@@ -224,12 +245,12 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
         <Kort className="px-6 py-6 text-center">
           {verdi.plakat ? (
             // eslint-disable-next-line @next/next/no-img-element -- poster hotlinked from Wikipedia
-            <img src={verdi.plakat} alt={`Plakat for ${verdi.fasit?.tittel ?? "filmen"}`} className="mel-inn mx-auto mb-4 h-56 w-auto rounded-lg shadow-lg" />
+            <img src={verdi.plakat} alt={verdi.fasit ? t(`Plakat for ${verdi.fasit.tittel}`, `Poster for ${visTittel(verdi.fasit, sprak)}`) : t("Plakat for filmen", "Film poster")} className="mel-inn mx-auto mb-4 h-56 w-auto rounded-lg shadow-lg" />
           ) : null}
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-            {verdi.resultat.status === "vunnet" ? "Riktig!" : "Filmen var"}
+            {verdi.resultat.status === "vunnet" ? t("Riktig!", "Correct!") : t("Filmen var", "The film was")}
           </p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{verdi.fasit?.tittel ?? "…"}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{verdi.fasit ? visTittel(verdi.fasit, sprak) : "…"}</p>
           {verdi.fasit ? <p className="mt-1 text-sm text-neutral-500">{verdi.fasit.aar}</p> : null}
           <div className="mt-5 flex justify-center">
             <DelKnapp tekst={delTekst} />
@@ -239,7 +260,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
         <>
           <FilmVelger utelat={verdi.gjetninger} onVelg={gjett} deaktivert={opptatt} />
           <div className="flex items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-1.5" aria-label={`${igjen} liv igjen`}>
+            <div className="flex items-center gap-1.5" aria-label={t(`${igjen} liv igjen`, `${igjen} ${igjen === 1 ? "life" : "lives"} left`)}>
               {Array.from({ length: LIV }, (_, i) => {
                 const borte = i >= igjen
                 return (
@@ -258,7 +279,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
               </button>
             ) : (
               <button type="button" onClick={giOpp} className={sekundarKnapp}>
-                Gi opp
+                {t("Gi opp", "Give up")}
               </button>
             )}
           </div>
@@ -273,7 +294,7 @@ export function Emovi({ dato, emoji }: { dato: string; emoji: string }) {
               className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm ${g.riktig ? "bg-emerald-600 text-white" : "bg-rose-600/90 text-white"}`}
             >
               <span>
-                {g.riktig ? "✓" : "✕"} {g.tittel}
+                {g.riktig ? "✓" : "✕"} {visTittel(g, sprak)}
               </span>
               <span className="font-mono text-xs opacity-80">{g.aar}</span>
             </li>

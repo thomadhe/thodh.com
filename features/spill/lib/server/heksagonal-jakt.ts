@@ -7,7 +7,7 @@ import type { Utfall } from "../heksagon"
 import { vurder } from "../heksagon-celler"
 
 // Heksagonal jakt (our HexHunt): seven places a day, five cities and two landmarks. The page only gets
-// names and countries; coordinates stay here until a place is found or its guesses are used up.
+// names and countries (in Norwegian and English); coordinates stay here until a place is found or its guesses are used up.
 
 export const STEDER_PER_DAG = 7
 const BYER_PER_DAG = 5
@@ -94,7 +94,8 @@ export function dagensSteder(dato: string): Sted[] {
   return REKKE.map((type) => (type === "by" ? dagByer.shift()! : dagMerker.shift()!))
 }
 
-export type JaktSted = { navn: string; land: string; flagg: string }
+/** `navnEn` and `landEn` are the English names; the page picks by the reader's language. */
+export type JaktSted = { navn: string; navnEn: string; land: string; landEn: string; flagg: string }
 
 const omradeEtterId = new Map(omrader.map((o) => [o.id, o]))
 
@@ -102,7 +103,7 @@ const omradeEtterId = new Map(omrader.map((o) => [o.id, o]))
 export function dagensJakt(dato: string): JaktSted[] {
   return dagensSteder(dato).map((s) => {
     const o = omradeEtterId.get(s.land)
-    return { navn: s.navn, land: o?.navn ?? s.land, flagg: o?.flagg ?? s.land.toLowerCase() }
+    return { navn: s.navn, navnEn: s.en, land: o?.navn ?? s.land, landEn: o?.en ?? s.land, flagg: o?.flagg ?? s.land.toLowerCase() }
   })
 }
 

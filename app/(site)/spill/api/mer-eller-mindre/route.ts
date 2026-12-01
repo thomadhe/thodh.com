@@ -25,13 +25,13 @@ function lesSvarKart(v: unknown): Record<string, 0 | 1> {
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
   if (!tolket.success || !kanSpilles(tolket.data.dato)) {
-    return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+    return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   }
   const { dato, nr, valg, okt: klientOkt } = tolket.data
   const runder = dagensMerEllerMindre(dato).flatMap((k) => k.runder)
   const runde = runder[nr]
   if (!runde) {
-    return Response.json({ melding: "Ugyldig runde." }, { status: 400 })
+    return Response.json({ melding: "Ugyldig runde.", meldingEn: "Invalid round." }, { status: 400 })
   }
 
   const okt = await lastOkt(request, "mer-eller-mindre", dato, klientOkt)

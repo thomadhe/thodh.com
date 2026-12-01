@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { useSprak, useT } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
 import { formaterVerdi } from "../lib/format"
 import { useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
@@ -19,11 +20,30 @@ const tom = (): Tilstand => ({ v: 4, svar: [], resultat: { status: "pagar" } })
 const TELL_MS = 1700
 const VIS_SVAR_MS = 1200
 
+/** Swaps in the English text the server sent alongside the Norwegian (values are never part of it). */
+function paEngelsk(k: MelKategoriVisning): MelKategoriVisning {
+  if (!k.en) return k
+  return {
+    ...k,
+    ...k.en,
+    kjede: k.kjede.map((item) => (item.en ? { ...item, name: item.en.name, detail: item.en.detail } : item)),
+  }
+}
+
+// spillSpor already picks `meldingEn` when the route sends one; this covers a message thrown in Norwegian
+// before the reader switched language.
+const FEIL_EN: Record<string, string> = {
+  "Ugyldig forespørsel.": "Invalid request.",
+  "Ugyldig runde.": "Invalid round.",
+  "Noe gikk galt.": "Something went wrong.",
+}
+
 // Races up and then crawls the last stretch, so the final digits keep you waiting.
 const myk = (p: number) => (p >= 1 ? 1 : (1 - Math.pow(2, -9 * p)) / (1 - Math.pow(2, -9)))
 
 /** Rolls the number up from zero with soft ticks, then reports when it has landed. */
 function Teller({ verdi, format, onFerdig }: { verdi: number; format: MelKategoriVisning["format"]; onFerdig?: () => void }) {
+  const sprak = useSprak()
   const [vist, setVist] = useState(format === "year" ? verdi : 0)
   const [landet, setLandet] = useState(false)
   const ferdig = useRef(onFerdig)
@@ -56,7 +76,7 @@ function Teller({ verdi, format, onFerdig }: { verdi: number; format: MelKategor
     return () => cancelAnimationFrame(ramme)
   }, [verdi, format])
   // A little bump when the number lands.
-  return <span className={`inline-block ${landet ? "mel-landet" : ""}`}>{formaterVerdi(format === "decimal" ? Math.round(vist * 10) / 10 : vist, format)}</span>
+  return <span className={`inline-block ${landet ? "mel-landet" : ""}`}>{formaterVerdi(format === "decimal" ? Math.round(vist * 10) / 10 : vist, format, sprak)}</span>
 }
 
 function Bilde({ item, format }: { item: MelItemVisning; format: MelKategoriVisning["bildeformat"] }) {
@@ -111,6 +131,7 @@ function ValgKort({
   valgt: boolean
   onTalt?: () => void
 }) {
+  const sprak = useSprak()
   const aktiv = rolle === "venstre" || rolle === "hoyre"
   // The left card carries over from the previous round, so its value is known from the start.
   const visVerdi = (rolle === "venstre" || rolle === "forbi" || (rolle === "hoyre" && avslort)) && verdi !== undefined
@@ -152,7 +173,7 @@ function ValgKort({
       >
         {visVerdi ? (
           <>
-            {rolle === "hoyre" ? <Teller verdi={verdi} format={kategori.format} onFerdig={onTalt} /> : formaterVerdi(verdi, kategori.format)}
+            {rolle === "hoyre" ? <Teller verdi={verdi} format={kategori.format} onFerdig={onTalt} /> : formaterVerdi(verdi, kategori.format, sprak)}
             {kategori.unit ? <span className="block text-[11px] font-normal text-neutral-500">{kategori.unit}</span> : null}
           </>
         ) : (
@@ -164,9 +185,11 @@ function ValgKort({
 }
 
 function Fremdrift({ kategorier, svar }: { kategorier: MelKategoriVisning[]; svar: SvarRad[] }) {
+  const t = useT()
+  const antall = kategorier.reduce((s, k) => s + k.antall, 0)
   let i = 0
   return (
-    <div className="flex flex-1 gap-1.5" aria-label={`${svar.length} av ${kategorier.reduce((s, k) => s + k.antall, 0)} runder`}>
+    <div className="flex flex-1 gap-1.5" aria-label={t(`${svar.length} av ${antall} runder`, `${svar.length} of ${antall} rounds`)}>
       {kategorier.map((k) => (
         <div key={k.id} className="flex flex-1 gap-0.5">
           {Array.from({ length: k.antall }, (_, j) => {
@@ -190,7 +213,10 @@ type RundeVisning = {
   startIndeks: number
 }
 
-export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier: MelKategoriVisning[] }) {
+export function MerEllerMindre({ dato, kategorier: medBeggeSprak }: { dato: string; kategorier: MelKategoriVisning[] }) {
+  const sprak = useSprak()
+  const t = useT()
+  const kategorier = useMemo(() => (sprak === "en" ? medBeggeSprak.map(paEngelsk) : medBeggeSprak), [sprak, medBeggeSprak])
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("mer-eller-mindre", dato, tom)
   const runder: RundeVisning[] = []
   let startIndeks = 0
@@ -292,14 +318,16 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
       {visOverskrift ? (
         <Kort key={`intro-${runde.ki}`} className="mel-inn flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-            Kategori {runde.ki + 1} av {kategorier.length}
+            {t("Kategori", "Category")} {runde.ki + 1} {t("av", "of")} {kategorier.length}
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-neutral-950">{runde.kategori.title}</h2>
           <p className="mt-2 max-w-xs text-sm leading-6 text-neutral-500">{runde.kategori.question}</p>
           <Knapp className="mt-8 min-w-40" onClick={() => setKlare((s) => new Set(s).add(runde.ki))} autoFocus>
-            {neste === 0 ? "Start" : "Fortsett"}
+            {neste === 0 ? "Start" : t("Fortsett", "Continue")}
           </Knapp>
-          <p className="mt-6 font-mono text-[10px] text-neutral-400">Kilde: {runde.kategori.source}</p>
+          <p className="mt-6 font-mono text-[10px] text-neutral-400">
+            {t("Kilde:", "Source:")} {runde.kategori.source}
+          </p>
         </Kort>
       ) : (
         <div key={`kategori-${runde.ki}`} className="mel-inn flex flex-col gap-5">
@@ -337,7 +365,7 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
               ))}
             </div>
             <span className="pointer-events-none absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/5 bg-[var(--spill-flate)] font-mono text-[10px] uppercase text-neutral-500 shadow-sm">
-              eller
+              {t("eller", "or")}
             </span>
           </div>
 
@@ -347,15 +375,15 @@ export function MerEllerMindre({ dato, kategorier }: { dato: string; kategorier:
             {/* The next pair comes by itself shortly after the number lands. */}
             {feil ? (
               <p className="font-mono text-[11px] text-rose-600" role="status">
-                {feil}
+                {t(feil, FEIL_EN[feil] ?? feil)}
               </p>
             ) : svartRad !== undefined ? (
               <p className={`mel-inn font-mono text-[11px] uppercase tracking-widest ${svartRad.valg === svartRad.fasit ? "text-emerald-700" : "text-rose-700"}`}>
-                {svartRad.valg === svartRad.fasit ? "Riktig!" : "Feil"}
+                {svartRad.valg === svartRad.fasit ? t("Riktig!", "Correct!") : t("Feil", "Wrong")}
               </p>
             ) : (
               <p className="font-mono text-[11px] text-neutral-400">
-                Poeng: {verdi.svar.filter((s) => s.valg === s.fasit).length}
+                {t("Poeng:", "Score:")} {verdi.svar.filter((s) => s.valg === s.fasit).length}
               </p>
             )}
           </div>
@@ -384,11 +412,12 @@ const kildenavn = (url: string) => {
 
 /** Every picture links to its source page, where author and licence are listed. */
 function Kreditering({ runde }: { runde: RundeVisning }) {
+  const t = useT()
   const kilder = [runde.a, runde.b].filter((x) => x.bilde && x.kilde)
   if (!kilder.length) return null
   return (
     <p className="text-center font-mono text-[9px] text-neutral-400">
-      Bilder:{" "}
+      {t("Bilder:", "Images:")}{" "}
       {kilder.map((x, i) => (
         <span key={x.name}>
           {i > 0 ? " · " : null}
@@ -403,6 +432,8 @@ function Kreditering({ runde }: { runde: RundeVisning }) {
 }
 
 function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelKategoriVisning[]; svar: SvarRad[] }) {
+  const sprak = useSprak()
+  const t = useT()
   const alle = useResultater("mer-eller-mindre")
   let i = 0
   const rader = kategorier.map((k) => {
@@ -417,10 +448,18 @@ function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelK
   const ferdige = Object.values(alle).filter((r) => r.status === "ferdig" && typeof r.poeng === "number")
   const snitt = ferdige.length ? ferdige.reduce((s, r) => s + (r.poeng ?? 0), 0) / ferdige.length : poeng
   const omtale =
-    poeng >= 23 ? "Helt rått." : poeng >= 19 ? "Sterkt!" : poeng >= 15 ? "Godt jobba." : poeng >= 11 ? "Ikke verst." : "Det var en tøff dag."
+    poeng >= 23
+      ? t("Helt rått.", "Absolutely unreal.")
+      : poeng >= 19
+        ? t("Sterkt!", "Strong!")
+        : poeng >= 15
+          ? t("Godt jobba.", "Nice work.")
+          : poeng >= 11
+            ? t("Ikke verst.", "Not bad.")
+            : t("Det var en tøff dag.", "That was a tough one.")
 
   const delTekst = [
-    `Mer eller Mindre · ${formaterDato(dato, "kort")}`,
+    `${t("Mer eller Mindre", "More or Less")} · ${formaterDato(dato, "kort", sprak)}`,
     `${poeng}/${totalt}`,
     ...rader.map((r) => `${r.merker.map((m) => (m ? "🟩" : "🟥")).join("")} ${r.k.title}`),
     "thodh.com/spill",
@@ -429,7 +468,7 @@ function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelK
   return (
     <div className="flex flex-col gap-4">
       <Kort className="px-6 py-8 text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">Dagens resultat</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{t("Dagens resultat", "Today's result")}</p>
         <p className="mt-3 text-6xl font-semibold tabular-nums tracking-tight text-neutral-950">
           {poeng}
           <span className="text-2xl text-neutral-400">/{totalt}</span>
@@ -437,13 +476,15 @@ function Resultater({ dato, kategorier, svar }: { dato: string; kategorier: MelK
         <p className="mt-2 text-sm text-neutral-500">{omtale}</p>
         <div className="mt-6 grid grid-cols-2 gap-3 text-left">
           <div className="rounded-2xl bg-neutral-50 p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Ditt snitt</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">{snitt.toLocaleString("nb-NO", { maximumFractionDigits: 1 })}</p>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">{t("Ditt snitt", "Your average")}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">
+              {snitt.toLocaleString(sprak === "en" ? "en-GB" : "nb-NO", { maximumFractionDigits: 1 })}
+            </p>
           </div>
           <div className="rounded-2xl bg-neutral-50 p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Spilt</p>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">{t("Spilt", "Played")}</p>
             <p className="mt-1 text-lg font-semibold tabular-nums">
-              {ferdige.length || 1} {(ferdige.length || 1) === 1 ? "dag" : "dager"}
+              {ferdige.length || 1} {(ferdige.length || 1) === 1 ? t("dag", "day") : t("dager", "days")}
             </p>
           </div>
         </div>

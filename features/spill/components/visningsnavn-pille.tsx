@@ -2,15 +2,16 @@
 
 import { Check, Loader2, Pencil, X } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
-import { useT } from "@/lib/sprak"
-import { validerVisningsnavn, VISNINGSNAVN_MAKS, type ProfilInfo } from "../lib/sosial"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
+import { apiMelding, validerVisningsnavn, VISNINGSNAVN_MAKS, type ProfilInfo } from "../lib/sosial"
 
 /** Fired on window after a successful save so every pill on the page shows the new name at once. */
 export const VISNINGSNAVN_HENDELSE = "spill:visningsnavn-endret"
 
-/** Saves a display name via POST /spill/api/profil. Returns the stored name or throws a Norwegian message. */
-export async function lagreVisningsnavn(navn: string): Promise<string> {
-  const vurdert = validerVisningsnavn(navn)
+/** Saves a display name via POST /spill/api/profil. Returns the stored name or throws a message in `sprak`. */
+export async function lagreVisningsnavn(navn: string, sprak: Sprak = "no"): Promise<string> {
+  const en = sprak === "en"
+  const vurdert = validerVisningsnavn(navn, sprak)
   if (!vurdert.ok) throw new Error(vurdert.feil)
   let svar: Response
   try {
@@ -20,10 +21,12 @@ export async function lagreVisningsnavn(navn: string): Promise<string> {
       body: JSON.stringify({ visningsnavn: vurdert.navn }),
     })
   } catch {
-    throw new Error("Nettverksfeil. Prøv igjen.")
+    throw new Error(en ? "Network error. Please try again." : "Nettverksfeil. Prøv igjen.")
   }
-  const data = (await svar.json().catch(() => ({}))) as { profil?: ProfilInfo; melding?: string }
-  if (!svar.ok || !data.profil?.visningsnavn) throw new Error(data.melding ?? "Klarte ikke å lagre visningsnavnet.")
+  const data = (await svar.json().catch(() => ({}))) as { profil?: ProfilInfo; melding?: string; meldingEn?: string }
+  if (!svar.ok || !data.profil?.visningsnavn) {
+    throw new Error(apiMelding(data, sprak) ?? (en ? "Couldn't save your display name." : "Klarte ikke å lagre visningsnavnet."))
+  }
   const lagret = data.profil.visningsnavn
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(VISNINGSNAVN_HENDELSE, { detail: lagret }))
@@ -59,6 +62,7 @@ export function VisningsnavnPille({
   className?: string
 }) {
   const t = useT()
+  const sprak = useSprak()
   const [aapen, setAapen] = useState(false)
   const [utkast, setUtkast] = useState("")
   const [lagrer, setLagrer] = useState(false)
@@ -86,7 +90,7 @@ export function VisningsnavnPille({
   }
 
   const lagre = async () => {
-    const vurdert = validerVisningsnavn(utkast)
+    const vurdert = validerVisningsnavn(utkast, sprak)
     if (!vurdert.ok) {
       setFeil(vurdert.feil)
       return
@@ -113,7 +117,7 @@ export function VisningsnavnPille({
     setLagrer(true)
     setFeil(null)
     try {
-      const lagret = await lagreVisningsnavn(vurdert.navn)
+      const lagret = await lagreVisningsnavn(vurdert.navn, sprak)
       onEndret?.(lagret)
       setAapen(false)
       setLagretNa(true)

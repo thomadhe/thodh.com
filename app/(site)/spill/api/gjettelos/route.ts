@@ -33,6 +33,9 @@ const duell = z.discriminatedUnion("type", [
   z.object({ type: z.literal("duell-fasit"), ...sporsmal }),
 ])
 
+// Errors carry `meldingEn` next to `melding`, for the reader's language. The pages can also translate the Norwegian
+// one themselves (feilmelding in lib/gjettelos.ts).
+
 function lesPoengKart(v: unknown): Record<string, number> {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {}
   const ut: Record<string, number> = {}
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
   if (body && typeof body === "object" && "type" in body) return duellSvar(body)
   const tolket = foresporsel.safeParse(body)
-  if (!tolket.success || !kanSpillesGjettelos(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!tolket.success || !kanSpillesGjettelos(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   const { dato, nr, gjett: g, okt: klientOkt } = tolket.data
   const res = vurder(dato, nr, g)
 
@@ -79,14 +82,14 @@ export async function POST(request: Request) {
 
 function duellSvar(body: unknown) {
   const tolket = duell.safeParse(body)
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   const data = tolket.data
   if (data.type === "duell") {
     const liste = gjettelosDuellSporsmal(data.kode, data.runde)
-    if (!liste.length) return Response.json({ melding: "Duellen trenger minst én tidligere dag å hente spørsmål fra." }, { status: 409 })
+    if (!liste.length) return Response.json({ melding: "Duellen trenger minst én tidligere dag å hente spørsmål fra.", meldingEn: "The duel needs at least one earlier day to take questions from." }, { status: 409 })
     return Response.json({ sporsmal: liste, na: Date.now() })
   }
-  if (!erGjettelosDuellSporsmal(data.dato, data.nr)) return Response.json({ melding: "Spørsmålet hører ikke til en duell." }, { status: 400 })
+  if (!erGjettelosDuellSporsmal(data.dato, data.nr)) return Response.json({ melding: "Spørsmålet hører ikke til en duell.", meldingEn: "That question isn't part of a duel." }, { status: 400 })
   if (data.type === "duell-gjett") return Response.json({ dom: gjettelosDuellStempel(data), na: Date.now() })
   return Response.json({ dom: gjettelosDuellFasit(data), na: Date.now() })
 }

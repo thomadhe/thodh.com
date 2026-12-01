@@ -1,6 +1,7 @@
 "use client"
 
-import { erServerSpill, type ServerSpillId } from "./sosial"
+import { lesSprak } from "@/lib/sprak"
+import { apiMelding, erServerSpill, type ServerSpillId } from "./sosial"
 import type { SpillId } from "./spill"
 
 // Client-side helpers for signed session tokens (`okt`), offline result receipts (`bevis`),
@@ -65,8 +66,12 @@ export async function spillSpor<T>(spillId: ServerSpillId, url: string, body: Re
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   })
-  const data = (await svar.json().catch(() => ({ melding: "Noe gikk galt." }))) as Record<string, unknown>
-  if (!svar.ok) throw new Error(typeof data.melding === "string" ? data.melding : "Noe gikk galt.")
+  const data = (await svar.json().catch(() => ({}))) as Record<string, unknown>
+  if (!svar.ok) {
+    // Routes may send `meldingEn` next to `melding`; the thrown message follows the reader's language.
+    const sprak = lesSprak()
+    throw new Error(apiMelding(data, sprak) ?? (sprak === "en" ? "Something went wrong." : "Noe gikk galt."))
+  }
   if (dato) {
     if ("okt" in data) lagreKlientOkt(spillId, dato, data.okt)
     if ("bevis" in data) lagreKlientBevis(spillId, dato, data.bevis)

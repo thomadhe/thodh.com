@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { lagVennekode, validerVisningsnavn } from "@/features/spill/lib/sosial"
-import { DB_IKKE_KLAR_MELDING, erDatabaseMangel, hentBruker, jsonPrivat } from "@/features/spill/lib/server/sosial-api"
+import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 import { readJson, sameOrigin } from "@/lib/auth/validation"
 
 const oppdaterSkjema = z.object({
@@ -25,7 +25,7 @@ export async function GET() {
         profil: { userId: innlogget.user.id, visningsnavn: null, vennekode: null },
       })
     }
-    return jsonPrivat({ melding: "Klarte ikke å hente profilen din." }, 500)
+    return jsonPrivat(melding("Klarte ikke å hente profilen din.", "Couldn't load your profile."), 500)
   }
 
   return jsonPrivat({
@@ -40,22 +40,25 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  if (!sameOrigin(request)) return jsonPrivat({ melding: "Ugyldig opprinnelse." }, 403)
+  if (!sameOrigin(request)) return jsonPrivat(FEIL.opprinnelse, 403)
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Du må være innlogget." }, 401)
+  if (!innlogget) return jsonPrivat(FEIL.innlogget, 401)
 
   let kropp: unknown
   try {
     kropp = await readJson(request, 2048)
   } catch {
-    return jsonPrivat({ melding: "Ugyldig forespørsel." }, 400)
+    return jsonPrivat(FEIL.foresporsel, 400)
   }
 
   const tolket = oppdaterSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat({ melding: "Ugyldig visningsnavn." }, 400)
+  if (!tolket.success) return jsonPrivat(melding("Ugyldig visningsnavn.", "Invalid display name."), 400)
 
   const vurdert = validerVisningsnavn(tolket.data.visningsnavn)
-  if (!vurdert.ok) return jsonPrivat({ melding: vurdert.feil }, 400)
+  if (!vurdert.ok) {
+    const vurdertEn = validerVisningsnavn(tolket.data.visningsnavn, "en")
+    return jsonPrivat(melding(vurdert.feil, vurdertEn.ok ? vurdert.feil : vurdertEn.feil), 400)
+  }
 
   const { supabase, user } = innlogget
   const { data: eksisterende, error: lesFeil } = await supabase
@@ -65,8 +68,8 @@ export async function PUT(request: Request) {
     .maybeSingle()
 
   if (lesFeil) {
-    if (erDatabaseMangel(lesFeil)) return jsonPrivat({ melding: DB_IKKE_KLAR_MELDING }, 503)
-    return jsonPrivat({ melding: "Klarte ikke å lagre visningsnavnet." }, 500)
+    if (erDatabaseMangel(lesFeil)) return jsonPrivat(DB_IKKE_KLAR, 503)
+    return jsonPrivat(melding("Klarte ikke å lagre visningsnavnet.", "Couldn't save your display name."), 500)
   }
 
   if (eksisterende) {
@@ -76,7 +79,7 @@ export async function PUT(request: Request) {
       .eq("user_id", user.id)
       .select("visningsnavn, vennekode")
       .single()
-    if (error || !data) return jsonPrivat({ melding: "Klarte ikke å oppdatere visningsnavnet." }, 500)
+    if (error || !data) return jsonPrivat(melding("Klarte ikke å oppdatere visningsnavnet.", "Couldn't update your display name."), 500)
     return jsonPrivat({
       profil: { userId: user.id, visningsnavn: data.visningsnavn, vennekode: data.vennekode },
     })
@@ -96,11 +99,11 @@ export async function PUT(request: Request) {
       })
     }
     if (error?.code !== "23505") {
-      if (erDatabaseMangel(error)) return jsonPrivat({ melding: DB_IKKE_KLAR_MELDING }, 503)
-      return jsonPrivat({ melding: "Klarte ikke å opprette spillprofil." }, 500)
+      if (erDatabaseMangel(error)) return jsonPrivat(DB_IKKE_KLAR, 503)
+      return jsonPrivat(melding("Klarte ikke å opprette spillprofil.", "Couldn't create your game profile."), 500)
     }
   }
-  return jsonPrivat({ melding: "Prøv igjen om et øyeblikk." }, 500)
+  return jsonPrivat(melding("Prøv igjen om et øyeblikk.", "Try again in a moment."), 500)
 }
 
 /** Same as PUT: lets inline display-name editors save with a plain POST `{ visningsnavn }`. */

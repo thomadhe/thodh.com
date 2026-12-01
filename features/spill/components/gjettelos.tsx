@@ -20,26 +20,33 @@ import {
 import { Outfit } from "next/font/google"
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from "react"
 import { flushSync } from "react-dom"
+import { useSprak, type Sprak } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
 import {
   ANTALL,
   avstand,
   avvik,
   erKjentKategori,
+  feilmelding,
   formaterPoeng,
   formaterFullt,
   formaterTall,
   GJETTELOS_START,
   grupperInndata,
+  infoTekst,
   kategoriInfo,
+  kildeTekst,
   markorEtterGruppering,
   MAKS_SUM,
   NULL_VED,
+  perTekst,
   poengForAvstand,
   poengTrinn,
   SKALA,
   skalaFor,
   SKILLE,
+  sporsmalEnhet,
+  sporsmalTekst,
   summer,
   tolkGjett,
   type Fasit,
@@ -98,13 +105,23 @@ function KategoriIkon({ kategori, className }: { kategori: string; className?: s
 const spor = (body: { dato: string; nr: number; gjett: number }) => spillSpor<Fasit>("gjettelos", "/spill/api/gjettelos", body)
 
 const sum = (svar: Svar[]) => summer(svar.map((x) => x.f.poeng))
-const enhetTekst = (s: SporsmalVisning) => (s.aarstall ? "" : s.enhet)
-const medEnhet = (n: number, s: SporsmalVisning) => [formaterTall(n, s.aarstall), enhetTekst(s)].filter(Boolean).join(" ")
+const enhetTekst = (s: SporsmalVisning, sprak: Sprak) => (s.aarstall ? "" : sporsmalEnhet(s, sprak))
+const medEnhet = (n: number, s: SporsmalVisning, sprak: Sprak) => [formaterTall(n, s.aarstall, sprak), enhetTekst(s, sprak)].filter(Boolean).join(" ")
 const nummer = (i: number) => String(i + 1).padStart(2, "0")
 
+/** What a bad guess gets told, in the reader's language. */
+const ugyldig = (aarstall: boolean, sprak: Sprak) =>
+  sprak === "en"
+    ? aarstall
+      ? "Type a year, for example 1905."
+      : "Type a number above zero, for example 2,500."
+    : aarstall
+      ? "Skriv et årstall, for eksempel 1905."
+      : "Skriv et tall større enn null, for eksempel 2 500."
 /** A source as a link when it is a URL, otherwise its name. */
 function Kilde({ kilde }: { kilde: string }) {
-  if (!/^https?:\/\//.test(kilde)) return <>{kilde}</>
+  const sprak = useSprak()
+  if (!/^https?:\/\//.test(kilde)) return <>{kildeTekst(kilde, sprak)}</>
   return (
     <a href={kilde} target="_blank" rel="noreferrer" className="underline decoration-neutral-300 underline-offset-2 hover:text-neutral-800">
       {new URL(kilde).hostname.replace(/^www\./, "")}
@@ -114,9 +131,14 @@ function Kilde({ kilde }: { kilde: string }) {
 
 /** The day's five categories as icons; the current one is lit, answered ones take their score's colour. */
 function Kategorirad({ sporsmal, svar, aktiv, total }: { sporsmal: SporsmalVisning[]; svar: Svar[]; aktiv: number | null; total: number }) {
+  const sprak = useSprak()
+  const en = sprak === "en"
   return (
     <div className="flex items-stretch gap-2">
-      <ol className="flex flex-1 gap-1 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-1" aria-label={`${svar.length} av ${ANTALL} spørsmål besvart`}>
+      <ol
+        className="flex flex-1 gap-1 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-1"
+        aria-label={en ? `${svar.length} of ${ANTALL} questions answered` : `${svar.length} av ${ANTALL} spørsmål besvart`}
+      >
         {sporsmal.map((s, i) => {
           const x = svar[i]
           const pa = aktiv === i
@@ -125,7 +147,7 @@ function Kategorirad({ sporsmal, svar, aktiv, total }: { sporsmal: SporsmalVisni
             <li
               key={i}
               aria-current={pa ? "step" : undefined}
-              aria-label={`${nummer(i)} ${kategoriInfo(s.kategori).navn}${x ? `, ${formaterPoeng(x.f.poeng)} poeng` : ""}`}
+              aria-label={`${nummer(i)} ${kategoriInfo(s.kategori, sprak).navn}${x ? `, ${formaterPoeng(x.f.poeng, sprak)} ${en ? "points" : "poeng"}` : ""}`}
               className={`relative flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl transition-colors duration-300 ${
                 pa ? "bg-neutral-950 text-[#18191b] shadow-sm" : x ? "" : "text-neutral-400"
               }`}
@@ -138,8 +160,10 @@ function Kategorirad({ sporsmal, svar, aktiv, total }: { sporsmal: SporsmalVisni
         })}
       </ol>
       <div className="flex w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.03] leading-none">
-        <span className="text-[17px] font-semibold tabular-nums text-neutral-950">{formaterPoeng(total)}</span>
-        <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400">av {MAKS_SUM}</span>
+        <span className="text-[17px] font-semibold tabular-nums text-neutral-950">{formaterPoeng(total, sprak)}</span>
+        <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400">
+          {en ? "of" : "av"} {MAKS_SUM}
+        </span>
       </div>
     </div>
   )
@@ -147,7 +171,8 @@ function Kategorirad({ sporsmal, svar, aktiv, total }: { sporsmal: SporsmalVisni
 
 /** Category, the running score and the question number along the top of the card. */
 function Topplinje({ s, nr, repris }: { s: SporsmalVisning; nr: number; repris: boolean }) {
-  const k = kategoriInfo(s.kategori)
+  const sprak = useSprak()
+  const k = kategoriInfo(s.kategori, sprak)
   return (
     <div className="flex items-center gap-3 text-[13px] text-neutral-500">
       <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -155,7 +180,7 @@ function Topplinje({ s, nr, repris }: { s: SporsmalVisning; nr: number; repris: 
         <span className="truncate">{k.navn}</span>
       </span>
       <span className="shrink-0 text-right font-semibold tabular-nums text-neutral-800">
-        {repris ? <span className="font-normal text-neutral-400">repris · </span> : null}
+        {repris ? <span className="font-normal text-neutral-400">{sprak === "en" ? "rerun · " : "repris · "}</span> : null}
         {nr + 1}/{ANTALL}
       </span>
     </div>
@@ -167,6 +192,7 @@ const myk = (p: number) => (p >= 1 ? 1 : (1 - Math.pow(2, -9 * p)) / (1 - Math.p
 
 /** Counts the answer up from zero with soft ticks, then calls `onFerdig`. Years appear at once. */
 function Teller({ verdi, aarstall, animer, onFerdig }: { verdi: number; aarstall: boolean; animer: boolean; onFerdig: () => void }) {
+  const sprak = useSprak()
   const [vist, setVist] = useState(animer && !aarstall ? 0 : verdi)
   const [landet, setLandet] = useState(!animer)
   const ferdig = useRef(onFerdig)
@@ -201,7 +227,7 @@ function Teller({ verdi, aarstall, animer, onFerdig }: { verdi: number; aarstall
   // Round the running number to the answer's precision so decimals do not flicker.
   const desimaler = verdi < 1e6 && !Number.isInteger(verdi) ? (String(verdi).split(".")[1]?.length ?? 0) : 0
   const avrundet = landet ? verdi : Number(vist.toFixed(desimaler))
-  return <span className={`inline-block ${landet && animer ? "mel-landet" : ""}`}>{formaterTall(avrundet, aarstall)}</span>
+  return <span className={`inline-block ${landet && animer ? "mel-landet" : ""}`}>{formaterTall(avrundet, aarstall, sprak)}</span>
 }
 
 /** The widest distance the curve shows, either way: where the points reach zero. */
@@ -241,6 +267,7 @@ function Kurve({
   vis: boolean
   skala?: Skala
 }) {
+  const en = useSprak() === "en"
   const x = avstand(gjett, fasit, aarstall) ?? KANT
   const poeng = poengForAvstand(x, skala)
   const sti = kurveFor(skala)
@@ -248,14 +275,14 @@ function Kurve({
   const topp = vis ? kurveY(poeng) : kurveY(100)
   const merker = aarstall
     ? [
-        { x: -1, tekst: "For tidlig" },
-        { x: 0, tekst: "Riktig år" },
-        { x: 1, tekst: "For sent" },
+        { x: -1, tekst: en ? "Too early" : "For tidlig" },
+        { x: 0, tekst: en ? "Right year" : "Riktig år" },
+        { x: 1, tekst: en ? "Too late" : "For sent" },
       ]
     : [
-        { x: -1, tekst: "10× lavt" },
-        { x: 0, tekst: "Fasit" },
-        { x: 1, tekst: "10× høyt" },
+        { x: -1, tekst: en ? "10× low" : "10× lavt" },
+        { x: 0, tekst: en ? "Answer" : "Fasit" },
+        { x: 1, tekst: en ? "10× high" : "10× høyt" },
       ]
   return (
     <div aria-hidden="true">
@@ -329,14 +356,16 @@ function streak(resultater: Record<string, Resultat>, iDag: string) {
 }
 
 function Statistikk() {
+  const sprak = useSprak()
+  const en = sprak === "en"
   const resultater = useResultater("gjettelos")
   const ferdige = Object.values(resultater).filter((r) => r.status !== "pagar" && typeof r.poeng === "number")
   const snitt = ferdige.length ? ferdige.reduce((s, r) => s + (r.poeng ?? 0), 0) / ferdige.length : 0
   const tall = [
-    { navn: "Spilt", verdi: String(ferdige.length) },
-    { navn: "Snitt", verdi: formaterPoeng(snitt) },
-    { navn: "Beste", verdi: formaterPoeng(Math.max(0, ...ferdige.map((r) => r.poeng ?? 0))) },
-    { navn: "På rad", verdi: String(streak(resultater, iDagOslo())) },
+    { navn: en ? "Played" : "Spilt", verdi: String(ferdige.length) },
+    { navn: en ? "Average" : "Snitt", verdi: formaterPoeng(snitt, sprak) },
+    { navn: en ? "Best" : "Beste", verdi: formaterPoeng(Math.max(0, ...ferdige.map((r) => r.poeng ?? 0)), sprak) },
+    { navn: en ? "Streak" : "På rad", verdi: String(streak(resultater, iDagOslo())) },
   ]
   return (
     <dl className="grid grid-cols-4 gap-1 text-center">
@@ -354,6 +383,8 @@ const erSletting = (type: string | undefined) => type === "deleteContentBackward
 
 export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sporsmal: SporsmalVisning[]; repris?: boolean }) {
   const { verdi: t, lastet, oppdater } = useDagligTilstand<Tilstand>("gjettelos", dato, tom)
+  const sprak = useSprak()
+  const en = sprak === "en"
   const [tekst, setTekst] = useState("")
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
@@ -370,7 +401,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
   const visNr = t.videre < t.svar.length ? t.videre : null
   const nr = Math.min(t.svar.length, ANTALL - 1)
   const s = sporsmal[visNr ?? nr]
-  const tolket = tolkGjett(tekst, s.aarstall)
+  const tolket = tolkGjett(tekst, s.aarstall, sprak)
   const oppsummering = ferdig && visNr === null
 
   useLayoutEffect(() => {
@@ -404,7 +435,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
   const send = async () => {
     if (opptatt || visNr !== null || ferdig) return
     if (tolket === null) {
-      setMelding(s.aarstall ? "Skriv et årstall, for eksempel 1905." : "Skriv et tall større enn null, for eksempel 2 500.")
+      setMelding(ugyldig(s.aarstall, sprak))
       return
     }
     const n = t.svar.length
@@ -430,7 +461,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
       })
       setTekst("")
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding((e as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -476,13 +507,19 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
   const lopende = vist && !ferdigVist ? summer([total, -vist.f.poeng]) : total
   // The other way of writing what was typed: "1 500 000" reads as "1,5 mill." and "1,5 mill" as "1 500 000".
   const annenForm =
-    tolket === null || s.aarstall ? null : /[a-zæøå]/i.test(tekst) ? formaterFullt(tolket) : formaterTall(tolket)
+    tolket === null || s.aarstall ? null : /[a-zæøå]/i.test(tekst) ? formaterFullt(tolket, sprak) : formaterTall(tolket, false, sprak)
   const visAnnenForm = annenForm !== null && annenForm.replace(/\s/g, "") !== tekst.replace(/\s/g, "")
+  const enhet = enhetTekst(s, sprak)
+  const info = vist ? infoTekst(vist.f, sprak) : undefined
 
   return (
     <div className={`${skrift.className} flex flex-col gap-3`}>
       <p role="status" aria-live="polite" className="sr-only">
-        {vist ? `Fasit: ${medEnhet(vist.f.fasit, s)}. Du gjettet ${medEnhet(vist.g, s)}. ${formaterPoeng(vist.f.poeng)} poeng.` : ""}
+        {vist
+          ? en
+            ? `Answer: ${medEnhet(vist.f.fasit, s, sprak)}. You guessed ${medEnhet(vist.g, s, sprak)}. ${formaterPoeng(vist.f.poeng, sprak)} points.`
+            : `Fasit: ${medEnhet(vist.f.fasit, s, sprak)}. Du gjettet ${medEnhet(vist.g, s, sprak)}. ${formaterPoeng(vist.f.poeng)} poeng.`
+          : ""}
       </p>
 
       <Kategorirad sporsmal={sporsmal} svar={t.svar} aktiv={aktivNr} total={vist && !ferdigVist ? lopende : total} />
@@ -502,24 +539,24 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
                   className={`text-[clamp(3.5rem,17vw,4.75rem)] leading-[0.9] font-bold tracking-[-0.04em] tabular-nums transition duration-300 ${ferdigVist ? "mel-pop opacity-100" : "opacity-0"}`}
                   style={{ color: trinn!.farge }}
                 >
-                  {formaterPoeng(vist.f.poeng)}
+                  {formaterPoeng(vist.f.poeng, sprak)}
                 </p>
               </div>
               <div className={`pb-1 text-right transition-opacity duration-300 ${ferdigVist ? "opacity-100" : "opacity-0"}`}>
-                <p className="text-[17px] leading-tight font-semibold text-neutral-950">{avvik(vist.g, vist.f.fasit, s.aarstall)}</p>
+                <p className="text-[17px] leading-tight font-semibold text-neutral-950">{avvik(vist.g, vist.f.fasit, s.aarstall, sprak)}</p>
               </div>
             </div>
 
             <div className="mt-6">
-              <h2 className="text-[1.05rem] leading-snug font-medium text-neutral-800">{s.tekst}</h2>
+              <h2 className="text-[1.05rem] leading-snug font-medium text-neutral-800">{sporsmalTekst(s, sprak)}</h2>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.07] pt-4">
-              <Tall etikett={vist.f.ca ? "Fasit (ca.)" : "Fasit"} enhet={enhetTekst(s)}>
+              <Tall etikett={en ? (vist.f.ca ? "Answer (approx.)" : "Answer") : vist.f.ca ? "Fasit (ca.)" : "Fasit"} enhet={enhet}>
                 <Teller verdi={vist.f.fasit} aarstall={s.aarstall} animer={animer} onFerdig={landet} />
               </Tall>
-              <Tall etikett="Ditt svar" enhet={enhetTekst(s)}>
-                {formaterTall(vist.g, s.aarstall)}
+              <Tall etikett={en ? "Your guess" : "Ditt svar"} enhet={enhet}>
+                {formaterTall(vist.g, s.aarstall, sprak)}
               </Tall>
             </div>
 
@@ -527,15 +564,15 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
               <Kurve gjett={vist.g} fasit={vist.f.fasit} aarstall={s.aarstall} farge={trinn!.farge} vis={ferdigVist} skala={skalaFor(dato)} />
             </div>
 
-            {vist.f.info ? <p className="mt-5 text-sm leading-6 text-neutral-700">{vist.f.info}</p> : null}
+            {info ? <p className="mt-5 text-sm leading-6 text-neutral-700">{info}</p> : null}
             <p className="mt-3 text-[11px] leading-4 text-neutral-400">
-              Kilde: <Kilde kilde={vist.f.kilde} />
-              {vist.f.per ? ` · per ${vist.f.per}` : ""}
+              {en ? "Source" : "Kilde"}: <Kilde kilde={vist.f.kilde} />
+              {vist.f.per ? ` · ${perTekst(vist.f.per, sprak)}` : ""}
             </p>
           </section>
           <div ref={handling}>
             <button type="button" onClick={videre} className={STOR_KNAPP}>
-              {t.svar.length >= ANTALL ? "Se resultatet" : "Neste spørsmål"}
+              {t.svar.length >= ANTALL ? (en ? "See your result" : "Se resultatet") : en ? "Next question" : "Neste spørsmål"}
             </button>
           </div>
         </>
@@ -549,7 +586,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
         >
           <section key={`${aktivNr}-sporsmal`} className={`${FLATE} mel-inn p-5 sm:p-6`}>
             <Topplinje s={s} nr={aktivNr} repris={repris} />
-            <h2 className="mt-6 text-[clamp(1.4rem,6vw,1.75rem)] leading-[1.2] font-semibold tracking-[-0.015em] text-neutral-950">{s.tekst}</h2>
+            <h2 className="mt-6 text-[clamp(1.4rem,6vw,1.75rem)] leading-[1.2] font-semibold tracking-[-0.015em] text-neutral-950">{sporsmalTekst(s, sprak)}</h2>
 
             <label className="mt-6 flex h-16 items-center gap-3 rounded-2xl border border-white/10 bg-[rgb(0_0_0/0.24)] px-4 transition focus-within:border-white/35 focus-within:bg-[rgb(0_0_0/0.34)]">
               <input
@@ -562,11 +599,11 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="go"
-                placeholder={s.aarstall ? "Årstall" : "Ditt svar"}
-                aria-label={s.aarstall ? "Årstall" : `Ditt svar i ${s.enhet}`}
+                placeholder={s.aarstall ? (en ? "Year" : "Årstall") : en ? "Your answer" : "Ditt svar"}
+                aria-label={s.aarstall ? (en ? "Year" : "Årstall") : en ? `Your answer in ${enhet}` : `Ditt svar i ${s.enhet}`}
                 className="h-full min-w-0 flex-1 bg-transparent text-[1.75rem] font-semibold tracking-[-0.01em] text-neutral-950 tabular-nums outline-none placeholder:text-xl placeholder:font-normal placeholder:text-neutral-400"
               />
-              {enhetTekst(s) ? <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-neutral-500">{enhetTekst(s)}</span> : null}
+              {enhet ? <span className="max-w-[40%] shrink-0 truncate text-sm font-medium text-neutral-500">{enhet}</span> : null}
             </label>
 
             <p className="mt-2 min-h-5 text-[13px] tabular-nums" aria-live="polite">
@@ -574,13 +611,13 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
                 <span className="text-rose-400">{melding}</span>
               ) : visAnnenForm ? (
                 <span className="text-neutral-500">
-                  = {annenForm} {enhetTekst(s)}
+                  = {annenForm} {enhet}
                 </span>
               ) : null}
             </p>
           </section>
           <button type="submit" disabled={opptatt || !tekst.trim()} className={STOR_KNAPP}>
-            {opptatt ? "Sjekker …" : "Gjett"}
+            {opptatt ? (en ? "Checking …" : "Sjekker …") : en ? "Guess" : "Gjett"}
           </button>
         </form>
       )}
@@ -589,14 +626,33 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
 }
 
 function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: SporsmalVisning[]; svar: Svar[] }) {
+  const sprak = useSprak()
+  const en = sprak === "en"
   const total = sum(svar)
   const snitt = poengTrinn(total / ANTALL)
-  const omtale =
-    total >= 450 ? "Utrolig treffsikkert." : total >= 380 ? "Sterkt anslått!" : total >= 300 ? "Godt gjettet." : total >= 200 ? "Ikke verst." : "Tallene var vriene i dag."
+  const omtale = en
+    ? total >= 450
+      ? "Scary accurate."
+      : total >= 380
+        ? "Sharp estimating!"
+        : total >= 300
+          ? "Nicely guessed."
+          : total >= 200
+            ? "Not bad."
+            : "Tricky numbers today."
+    : total >= 450
+      ? "Utrolig treffsikkert."
+      : total >= 380
+        ? "Sterkt anslått!"
+        : total >= 300
+          ? "Godt gjettet."
+          : total >= 200
+            ? "Ikke verst."
+            : "Tallene var vriene i dag."
   const delTekst = [
-    `Gjetteløs · ${formaterDato(dato, "kort")} · ${formaterPoeng(total)}/${MAKS_SUM}`,
+    `${en ? "Guessless" : "Gjetteløs"} · ${formaterDato(dato, "kort", sprak)} · ${formaterPoeng(total, sprak)}/${MAKS_SUM}`,
     svar.map((x) => poengTrinn(x.f.poeng).emoji).join(""),
-    svar.map((x) => formaterPoeng(x.f.poeng)).join(" · "),
+    svar.map((x) => formaterPoeng(x.f.poeng, sprak)).join(" · "),
     "thodh.com/spill/gjettelos",
   ].join("\n")
 
@@ -606,10 +662,12 @@ function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: Sporsm
         className={`${FLATE} px-5 pt-5 pb-6 text-center`}
         style={{ backgroundImage: `radial-gradient(120% 90% at 50% 0%, ${snitt.farge}40, transparent 72%)` }}
       >
-        <p className="text-[13px] font-medium text-neutral-500">Dagens resultat · {formaterDato(dato, "kort")}</p>
+        <p className="text-[13px] font-medium text-neutral-500">
+          {en ? "Today's result" : "Dagens resultat"} · {formaterDato(dato, "kort", sprak)}
+        </p>
         <p className="mt-3 leading-none">
           <span className="text-[clamp(4rem,20vw,5.5rem)] font-bold tracking-[-0.045em] tabular-nums" style={{ color: snitt.farge }}>
-            {formaterPoeng(total)}
+            {formaterPoeng(total, sprak)}
           </span>
           <span className="ml-1 text-2xl font-semibold text-neutral-400">/{MAKS_SUM}</span>
         </p>
@@ -635,26 +693,27 @@ function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: Sporsm
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[12px] text-neutral-500">
-                  {nummer(i)} · {kategoriInfo(s.kategori).navn}
+                  {nummer(i)} · {kategoriInfo(s.kategori, sprak).navn}
                 </p>
-                <p className="mt-0.5 text-sm leading-snug font-medium text-neutral-900">{s.tekst}</p>
+                <p className="mt-0.5 text-sm leading-snug font-medium text-neutral-900">{sporsmalTekst(s, sprak)}</p>
                 <p className="mt-1.5 text-[13px] text-neutral-500">
-                  Fasit{" "}
+                  {en ? "Answer" : "Fasit"}{" "}
                   <span className="font-semibold tabular-nums text-neutral-900">
-                    {x.f.ca ? "ca. " : ""}
-                    {medEnhet(x.f.fasit, s)}
+                    {x.f.ca ? (en ? "approx. " : "ca. ") : ""}
+                    {medEnhet(x.f.fasit, s, sprak)}
                   </span>
                   <span className="block sm:inline">
-                    <span className="max-sm:hidden"> · </span>Ditt svar <span className="tabular-nums text-neutral-700">{medEnhet(x.g, s)}</span>
+                    <span className="max-sm:hidden"> · </span>
+                    {en ? "Your guess" : "Ditt svar"} <span className="tabular-nums text-neutral-700">{medEnhet(x.g, s, sprak)}</span>
                   </span>
                 </p>
                 <p className="mt-1 text-[11px] text-neutral-400">
-                  {avvik(x.g, x.f.fasit, s.aarstall)} · Kilde: <Kilde kilde={x.f.kilde} />
-                  {x.f.per ? ` · per ${x.f.per}` : ""}
+                  {avvik(x.g, x.f.fasit, s.aarstall, sprak)} · {en ? "Source" : "Kilde"}: <Kilde kilde={x.f.kilde} />
+                  {x.f.per ? ` · ${perTekst(x.f.per, sprak)}` : ""}
                 </p>
               </div>
               <span className="shrink-0 pt-0.5 text-xl font-bold tabular-nums tracking-[-0.02em]" style={{ color: trinn.farge }}>
-                {formaterPoeng(x.f.poeng)}
+                {formaterPoeng(x.f.poeng, sprak)}
               </span>
             </li>
           )

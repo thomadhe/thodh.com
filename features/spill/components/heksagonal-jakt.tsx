@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic"
 import { useEffect, useState, useSyncExternalStore } from "react"
+import { useSprak, useT } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
-import { MAKS_POENG, NIVAER, rundePoeng, UNNA, type Utfall } from "../lib/heksagon"
+import { MAKS_POENG, NIVAER, rundePoeng, UNNA, UTFALL_NAVN, type Utfall } from "../lib/heksagon"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
 import { spillSpor } from "../lib/resultat-klient"
@@ -30,12 +31,12 @@ type Tilstand = { v: 2; runder: Runde[]; resultat: Resultat }
 const tom = (): Tilstand => ({ v: 2, runder: [], resultat: { status: "pagar" } })
 const nyRunde = (): Runde => ({ g: [], fasit: null })
 
-const UTFALL: Record<Utfall, { navn: string; farge: string }> = {
-  funnet: { navn: "Funnet", farge: "#22c55e" },
-  het: { navn: "Het", farge: "#ef4444" },
-  varm: { navn: "Varm", farge: "#f97316" },
-  lunken: { navn: "Lunken", farge: "#38bdf8" },
-  kald: { navn: "Kald", farge: "#6366f1" },
+const UTFALL: Record<Utfall, { farge: string }> = {
+  funnet: { farge: "#22c55e" },
+  het: { farge: "#ef4444" },
+  varm: { farge: "#f97316" },
+  lunken: { farge: "#38bdf8" },
+  kald: { farge: "#6366f1" },
 }
 const LYD: Record<Utfall, number> = { funnet: 1, het: 0.8, varm: 0.55, lunken: 0.3, kald: 0.05 }
 
@@ -57,6 +58,9 @@ function oppgjor(runde: Runde) {
 
 const spor = <T,>(body: Record<string, unknown>) => spillSpor<T>("heksagonal-jakt", "/spill/api/heksagonal-jakt", body)
 
+/** The server's error messages are Norwegian; these are the ones a player can meet. */
+const FEIL_EN: Record<string, string> = { "Ugyldig forespørsel.": "Invalid request.", "Noe gikk galt.": "Something went wrong." }
+
 // A taller map on phones, where it is narrow; a wider one on larger screens.
 const bred = "(min-width: 640px)"
 const lyttBredde = (varsle: () => void) => {
@@ -67,13 +71,14 @@ const lyttBredde = (varsle: () => void) => {
 
 /** The legend under the game: what each colour means, in hexes away. */
 function Forklaring() {
+  const t = useT()
   return (
-    <ul className="grid grid-cols-5 gap-1.5" aria-label="Forklaring">
+    <ul className="grid grid-cols-5 gap-1.5" aria-label={t("Forklaring", "Legend")}>
       {(Object.keys(UTFALL) as Utfall[]).map((u) => (
         <li key={u} className="min-w-0">
           <div className="h-1.5 rounded-full" style={{ background: UTFALL[u].farge }} />
-          <p className="mt-1 truncate text-[11px] font-semibold text-neutral-800">{UTFALL[u].navn}</p>
-          <p className="truncate font-mono text-[10px] text-neutral-500">{u === "funnet" ? "i ruta" : `${UNNA[u]} unna`}</p>
+          <p className="mt-1 truncate text-[11px] font-semibold text-neutral-800">{t(UTFALL_NAVN[u].no, UTFALL_NAVN[u].en)}</p>
+          <p className="truncate font-mono text-[10px] text-neutral-500">{u === "funnet" ? t("i ruta", "in the hex") : t(`${UNNA[u]} unna`, `${UNNA[u]} away`)}</p>
         </li>
       ))}
     </ul>
@@ -106,6 +111,11 @@ function Blomst({ farger, aktiv }: { farger: (string | null)[]; aktiv: number | 
 
 export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSted[] }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("heksagonal-jakt", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
+  const utfallNavn = (u: Utfall) => t(UTFALL_NAVN[u].no, UTFALL_NAVN[u].en)
+  const nivaaNavn = (n: number) => t<string>(NIVAER[n].navn, NIVAER[n].en)
+  const stedNavn = (s: JaktSted) => t(s.navn, s.navnEn)
   const [valgt, setValgt] = useState<[number, number] | null>(null)
   const [nivaa, setNivaa] = useState(0)
   const [opptatt, setOpptatt] = useState(false)
@@ -142,7 +152,7 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
     const { celleFor } = await import("../lib/heksagon-celler")
     const n = nivaa
     const c = celleFor(valgt[0], valgt[1], n)
-    if (runde.g.some((g) => g.c === c)) return setMelding("Den har du prøvd.")
+    if (runde.g.some((g) => g.c === c)) return setMelding(t("Den har du prøvd.", "You've tried that one."))
     setOpptatt(true)
     try {
       const forsok = runde.g.length + 1
@@ -166,7 +176,8 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
         return { ...t, runder, resultat: { status: "ferdig", etikett: `${sum}/${ANTALL * MAKS_POENG}`, poeng: Math.round((sum / (ANTALL * MAKS_POENG)) * 100) } }
       })
     } catch (e) {
-      setMelding((e as Error).message)
+      const m = (e as Error).message
+      setMelding(t(m, FEIL_EN[m] ?? m))
     } finally {
       setOpptatt(false)
     }
@@ -209,9 +220,13 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
 
   const blomstFarger = Array.from({ length: ANTALL }, (_, i) => (oppgjorte[i] ? KLASSE[oppgjorte[i]!.klasse].farge : null))
   const delTekst = [
-    `Heksagonal Jakt · ${formaterDato(dato, "kort")} · ${total}/${ANTALL * MAKS_POENG}`,
+    `${t("Heksagonal Jakt", "Hex Hunt")} · ${formaterDato(dato, "kort", sprak)} · ${total}/${ANTALL * MAKS_POENG}`,
     oppgjorte.map((o) => (o ? KLASSE[o.klasse].emoji : "⬜")).join(""),
-    `${verdi.runder.filter((r) => r.g.length === 1 && r.g[0].u === "funnet").length} på første · ${verdi.runder.reduce((s, r) => s + r.g.length, 0)}/${ANTALL * FORSOK} forsøk`,
+    (() => {
+      const forste = verdi.runder.filter((r) => r.g.length === 1 && r.g[0].u === "funnet").length
+      const brukt = `${verdi.runder.reduce((s, r) => s + r.g.length, 0)}/${ANTALL * FORSOK}`
+      return t(`${forste} på første · ${brukt} forsøk`, `${forste} first try · ${brukt} guesses`)
+    })(),
     "thodh.com/spill/heksagonal-jakt",
   ].join("\n")
 
@@ -221,7 +236,7 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
         <Blomst farger={blomstFarger} aktiv={ferdig ? null : nr} />
         {ferdig ? (
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">Dagens jakt</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{t("Dagens jakt", "Today's hunt")}</p>
             <p className="text-3xl font-semibold tabular-nums text-neutral-950">
               {total}
               <span className="text-lg text-neutral-400"> / {ANTALL * MAKS_POENG}</span>
@@ -229,11 +244,11 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
           </div>
         ) : (
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xl font-semibold leading-tight text-neutral-950">{sted.navn}</p>
+            <p className="truncate text-xl font-semibold leading-tight text-neutral-950">{stedNavn(sted)}</p>
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-neutral-500">
               {/* eslint-disable-next-line @next/next/no-img-element -- small flags from flagcdn */}
               <img src={`https://flagcdn.com/w40/${sted.flagg}.png`} alt="" className="h-3 w-auto rounded-[1px] shadow-sm" />
-              <span className="truncate">{sted.land}</span>
+              <span className="truncate">{t(sted.land, sted.landEn)}</span>
             </p>
           </div>
         )}
@@ -260,7 +275,7 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
             style={{ background: "rgba(11, 16, 22, 0.7)" }}
           >
             <span aria-hidden="true">⬢</span>
-            {NIVAER[nivaa].navn} · {NIVAER[nivaa].poeng}
+            {nivaaNavn(nivaa)} · {NIVAER[nivaa].poeng}
           </span>
         ) : null}
       </div>
@@ -275,9 +290,9 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#0b1016]" style={{ background: KLASSE[o.klasse].farge }}>
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">{steder[i].navn}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900">{stedNavn(steder[i])}</span>
                 <span className="font-mono text-[11px] text-neutral-500">
-                  {NIVAER[o.siste.n].navn} · {r.g.length}/{FORSOK}
+                  {nivaaNavn(o.siste.n)} · {r.g.length}/{FORSOK}
                 </span>
                 <span className="w-9 text-right font-mono text-sm font-semibold tabular-nums text-neutral-950">{o.poeng}</span>
               </li>
@@ -288,29 +303,32 @@ export function HeksagonalJakt({ dato, steder }: { dato: string; steder: JaktSte
         <Kort className="mel-inn flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-lg font-semibold" style={{ color: KLASSE[resultat.klasse].farge }}>
-              {resultat.klasse === "treff" ? "Funnet!" : resultat.klasse === "naer" ? "Nesten" : "Bom"}
+              {resultat.klasse === "treff" ? t("Funnet!", "Found it!") : resultat.klasse === "naer" ? t("Nesten", "Close") : t("Bom", "Miss")}
             </p>
             <p className="font-mono text-[11px] text-neutral-500">
-              +{resultat.poeng} · {NIVAER[resultat.siste.n].navn} · {runde.g.length}/{FORSOK}
+              +{resultat.poeng} · {nivaaNavn(resultat.siste.n)} · {runde.g.length}/{FORSOK}
             </p>
           </div>
-          <Knapp onClick={neste}>Neste</Knapp>
+          <Knapp onClick={neste}>{t("Neste", "Next")}</Knapp>
         </Kort>
       ) : (
         <div className="flex items-center gap-3">
-          <ul className="flex min-w-0 flex-1 flex-wrap gap-1.5" aria-label="Forsøk">
+          <ul className="flex min-w-0 flex-1 flex-wrap gap-1.5" aria-label={t("Forsøk", "Guesses")}>
             {runde.g.map((g, i) => (
               <li key={i} className="rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: UTFALL[g.u].farge }}>
-                {UTFALL[g.u].navn}
+                {utfallNavn(g.u)}
                 {g.a ? <span className="font-mono font-normal opacity-90"> · {g.a}</span> : null}
               </li>
             ))}
-            {runde.g.length === 0 ? <li className="font-mono text-[11px] text-neutral-500">{melding ?? (storSkjerm ? "Dra, og zoom med hjulet eller + og −. Enter gjetter." : "Zoom inn for flere poeng")}</li> : null}
+            {runde.g.length === 0 ? <li className="font-mono text-[11px] text-neutral-500">{melding ??
+                  (storSkjerm
+                    ? t("Dra, og zoom med hjulet eller + og −. Enter gjetter.", "Drag, and zoom with the wheel or + and −. Enter guesses.")
+                    : t("Zoom inn for flere poeng", "Zoom in for more points"))}</li> : null}
             {runde.g.length > 0 && melding ? <li className="font-mono text-[11px] text-neutral-500">{melding}</li> : null}
           </ul>
-          <span className="font-mono text-[11px] text-neutral-400">{FORSOK - runde.g.length} igjen</span>
+          <span className="font-mono text-[11px] text-neutral-400">{t(`${FORSOK - runde.g.length} igjen`, `${FORSOK - runde.g.length} left`)}</span>
           <Knapp onClick={gjett} disabled={!valgt || opptatt}>
-            Gjett
+            {t("Gjett", "Guess")}
           </Knapp>
         </div>
       )}

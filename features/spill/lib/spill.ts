@@ -29,8 +29,6 @@ export type Spill<Id extends string = SpillId> = {
     kort: string
     regel: string
   }
-  /** True when the underlying daily puzzle prompts/answers are in Norwegian. */
-  norskInnhold?: true
   ikon: string
   /**
    * Tailwind classes for the game's accent tile, at least 4.5:1. .spill-mork flips the neutral scale and some tints
@@ -53,7 +51,6 @@ export const spill: Spill[] = [
       kort: "Which one is bigger?",
       regel: "Pick the higher one. Five categories, five rounds.",
     },
-    norskInnhold: true,
     ikon: "⇅",
     farge: "bg-[#047857] text-white",
   },
@@ -138,7 +135,6 @@ export const spill: Spill[] = [
       kort: "What are people actually searching for?",
       regel: "Guess the word that completes the search query. Green and yellow like Wordle, six tries.",
     },
-    norskInnhold: true,
     ikon: "⌕",
     farge: "bg-blue-500 text-blekk",
   },
@@ -181,7 +177,6 @@ export const spill: Spill[] = [
       kort: "Sixteen tiles, four groups.",
       regel: "Find four groups of four: one country shown four ways, or four countries with something in common. Four mistakes and it's over.",
     },
-    norskInnhold: true,
     ikon: "▤",
     farge: "bg-fuchsia-600 text-white",
   },
@@ -196,7 +191,6 @@ export const spill: Spill[] = [
       kort: "Nine countries, nine categories. Where do they fit best?",
       regel: "Assign each country to a category. Every category is used once, with no undo.",
     },
-    norskInnhold: true,
     ikon: "≋",
     farge: "bg-blue-600 text-white",
   },
@@ -211,7 +205,6 @@ export const spill: Spill[] = [
       kort: "Find the places on the map.",
       regel: "Tap the hexagon where the place is located. Hot or cold tells you how close you are.",
     },
-    norskInnhold: true,
     ikon: "⬢",
     farge: "bg-orange-500 text-blekk",
   },
@@ -226,7 +219,6 @@ export const spill: Spill[] = [
       kort: "Rare answers, long leaps.",
       regel: "Name something that fits. The rarer the answer, the further Stegern leaps. Remember your answer for question 6 to reach the finale.",
     },
-    norskInnhold: true,
     ikon: "67",
     farge: "bg-[#2b2d31] text-lime-400",
     start: "2026-11-02",
@@ -236,13 +228,12 @@ export const spill: Spill[] = [
     navn: "Gjetteløs",
     href: "/spill/gjettelos",
     kort: "Hvor mange? Hvor høy? Hvilket år?",
-    regel: "Fem tallspørsmål. Gjett så nær du kan: riktig gir 100 poeng, dobbelt eller halvparten 74,6, og 10× bom 26,4.",
+    regel: "Fem tallspørsmål. Gjett så nær du kan: riktig gir 100 poeng, dobbelt eller halvparten 69,8, og 10× bom 31,4.",
     en: {
       navn: "Guessless",
       kort: "How many? How tall? What year?",
-      regel: "Five number questions. Guess as close as you can: exact gives 100 points, double or half gives 74.6, and 10× off gives 26.4.",
+      regel: "Five number questions. Guess as close as you can: exact gives 100 points, double or half gives 69.8, and 10× off gives 31.4.",
     },
-    norskInnhold: true,
     ikon: "≈",
     farge: "bg-indigo-400 text-blekk",
     start: "2026-11-16",

@@ -3,7 +3,7 @@ import { erGyldigManed, klemTidSek, manedGrenser, spillEtterId } from "@/feature
 import type { SpillId } from "@/features/spill/lib/spill"
 import { verifiserKlientResultat } from "@/features/spill/lib/server/klient-verifisering"
 import { signerResultatRad } from "@/features/spill/lib/server/resultat-signatur"
-import { DB_IKKE_KLAR_MELDING, erDatabaseMangel, hentBruker, jsonPrivat } from "@/features/spill/lib/server/sosial-api"
+import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 import { readJson, sameOrigin } from "@/lib/auth/validation"
 
 const bevisSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
@@ -21,7 +21,7 @@ const lagreSkjema = z.object({
 
 export async function GET(request: Request) {
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Logg inn for å se historikk." }, 401)
+  if (!innlogget) return jsonPrivat(melding("Logg inn for å se historikk.", "Sign in to see your history."), 401)
 
   const url = new URL(request.url)
   const spillParam = url.searchParams.get("spill")
@@ -46,28 +46,28 @@ export async function GET(request: Request) {
   const { data, error } = await sporring
   if (error) {
     if (erDatabaseMangel(error)) {
-      return jsonPrivat({ resultater: [], databaseKlar: false, melding: DB_IKKE_KLAR_MELDING })
+      return jsonPrivat({ resultater: [], databaseKlar: false, ...DB_IKKE_KLAR })
     }
-    return jsonPrivat({ melding: "Klarte ikke å hente historikken." }, 500)
+    return jsonPrivat(melding("Klarte ikke å hente historikken.", "Couldn't load your history."), 500)
   }
 
   return jsonPrivat({ resultater: data ?? [], databaseKlar: true })
 }
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return jsonPrivat({ melding: "Ugyldig opprinnelse." }, 403)
+  if (!sameOrigin(request)) return jsonPrivat(FEIL.opprinnelse, 403)
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Du må være innlogget." }, 401)
+  if (!innlogget) return jsonPrivat(FEIL.innlogget, 401)
 
   let kropp: unknown
   try {
     kropp = await readJson(request, 256_000)
   } catch {
-    return jsonPrivat({ melding: "Ugyldig forespørsel." }, 400)
+    return jsonPrivat(FEIL.foresporsel, 400)
   }
 
   const tolket = lagreSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat({ melding: "Ugyldige resultatdata." }, 400)
+  if (!tolket.success) return jsonPrivat(melding("Ugyldige resultatdata.", "Invalid result data."), 400)
 
   let lagret = 0
   let vurdert = 0
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
     if (!error) {
       lagret++
     } else if (erDatabaseMangel(error)) {
-      return jsonPrivat({ lagret, totalt: vurdert, databaseKlar: false, melding: DB_IKKE_KLAR_MELDING }, 503)
+      return jsonPrivat({ lagret, totalt: vurdert, databaseKlar: false, ...DB_IKKE_KLAR }, 503)
     }
     // 23505 (already saved for this game + day) is expected and silently skipped.
   }

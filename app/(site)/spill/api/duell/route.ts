@@ -14,6 +14,6 @@ const sjekk = z.object({ liste: z.array(z.object({ j: z.string().max(2000), s: z
 // For browsers without Ed25519 in WebCrypto: the server checks the signatures instead.
 export async function POST(request: Request) {
   const tolket = sjekk.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   return Response.json({ ok: tolket.data.liste.map(erSignert), na: Date.now() }, { headers: ingenLagring })
 }

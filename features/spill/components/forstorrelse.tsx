@@ -2,6 +2,7 @@
 
 import { Maximize2, X } from "lucide-react"
 import { useEffect, useRef, type ReactNode } from "react"
+import { useT } from "@/lib/sprak"
 
 /**
  * A small round button for a closer look at a flag, outline or photo. It sits on top of a tile as a sibling of
@@ -19,6 +20,7 @@ export function ForstorrKnapp({ onClick, etikett, className = "" }: { onClick: (
 
 /** The closer look: a modal dialog over the page. Escape, the cross or a tap outside closes it. */
 export function Forstorrelse({ apen, onLukk, etikett, children }: { apen: boolean; onLukk: () => void; etikett: string; children: ReactNode }) {
+  const t = useT()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -43,7 +45,7 @@ export function Forstorrelse({ apen, onLukk, etikett, children }: { apen: boolea
           <button
             type="button"
             onClick={onLukk}
-            aria-label="Lukk"
+            aria-label={t("Lukk", "Close")}
             className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:text-neutral-950"
           >
             <X className="h-4 w-4" />

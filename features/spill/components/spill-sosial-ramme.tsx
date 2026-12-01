@@ -4,9 +4,9 @@ import { ArrowLeft, Check, Copy, History, LogIn, Swords, Trophy, User, Users } f
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
-import { useT } from "@/lib/sprak"
+import { useSprak, useT } from "@/lib/sprak"
 import { synkLokaleResultater } from "../lib/resultat-klient"
-import { VISNINGSNAVN_MAKS, VISNINGSNAVN_MIN, type ProfilInfo } from "../lib/sosial"
+import { apiMelding, VISNINGSNAVN_MAKS, VISNINGSNAVN_MIN, type ProfilInfo } from "../lib/sosial"
 import { useUtfordringerSynk } from "../lib/utfordring-varsel"
 import { spillskrift, visningsskrift } from "./skrift"
 import { useVisningsnavnSynk, VISNINGSNAVN_HENDELSE, VisningsnavnPille } from "./visningsnavn-pille"
@@ -226,6 +226,7 @@ export function VisningsnavnSkjema({
   visKode?: boolean
 }) {
   const t = useT()
+  const sprak = useSprak()
   const [utkast, setUtkast] = useState<string | null>(null)
   const navn = utkast ?? profil?.visningsnavn ?? ""
   const [lagrer, setLagrer] = useState(false)
@@ -244,9 +245,9 @@ export function VisningsnavnSkjema({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ visningsnavn: navn }),
       })
-      const data = (await svar.json().catch(() => ({}))) as { profil?: ProfilInfo; melding?: string }
+      const data = (await svar.json().catch(() => ({}))) as { profil?: ProfilInfo; melding?: string; meldingEn?: string }
       if (!svar.ok || !data.profil) {
-        setFeil(data.melding ?? t("Klarte ikke å lagre visningsnavnet.", "Could not save display name."))
+        setFeil(apiMelding(data, sprak) ?? t("Klarte ikke å lagre visningsnavnet.", "Could not save display name."))
         return
       }
       setUtkast(null)

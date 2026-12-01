@@ -1,6 +1,8 @@
 // Tora's voice: the coach's text made speakable, the best Norwegian voice the browser has, and speech that can pause and stop.
 // Only the browser's own speech (Web Speech API). A step could later bring its own recorded sound; si() takes the whole step for that reason.
 
+import { erEngelsk } from '../sprak.mjs';
+
 const BRIKKE = { K: 'konge', D: 'dronning', T: 'tårn', L: 'løper', S: 'springer' };
 const ENER = ['null', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten', 'sytten', 'atten', 'nitten'];
 const TIERE = ['', '', 'tjue', 'tretti', 'førti', 'femti', 'seksti', 'sytti', 'åtti', 'nitti'];
@@ -33,11 +35,36 @@ function trekkOrd(m) {
   return ord;
 }
 
+// English: chess.js notation (Nf3, O-O), and the voice says the numbers itself.
+const BRIKKE_EN = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight' };
+const FORKORTELSER_EN = [[/\be\.g\./g, 'for example'], [/\bi\.e\./g, 'that is'], [/\betc\./g, 'and so on'], [/\bapprox\./g, 'about']];
+const TREKK_EN = new RegExp(`${UTENFOR}(?:(\\d{1,3})\\s?(\\.\\.\\.|…|\\.)\\s?|(…|\\.\\.\\.))?(0-0-0|O-O-O|0-0|O-O|([KQRBN])([a-h]?[1-8]?)(x?)([a-h][1-8])|([a-h])(?:x([a-h][1-8])|([1-8]))(?:=([QRBN]))?)([+#])?([!?]{1,2})?${ETTER}`, 'gu');
+const NESTE_TREKK_EN = /^\s+(?:\d{1,3}\s?(?:\.\.\.|…|\.)\s?|…)?(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|0-0|O-O)(?![\p{L}\p{N}])/u;
+const VEI_EN = new RegExp(`${UTENFOR}(?:…|\\.\\.\\.)?([KQRBN])?([a-h][1-8])[–-]([a-h][1-8])${ETTER}`, 'gu');
+
+function trekkOrdEn(m) {
+  const [, nummer, skille, , kjerne, brikke, presis, slag, mal, fil, slagMal, rad, forvandling, sjakk] = m;
+  let ord;
+  if (/^[0O]-[0O]-[0O]$/.test(kjerne)) ord = 'castles queenside';
+  else if (/^[0O]-[0O]$/.test(kjerne)) ord = 'castles kingside';
+  else if (brikke) ord = `${BRIKKE_EN[brikke]} ${presis ? `${presis} ` : ''}${slag ? 'takes ' : ''}${mal}`;
+  else ord = `${slagMal ? `${fil} takes ${slagMal}` : `${fil}${rad}`}${forvandling ? ` promotes to ${BRIKKE_EN[forvandling]}` : ''}`;
+  if (sjakk) ord += sjakk === '#' ? ', mate' : ', check';
+  if (nummer) ord = `${nummer}${skille === '.' ? '' : ','} ${ord}`;
+  return ord;
+}
+
+const SPRAK = {
+  no: { forkortelser: FORKORTELSER, vei: VEI, trekk: TREKK, nesteTrekk: NESTE_TREKK, brikke: BRIKKE, fra: 'fra', til: 'til', ord: m => trekkOrd(m) },
+  en: { forkortelser: FORKORTELSER_EN, vei: VEI_EN, trekk: TREKK_EN, nesteTrekk: NESTE_TREKK_EN, brikke: BRIKKE_EN, fra: 'from', til: 'to', ord: trekkOrdEn },
+};
+
 // "Etter 3.Sf3 Sc6 4.Lc4 Lc5 er 5.0-0 naturlig" becomes "Etter tre springer f3, springer c6, fire løper c4, løper c5 er fem kort rokade naturlig".
 export function taleTekst(tekst) {
+  const { forkortelser: FORKORTELSER, vei: VEI, trekk: TREKK, nesteTrekk: NESTE_TREKK, brikke: BRIKKE, fra: FRA, til: TIL, ord: trekkOrd } = SPRAK[erEngelsk() ? 'en' : 'no'];
   let ut = String(tekst ?? '');
   for (const [monster, erstatning] of FORKORTELSER) ut = ut.replace(monster, erstatning);
-  ut = ut.replace(VEI, (_, brikke, fra, til) => `${brikke ? `${BRIKKE[brikke]} ` : ''}fra ${fra} til ${til}`);
+  ut = ut.replace(VEI, (_, brikke, fra, til) => `${brikke ? `${BRIKKE[brikke]} ` : ''}${FRA} ${fra} ${TIL} ${til}`);
   // Each move is marked, so moves that follow each other get a short pause between them.
   ut = ut.replace(TREKK, (...args) => {
     // The match and its 14 groups, then where it stands and the whole text.
@@ -82,9 +109,25 @@ export function stemmePoeng(stemme) {
   if (/pernille|iselin|hulda|nora|liv/.test(navn)) poeng += 2;
   return poeng;
 }
+// In English: British or American before other English, natural and online voices first.
+export function stemmePoengEn(stemme) {
+  const sprak = String(stemme?.lang ?? '').toLowerCase().replace('_', '-');
+  const navn = String(stemme?.name ?? '').toLowerCase();
+  let poeng;
+  if (sprak === 'en-gb' || sprak === 'en-us') poeng = 100;
+  else if (sprak === 'en' || sprak.startsWith('en-')) poeng = 80;
+  else if (/english/.test(navn)) poeng = 60;
+  else return -1;
+  if (/natural|neural/.test(navn)) poeng += 20;
+  if (/online/.test(navn) || stemme.localService === false) poeng += 8;
+  if (/google/.test(navn)) poeng += 4;
+  if (/sonia|libby|maisie|jenny|aria|samantha|serena|kate|female/.test(navn)) poeng += 2;
+  return poeng;
+}
 export function velgStemme(stemmer = []) {
+  const poengFor = erEngelsk() ? stemmePoengEn : stemmePoeng;
   let best = null, bestPoeng = -1;
-  for (const stemme of stemmer) { const p = stemmePoeng(stemme); if (p > bestPoeng) { best = stemme; bestPoeng = p; } }
+  for (const stemme of stemmer) { const p = poengFor(stemme); if (p > bestPoeng) { best = stemme; bestPoeng = p; } }
   return best;
 }
 // "Microsoft Pernille Online (Natural) - Norwegian (Bokmål) (Norway)" → "Pernille".

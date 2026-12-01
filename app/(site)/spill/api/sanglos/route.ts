@@ -43,14 +43,14 @@ function lesKat(data: Record<string, unknown>): Record<string, KatTilstand> {
 
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   const data = tolket.data
   if (data.type === "sok") {
     const treff = await sokKatalog(data.q).catch(() => [])
     return Response.json({ treff })
   }
   if (!kanSpilles(data.dato) || !erSangKategori(data.kategori)) {
-    return Response.json({ melding: "Ugyldig dag eller kategori." }, { status: 400 })
+    return Response.json({ melding: "Ugyldig dag eller kategori.", meldingEn: "Invalid day or category." }, { status: 400 })
   }
   const sang = dagensSang(data.dato, data.kategori)
 
@@ -58,14 +58,14 @@ export async function POST(request: Request) {
     case "lyd": {
       // Only the opaque preview URL is returned, never the title.
       const oppslag = await slaOpp(sang.trackId).catch(() => null)
-      if (!oppslag) return Response.json({ melding: "Fant ikke lydklippet akkurat nå. Prøv igjen senere." }, { status: 502 })
+      if (!oppslag) return Response.json({ melding: "Fant ikke lydklippet akkurat nå. Prøv igjen senere.", meldingEn: "Couldn't find the clip right now. Try again later." }, { status: 502 })
       return Response.json({ lyd: oppslag.lyd })
     }
     case "gjett": {
       const kjent = finnSang(data.sangId)
       const tittel = kjent?.title ?? data.tittel
       const artist = kjent?.artist ?? data.artist
-      if (!tittel || !artist) return Response.json({ melding: "Ukjent sang." }, { status: 400 })
+      if (!tittel || !artist) return Response.json({ melding: "Ukjent sang.", meldingEn: "Unknown song." }, { status: 400 })
       const dom = kjent?.id === sang.id ? { riktig: true, sammeArtist: false } : vurderGjett(sang, tittel, artist)
       const okt = await lastOkt(request, "sanglos", data.dato, data.okt)
       const kat = lesKat(okt.data)

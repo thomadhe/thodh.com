@@ -3,6 +3,7 @@
 import { BookUser, Check, ChevronsUp, Coins, Copy, Crown, Equal, Eye, EyeOff, Lock, LogIn, Play, Receipt, RotateCcw, Send, Sparkles, Users, X } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { useSprak, useT } from "@/lib/sprak"
 import { figurFarge, lagreFigur, lesLagretFigur, STANDARD_FIGUR, tilfeldigFigur, type Figur as FigurValg } from "../lib/duell/figur"
 import { erHeltall, erNyere, erObjekt, erTekst, iRekkefolge, lesTilstede, NAVN_MAKS, rensNavn, type Tilstede } from "../lib/duell/rom"
 import { ROLIG_MS, svarForsinkelse, velgVert } from "../lib/duell/tilkobling"
@@ -22,6 +23,7 @@ import {
   POKER_MAKS,
   POKER_MIN,
   bordetErAvgjort,
+  handlingEtikett,
   kanKjopeInn,
   rebuySpiller,
   regnskap,
@@ -30,10 +32,12 @@ import {
   startNyHand,
   startPokerStatus,
   startShowdown,
+  statusMelding,
   synkSpillere,
   TID_VALG,
   turNokkel,
   utforHandling,
+  visNavn,
   type AvslortHand,
   type PokerSpiller,
   type PokerStatus,
@@ -191,14 +195,25 @@ function forsteFigur(): FigurValg {
   return ny
 }
 
+/** A message in both languages: errors and warnings are kept like this so they follow a language switch. */
+type Tekst = { no: string; en: string }
+
 class PokerFeil extends Error {
   constructor(
     melding: string,
+    readonly meldingEn: string,
     readonly status: number,
     readonly data: { grunn?: string; ugyldige?: string[] } | null,
   ) {
     super(melding)
   }
+}
+
+/** What to show for a failed call: the server's message in both languages, or the browser's own (often a network error). */
+function feilTekst(e: unknown): Tekst {
+  if (e instanceof PokerFeil) return { no: e.message, en: e.meldingEn }
+  const melding = e instanceof Error ? e.message : String(e)
+  return { no: melding, en: melding }
 }
 
 async function pokerApi<T>(body: Record<string, unknown>): Promise<T> {
@@ -207,8 +222,15 @@ async function pokerApi<T>(body: Record<string, unknown>): Promise<T> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   })
-  const data = (await res.json().catch(() => null)) as (T & { melding?: string; grunn?: string; ugyldige?: string[] }) | null
-  if (!res.ok || !data) throw new PokerFeil(data?.melding ?? "Noe gikk galt med pokerbordet.", res.status, data)
+  const data = (await res.json().catch(() => null)) as (T & { melding?: string; meldingEn?: string; grunn?: string; ugyldige?: string[] }) | null
+  if (!res.ok || !data) {
+    throw new PokerFeil(
+      data?.melding ?? "Noe gikk galt med pokerbordet.",
+      data?.meldingEn ?? data?.melding ?? "Something went wrong with the poker table.",
+      res.status,
+      data,
+    )
+  }
   return data
 }
 
@@ -346,9 +368,14 @@ export function PokerRom({
   const [visRegnskap, setVisRegnskap] = useState(false)
   const [kopiert, setKopiert] = useState(false)
   const [hoynTil, setHoynTil] = useState(0)
-  const [feil, setFeil] = useState<string | null>(null)
+  const sprak = useSprak()
+  const t = useT()
+  const en = sprak === "en"
+  /** Numbers as each language writes them (1 234 / 1,234). */
+  const tall = (n: number) => n.toLocaleString(en ? "en-GB" : "nb-NO")
+  const [feil, setFeil] = useState<Tekst | null>(null)
   /** A warning that something did not add up (the host may be cheating). */
-  const [varsel, setVarsel] = useState<string | null>(null)
+  const [varsel, setVarsel] = useState<Tekst | null>(null)
   const [opptatt, setOpptatt] = useState(false)
   const [reaksjoner, setReaksjoner] = useState<Record<string, { tekst: string; utloper: number }>>({})
   const [naMs, setNaMs] = useState(() => Date.now())
@@ -558,7 +585,10 @@ export function PokerRom({
         }
         const deltakere = kandidater.filter((p) => bidragFor(p.id, nesteNr))
         if (deltakere.length < POKER_MIN) {
-          setFeil("Minst to spillere med sjetonger må være ved bordet for å dele ut.")
+          setFeil({
+            no: "Minst to spillere med sjetonger må være ved bordet for å dele ut.",
+            en: "You need at least two players with chips at the table to deal.",
+          })
           return
         }
         const s = statusRef.current
@@ -588,7 +618,7 @@ export function PokerRom({
         }
       }
     } catch (e) {
-      setFeil((e as Error).message)
+      setFeil(feilTekst(e))
     } finally {
       hostOpptattRef.current = false
       setOpptatt(false)
@@ -615,7 +645,7 @@ export function PokerRom({
         lyder.seier()
       }
     } catch (e) {
-      setFeil((e as Error).message)
+      setFeil(feilTekst(e))
     } finally {
       hostOpptattRef.current = false
     }
@@ -749,7 +779,7 @@ export function PokerRom({
         if (!avbrutt) setMineKort({ handToken: status.handToken, kort: res.kort, bevis: res.bevis })
       })
       .catch((e: unknown) => {
-        if (!avbrutt && e instanceof PokerFeil && e.data?.grunn === "bidrag") setVarsel(e.message)
+        if (!avbrutt && e instanceof PokerFeil && e.data?.grunn === "bidrag") setVarsel(feilTekst(e))
       })
     return () => {
       avbrutt = true
@@ -814,7 +844,7 @@ export function PokerRom({
         }
       } catch (e) {
         if (e instanceof PokerFeil && e.data?.grunn === "laast") window.setTimeout(() => setGateForsok((n) => n + 1), 5000)
-        else setFeil((e as Error).message)
+        else setFeil(feilTekst(e))
       } finally {
         hostOpptattRef.current = false
       }
@@ -829,10 +859,10 @@ export function PokerRom({
     const vist = status.bord
     void pokerApi<{ bord: number[] }>({ type: "sjekk-bord", handToken: status.handToken, gateToken: status.gateToken })
       .then((r) => {
-        if (aktiv && (r.bord.length !== vist.length || r.bord.some((c, i) => c !== vist[i]))) setVarsel("Bordkortene du ser, stemmer ikke med serveren.")
+        if (aktiv && (r.bord.length !== vist.length || r.bord.some((c, i) => c !== vist[i]))) setVarsel({ no: "Bordkortene du ser, stemmer ikke med serveren.", en: "The board you see doesn't match the server's." })
       })
       .catch((e: unknown) => {
-        if (aktiv && e instanceof PokerFeil && e.status === 403) setVarsel("Bordkortene kunne ikke bekreftes av serveren.")
+        if (aktiv && e instanceof PokerFeil && e.status === 403) setVarsel({ no: "Bordkortene kunne ikke bekreftes av serveren.", en: "The server couldn't verify the board cards." })
       })
     return () => {
       aktiv = false
@@ -1080,11 +1110,12 @@ export function PokerRom({
   const minHandNavn = useMemo(() => {
     if (!mineKort || mineKort.handToken !== status.handToken || status.bord.length < 3 || !megSpiller?.iHand || megSpiller.foldet) return null
     try {
-      return vurderHand([...mineKort.kort, ...status.bord]).navn
+      const v = vurderHand([...mineKort.kort, ...status.bord])
+      return en ? v.navnEn : v.navn
     } catch {
       return null
     }
-  }, [mineKort, status.handToken, status.bord, megSpiller])
+  }, [mineKort, status.handToken, status.bord, megSpiller, en])
 
   const turIgjenSek = status.turFrist ? Math.max(0, Math.ceil((status.turFrist - naMs) / 1000)) : null
   const harEgneKort = Boolean(mineKort && mineKort.handToken === status.handToken && megSpiller?.iHand)
@@ -1107,7 +1138,7 @@ export function PokerRom({
       <span
         key={r}
         className={`px-merke shrink-0 !px-1 !py-px !text-[10px] ${r === "D" ? "bg-white text-[#0b1020]" : "bg-[#263370] text-[#c7d2fe]"}`}
-        title={r === "D" ? "Dealer" : r === "SB" ? "Liten blind" : "Stor blind"}
+        title={r === "D" ? "Dealer" : r === "SB" ? t("Liten blind", "Small blind") : t("Stor blind", "Big blind")}
       >
         {r}
       </span>
@@ -1136,13 +1167,13 @@ export function PokerRom({
         <div className="flex w-full items-center gap-1">
           <PokerFigur figur={spiller.figur} sete={origIdx} stemning={stemning} sover={spiller.foldet} className="h-11 w-10 shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] leading-tight font-semibold text-white" title={spiller.navn}>
-              {spiller.navn}
+            <p className="truncate text-[13px] leading-tight font-semibold text-white" title={visNavn(spiller.navn, en)}>
+              {visNavn(spiller.navn, en)}
             </p>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5">
               <p className="px-tall flex items-center gap-1 text-[13px] font-bold whitespace-nowrap text-[#facc15]">
                 <Coins className="h-3 w-3 shrink-0" aria-hidden="true" />
-                {spiller.stack.toLocaleString("nb-NO")}
+                {tall(spiller.stack)}
               </p>
               {rolleMerker(origIdx)}
             </div>
@@ -1171,7 +1202,7 @@ export function PokerRom({
 
         {vinner ? (
           <span className="px-merke absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-[#facc15] whitespace-nowrap shadow-[0_2px_0_#050817]">
-            +{vinner.gevinst.toLocaleString("nb-NO")}
+            +{tall(vinner.gevinst)}
           </span>
         ) : spiller.sisteHandling ? (
           <span
@@ -1179,7 +1210,7 @@ export function PokerRom({
               spiller.allIn ? "bg-[#ff6b7f]" : spiller.foldet ? "bg-[#263370] text-[#c7d2fe]" : "bg-[#a3e635]"
             }`}
           >
-            {spiller.sisteHandling}
+            {handlingEtikett(spiller.sisteHandling, en)}
           </span>
         ) : null}
       </div>
@@ -1187,7 +1218,8 @@ export function PokerRom({
   }
 
   const venneBord = status.innstillinger.bareVenner && !!status.eier
-  const eierNavn = status.eier?.navn || "verten"
+  // The owner's stand-in name ("Verten", for a host without one) reads "the host" in English.
+  const eierNavn = en ? (status.eier?.navn && status.eier.navn !== "Verten" ? status.eier.navn : "the host") : status.eier?.navn || "verten"
   const megSittende = Boolean(meg && seteIder.has(meg))
   /** Why I cannot sit at this friends-only table (null when I can, or already do). */
   const utestengt: "logg-inn" | "ikke-venn" | "feil" | "sjekker" | null =
@@ -1216,12 +1248,12 @@ export function PokerRom({
       <div className="px-panel flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
           <div className="flex items-baseline gap-2">
-            <span className="px-etikett">Bord</span>
+            <span className="px-etikett">{t("Bord", "Table")}</span>
             <span className="px-neon px-neon-liten font-[family-name:var(--font-etikett)] text-[22px] leading-none tracking-[0.16em]">{kode}</span>
           </div>
           <button type="button" onClick={kopierLenke} className="px-knapp px-knapp-cyan px-knapp-liten !min-h-[32px]">
             {kopiert ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {kopiert ? "Kopiert!" : "Inviter"}
+            {kopiert ? t("Kopiert!", "Copied!") : t("Inviter", "Invite")}
           </button>
           <span className="px-etikett">
             Blinds <span className="px-tall text-[13px] text-white">{status.innstillinger.litenBlind}/{status.innstillinger.litenBlind * 2}</span>
@@ -1229,7 +1261,7 @@ export function PokerRom({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="px-etikett inline-flex items-center gap-1" title="Ved bordet">
+          <span className="px-etikett inline-flex items-center gap-1" title={t("Ved bordet", "At the table")}>
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="px-tall text-[13px] text-white">
               {ordnetTilstede.length}/{POKER_MAKS}
@@ -1242,7 +1274,7 @@ export function PokerRom({
             className={`px-knapp px-knapp-liten !min-h-[32px] ${visRegnskap ? "px-knapp-gul" : "px-knapp-mork"}`}
           >
             <Receipt className={`h-4 w-4 ${visRegnskap ? "" : "text-[#facc15]"}`} aria-hidden="true" />
-            Regnskap
+            {t("Regnskap", "Ledger")}
           </button>
         </div>
       </div>
@@ -1251,8 +1283,8 @@ export function PokerRom({
 
       {varsel ? (
         <div role="alert" className="px-panel px-panel-rosa flex items-start justify-between gap-3 px-3.5 py-2.5">
-          <p className="text-[14px] font-medium text-[#fecdd3]">⚠ {varsel}</p>
-          <button type="button" onClick={() => setVarsel(null)} className="shrink-0 text-[#fecdd3] hover:text-white" aria-label="Lukk varselet">
+          <p className="text-[14px] font-medium text-[#fecdd3]">⚠ {t(varsel.no, varsel.en)}</p>
+          <button type="button" onClick={() => setVarsel(null)} className="shrink-0 text-[#fecdd3] hover:text-white" aria-label={t("Lukk varselet", "Dismiss warning")}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -1263,68 +1295,76 @@ export function PokerRom({
           <div className="flex min-w-0 items-start gap-3">
             <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#facc15]" aria-hidden="true" />
             <div>
-              <p className="px-skrift text-[18px] leading-tight font-bold text-white">Venne-bord</p>
+              <p className="px-skrift text-[18px] leading-tight font-bold text-white">{t("Venne-bord", "Friends-only table")}</p>
               <p className="mt-1 text-[14px] leading-5 text-[#c7d2fe]">
                 {utestengt === "logg-inn"
-                  ? `Bare ${eierNavn} og vennene til ${eierNavn} kan sitte her. Logg inn for å ta plass.`
+                  ? t(`Bare ${eierNavn} og vennene til ${eierNavn} kan sitte her. Logg inn for å ta plass.`, `Only ${eierNavn} and their friends can sit here. Log in to take a seat.`)
                   : utestengt === "ikke-venn"
-                    ? `Bare venner av ${eierNavn} kan sitte ved dette bordet. Be ${eierNavn} legge deg til som venn, så kan du bli med.`
+                    ? t(
+                        `Bare venner av ${eierNavn} kan sitte ved dette bordet. Be ${eierNavn} legge deg til som venn, så kan du bli med.`,
+                        `Only friends of ${eierNavn} can sit at this table. Ask ${eierNavn} to add you as a friend and you're in.`,
+                      )
                     : utestengt === "feil"
-                      ? "Fikk ikke sjekket vennepasset ditt. Prøv å laste siden på nytt."
-                      : "Sjekker at du er venn med verten …"}
-                {status.fase !== "lobby" ? " Du kan se på imens." : ""}
+                      ? t("Fikk ikke sjekket vennepasset ditt. Prøv å laste siden på nytt.", "Couldn't check your friend pass. Try reloading the page.")
+                      : t("Sjekker at du er venn med verten …", "Checking that you're friends with the host …")}
+                {status.fase !== "lobby" ? t(" Du kan se på imens.", " You can watch in the meantime.") : ""}
               </p>
             </div>
           </div>
           {utestengt === "logg-inn" ? (
             <Link href={`/logg-inn?neste=${encodeURIComponent(`/spill/poker/${kode}`)}`} className="px-knapp px-knapp-gul px-knapp-liten">
               <LogIn className="h-4 w-4" aria-hidden="true" />
-              Logg inn
+              {t("Logg inn", "Log in")}
             </Link>
           ) : utestengt === "ikke-venn" ? (
             <Link href="/spill/venner" className="px-knapp px-knapp-mork px-knapp-liten">
               <BookUser className="h-4 w-4" aria-hidden="true" />
-              Venner
+              {t("Venner", "Friends")}
             </Link>
           ) : null}
         </section>
       ) : null}
 
-      {feil ? <p className="px-panel px-panel-rosa px-3.5 py-2.5 text-[14px] font-medium text-[#fecdd3]">{feil}</p> : null}
+      {feil ? <p className="px-panel px-panel-rosa px-3.5 py-2.5 text-[14px] font-medium text-[#fecdd3]">{t(feil.no, feil.en)}</p> : null}
 
       {/* The evening's ledger ("Kveldens regnskap") */}
       {visRegnskap ? (
         <section className="px-panel px-panel-gull px-hopp-inn p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="px-skrift text-[20px] leading-tight font-bold text-white">Kveldens regnskap</h2>
-              <p className="mt-1 text-[13px] leading-5 text-[#a5b4e8]">Netto sjetonger etter startstack og rebuy. Maks én rebuy per spiller. Ingen betaling i appen.</p>
+              <h2 className="px-skrift text-[20px] leading-tight font-bold text-white">{t("Kveldens regnskap", "Tonight's ledger")}</h2>
+              <p className="mt-1 text-[13px] leading-5 text-[#a5b4e8]">
+                {t(
+                  "Netto sjetonger etter startstack og rebuy. Maks én rebuy per spiller. Ingen betaling i appen.",
+                  "Net chips after the starting stack and rebuys. One rebuy per player, max. No payments in the app.",
+                )}
+              </p>
             </div>
             <button type="button" onClick={() => setVisRegnskap(false)} className="px-knapp px-knapp-mork px-knapp-liten shrink-0">
-              Lukk
+              {t("Lukk", "Close")}
             </button>
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-[14px]">
               <thead>
                 <tr className="border-b-[3px] border-dotted border-[#1d2757]">
-                  <th className="px-etikett py-2 pr-3">Spiller</th>
+                  <th className="px-etikett py-2 pr-3">{t("Spiller", "Player")}</th>
                   <th className="px-etikett px-2 py-2 text-right">Stack</th>
-                  <th className="px-etikett px-2 py-2 text-right">Innkjøp</th>
-                  <th className="px-etikett py-2 pl-2 text-right">Netto</th>
+                  <th className="px-etikett px-2 py-2 text-right">{t("Innkjøp", "Buy-in")}</th>
+                  <th className="px-etikett py-2 pl-2 text-right">{t("Netto", "Net")}</th>
                 </tr>
               </thead>
               <tbody>
                 {regnskapRader.map((r) => (
                   <tr key={r.id} className={`border-b border-[#1d2757] ${r.id === meg ? "bg-[#14205a]" : ""}`}>
                     <td className="py-2 pr-3 pl-1 font-semibold text-white">
-                      {r.navn}
-                      {r.id === meg ? <span className="font-normal text-[#a5b4e8]"> (deg)</span> : null}
+                      {visNavn(r.navn, en)}
+                      {r.id === meg ? <span className="font-normal text-[#a5b4e8]">{t(" (deg)", " (you)")}</span> : null}
                     </td>
-                    <td className="px-tall px-2 py-2 text-right text-white">{r.stack.toLocaleString("nb-NO")}</td>
-                    <td className="px-tall px-2 py-2 text-right text-[#a5b4e8]">{r.innkjop.toLocaleString("nb-NO")}</td>
+                    <td className="px-tall px-2 py-2 text-right text-white">{tall(r.stack)}</td>
+                    <td className="px-tall px-2 py-2 text-right text-[#a5b4e8]">{tall(r.innkjop)}</td>
                     <td className={`px-tall py-2 pr-1 pl-2 text-right font-bold ${r.netto > 0 ? "text-[#a3e635]" : r.netto < 0 ? "text-[#ff8a9a]" : "text-[#c7d2fe]"}`}>
-                      {r.netto > 0 ? `+${r.netto.toLocaleString("nb-NO")}` : r.netto.toLocaleString("nb-NO")}
+                      {r.netto > 0 ? `+${tall(r.netto)}` : tall(r.netto)}
                     </td>
                   </tr>
                 ))}
@@ -1346,18 +1386,18 @@ export function PokerRom({
                 status.spillere.map((s, idx) => (
                   <div key={s.id} className="flex min-w-0 flex-col items-center">
                     <PokerFigur figur={s.id === meg ? figur : s.figur} sete={idx} stemning="glad" className="h-14 w-12 sm:h-16 sm:w-14" />
-                    <span className="max-w-[64px] truncate bg-[#050a1f]/70 px-1 text-[11px] font-semibold text-white">{s.navn}</span>
+                    <span className="max-w-[64px] truncate bg-[#050a1f]/70 px-1 text-[11px] font-semibold text-white">{visNavn(s.navn, en)}</span>
                   </div>
                 ))
               )}
             </div>
             <div className="flex items-center justify-between gap-2 px-3 py-1.5">
-              <p className="px-etikett px-blink text-[#ffd0f4]">{tilkobling === "kobler" ? "Kobler til …" : "Venter på spillere"}</p>
+              <p className="px-etikett px-blink text-[#ffd0f4]">{tilkobling === "kobler" ? t("Kobler til …", "Connecting …") : t("Venter på spillere", "Waiting for players")}</p>
               <p className="px-etikett">
                 <span className="px-tall text-white">
                   {status.spillere.length}/{POKER_MAKS}
                 </span>{" "}
-                ved bordet
+                {t("ved bordet", "at the table")}
               </p>
             </div>
           </div>
@@ -1365,8 +1405,10 @@ export function PokerRom({
           <div className="grid items-start gap-4 lg:grid-cols-[1.15fr_0.85fr]">
             <section className="px-panel px-hopp-inn p-4">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="px-skrift text-[22px] leading-none font-bold text-white">Rundt bordet</h2>
-                <p className="px-etikett">Startstack {status.innstillinger.startStack.toLocaleString("nb-NO")}</p>
+                <h2 className="px-skrift text-[22px] leading-none font-bold text-white">{t("Rundt bordet", "Around the table")}</h2>
+                <p className="px-etikett">
+                  {t("Startstack", "Starting stack")} {tall(status.innstillinger.startStack)}
+                </p>
               </div>
 
               <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
@@ -1375,7 +1417,7 @@ export function PokerRom({
                   if (!s)
                     return (
                       <li key={`ledig-${idx}`} className={`flex h-[34px] items-center border-2 border-dashed border-[#1d2757] px-3 sm:h-[48px] ${idx >= 4 ? "max-sm:hidden" : ""}`}>
-                        <span className="text-[13px] text-[#8d9cd4]">Ledig plass</span>
+                        <span className="text-[13px] text-[#8d9cd4]">{t("Ledig plass", "Open seat")}</span>
                       </li>
                     )
                   const deg = s.id === meg
@@ -1386,15 +1428,17 @@ export function PokerRom({
                       <span className="h-2.5 w-2.5 shrink-0" style={{ background: figurFarge(f) }} aria-hidden="true" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[15px] leading-tight font-semibold text-white">
-                          {s.navn}
-                          {deg ? <span className="font-normal text-[#a5b4e8]"> (deg)</span> : null}
+                          {visNavn(s.navn, en)}
+                          {deg ? <span className="font-normal text-[#a5b4e8]">{t(" (deg)", " (you)")}</span> : null}
                         </p>
-                        <p className="px-tall text-[12px] text-[#facc15]">{s.stack.toLocaleString("nb-NO")} sjetonger</p>
+                        <p className="px-tall text-[12px] text-[#facc15]">
+                          {tall(s.stack)} {t("sjetonger", "chips")}
+                        </p>
                       </div>
                       {vert?.id === s.id ? (
                         <span className="px-merke shrink-0 bg-[#facc15]">
                           <Crown className="h-3 w-3" />
-                          Vert
+                          {t("Vert", "Host")}
                         </span>
                       ) : null}
                     </li>
@@ -1403,14 +1447,16 @@ export function PokerRom({
               </ul>
               {status.spillere.length < POKER_MIN ? (
                 <p className="mt-3 text-[14px] leading-6 text-[#c7d2fe]">
-                  Send bordkoden <span className="px-tall font-bold tracking-[0.12em] text-[#facc15]">{kode}</span> eller invitasjonslenken til en venn for å starte.
+                  {t("Send bordkoden ", "Send the table code ")}
+                  <span className="px-tall font-bold tracking-[0.12em] text-[#facc15]">{kode}</span>
+                  {t(" eller invitasjonslenken til en venn for å starte.", " or the invite link to a friend to get started.")}
                 </p>
               ) : null}
 
               {/* Table settings: everyone sees them, the host changes them. */}
               <div className="mt-4 grid gap-3 border-t-[3px] border-dotted border-[#1d2757] pt-3 sm:grid-cols-3">
                 <div>
-                  <p className="px-etikett">Startstack</p>
+                  <p className="px-etikett">{t("Startstack", "Starting stack")}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {START_STACK_VALG.map((v) => (
                       <button
@@ -1444,7 +1490,7 @@ export function PokerRom({
                   </div>
                 </div>
                 <div>
-                  <p className="px-etikett">Betenkningstid</p>
+                  <p className="px-etikett">{t("Betenkningstid", "Time to act")}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {TID_VALG.map((v) => (
                       <button
@@ -1455,13 +1501,13 @@ export function PokerRom({
                         onClick={() => oppdaterInnstillinger({ tidSek: v })}
                         className={valgKnapp(status.innstillinger.tidSek === v)}
                       >
-                        {v === 0 ? "Av" : `${v} s`}
+                        {v === 0 ? t("Av", "Off") : `${v} s`}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="sm:col-span-3">
-                  <p className="px-etikett">Hvem kan sitte</p>
+                  <p className="px-etikett">{t("Hvem kan sitte", "Who can sit")}</p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     <button
                       type="button"
@@ -1471,18 +1517,18 @@ export function PokerRom({
                       className={valgKnapp(venneBord)}
                     >
                       <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                      Bare venner
+                      {t("Bare venner", "Friends only")}
                     </button>
                     <button type="button" disabled={!styrerNa} aria-pressed={!venneBord} onClick={() => settBareVenner(false)} className={valgKnapp(!venneBord)}>
-                      Alle med koden
+                      {t("Alle med koden", "Anyone with the code")}
                     </button>
                   </div>
                   <p className="mt-1.5 text-[12px] leading-5 text-[#a5b4e8]">
                     {venneBord
-                      ? `Bare ${eierNavn} og vennene til ${eierNavn} får plass, og de må være logget inn.`
+                      ? t(`Bare ${eierNavn} og vennene til ${eierNavn} får plass, og de må være logget inn.`, `Only ${eierNavn} and their friends get a seat, and they need to be logged in.`)
                       : erVert && !bruker
-                        ? "Logg inn for å gjøre bordet til et venne-bord."
-                        : "Alle som har koden eller lenken, får plass."}
+                        ? t("Logg inn for å gjøre bordet til et venne-bord.", "Log in to make this a friends-only table.")
+                        : t("Alle som har koden eller lenken, får plass.", "Anyone with the code or link gets a seat.")}
                   </p>
                 </div>
               </div>
@@ -1496,15 +1542,15 @@ export function PokerRom({
                     className="px-knapp px-knapp-rosa w-full"
                   >
                     <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                    Start bordet
+                    {t("Start bordet", "Start the table")}
                   </button>
                 ) : null}
                 <p className="text-[13px] leading-5 text-[#a5b4e8]">
                   {erVert
                     ? status.spillere.length < POKER_MIN
-                      ? "Venter på minst én spiller til …"
-                      : "Klar til å dele ut første hånd!"
-                    : `Venter på at ${vert?.navn || "verten"} starter bordet …`}
+                      ? t("Venter på minst én spiller til …", "Waiting for at least one more player …")
+                      : t("Klar til å dele ut første hånd!", "Ready to deal the first hand!")
+                    : t(`Venter på at ${vert?.navn || "verten"} starter bordet …`, `Waiting for ${vert?.navn ? visNavn(vert.navn, true) : "the host"} to start the table …`)}
                 </p>
               </div>
             </section>
@@ -1512,9 +1558,9 @@ export function PokerRom({
             <div className="flex flex-col gap-4">
             {/* Name and figure */}
             <section className="px-panel px-hopp-inn p-4">
-              <h2 className="px-skrift text-[20px] leading-none font-bold text-white">Din spiller ved bordet</h2>
+              <h2 className="px-skrift text-[20px] leading-none font-bold text-white">{t("Din spiller ved bordet", "Your player")}</h2>
               <label className="px-etikett mt-4 block" htmlFor="poker-navn">
-                Navn
+                {t("Navn", "Name")}
               </label>
               <input
                 id="poker-navn"
@@ -1522,11 +1568,11 @@ export function PokerRom({
                 onChange={(e) => settNavnOgLagre(e.target.value)}
                 maxLength={NAVN_MAKS}
                 autoComplete="nickname"
-                placeholder="Ditt navn"
+                placeholder={t("Ditt navn", "Your name")}
                 className="px-felt mt-1.5 h-[46px] w-full px-3"
               />
               <div className="mt-4 border-t-[3px] border-dotted border-[#1d2757] pt-3">
-                <p className="px-etikett mb-2">Pikselfigur</p>
+                <p className="px-etikett mb-2">{t("Pikselfigur", "Pixel character")}</p>
                 <FigurVelger figur={figur} settFigur={settFigurOgLagre} />
               </div>
             </section>
@@ -1534,13 +1580,15 @@ export function PokerRom({
             {/* Invite friends: they see the table on Dueller and can join in one tap */}
             {erVert && bruker && vertSynlighet.innlogget ? (
               <section className="px-panel px-hopp-inn p-4">
-                <h2 className="px-skrift text-[20px] leading-none font-bold text-white">Inviter venn</h2>
-                <p className="mt-1.5 text-[13px] leading-5 text-[#a5b4e8]">Vennene dine ser bordet under Dueller og kan bli med på ett trykk.</p>
+                <h2 className="px-skrift text-[20px] leading-none font-bold text-white">{t("Inviter venn", "Invite a friend")}</h2>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#a5b4e8]">
+                  {t("Vennene dine ser bordet under Dueller og kan bli med på ett trykk.", "Your friends see the table under Duels and can join in one tap.")}
+                </p>
                 {vertSynlighet.venner.length === 0 ? (
                   <p className="mt-3 text-[14px] text-[#c7d2fe]">
-                    Ingen venner ennå.{" "}
+                    {t("Ingen venner ennå.", "No friends yet.")}{" "}
                     <Link href="/spill/venner" className="font-semibold text-[#38e8ff] underline-offset-2 hover:underline">
-                      Legg til venner
+                      {t("Legg til venner", "Add friends")}
                     </Link>
                   </p>
                 ) : (
@@ -1560,7 +1608,7 @@ export function PokerRom({
                             className={`px-knapp px-knapp-liten !min-h-[34px] shrink-0 ${invitert ? "px-knapp-mork disabled:[filter:none]" : "px-knapp-cyan"}`}
                           >
                             {invitert ? <Check className="h-4 w-4" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
-                            {invitert ? "Invitert" : "Inviter"}
+                            {invitert ? t("Invitert", "Invited") : t("Inviter", "Invite")}
                           </button>
                         </li>
                       )
@@ -1609,8 +1657,8 @@ export function PokerRom({
                 <div className="relative z-[1] flex h-full min-h-[270px] flex-col items-center justify-center px-5 py-6 md:min-h-0 md:px-24 md:pt-16 md:pb-8">
                   <div className="flex items-center gap-2 border-2 border-[#facc15]/70 bg-[#050a1f]/85 px-3 py-1 shadow-[0_3px_0_rgb(0_0_0/0.35)]">
                     <Coins className="h-4 w-4 text-[#facc15]" aria-hidden="true" />
-                    <span className="px-etikett !text-[#fde68a]">Pott</span>
-                    <span className="px-tall text-[20px] leading-none font-bold text-[#facc15]">{status.pott.toLocaleString("nb-NO")}</span>
+                    <span className="px-etikett !text-[#fde68a]">{t("Pott", "Pot")}</span>
+                    <span className="px-tall text-[20px] leading-none font-bold text-[#facc15]">{tall(status.pott)}</span>
                   </div>
 
                   <div className="mt-3 flex items-center justify-center gap-1.5 sm:gap-2">
@@ -1623,7 +1671,7 @@ export function PokerRom({
                   </div>
 
                   <p className="mt-3 max-w-md bg-[#04150d]/55 px-2.5 py-1 text-center text-[14px] leading-snug font-semibold text-white" aria-live="polite">
-                    {status.melding || `Hånd #${status.runde}`}
+                    {statusMelding(status, en) || t(`Hånd #${status.runde}`, `Hand #${status.runde}`)}
                   </p>
 
                   {status.fase === "oppgjor" ? (
@@ -1631,18 +1679,18 @@ export function PokerRom({
                       {kanViseKort ? (
                         <button type="button" onClick={sendVisKort} className="px-knapp px-knapp-mork px-knapp-liten">
                           <Sparkles className="h-4 w-4 text-[#facc15]" aria-hidden="true" />
-                          Vis kortene
+                          {t("Vis kortene", "Show cards")}
                         </button>
                       ) : null}
                       {kanRebuy ? (
                         <button type="button" onClick={sendRebuy} className="px-knapp px-knapp-gul px-knapp-liten">
                           <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                          Rebuy (+{status.innstillinger.startStack.toLocaleString("nb-NO")})
+                          Rebuy (+{tall(status.innstillinger.startStack)})
                         </button>
                       ) : null}
                       {vinnerAvBordet ? (
                         <span className="px-merke px-hopp-inn bg-[#facc15] !px-3.5 !py-2 !text-[17px] normal-case shadow-[0_0_18px_rgb(250_204_21/0.55)]">
-                          🏆 {vinnerAvBordet.navn} vant bordet!
+                          🏆 {t(`${vinnerAvBordet.navn} vant bordet!`, `${visNavn(vinnerAvBordet.navn, true)} wins the table!`)}
                         </span>
                       ) : erVert ? (
                         <button
@@ -1652,10 +1700,10 @@ export function PokerRom({
                           className="px-knapp px-knapp-liten"
                         >
                           <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-                          Neste hånd
+                          {t("Neste hånd", "Next hand")}
                         </button>
                       ) : (
-                        <span className="px-etikett px-blink bg-[#04150d]/55 px-2 py-1 !text-[#d1fae5]">Venter på neste hånd …</span>
+                        <span className="px-etikett px-blink bg-[#04150d]/55 px-2 py-1 !text-[#d1fae5]">{t("Venter på neste hånd …", "Waiting for the next hand …")}</span>
                       )}
                     </div>
                   ) : null}
@@ -1685,18 +1733,23 @@ export function PokerRom({
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-[16px] font-semibold text-white">{megSpiller.navn}</span>
+                      <span className="truncate text-[16px] font-semibold text-white">{visNavn(megSpiller.navn, en)}</span>
                       {rolleMerker(megIdx)}
                       {erMinTur ? (
                         <span className={`px-merke ${snart ? "bg-[#ff4d5e] text-[#1f0509]" : "bg-[#facc15]"}`} aria-live="polite">
-                          Din tur{turIgjenSek !== null ? ` · ${turIgjenSek} s` : ""}
+                          {t("Din tur", "Your turn")}
+                          {turIgjenSek !== null ? ` · ${turIgjenSek} s` : ""}
                         </span>
                       ) : null}
                     </div>
                     <p className="px-tall mt-0.5 flex items-center gap-1.5 text-[16px] font-bold text-[#facc15]">
                       <Coins className="h-4 w-4" aria-hidden="true" />
-                      {megSpiller.stack.toLocaleString("nb-NO")}
-                      {megSpiller.gateInnsats > 0 ? <span className="text-[13px] font-normal text-[#a5b4e8]">(inne: {megSpiller.gateInnsats})</span> : null}
+                      {tall(megSpiller.stack)}
+                      {megSpiller.gateInnsats > 0 ? (
+                        <span className="text-[13px] font-normal text-[#a5b4e8]">
+                          ({t("inne", "in")}: {megSpiller.gateInnsats})
+                        </span>
+                      ) : null}
                     </p>
                     {minHandNavn ? <p className="mt-0.5 text-[13px] font-semibold text-[#a3e635]">{minHandNavn}</p> : null}
                   </div>
@@ -1715,21 +1768,29 @@ export function PokerRom({
                         <SpilleKort kort={mineKort.kort[0]} skjult={skjulKortModus && !kikker} storrelse="lg" fremhev={vinnerKortSett.has(mineKort.kort[0])} dempet={megSpiller.foldet} />
                         <SpilleKort kort={mineKort.kort[1]} skjult={skjulKortModus && !kikker} storrelse="lg" fremhev={vinnerKortSett.has(mineKort.kort[1])} dempet={megSpiller.foldet} />
                       </div>
-                      {skjulKortModus ? <p className="mt-1 text-[11px] text-[#a5b4e8]">Hold inne for å kikke</p> : null}
+                      {skjulKortModus ? <p className="mt-1 text-[11px] text-[#a5b4e8]">{t("Hold inne for å kikke", "Hold to peek")}</p> : null}
                     </div>
                   ) : (
                     <span className="max-w-[220px] text-[13px] leading-5 text-[#a5b4e8]">
-                      {megSpiller.stack === 0 ? kanRebuy ? "Tom for sjetonger – ta en rebuy etter hånden (én per spiller)" : "Tom for sjetonger – du er ute. Følg resten av bordet." : "Venter på neste hånd …"}
+                      {megSpiller.stack === 0
+                        ? kanRebuy
+                          ? t("Tom for sjetonger – ta en rebuy etter hånden (én per spiller)", "Out of chips – take a rebuy after the hand (one per player)")
+                          : t("Tom for sjetonger – du er ute. Følg resten av bordet.", "Out of chips – you're out. Follow the rest of the table.")
+                        : t("Venter på neste hånd …", "Waiting for the next hand …")}
                     </span>
                   )}
 
                   <button
                     type="button"
                     onClick={() => setSkjulKortModus((v) => !v)}
-                    title={skjulKortModus ? "Vis kortene hele tiden" : "Skjul kortene til du holder på dem (fint i samme stue)"}
+                    title={
+                      skjulKortModus
+                        ? t("Vis kortene hele tiden", "Always show your cards")
+                        : t("Skjul kortene til du holder på dem (fint i samme stue)", "Hide your cards until you hold them (handy in the same room)")
+                    }
                     aria-pressed={skjulKortModus}
                     className={`px-knapp px-knapp-liten !px-2 ${skjulKortModus ? "px-knapp-gul" : "px-knapp-mork"}`}
-                    aria-label={skjulKortModus ? "Vis kortene automatisk" : "Hold for å kikke på kortene"}
+                    aria-label={skjulKortModus ? t("Vis kortene automatisk", "Show cards automatically") : t("Hold for å kikke på kortene", "Hold to peek at your cards")}
                   >
                     {skjulKortModus ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -1745,7 +1806,7 @@ export function PokerRom({
                   {(harEgneKort && mineKort) || (turIgjenSek !== null && tidSek > 0) ? (
                     <div className="flex items-center gap-2.5">
                       {harEgneKort && mineKort ? (
-                        <div className="flex shrink-0 gap-1" aria-label="Kortene dine">
+                        <div className="flex shrink-0 gap-1" aria-label={t("Kortene dine", "Your cards")}>
                           <SpilleKort kort={mineKort.kort[0]} skjult={skjulKortModus && !kikker} storrelse="sm" />
                           <SpilleKort kort={mineKort.kort[1]} skjult={skjulKortModus && !kikker} storrelse="sm" />
                         </div>
@@ -1770,17 +1831,18 @@ export function PokerRom({
                         Fold
                       </span>
                       <span className="poker-handling-hint">
-                        kast kortene<span className="max-md:hidden"> · F</span>
+                        {t("kast kortene", "toss your cards")}
+                        <span className="max-md:hidden"> · F</span>
                       </span>
                     </button>
 
                     <button type="button" onClick={() => sendHandling(grenser.kanPass ? { type: "check" } : { type: "call" })} className="px-knapp poker-handling poker-call">
                       <span className="poker-handling-navn">
                         {grenser.kanPass ? <Check className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" /> : <Equal className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" />}
-                        {grenser.kanPass ? "Check" : `Call ${grenser.aSyne.toLocaleString("nb-NO")}`}
+                        {grenser.kanPass ? "Check" : `Call ${tall(grenser.aSyne)}`}
                       </span>
                       <span className="poker-handling-hint">
-                        {grenser.kanPass ? "stå over" : "følg innsatsen"}
+                        {grenser.kanPass ? t("stå over", "pass for now") : t("følg innsatsen", "match the bet")}
                         <span className="max-md:hidden"> · C</span>
                       </span>
                     </button>
@@ -1790,13 +1852,13 @@ export function PokerRom({
                         <span className="poker-handling-navn">
                           <ChevronsUp className="h-5 w-5 shrink-0" strokeWidth={3} aria-hidden="true" />
                           {effektivHoyn === grenser.maksTil
-                            ? `All-in ${effektivHoyn.toLocaleString("nb-NO")}`
-                            : `${status.hoyesteInnsats === 0 ? "Bet" : "Raise"} ${effektivHoyn.toLocaleString("nb-NO")}`}
+                            ? `All-in ${tall(effektivHoyn)}`
+                            : `${status.hoyesteInnsats === 0 ? "Bet" : "Raise"} ${tall(effektivHoyn)}`}
                         </span>
-                        <span className="poker-handling-hint">{status.hoyesteInnsats === 0 ? "by først" : "øk innsatsen"}</span>
+                        <span className="poker-handling-hint">{status.hoyesteInnsats === 0 ? t("by først", "open the betting") : t("øk innsatsen", "up the stakes")}</span>
                       </button>
                     ) : (
-                      <div className="flex min-h-[76px] items-center justify-center border-2 border-dashed border-[#263370] px-2 text-center text-[13px] text-[#a5b4e8]">Kan ikke raise</div>
+                      <div className="flex min-h-[76px] items-center justify-center border-2 border-dashed border-[#263370] px-2 text-center text-[13px] text-[#a5b4e8]">{t("Kan ikke raise", "Can't raise")}</div>
                     )}
                   </div>
 
@@ -1804,12 +1866,12 @@ export function PokerRom({
                   {grenser.kanHoyne && grenser.minHøyTil < grenser.maksTil ? (
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-etikett w-[58px] shrink-0">{status.hoyesteInnsats === 0 ? "Bet" : "Raise til"}</span>
+                        <span className="px-etikett w-[58px] shrink-0">{status.hoyesteInnsats === 0 ? "Bet" : t("Raise til", "Raise to")}</span>
                         <button
                           type="button"
                           onClick={() => velgHoyn(effektivHoyn - hoynSteg)}
                           disabled={effektivHoyn <= grenser.minHøyTil}
-                          aria-label="Mindre"
+                          aria-label={t("Mindre", "Less")}
                           className="px-knapp px-knapp-mork h-11 w-11 shrink-0 !p-0 text-[22px]"
                         >
                           −
@@ -1834,14 +1896,14 @@ export function PokerRom({
                               sendHandling({ type: "raise", til: effektivHoyn })
                             }
                           }}
-                          aria-label="Beløp"
+                          aria-label={t("Beløp", "Amount")}
                           className="px-felt poker-tall-felt h-11 min-w-0 flex-1 px-2 text-center font-[family-name:var(--font-etikett)] !text-[20px] !font-bold text-[#facc15] tabular-nums"
                         />
                         <button
                           type="button"
                           onClick={() => velgHoyn(effektivHoyn + hoynSteg)}
                           disabled={effektivHoyn >= grenser.maksTil}
-                          aria-label="Mer"
+                          aria-label={t("Mer", "More")}
                           className="px-knapp px-knapp-mork h-11 w-11 shrink-0 !p-0 text-[22px]"
                         >
                           +
@@ -1850,8 +1912,8 @@ export function PokerRom({
                       <div className="grid grid-cols-4 gap-1.5">
                         {[
                           { navn: "Min", verdi: grenser.minHøyTil },
-                          { navn: "½ pott", verdi: Math.max(grenser.minHøyTil, Math.min(grenser.maksTil, status.hoyesteInnsats + Math.round(status.pott / 2))) },
-                          { navn: "Pott", verdi: Math.max(grenser.minHøyTil, Math.min(grenser.maksTil, status.hoyesteInnsats + status.pott)) },
+                          { navn: t("½ pott", "½ pot"), verdi: Math.max(grenser.minHøyTil, Math.min(grenser.maksTil, status.hoyesteInnsats + Math.round(status.pott / 2))) },
+                          { navn: t("Pott", "Pot"), verdi: Math.max(grenser.minHøyTil, Math.min(grenser.maksTil, status.hoyesteInnsats + status.pott)) },
                           { navn: "All-in", verdi: grenser.maksTil },
                         ].map((k) => (
                           <button
@@ -1872,7 +1934,7 @@ export function PokerRom({
                         step={Math.max(1, status.innstillinger.litenBlind)}
                         value={effektivHoyn}
                         onChange={(e) => velgHoyn(Number(e.target.value))}
-                        aria-label="Velg innsats"
+                        aria-label={t("Velg innsats", "Choose your bet")}
                         className="poker-glider"
                         style={{ "--fyll": `${((effektivHoyn - grenser.minHøyTil) / Math.max(1, grenser.maksTil - grenser.minHøyTil)) * 100}%` } as CSSProperties}
                       />
@@ -1883,7 +1945,7 @@ export function PokerRom({
 
               {/* Quick table emotes */}
               <div className="mt-3 flex items-center justify-between gap-2 border-t-[3px] border-dotted border-[#1d2757] pt-2.5">
-                <span className="px-etikett">Reaksjoner</span>
+                <span className="px-etikett">{t("Reaksjoner", "Reactions")}</span>
                 <div className="flex items-center gap-1">
                   {REAKSJONER.map((r) => (
                     <button

@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { lagKode } from "@/features/spill/lib/duell/rom"
 import { DUELL_SPILL, duellRomLenke, type DuellModus, type DuellSpillId, type DuellUtfordring } from "@/features/spill/lib/sosial"
-import { DB_IKKE_KLAR_MELDING, erDatabaseMangel, hentBruker, jsonPrivat } from "@/features/spill/lib/server/sosial-api"
+import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 import { readJson, sameOrigin } from "@/lib/auth/validation"
 
 const opprettSkjema = z.object({
@@ -31,7 +31,7 @@ type RpcUtfordringRad = {
 
 export async function GET() {
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Logg inn for å se utfordringer." }, 401)
+  if (!innlogget) return jsonPrivat(melding("Logg inn for å se utfordringer.", "Sign in to see challenges."), 401)
 
   const { data, error } = await innlogget.supabase.rpc("spill_mine_utfordringer")
   if (error) {
@@ -42,10 +42,10 @@ export async function GET() {
         utgaende: [],
         antallVentende: 0,
         databaseKlar: false,
-        melding: DB_IKKE_KLAR_MELDING,
+        ...DB_IKKE_KLAR,
       })
     }
-    return jsonPrivat({ melding: "Klarte ikke å hente utfordringer." }, 500)
+    return jsonPrivat(melding("Klarte ikke å hente utfordringer.", "Couldn't load challenges."), 500)
   }
 
   const alle: DuellUtfordring[] = ((data ?? []) as RpcUtfordringRad[]).map((r) => ({
@@ -78,22 +78,22 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return jsonPrivat({ melding: "Ugyldig opprinnelse." }, 403)
+  if (!sameOrigin(request)) return jsonPrivat(FEIL.opprinnelse, 403)
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Du må være innlogget." }, 401)
+  if (!innlogget) return jsonPrivat(FEIL.innlogget, 401)
 
   let kropp: unknown
   try {
     kropp = await readJson(request, 2048)
   } catch {
-    return jsonPrivat({ melding: "Ugyldig forespørsel." }, 400)
+    return jsonPrivat(FEIL.foresporsel, 400)
   }
 
   const tolket = opprettSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat({ melding: "Ugyldig utfordring." }, 400)
+  if (!tolket.success) return jsonPrivat(melding("Ugyldig utfordring.", "Invalid challenge."), 400)
 
   const { mottakerId, spillId } = tolket.data
-  if (mottakerId === innlogget.user.id) return jsonPrivat({ melding: "Du kan ikke utfordre deg selv." }, 400)
+  if (mottakerId === innlogget.user.id) return jsonPrivat(melding("Du kan ikke utfordre deg selv.", "You can't challenge yourself."), 400)
   const modus: DuellModus = spillId === "67-stegern" && tolket.data.modus === "pistol" ? "pistol" : "runder"
   const romkode = lagKode()
 
@@ -110,11 +110,11 @@ export async function POST(request: Request) {
     .single()
 
   if (error || !data) {
-    if (erDatabaseMangel(error)) return jsonPrivat({ melding: DB_IKKE_KLAR_MELDING }, 503)
+    if (erDatabaseMangel(error)) return jsonPrivat(DB_IKKE_KLAR, 503)
     if (error?.code === "42501") {
-      return jsonPrivat({ melding: "Du kan bare utfordre godkjente venner." }, 403)
+      return jsonPrivat(melding("Du kan bare utfordre godkjente venner.", "You can only challenge accepted friends."), 403)
     }
-    return jsonPrivat({ melding: "Klarte ikke å opprette utfordringen." }, 500)
+    return jsonPrivat(melding("Klarte ikke å opprette utfordringen.", "Couldn't create the challenge."), 500)
   }
 
   return jsonPrivat(
@@ -133,19 +133,19 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!sameOrigin(request)) return jsonPrivat({ melding: "Ugyldig opprinnelse." }, 403)
+  if (!sameOrigin(request)) return jsonPrivat(FEIL.opprinnelse, 403)
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Du må være innlogget." }, 401)
+  if (!innlogget) return jsonPrivat(FEIL.innlogget, 401)
 
   let kropp: unknown
   try {
     kropp = await readJson(request, 2048)
   } catch {
-    return jsonPrivat({ melding: "Ugyldig forespørsel." }, 400)
+    return jsonPrivat(FEIL.foresporsel, 400)
   }
 
   const tolket = svarSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat({ melding: "Ugyldig forespørsel." }, 400)
+  if (!tolket.success) return jsonPrivat(FEIL.foresporsel, 400)
 
   const { id, handling } = tolket.data
   const nyStatus = handling === "godta" ? "godtatt" : handling === "avsla" ? "avslatt" : "avbrutt"
@@ -160,8 +160,8 @@ export async function PATCH(request: Request) {
     .select("id, spill_id, modus, romkode, avsender_id, mottaker_id")
     .maybeSingle()
 
-  if (error) return jsonPrivat({ melding: "Klarte ikke å oppdatere utfordringen." }, 500)
-  if (!data) return jsonPrivat({ melding: "Utfordringen er ikke lenger aktiv." }, 404)
+  if (error) return jsonPrivat(melding("Klarte ikke å oppdatere utfordringen.", "Couldn't update the challenge."), 500)
+  if (!data) return jsonPrivat(melding("Utfordringen er ikke lenger aktiv.", "That challenge is no longer active."), 404)
 
   const lenke =
     nyStatus === "godtatt" ? duellRomLenke(data.spill_id as DuellSpillId, data.romkode as string, data.modus as DuellModus) : undefined

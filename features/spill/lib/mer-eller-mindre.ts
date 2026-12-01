@@ -1,4 +1,4 @@
-import type { MerEllerMindreCategory, MerEllerMindreItem } from "../data/types"
+import type { MerEllerMindreCategory, MerEllerMindreCategoryEn, MerEllerMindreItem, MerEllerMindreItemEn } from "../data/types"
 import { artisterLyttere } from "../data/mer-eller-mindre/artister-lyttere"
 import { artisterLytterNorden } from "../data/mer-eller-mindre/artister-lyttere-norden"
 import { avstandOslo } from "../data/mer-eller-mindre/avstand-oslo"
@@ -23,6 +23,7 @@ import { sangerStrommerNorden } from "../data/mer-eller-mindre/sanger-strommer-n
 import { serierImdb } from "../data/mer-eller-mindre/serier-imdb"
 import { toppfart } from "../data/mer-eller-mindre/toppfart"
 import bilder from "../data/mer-eller-mindre/bilder.json"
+import { engelskeKategorier } from "../data/mer-eller-mindre/en"
 import { dagNummer, iRotasjon, stokk } from "./dag"
 
 /**
@@ -48,13 +49,15 @@ export const RUNDER_PER_KATEGORI = 5
 /** Items reserved per category per day; extra room so every pair can meet the separation rule. */
 const VINDU = 16
 
-/** An item with its picture, when one was found (scripts/spill/hent-bilder.mjs). */
-export type MelItem = MerEllerMindreItem & { bilde?: string; kilde?: string }
+/** An item with its picture, when one was found (scripts/spill/hent-bilder.mjs), and its English text. */
+export type MelItem = MerEllerMindreItem & { bilde?: string; kilde?: string; en?: MerEllerMindreItemEn }
 
 export type MelRunde = { a: MelItem; b: MelItem; /** 0 = a wins, 1 = b wins */ fasit: 0 | 1 }
 
 export type MelKategori = Omit<MerEllerMindreCategory, "items" | "separation"> & {
   runder: MelRunde[]
+  /** English title/question/unit/source; the client picks the language. */
+  en?: MerEllerMindreCategoryEn
   /** Posters are portrait; everything else is shown square. */
   bildeformat: "portrett" | "kvadrat"
 }
@@ -62,8 +65,11 @@ export type MelKategori = Omit<MerEllerMindreCategory, "items" | "separation"> &
 const bildeKart = bilder as Record<string, { src: string; kilde?: string } | undefined>
 
 function medBilde(k: MerEllerMindreCategory, item: MerEllerMindreItem): MelItem {
+  // Pictures and English text are both keyed by the Norwegian name.
   const b = bildeKart[`${k.id}::${item.name}`]
-  return b ? { ...item, bilde: b.src, kilde: b.kilde } : item
+  const t = engelskeKategorier[k.id]?.items[item.name]
+  const en: MerEllerMindreItemEn | undefined = t ? (t[1] === undefined ? { name: t[0] } : { name: t[0], detail: t[1] }) : undefined
+  return { ...item, ...(b ? { bilde: b.src, kilde: b.kilde } : {}), ...(en ? { en } : {}) }
 }
 
 function godtPar(k: MerEllerMindreCategory, a: MerEllerMindreItem, b: MerEllerMindreItem) {
@@ -116,7 +122,9 @@ export function dagensMerEllerMindre(dato: string): MelKategori[] {
     void _sep
     const runder = lagRunder(k, dag).map((r) => ({ ...r, a: medBilde(k, r.a), b: medBilde(k, r.b) }))
     const bildeformat = k === filmerImdb || k === serierImdb ? "portrett" : "kvadrat"
-    return { ...meta, runder, bildeformat }
+    const e = engelskeKategorier[k.id]
+    const en = e ? { title: e.title, question: e.question, unit: e.unit, source: e.source } : undefined
+    return { ...meta, runder, bildeformat, ...(en ? { en } : {}) }
   })
 }
 

@@ -1,9 +1,14 @@
 // A reusable chess board for a chess.js position: drag or click to move, legal-move dots,
 // last move, check, a hint ring, promotion choice and arrow-key navigation.
 // Squares are rendered in visual order, so a flipped board needs no CSS rotation.
+import { oversettSiden, t as tekst } from '../sprak.mjs';
+
 const GLYFER = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 export const BRIKKENAVN = { p: 'bonde', n: 'springer', b: 'løper', r: 'tårn', q: 'dronning', k: 'konge' };
-const fargenavn = c => (c === 'w' ? 'hvit' : 'svart');
+const BRIKKENAVN_EN = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+// Read when drawn, so a language change in another tab shows on the next drawing.
+const brikkenavn = type => tekst(BRIKKENAVN[type], BRIKKENAVN_EN[type]);
+const fargenavn = c => (c === 'w' ? tekst('hvit', 'white') : tekst('svart', 'black'));
 const reduserBevegelse = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const brikkeHtml = (type, color) => `<span aria-hidden="true" class="piece ${color === 'w' ? 'white' : 'black'}${type === 'p' ? ' pawn' : ''}">${GLYFER[type]}</span>`;
@@ -22,12 +27,15 @@ export function lagBrett(rot, { kanFlytte = () => true, vedTrekk = () => {} } = 
   rot.classList.add('board', 'oppgave-brett');
   rot.setAttribute('role', 'group');
   rot.setAttribute('aria-label', 'Sjakkbrett. Bruk piltastene for å flytte fokus og Enter for å velge brikke og felt.');
+  rot.dataset.enAriaLabel = 'Chessboard. Use the arrow keys to move focus and Enter to select a piece and square.';
 
   const dialog = document.createElement('dialog');
   dialog.className = 'modal';
   dialog.setAttribute('aria-labelledby', 'forvandling-tittel');
-  dialog.innerHTML = '<h2 id="forvandling-tittel">Velg brikke</h2><div class="promotion-options"></div><button class="text-button" type="button" value="">Avbryt</button>';
+  dialog.innerHTML = '<h2 id="forvandling-tittel" data-en="Choose a piece">Velg brikke</h2><div class="promotion-options"></div><button class="text-button" type="button" value="" data-en="Cancel">Avbryt</button>';
   document.body.append(dialog);
+  // The Norwegian above is the original; the swap gives English where that is the language.
+  oversettSiden();
 
   const lovlige = felt => (felt && chess && kanFlytte() ? chess.moves({ square: felt, verbose: true }) : []);
   const egen = felt => chess?.get(felt)?.color === chess?.turn();
@@ -49,7 +57,7 @@ export function lagBrett(rot, { kanFlytte = () => true, vedTrekk = () => {} } = 
       const klasser = ['square', (fil.charCodeAt(0) - 97 + rad) % 2 === 0 ? 'light' : 'dark',
         valgt === felt ? 'selected' : '', siste && (siste.from === felt || siste.to === felt) ? 'last-move' : '',
         sjakk ? 'in-check' : '', hint === felt ? 'hint' : '', markering?.felt === felt ? `merket-${markering.type}` : ''].filter(Boolean).join(' ');
-      const navn = `${felt}${brikke ? `, ${fargenavn(brikke.color)} ${BRIKKENAVN[brikke.type]}` : ', tomt felt'}${til ? (til.captured ? ', kan slås' : ', lovlig trekk') : ''}${sjakk ? ', i sjakk' : ''}${hint === felt ? ', hint' : ''}${siste?.to === felt ? ', siste trekk' : ''}`;
+      const navn = `${felt}${brikke ? `, ${fargenavn(brikke.color)} ${brikkenavn(brikke.type)}` : tekst(', tomt felt', ', empty square')}${til ? (til.captured ? tekst(', kan slås', ', can be captured') : tekst(', lovlig trekk', ', legal move')) : ''}${sjakk ? tekst(', i sjakk', ', in check') : ''}${hint === felt ? ', hint' : ''}${siste?.to === felt ? tekst(', siste trekk', ', last move') : ''}`;
       return `<button type="button" class="${klasser}" data-square="${felt}" aria-label="${navn}" aria-pressed="${valgt === felt}" aria-disabled="${!aktiv}" tabindex="${felt === fokus ? 0 : -1}">${k === 0 ? `<span aria-hidden="true" class="coordinate rank">${rad}</span>` : ''}${r === 7 ? `<span aria-hidden="true" class="coordinate file">${fil}</span>` : ''}${brikke ? brikkeHtml(brikke.type, brikke.color) : ''}${til ? `<span class="${til.captured ? 'legal-capture' : 'legal-dot'}" aria-hidden="true"></span>` : ''}</button>`;
     })).join('');
     if (harFokus) rot.querySelector(`[data-square="${fokus}"]`)?.focus({ preventScroll: true });
@@ -57,7 +65,7 @@ export function lagBrett(rot, { kanFlytte = () => true, vedTrekk = () => {} } = 
   }
 
   function velgForvandling(farge) {
-    dialog.querySelector('.promotion-options').innerHTML = ['q', 'r', 'b', 'n'].map(t => `<button type="button" class="promotion-option" value="${t}" aria-label="Velg ${BRIKKENAVN[t]}">${brikkeHtml(t, farge)}<span>${BRIKKENAVN[t]}</span></button>`).join('');
+    dialog.querySelector('.promotion-options').innerHTML = ['q', 'r', 'b', 'n'].map(type => `<button type="button" class="promotion-option" value="${type}" aria-label="${tekst('Velg', 'Choose')} ${brikkenavn(type)}">${brikkeHtml(type, farge)}<span>${brikkenavn(type)}</span></button>`).join('');
     return new Promise(svar => {
       const klikk = e => { const b = e.target.closest('button'); if (b) dialog.close(b.value); };
       dialog.addEventListener('click', klikk);

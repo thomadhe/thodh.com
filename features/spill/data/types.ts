@@ -33,6 +33,20 @@ export type MerEllerMindreCategory = {
   items: MerEllerMindreItem[]
 }
 
+/** English text for a category, sent next to the Norwegian so the client can pick a language. */
+export type MerEllerMindreCategoryEn = Pick<MerEllerMindreCategory, "title" | "question" | "unit" | "source">
+
+/** English text for one item. Never contains the value. */
+export type MerEllerMindreItemEn = { name: string; detail?: string }
+
+/**
+ * English twin of a category file (data/mer-eller-mindre/en/<file>.ts). Items are keyed by the Norwegian
+ * name so the big Norwegian files stay untouched: [English name, English detail (only when the item has one)].
+ */
+export type MerEllerMindreEnglish = MerEllerMindreCategoryEn & {
+  items: Record<string, readonly [name: string, detail?: string]>
+}
+
 export type StavebienWord = {
   /** Correct American English spelling, lowercase. */
   word: string

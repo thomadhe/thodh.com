@@ -1,13 +1,14 @@
 // Interactive board: click or drag to move, legal-move dots, last move, arrows, keyboard focus.
 import { Chess } from '../vendor/chess.mjs';
+import { t } from '../sprak.mjs';
 
 const GLYFER = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-const NAVN = { p: 'bonde', n: 'springer', b: 'løper', r: 'tårn', q: 'dronning', k: 'konge' };
+const NAVN = t({ p: 'bonde', n: 'springer', b: 'løper', r: 'tårn', q: 'dronning', k: 'konge' }, { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' });
 const FILER = 'abcdefgh';
 
 export function lagBrett(rot, { naarTrekk, naarStilling }) {
   rot.classList.add('ap-brett-ramme');
-  rot.innerHTML = '<div class="board ap-brett" role="group" aria-label="Sjakkbrett. Piltaster flytter fokus, Enter velger og flytter."></div><svg class="ap-piler" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ap-spiss-plan" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd1a0"/></marker><marker id="ap-spiss-fare" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8f6b"/></marker><marker id="ap-spiss-hint" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8a4bc"/></marker></defs><g></g></svg>';
+  rot.innerHTML = `<div class="board ap-brett" role="group" aria-label="${t('Sjakkbrett. Piltaster flytter fokus, Enter velger og flytter.', 'Chessboard. Arrow keys move focus, Enter selects and moves.')}"></div><svg class="ap-piler" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ap-spiss-plan" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd1a0"/></marker><marker id="ap-spiss-fare" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8f6b"/></marker><marker id="ap-spiss-hint" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8a4bc"/></marker></defs><g></g></svg>`;
   const brett = rot.querySelector('.ap-brett');
   const pilLag = rot.querySelector('.ap-piler g');
   let tilstand = { fen: new Chess().fen(), orientering: 'w', sist: null, piler: [], merket: [], laast: true };
@@ -51,8 +52,8 @@ export function lagBrett(rot, { naarTrekk, naarStilling }) {
       if (dra?.fra === felt && dra.spokelse) klasser.push('ap-dra-kilde');
       // Only squares with a piece to move block scrolling; a swipe elsewhere scrolls the page.
       if (kanFlytteFra(felt)) klasser.push('ap-kan');
-      const navn = brikke ? `${brikke.color === 'w' ? 'hvit' : 'svart'} ${NAVN[brikke.type]}` : 'tomt felt';
-      const etikett = `${felt}, ${navn}${til ? ', lovlig trekk hit' : ''}${valgt === felt ? ', valgt' : ''}`;
+      const navn = brikke ? `${brikke.color === 'w' ? t('hvit', 'white') : t('svart', 'black')} ${NAVN[brikke.type]}` : t('tomt felt', 'empty square');
+      const etikett = `${felt}, ${navn}${til ? t(', lovlig trekk hit', ', legal move here') : ''}${valgt === felt ? t(', valgt', ', selected') : ''}`;
       const kol = i % 8, rekke = Math.floor(i / 8);
       return `<button type="button" class="${klasser.join(' ')}" data-square="${felt}" aria-label="${etikett}" tabindex="${felt === fokus ? 0 : -1}">${kol === 0 ? `<span aria-hidden="true" class="coordinate rank">${rad}</span>` : ''}${rekke === 7 ? `<span aria-hidden="true" class="coordinate file">${felt[0]}</span>` : ''}${brikke ? `<span aria-hidden="true" class="piece ${brikke.color === 'w' ? 'white' : 'black'}${brikke.type === 'p' ? ' pawn' : ''}">${GLYFER[brikke.type]}</span>` : ''}${til ? `<span aria-hidden="true" class="${til.captured ? 'legal-capture' : 'legal-dot'}"></span>` : ''}</button>`;
     }).join('');

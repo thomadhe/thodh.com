@@ -5,6 +5,7 @@ import { mestVanlig, startNoder, veiVekt } from './repertoar.mjs';
 import { INTERVALL_DAGER } from './repetisjon.mjs';
 import { norsk } from './trener.mjs';
 import { flertall } from './ui.mjs';
+import { t } from '../sprak.mjs';
 
 export const OKT_STORRELSE = 12;
 export const NYE_PER_DAG = 6;
@@ -36,7 +37,7 @@ const tvunget = fen => new Chess(fen).moves().length === 1;
 function linjeNavn(node) {
   for (let n = node.forelder; n?.sti; n = n.forelder) if (n.entry.navn) return n.entry.navn;
   for (let n = node.forelder; n?.sti; n = n.forelder) if (!n.rep && n.forelder.barn.length > 1) return `${n.nummer}${norsk(n.san)}`;
-  return 'Hovedlinjen';
+  return t('Hovedlinjen', 'Main line');
 }
 
 // Cards for the chosen openings. The key ignores the move order, so transpositions merge by themselves;
@@ -53,7 +54,7 @@ export function lagKort(apninger) {
     const spilt = [];
     let forrige = new Chess().fen();
     for (const node of startNoder(apning)) {
-      if (node.rep && trekkTall(forrige) > HOPP_EGNE_TREKK && !tvunget(forrige)) legg(forrige, apning.farge, { apning, innledning: true, san: node.san, fra: node.fra, til: node.til, linje: 'Veien inn', sti: '', forTrekk: [...spilt] });
+      if (node.rep && trekkTall(forrige) > HOPP_EGNE_TREKK && !tvunget(forrige)) legg(forrige, apning.farge, { apning, innledning: true, san: node.san, fra: node.fra, til: node.til, linje: t('Veien inn', 'The way in'), sti: '', forTrekk: [...spilt] });
       spilt.push(node.san);
       forrige = node.fen;
     }
@@ -175,13 +176,13 @@ export function oktInnhold(ko) {
 }
 
 export function oktTekst({ repetisjoner, nye }) {
-  const gamle = repetisjoner ? flertall(repetisjoner, 'repetisjon', 'repetisjoner') : '';
-  const ferske = nye ? (repetisjoner ? flertall(nye, 'ny', 'nye') : flertall(nye, 'nytt kort', 'nye kort')) : '';
-  return [gamle, ferske].filter(Boolean).join(' og ');
+  const gamle = repetisjoner ? flertall(repetisjoner, t('repetisjon', 'review'), t('repetisjoner', 'reviews')) : '';
+  const ferske = nye ? (repetisjoner ? flertall(nye, t('ny', 'new'), t('nye', 'new')) : flertall(nye, t('nytt kort', 'new card'), t('nye kort', 'new cards'))) : '';
+  return [gamle, ferske].filter(Boolean).join(t(' og ', ' and '));
 }
 
 // What the library's button says. The colours share the day's new cards, so the two numbers can add up to more than both together.
-export const klarTekst = (hvit, svart) => `Hvit: ${hvit ? flertall(hvit, 'kort', 'kort') : 'ingen kort'} · Svart: ${svart ? flertall(svart, 'kort', 'kort') : 'ingen kort'}`;
+export const klarTekst = (hvit, svart) => t(`Hvit: ${hvit ? flertall(hvit, 'kort', 'kort') : 'ingen kort'} · Svart: ${svart ? flertall(svart, 'kort', 'kort') : 'ingen kort'}`, `White: ${hvit ? flertall(hvit, 'card', 'cards') : 'no cards'} · Black: ${svart ? flertall(svart, 'card', 'cards') : 'no cards'}`);
 export const delerNye = (hvit, svart, begge) => hvit.nye + svart.nye > begge.nye;
 
 // A colour's numbers for its tab. klare is what a session holds right now, the same number as on the button.

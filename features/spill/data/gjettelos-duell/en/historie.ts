@@ -1,0 +1,26 @@
+import type { GjEnBank } from "../../gjettelos/en-typer"
+
+export const en: GjEnBank = {
+  "historie:d-1905-nei": { tekst: "How many people voted against dissolving the union with Sweden in the 1905 referendum?", enhet: "votes", info: "A full 368,208 voted yes." },
+  "historie:d-hindenburg": { tekst: "How many people died when the airship Hindenburg burned in 1937?", enhet: "dead", info: "Of the 97 on board, 62 survived." },
+  "historie:d-manhattan": { tekst: "How many people worked on the Manhattan Project, which built the atomic bomb, at its peak?", enhet: "people", info: "The project cost around 2.2 billion dollars." },
+  "historie:d-gutenberg-eksemplarer": { tekst: "How many copies of the Gutenberg Bible are known today?", enhet: "copies", info: "Only 21 of them are complete." },
+  "historie:d-nansenpass": { tekst: "How many Nansen passports were issued to stateless refugees in total?", enhet: "passports", info: "Norway itself issued only around 60." },
+  "historie:d-mayflower": { tekst: "How many passengers sailed to America on the Mayflower in 1620?", enhet: "passengers" },
+  "historie:d-magellan": { tekst: "Around 270 men set out on Magellan's voyage around the world in 1519. How many came home on the ship Victoria in 1522?", enhet: "men", info: "Magellan himself was killed in the Philippines in 1521." },
+  "historie:d-colosseum": { tekst: "How many spectators could the Colosseum in Rome hold?", enhet: "spectators", info: "Some estimates go as high as 75,000." },
+  "historie:d-krigsseilere": { tekst: "How many seamen worked on board Nortraship's vessels, the Norwegian merchant fleet in exile, during World War II?", enhet: "seamen", info: "Around 3,000 of them lost their lives." },
+  "historie:d-stavkirker": { tekst: "How many medieval stave churches are still standing in Norway?", enhet: "stave churches", info: "One of them, Vang stave church, stands in Poland." },
+  "historie:d-dunkirk": { tekst: "How many Allied soldiers were evacuated from Dunkirk in 1940?", enhet: "soldiers", info: "The evacuation lasted from 26 May to 4 June." },
+  "historie:d-grande-armee": { tekst: "How big an army did Napoleon gather for the invasion of Russia in 1812?", enhet: "soldiers" },
+  "historie:d-eidsvollsmenn": { tekst: "How many representatives took part in the constitutional assembly at Eidsvoll in 1814?", enhet: "representatives", info: "33 of them came from the army and navy." },
+  "historie:d-dansketid": { tekst: "How many years was Norway in a union with Denmark?", enhet: "years", info: "From 1380, when Olav IV became king of Norway, until 1814." },
+  "historie:d-titanic-funnet": { tekst: "How deep is the wreck of the Titanic?", enhet: "meters" },
+  "historie:d-vikingskip": { tekst: "How long is the Oseberg ship, the Viking ship found in Norway?", enhet: "meters" },
+  "historie:d-oslo-navn": { tekst: "In what year was Kristiania renamed Oslo?", enhet: "year" },
+  "historie:d-stemmerett": { tekst: "In what year did the Norwegian parliament pass universal suffrage for women?", enhet: "year", info: "The decision was unanimous, on 11 June 1913." },
+  "historie:d-ekofisk": { tekst: "In what year was the Ekofisk oil field discovered?", enhet: "year", info: "At the time it was the largest offshore oil field in the world." },
+  "historie:d-bergensbanen": { tekst: "In what year did the Bergen Line railway open all the way between Oslo and Bergen?", enhet: "year", info: "King Haakon opened the line at Voss on 27 November 1909." },
+  "historie:d-uio": { tekst: "In what year was the University of Oslo founded?", enhet: "year", info: "It opened in 1813 with five professors and 18 students." },
+  "historie:d-hurtigruten": { tekst: "In what year did the Hurtigruten coastal ship make its first voyage?", enhet: "year", info: "The steamer Vesteraalen left Trondheim on 2 July 1893." },
+}

@@ -19,9 +19,10 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
-import { useT } from "@/lib/sprak"
+import { useSprak, useT } from "@/lib/sprak"
 import { erGyldigKode, lagKode, normaliserKode } from "../lib/duell/rom"
 import {
+  apiMelding,
   DUELL_MODUS_VALG,
   duellRomLenke,
   duellSpillNavn,
@@ -114,6 +115,7 @@ export function SpillDueller({
 }) {
   const router = useRouter()
   const t = useT()
+  const sprak = useSprak()
 
   // Single unified game & mode selector used for open rooms, joining by code, AND 1-click friend challenges
   const [valgtSpill, setValgtSpill] = useState<DuellSpillId>("moggern")
@@ -146,12 +148,14 @@ export function SpillDueller({
           utgaende?: DuellUtfordring[]
           antallVentende?: number
           melding?: string
+          meldingEn?: string
         }
         setBrukerId(u.brukerId ?? null)
         setInnkommende(u.innkommende ?? [])
         setUtgaende(u.utgaende ?? [])
         if (typeof u.antallVentende === "number") sendUtfordringerOppdatert(u.antallVentende, "dueller")
-        if (u.melding) setFeil(u.melding)
+        const m = apiMelding(u, sprak)
+        if (m) setFeil(m)
       }
       if (vSvar.ok) {
         const v = (await vSvar.json()) as { venner?: VennOppforing[] }
@@ -162,7 +166,7 @@ export function SpillDueller({
     } finally {
       setLaster(false)
     }
-  }, [innlogget])
+  }, [innlogget, sprak])
 
   useEffect(() => {
     if (!innlogget) return
@@ -180,13 +184,15 @@ export function SpillDueller({
             utgaende?: DuellUtfordring[]
             antallVentende?: number
             melding?: string
+            meldingEn?: string
           }
           if (!aktiv) return
           setBrukerId(u.brukerId ?? null)
           setInnkommende(u.innkommende ?? [])
           setUtgaende(u.utgaende ?? [])
           if (typeof u.antallVentende === "number") sendUtfordringerOppdatert(u.antallVentende, "dueller")
-          if (u.melding) setFeil(u.melding)
+          const m = apiMelding(u, sprak)
+          if (m) setFeil(m)
         }
         if (vSvar.ok) {
           const v = (await vSvar.json()) as { venner?: VennOppforing[] }
@@ -201,6 +207,8 @@ export function SpillDueller({
     return () => {
       aktiv = false
     }
+    // Fetch once per sign-in state; a language switch must not reload the inbox.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [innlogget])
 
   useUtfordringVarsel(supabaseUrl, supabaseNokkel, brukerId, () => {
@@ -233,9 +241,9 @@ export function SpillDueller({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mottakerId, spillId: valgtSpill, modus }),
       })
-      const d = (await svar.json().catch(() => ({}))) as { lenke?: string; melding?: string }
+      const d = (await svar.json().catch(() => ({}))) as { lenke?: string; melding?: string; meldingEn?: string }
       if (!svar.ok || !d.lenke) {
-        setFeil(d.melding ?? t("Klarte ikke å opprette utfordringen.", "Could not create the challenge."))
+        setFeil(apiMelding(d, sprak) ?? t("Klarte ikke å opprette utfordringen.", "Could not create the challenge."))
         return
       }
       void sendUtfordringPing(supabaseUrl, supabaseNokkel, mottakerId)
@@ -254,9 +262,9 @@ export function SpillDueller({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: u.id, handling }),
     })
-    const d = (await svar.json().catch(() => ({}))) as { lenke?: string; melding?: string }
+    const d = (await svar.json().catch(() => ({}))) as { lenke?: string; melding?: string; meldingEn?: string }
     if (!svar.ok) {
-      setFeil(d.melding ?? t("Klarte ikke å oppdatere utfordringen.", "Could not update the challenge."))
+      setFeil(apiMelding(d, sprak) ?? t("Klarte ikke å oppdatere utfordringen.", "Could not update the challenge."))
       return
     }
     const motpartId = handling === "avbryt" ? u.mottakerId : u.avsenderId
@@ -323,7 +331,7 @@ export function SpillDueller({
                     {u.avsenderNavn} {t("utfordrer deg!", "challenges you!")}
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-300">
-                    {duellSpillNavn(u.spillId, u.modus)} · {t("Rom", "Room")}{" "}
+                    {duellSpillNavn(u.spillId, u.modus, sprak)} · {t("Rom", "Room")}{" "}
                     <span className="font-mono font-bold text-amber-200">{u.romkode}</span>
                   </p>
                 </div>
@@ -357,7 +365,7 @@ export function SpillDueller({
                     {t("Duell mot", "Duel vs")} {u.avsenderNavn}
                   </p>
                   <p className="mt-0.5 text-neutral-300">
-                    {duellSpillNavn(u.spillId, u.modus)} · <span className="font-mono font-semibold">{u.romkode}</span>
+                    {duellSpillNavn(u.spillId, u.modus, sprak)} · <span className="font-mono font-semibold">{u.romkode}</span>
                   </p>
                 </div>
                 <Link
@@ -387,7 +395,7 @@ export function SpillDueller({
                     </span>
                   </p>
                   <p className="mt-0.5 text-neutral-400">
-                    {duellSpillNavn(u.spillId, u.modus)} · <span className="font-mono">{u.romkode}</span>
+                    {duellSpillNavn(u.spillId, u.modus, sprak)} · <span className="font-mono">{u.romkode}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -436,7 +444,7 @@ export function SpillDueller({
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-[#f5f5f5]">
                       {b.spillId === "poker" ? <span aria-hidden="true">♠ </span> : null}
-                      {venneBordTekst(b)}
+                      {venneBordTekst(b, sprak)}
                     </p>
                     <p className="mt-0.5 text-xs text-[#c4c4c4]">
                       {invitert ? <span className="font-semibold text-amber-200">{t("Inviterte deg", "Invited you")} · </span> : null}
@@ -519,14 +527,8 @@ export function SpillDueller({
                 >
                   <Zap className={`mt-0.5 h-4 w-4 shrink-0 ${aktiv ? "text-amber-300" : "text-neutral-500"}`} aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-semibold">
-                      {m.id === "runder" ? t("Vanlig duell", "Classic duel") : t("Startpistolen", "Starter Pistol")}
-                    </p>
-                    <p className="mt-0.5 text-[11px] opacity-80">
-                      {m.id === "runder"
-                        ? t("5 spørsmål samtidig, lengste hopp vinner", "5 simultaneous rounds, longest leap wins")
-                        : t("Varm potet med skjult lunte og liv", "Hot potato with hidden fuse and lives")}
-                    </p>
+                    <p className="text-xs font-semibold">{t(m.navn, m.navnEn)}</p>
+                    <p className="mt-0.5 text-[11px] opacity-80">{t(m.kort, m.kortEn)}</p>
                   </div>
                 </button>
               )

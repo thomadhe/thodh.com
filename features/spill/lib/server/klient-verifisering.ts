@@ -25,7 +25,7 @@ import { dagensOmriss } from "./omriss"
 import { lesBevis } from "./resultat-signatur"
 import { dagensTur } from "./rusle"
 import { dagensSang, finnSang, vurderGjett as vurderSang } from "./sanglos"
-import { dagensSok } from "./soket"
+import { dagensSok, soketVersjon } from "./soket"
 import { erGjentatt, kanSpillesStegern, sjetteNr, vurderSvar } from "./stegern"
 import { dagensTilkoblinger } from "./tilkoblinger"
 
@@ -252,7 +252,8 @@ export function verifiserKlientResultat(
     case "soket": {
       const rader = tilstand.rader
       if (!Array.isArray(rader) || rader.length === 0 || rader.length > SOKET_FORSOK) return null
-      const sok = dagensSok(dato)
+      // An English game is its own puzzle with its own answer (the state says which one was played).
+      const sok = soketVersjon(dagensSok(dato), tilstand.sprak)
       let vunnet = false
       for (const r of rader) {
         if (!erObj(r) || typeof r.ord !== "string") return null

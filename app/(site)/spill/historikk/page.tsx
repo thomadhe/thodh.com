@@ -17,7 +17,9 @@ export default async function Page() {
     <SpillSosialSide
       aktiv="historikk"
       tittel="Din spillhistorikk"
+      tittelEn="Your game history"
       undertittel="Alle dagene du har løst – gjetninger, tider og hint samlet på ett sted."
+      undertittelEn="Every day you've solved — guesses, times and hints in one place."
     >
       <SpillHistorikk innlogget={Boolean(innlogget)} />
     </SpillSosialSide>

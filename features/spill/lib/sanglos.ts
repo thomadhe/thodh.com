@@ -2,10 +2,11 @@
 
 export type SangKategori = "alle" | "rock" | "hiphop"
 
-export const SANG_KATEGORIER: { id: SangKategori; navn: string }[] = [
-  { id: "alle", navn: "Alle" },
-  { id: "rock", navn: "Rock" },
-  { id: "hiphop", navn: "Hip hop" },
+/** `navn` is Norwegian, `en` English (tabs and share text). */
+export const SANG_KATEGORIER: { id: SangKategori; navn: string; en: string }[] = [
+  { id: "alle", navn: "Alle", en: "All" },
+  { id: "rock", navn: "Rock", en: "Rock" },
+  { id: "hiphop", navn: "Hip hop", en: "Hip hop" },
 ]
 
 /** Seconds of audio unlocked per attempt (same steps as Songless). */

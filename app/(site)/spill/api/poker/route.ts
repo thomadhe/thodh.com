@@ -71,19 +71,28 @@ const foresporsel = z.discriminatedUnion("type", [
   }),
 ])
 
+/** Every message a player may see goes out in both languages; the client shows the one the player reads. */
+function feil(melding: string, meldingEn: string, status: number, ekstra: Record<string, unknown> = {}) {
+  return Response.json({ melding, meldingEn, ...ekstra }, { status })
+}
+
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
   if (!tolket.success) {
-    return Response.json({ melding: "Ugyldig pokerforespørsel." }, { status: 400 })
+    return feil("Ugyldig pokerforespørsel.", "Invalid poker request.", 400)
   }
   const data = tolket.data
 
   if (data.type === "start-hand") {
     const res = opprettHandToken(data.kode, data.handNr, data.deltakere, { eierRef: data.eierRef })
     if (!res.ok) {
-      const melding =
-        res.grunn === "pass" ? "Noen ved bordet har ikke gyldig vennepass." : res.grunn === "bidrag" ? "Mangler bidrag fra en spiller." : "Ugyldig antall spillere for ny hånd."
-      return Response.json({ melding, grunn: res.grunn, ugyldige: res.ugyldige }, { status: 400 })
+      const [melding, meldingEn] =
+        res.grunn === "pass"
+          ? ["Noen ved bordet har ikke gyldig vennepass.", "Someone at the table doesn't have a valid friend pass."]
+          : res.grunn === "bidrag"
+            ? ["Mangler bidrag fra en spiller.", "Missing a deck contribution from a player."]
+            : ["Ugyldig antall spillere for ny hånd.", "Wrong number of players for a new hand."]
+      return feil(melding, meldingEn, 400, { grunn: res.grunn, ugyldige: res.ugyldige })
     }
     return Response.json({ handToken: res.handToken, na: Date.now() })
   }
@@ -91,66 +100,67 @@ export async function POST(request: Request) {
   if (data.type === "mine-kort") {
     const res = hentMineKort(data.handToken, data.spillerHemmelighet)
     if (!res.ok) {
-      const melding =
+      const [melding, meldingEn] =
         res.grunn === "bidrag"
-          ? "Hånden ble delt ut med et bidrag du ikke har laget. Verten kan ha jukset, så du får ikke kort denne hånden."
-          : "Fant ikke setet ditt i denne hånden."
-      return Response.json({ melding, grunn: res.grunn }, { status: 403 })
+          ? [
+              "Hånden ble delt ut med et bidrag du ikke har laget. Verten kan ha jukset, så du får ikke kort denne hånden.",
+              "This hand was dealt with a deck contribution you didn't make. The host may be cheating, so you get no cards this hand.",
+            ]
+          : ["Fant ikke setet ditt i denne hånden.", "Couldn't find your seat in this hand."]
+      return feil(melding, meldingEn, 403, { grunn: res.grunn })
     }
     return Response.json({ id: res.id, kort: res.kort, bevis: res.bevis })
   }
 
   if (data.type === "las-opp") {
     const res = lasOppGate(data.handToken, data.spillerHemmelighet, data.gate)
-    if (!res.ok) return Response.json({ melding: "Du sitter ikke i denne hånden." }, { status: 403 })
+    if (!res.ok) return feil("Du sitter ikke i denne hånden.", "You're not in this hand.", 403)
     return Response.json(res.opplasing)
   }
 
   if (data.type === "gate") {
     const res = delGate(data.handToken, data.gate, data.forrigeGateToken, data.opplasinger)
     if (!res.ok) {
-      return Response.json(
-        { melding: res.grunn === "laast" ? "Venter på spillerne før neste kort snus." : "Kunne ikke snu neste kort.", grunn: res.grunn },
-        { status: res.grunn === "laast" ? 409 : 400 },
-      )
+      return res.grunn === "laast"
+        ? feil("Venter på spillerne før neste kort snus.", "Waiting for the players before the next card is turned.", 409, { grunn: res.grunn })
+        : feil("Kunne ikke snu neste kort.", "Couldn't turn the next card.", 400, { grunn: res.grunn })
     }
     return Response.json({ bord: res.bord, gateToken: res.gateToken, na: Date.now() })
   }
 
   if (data.type === "sjekk-bord") {
     const bord = sjekkBord(data.handToken, data.gateToken)
-    if (!bord) return Response.json({ melding: "Bordkortene kunne ikke bekreftes." }, { status: 403 })
+    if (!bord) return feil("Bordkortene kunne ikke bekreftes.", "The board cards couldn't be verified.", 403)
     return Response.json({ bord })
   }
 
   if (data.type === "showdown") {
     const vurderinger = avgjorShowdown(data.handToken, data.gateToken, data.avslorte)
-    if (!vurderinger) return Response.json({ melding: "Ugyldig showdown-bevis." }, { status: 403 })
+    if (!vurderinger) return feil("Ugyldig showdown-bevis.", "Invalid showdown proof.", 403)
     return Response.json({ vurderinger, na: Date.now() })
   }
 
   if (data.type === "verifiser-vis") {
     const ok = verifiserAvslortKort(data.handToken, data.id, data.kort, data.bevis)
-    if (!ok) return Response.json({ melding: "Ugyldig kortbevis." }, { status: 403 })
+    if (!ok) return feil("Ugyldig kortbevis.", "Invalid card proof.", 403)
     return Response.json({ ok: true })
   }
 
   // "sete": a seat pass for a friends-only table, given only to the owner and the owner's accepted friends.
   const innlogget = await hentBruker()
-  if (!innlogget) return Response.json({ melding: "Logg inn for å sitte ved et venne-bord.", grunn: "logg-inn" }, { status: 401 })
+  if (!innlogget) return feil("Logg inn for å sitte ved et venne-bord.", "Log in to sit at a friends-only table.", 401, { grunn: "logg-inn" })
   const minRef = eierRefFor(innlogget.user.id)
   const eier = data.eierRef ?? minRef
   if (eier !== minRef) {
     const { data: rader, error } = await innlogget.supabase.rpc("spill_mine_venner")
     if (error) {
-      return Response.json(
-        { melding: erDatabaseMangel(error) ? "Vennelisten er ikke tilgjengelig ennå." : "Klarte ikke å sjekke vennelisten." },
-        { status: 503 },
-      )
+      return erDatabaseMangel(error)
+        ? feil("Vennelisten er ikke tilgjengelig ennå.", "The friends list isn't available yet.", 503)
+        : feil("Klarte ikke å sjekke vennelisten.", "Couldn't check the friends list.", 503)
     }
     const venn = ((rader ?? []) as { bruker_id: string; status: string }[]).some((r) => r.status === "godtatt" && eierRefFor(r.bruker_id) === eier)
     if (!venn) {
-      return Response.json({ melding: "Bare venner av verten kan sitte ved dette bordet.", grunn: "ikke-venn" }, { status: 403 })
+      return feil("Bare venner av verten kan sitte ved dette bordet.", "Only the host's friends can sit at this table.", 403, { grunn: "ikke-venn" })
     }
   }
   return Response.json(

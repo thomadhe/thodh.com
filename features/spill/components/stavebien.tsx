@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useSprak, useT } from "@/lib/sprak"
 import type { StavebienWord } from "../data/types"
 import { formaterDato } from "../lib/dag"
 import { useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
@@ -87,8 +88,9 @@ function LesKnapp({ onClick, etikett }: { onClick: () => void; etikett: string }
 }
 
 function Hjerter({ igjen }: { igjen: number }) {
+  const t = useT()
   return (
-    <span className="flex gap-1" aria-label={`${igjen} liv igjen`}>
+    <span className="flex gap-1" aria-label={t(`${igjen} liv igjen`, `${igjen} ${igjen === 1 ? "life" : "lives"} left`)}>
       {Array.from({ length: LIV }, (_, i) => (
         <span key={i} className={`text-base transition ${i < igjen ? "" : "opacity-20 grayscale"}`} aria-hidden="true">
           ❤️
@@ -165,16 +167,17 @@ function Tilbakemelding({
   sisteKnapp: string
   onNeste: () => void
 }) {
+  const t = useT()
   const [klar, setKlar] = useState(false)
   const farge = !klar ? "" : riktig ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"
   return (
     <Kort className={`px-5 py-5 text-center transition-colors duration-300 ${farge}`}>
       <Avsloring svar={svar} fasit={fasit} riktig={riktig} onFerdig={() => setKlar(true)} />
       <div className={`transition-opacity duration-300 ${klar ? "opacity-100" : "opacity-0"}`}>
-        <p className={`mt-3 text-lg font-semibold ${riktig ? "text-emerald-800" : "text-rose-700"}`}>{riktig ? "Riktig! 🐝" : "Ikke helt"}</p>
+        <p className={`mt-3 text-lg font-semibold ${riktig ? "text-emerald-800" : "text-rose-700"}`}>{riktig ? t("Riktig! 🐝", "Correct! 🐝") : t("Ikke helt", "Not quite")}</p>
         {!riktig ? (
           <p className="mt-1 text-sm text-neutral-600">
-            Du skrev: <span className="font-mono line-through decoration-rose-400">{svar}</span>
+            {t("Du skrev:", "You wrote:")} <span className="font-mono line-through decoration-rose-400">{svar}</span>
           </p>
         ) : null}
         <Knapp className="mt-4 min-w-36" onClick={onNeste} disabled={!klar}>
@@ -188,6 +191,7 @@ function Tilbakemelding({
 export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("stavebien", dato, tom)
   const stemme = useStemme()
+  const t = useT()
   const [tekst, setTekst] = useState("")
   const [vist, setVist] = useState<Set<"definisjon" | "setning" | "opprinnelse">>(new Set())
   const [tilbakemelding, setTilbakemelding] = useState<number | null>(null)
@@ -249,7 +253,7 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <div className="flex gap-1" aria-label={`Ord ${visIndeks + 1} av ${ord.length}`}>
+        <div className="flex gap-1" aria-label={t(`Ord ${visIndeks + 1} av ${ord.length}`, `Word ${visIndeks + 1} of ${ord.length}`)}>
           {ord.map((o, i) => {
             const s = verdi.svar[i]
             const farge =
@@ -268,12 +272,12 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
 
       <Kort className="px-5 py-7 text-center sm:px-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-          Ord {visIndeks + 1} av {ord.length} · Nivå {naa.level}
+          {t(`Ord ${visIndeks + 1} av ${ord.length} · Nivå ${naa.level}`, `Word ${visIndeks + 1} of ${ord.length} · Level ${naa.level}`)}
         </p>
 
         {utenStemme ? (
           <p className="mx-auto mt-4 max-w-sm rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
-            Ingen engelsk stemme i nettleseren. Bruk definisjon og eksempel.
+            {t("Ingen engelsk stemme i nettleseren. Bruk definisjon og eksempel.", "No English voice in this browser. Use the definition and example.")}
           </p>
         ) : (
           <div className="mt-5 flex items-center justify-center">
@@ -282,21 +286,21 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
               onClick={() => les(naa, "ord")}
               disabled={!harLyd("ord")}
               className="flex h-20 w-20 items-center justify-center rounded-full bg-yellow-300 text-3xl shadow-sm transition hover:scale-105 hover:bg-yellow-400 active:scale-95 disabled:opacity-50"
-              aria-label="Hør ordet"
+              aria-label={t("Hør ordet", "Hear the word")}
             >
               🔊
             </button>
           </div>
         )}
 
-        <p className="mt-4 font-mono text-[11px] text-neutral-400">{naa.word.length} bokstaver</p>
+        <p className="mt-4 font-mono text-[11px] text-neutral-400">{t(`${naa.word.length} bokstaver`, `${naa.word.length} letters`)}</p>
 
         <div className="mt-5 flex flex-wrap justify-center gap-1.5">
           {(
             [
-              ["definisjon", "Definisjon"],
-              ["setning", "Eksempel"],
-              ["opprinnelse", "Opprinnelse"],
+              ["definisjon", t("Definisjon", "Definition")],
+              ["setning", t("Eksempel", "Example")],
+              ["opprinnelse", t("Opprinnelse", "Origin")],
             ] as const
           ).map(([n, etikett]) => (
             <button
@@ -314,13 +318,13 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
         <div className="mt-4 space-y-2 text-left text-sm leading-6 text-neutral-700">
           {synlig("definisjon") ? (
             <p>
-              {harLyd("definisjon") ? <LesKnapp onClick={() => les(naa, "definisjon")} etikett="Hør definisjonen" /> : null}
+              {harLyd("definisjon") ? <LesKnapp onClick={() => les(naa, "definisjon")} etikett={t("Hør definisjonen", "Hear the definition")} /> : null}
               {naa.definition}
             </p>
           ) : null}
           {synlig("setning") ? (
             <p className="italic text-neutral-500">
-              {harLyd("setning") ? <LesKnapp onClick={() => les(naa, "setning")} etikett="Hør eksempelet" /> : null}
+              {harLyd("setning") ? <LesKnapp onClick={() => les(naa, "setning")} etikett={t("Hør eksempelet", "Hear the example")} /> : null}
               {naa.sentence.split("___").map((del, i, deler) => (
                 <span key={i}>
                   {del}
@@ -345,7 +349,7 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
           svar={svart}
           fasit={naa.word}
           riktig={riktig}
-          sisteKnapp={indeks >= ord.length || igjen <= 0 ? "Se resultat" : "Neste ord"}
+          sisteKnapp={indeks >= ord.length || igjen <= 0 ? t("Se resultat", "See result") : t("Neste ord", "Next word")}
           onNeste={neste}
         />
       ) : (
@@ -354,17 +358,17 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
             ref={felt}
             value={tekst}
             onChange={(e) => setTekst(e.target.value)}
-            placeholder="Stav ordet"
+            placeholder={t("Stav ordet", "Spell the word")}
             autoCapitalize="none"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="done"
-            aria-label="Stav ordet"
+            aria-label={t("Stav ordet", "Spell the word")}
             className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-base tracking-wide text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
           />
           <Knapp type="submit" disabled={!tekst.trim()} className="h-12 rounded-2xl">
-            Stav
+            {t("Stav", "Spell")}
           </Knapp>
         </form>
       )}
@@ -374,11 +378,13 @@ export function Stavebien({ dato, ord }: { dato: string; ord: StaveOrd[] }) {
 
 function Resultat({ dato, ord, svar }: { dato: string; ord: StavebienWord[]; svar: string[] }) {
   const alle = useResultater("stavebien")
+  const sprak = useSprak()
+  const t = useT()
   const riktige = svar.filter((s, i) => erRiktigStavet(s, ord[i])).length
   const ferdige = Object.values(alle).filter((r) => r.status !== "pagar" && typeof r.poeng === "number")
   const snitt = ferdige.length ? ferdige.reduce((s, r) => s + (r.poeng ?? 0), 0) / ferdige.length : riktige
   const delTekst = [
-    `Stavebien · ${formaterDato(dato, "kort")}`,
+    `${t("Stavebien", "Spelling Bee")} · ${formaterDato(dato, "kort", sprak)}`,
     `${riktige}/${ord.length}`,
     ord.map((o, i) => (svar[i] === undefined ? "⬜" : erRiktigStavet(svar[i], o) ? "🟨" : "🟥")).join(""),
     "thodh.com/spill",
@@ -387,22 +393,26 @@ function Resultat({ dato, ord, svar }: { dato: string; ord: StavebienWord[]; sva
   return (
     <div className="flex flex-col gap-4">
       <Kort className="px-6 py-8 text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">Dagens resultat</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{t("Dagens resultat", "Today's result")}</p>
         <p className="mt-3 text-6xl font-semibold tabular-nums tracking-tight text-neutral-950">
           {riktige}
           <span className="text-2xl text-neutral-400">/{ord.length}</span>
         </p>
         <p className="mt-2 text-sm text-neutral-500">
-          {riktige === ord.length ? "Feilfritt! Du er dagens bie. 🐝" : riktige >= 4 ? "Sterkt stavet." : "Ordene ble vanskelige."}
+          {riktige === ord.length
+            ? t("Feilfritt! Du er dagens bie. 🐝", "Flawless! You're today's bee. 🐝")
+            : riktige >= 4
+              ? t("Sterkt stavet.", "Strong spelling.")
+              : t("Ordene ble vanskelige.", "Tough words today.")}
         </p>
         <div className="mt-6 grid grid-cols-2 gap-3 text-left">
           <div className="rounded-2xl bg-neutral-50 p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Ditt snitt</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">{snitt.toLocaleString("nb-NO", { maximumFractionDigits: 1 })}</p>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">{t("Ditt snitt", "Your average")}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">{snitt.toLocaleString(t("nb-NO", "en-GB"), { maximumFractionDigits: 1 })}</p>
           </div>
           <div className="rounded-2xl bg-neutral-50 p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Spilt</p>
-            <p className="mt-1 text-lg font-semibold tabular-nums">{ferdige.length || 1} {(ferdige.length || 1) === 1 ? "dag" : "dager"}</p>
+            <p className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">{t("Spilt", "Played")}</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums">{ferdige.length || 1} {(ferdige.length || 1) === 1 ? t("dag", "day") : t("dager", "days")}</p>
           </div>
         </div>
       </Kort>
@@ -425,7 +435,7 @@ function Resultat({ dato, ord, svar }: { dato: string; ord: StavebienWord[]; sva
                 <p className="truncate text-xs text-neutral-500">{o.definition}</p>
               </div>
               {s !== undefined && !ok ? <span className="font-mono text-xs text-rose-600 line-through">{s}</span> : null}
-              <span className="font-mono text-[10px] text-neutral-400">N{o.level}</span>
+              <span className="font-mono text-[10px] text-neutral-400">{t("N", "L")}{o.level}</span>
             </div>
           )
         })}

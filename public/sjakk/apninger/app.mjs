@@ -2,7 +2,7 @@ import { Chess } from '../vendor/chess.mjs';
 import { lesApning, trekkNummer, veiTil } from './modell.mjs';
 import { lagBrett, piler } from './brett.mjs';
 import { lagEvalbar, lagretOppslag, KREDITT } from './evalbar.mjs';
-import { TRENER, norsk, medNummer, forklaring, feilKommentar, ROS, esc, hilsen } from './trener.mjs';
+import { ETIKETT, TRENER, norsk, medNummer, forklaring, feilKommentar, ROS, esc, hilsen } from './trener.mjs';
 import { FARGE, NIVA, flertall, skarphet, startNotasjon, stiTekst, trenerBoble } from './ui.mjs';
 import * as rep from './repetisjon.mjs';
 import { lagSynk } from './synk.mjs';
@@ -13,6 +13,8 @@ import { nesteStegHtml, taFlere, visKortokt, visTrening } from './kort-okt.mjs';
 import { visBygg } from './bygg.mjs';
 import { lagKursLager } from './kurs.mjs';
 import { visGjennomgang } from './gjennomgang.mjs';
+import { oversettData } from './engelsk.mjs';
+import { lastPaNyttVedSprakbytte, t } from '../sprak.mjs';
 
 const DATA = '/sjakk/apninger/data/';
 // The open tab belongs to the device, so it stays out of the progress and out of the sync.
@@ -40,8 +42,8 @@ const stoppAvspiller = () => { avspiller?.avslutt(); avspiller = null; };
 function visKonto(status) {
   const felt = document.querySelector('#ap-konto');
   felt.hidden = !status;
-  if (status === 'inne') felt.innerHTML = 'Lagret på <a href="/konto">kontoen din</a>.';
-  if (status === 'ute') felt.innerHTML = 'Vil du ha repertoaret på alle enhetene dine? <a href="/logg-inn?neste=/sjakk-for-1/apninger">Logg inn</a>.';
+  if (status === 'inne') felt.innerHTML = t('Lagret på <a href="/konto">kontoen din</a>.', 'Saved to <a href="/konto">your account</a>.');
+  if (status === 'ute') felt.innerHTML = t('Vil du ha repertoaret på alle enhetene dine? <a href="/logg-inn?neste=/sjakk-for-1/apninger">Logg inn</a>.', 'Want your repertoire on all your devices? <a href="/logg-inn?neste=/sjakk-for-1/apninger">Log in</a>.');
 }
 
 const erRepertoarside = hash => /^#\/repertoar(\/(hvit|svart))?$/.test(hash);
@@ -102,9 +104,9 @@ const ui = {
 
 async function last() {
   const svar = await fetch(`${DATA}manifest.json`);
-  manifest = await svar.json();
+  manifest = await oversettData(await svar.json(), 'manifest');
   // One file that does not answer costs that opening, not the whole trainer.
-  const filer = await Promise.all(manifest.apninger.map(id => fetch(`${DATA}${id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)));
+  const filer = await Promise.all(manifest.apninger.map(id => fetch(`${DATA}${id}.json`).then(r => (r.ok ? r.json() : null)).then(data => oversettData(data, id)).catch(() => null)));
   for (const data of filer.filter(Boolean)) {
     const { apning, feil } = lesApning(data);
     if (feil.length) console.warn(`Åpningen ${data.id} har feil:`, feil);
@@ -117,23 +119,25 @@ function visBibliotek() {
   stopp();
   brett = null;
   fjernEvalbar();
-  document.title = 'Åpninger · Sjakk for én';
+  document.title = t('Åpninger · Sjakk for én', 'Openings · Chess for one');
   const naa = Date.now();
   let forfalt = 0, laert = 0, totalt = 0;
   for (const apning of apninger.values()) { const s = rep.statusFor(apning, fremgang, naa); forfalt += s.forfaller; laert += s.laert; totalt += s.totalt; }
-  const vansker = rep.vansker(fremgang).map(v => { const apning = apninger.get(v.apningId); const node = apning?.noder.get(v.sti); const riktig = node?.barn[0]; return riktig ? `<li><a href="#/a/${apning.id}/ov">${esc(apning.navn)}: ${esc(medNummer(riktig))}</a> <span>(${flertall(v.antall, 'bom', 'bom')})</span></li>` : ''; }).join('');
+  const vansker = rep.vansker(fremgang).map(v => { const apning = apninger.get(v.apningId); const node = apning?.noder.get(v.sti); const riktig = node?.barn[0]; return riktig ? `<li><a href="#/a/${apning.id}/ov">${esc(apning.navn)}: ${esc(medNummer(riktig))}</a> <span>(${flertall(v.antall, t('bom', 'miss'), t('bom', 'misses'))})</span></li>` : ''; }).join('');
   const harRepertoar = valgte().length > 0;
-  const intro = laert === 0
+  const intro = t(laert === 0
     ? (harRepertoar ? `${hilsen(new Date().getHours())} igjen! Knappen under viser hva som står for tur. Vil du heller bla, ligger alle åpningene her.` : `${hilsen(new Date().getHours())}! Jeg er ${TRENER.navn}, ${TRENER.rolle}. Vi velger hva du vil spille, så lærer jeg deg det ett trekk om gangen. Vil du heller bla, ligger alle åpningene her.`)
-    : `${hilsen(new Date().getHours())} igjen! Du har lært ${flertall(laert, 'linje', 'linjer')} av ${totalt}. ${forfalt ? `${flertall(forfalt, 'linje venter', 'linjer venter')} på repetisjon i åpningene.` : 'Ingen linjer venter på repetisjon akkurat nå.'}`;
+    : `${hilsen(new Date().getHours())} igjen! Du har lært ${flertall(laert, 'linje', 'linjer')} av ${totalt}. ${forfalt ? `${flertall(forfalt, 'linje venter', 'linjer venter')} på repetisjon i åpningene.` : 'Ingen linjer venter på repetisjon akkurat nå.'}`, laert === 0
+    ? (harRepertoar ? `${hilsen(new Date().getHours())} again! The button below shows what's up next. If you'd rather browse, all the openings are here.` : `${hilsen(new Date().getHours())}! I'm ${TRENER.navn}, ${TRENER.rolle}. We pick what you want to play, and I teach it to you one move at a time. If you'd rather browse, all the openings are here.`)
+    : `${hilsen(new Date().getHours())} again! You've learnt ${flertall(laert, 'line', 'lines')} of ${totalt}. ${forfalt ? `${flertall(forfalt, 'line is', 'lines are')} waiting for review in the openings.` : 'No lines are waiting for review right now.'}`);
   const grupper = manifest.grupper.filter(g => fargeFilter === 'alle' || g.farge === fargeFilter);
   main.innerHTML = `
-    <section class="ap-hero">${trenerBoble(`<p class="eyebrow">${TRENER.navn.toUpperCase()} · ÅPNINGSTRENER</p><h1>Åpninger med angrepslyst</h1><p>${esc(intro)}</p>${vansker ? `<p class="ap-vansker-tittel">Dette sliter du mest med:</p><ul class="ap-vansker">${vansker}</ul>` : ''}`, { live: false })}</section>
+    <section class="ap-hero">${trenerBoble(`<p class="eyebrow">${TRENER.navn.toUpperCase()} · ${t('ÅPNINGSTRENER', 'OPENING COACH')}</p><h1>${t('Åpninger med angrepslyst', 'Openings with an appetite for attack')}</h1><p>${esc(intro)}</p>${vansker ? `<p class="ap-vansker-tittel">${t('Dette sliter du mest med:', 'What you struggle with most:')}</p><ul class="ap-vansker">${vansker}</ul>` : ''}`, { live: false })}</section>
     ${nesteStegHtml(ui)}
-    ${harRepertoar ? `<p class="ap-til-repertoar"><a href="#/repertoar">Mitt repertoar</a> · ${[['w', 'Hvit'], ['b', 'Svart']].map(([farge, navn]) => `<a href="${repertoarAdresse(farge)}">${navn}</a>: ${valgte().filter(apning => apning.farge === farge).length}`).join(' · ')}</p>` : ''}
-    <div class="ap-filter" role="group" aria-label="Velg farge">${[['alle', 'Alle'], ['w', 'Som hvit'], ['b', 'Som svart']].map(([v, t]) => `<button type="button" data-farge="${v}" aria-pressed="${fargeFilter === v}">${t}</button>`).join('')}</div>
+    ${harRepertoar ? `<p class="ap-til-repertoar"><a href="#/repertoar">${t('Mitt repertoar', 'My repertoire')}</a> · ${[['w', FARGE.w], ['b', FARGE.b]].map(([farge, navn]) => `<a href="${repertoarAdresse(farge)}">${navn}</a>: ${valgte().filter(apning => apning.farge === farge).length}`).join(' · ')}</p>` : ''}
+    <div class="ap-filter" role="group" aria-label="${t('Velg farge', 'Choose colour')}">${[['alle', t('Alle', 'All')], ['w', t('Som hvit', 'As White')], ['b', t('Som svart', 'As Black')]].map(([v, navn]) => `<button type="button" data-farge="${v}" aria-pressed="${fargeFilter === v}">${navn}</button>`).join('')}</div>
     ${grupper.map(g => `<section class="ap-gruppe" aria-labelledby="g-${g.id}"><h2 id="g-${g.id}">${esc(g.navn)}</h2><p class="ap-gruppe-tekst">${esc(g.tekst)}</p><div class="ap-kortliste">${g.apninger.map(id => apninger.get(id)).filter(Boolean).map(kort).join('')}</div></section>`).join('')}
-    <p class="ap-fotnote">Alle linjer er spilt gjennom og sjekket med sjakkmotoren Stockfish. Gambiter er ofte litt tvilsomme objektivt – ${TRENER.navn} sier fra om det, trekk for trekk.</p>`;
+    <p class="ap-fotnote">${t(`Alle linjer er spilt gjennom og sjekket med sjakkmotoren Stockfish. Gambiter er ofte litt tvilsomme objektivt – ${TRENER.navn} sier fra om det, trekk for trekk.`, `Every line has been played through and checked with the Stockfish chess engine. Gambits are often a little dubious objectively – ${TRENER.navn} tells you so, move by move.`)}</p>`;
   main.querySelectorAll('[data-farge]').forEach(knapp => knapp.addEventListener('click', () => { fargeFilter = knapp.dataset.farge; visBibliotek(); main.querySelector(`[data-farge="${fargeFilter}"]`)?.focus(); }));
 }
 
@@ -145,14 +149,14 @@ function kort(apning) {
     <h3>${esc(apning.navn)}</h3>
     <p>${esc(apning.kort)}</p>
     <span class="ap-merker"><span>${NIVA[apning.niva]}</span><span>${esc(apning.karakter)}</span>${skarphet(apning)}</span>
-    <span class="ap-fremdrift"><span class="ap-spor"><span style="width:${andel}%"></span></span><span>${s.laert}/${s.totalt} linjer lært${s.forfaller ? ` · <b>${s.forfaller} til repetisjon</b>` : ''}</span></span>
+    <span class="ap-fremdrift"><span class="ap-spor"><span style="width:${andel}%"></span></span><span>${s.laert}/${s.totalt} ${t('linjer lært', 'lines learnt')}${s.forfaller ? ` · <b>${s.forfaller} ${t('til repetisjon', 'to review')}</b>` : ''}</span></span>
   </a>`;
 }
 
 // ---------- Opening view ----------
 function fanerHtml(apning, kurs) {
-  const faner = [...(kurs ? [['gjennomgang', 'Gjennomgang']] : []), ['om', 'Om åpningen'], ['laer', 'Lær'], ['ov', 'Øv'], ['feller', `Feller${apning.feller.length ? ` (${apning.feller.length})` : ''}`]];
-  return `${faner.map(([f, t]) => `<a href="#/a/${apning.id}/${f}" data-fane="${f}">${t}</a>`).join('')}<a href="#/repertoar/trening/${apning.id}/rekke">Alle kort</a>`;
+  const faner = [...(kurs ? [['gjennomgang', t('Gjennomgang', 'Walkthrough')]] : []), ['om', t('Om åpningen', 'About')], ['laer', t('Lær', 'Learn')], ['ov', t('Øv', 'Practise')], ['feller', `${t('Feller', 'Traps')}${apning.feller.length ? ` (${apning.feller.length})` : ''}`]];
+  return `${faner.map(([f, navn]) => `<a href="#/a/${apning.id}/${f}" data-fane="${f}">${navn}</a>`).join('')}<a href="#/repertoar/trening/${apning.id}/rekke">${t('Alle kort', 'All cards')}</a>`;
 }
 function merkFane(fane) {
   main.querySelectorAll('[data-fane]').forEach(a => { if (a.dataset.fane === fane) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -179,14 +183,14 @@ function visApning(id, fane) {
     kursLager.hent(id).then(() => { if (location.hash === her) visApning(id, fane); });
     return;
   }
-  document.title = `${fane === 'gjennomgang' ? 'Gjennomgang' : apning.navn} · ${fane === 'gjennomgang' ? apning.navn : 'Åpninger'}`;
+  document.title = `${fane === 'gjennomgang' ? t('Gjennomgang', 'Walkthrough') : apning.navn} · ${fane === 'gjennomgang' ? apning.navn : t('Åpninger', 'Openings')}`;
   const nyVisning = tilstand.apningId !== id || !main.querySelector('.ap-oppsett');
   if (nyVisning) {
     oppslag = oppslagFor(apning);
     lagBrettside(`
-      <nav class="ap-tilbake"><a href="#/">← Alle åpninger</a></nav>
-      <header class="ap-apning-topp"><p class="eyebrow">${FARGE[apning.farge].toUpperCase()}${apning.eco ? ` · ${esc(apning.eco)}` : ''}</p><h1>${esc(apning.navn)}</h1><p class="ap-startlinje">${apning.startTrekk.length ? `Starter etter ${esc(startNotasjon(apning))}` : 'Fra utgangsstillingen'}</p></header>
-      <nav class="ap-faner" aria-label="Del av åpningen">${fanerHtml(apning, kurs)}</nav>`);
+      <nav class="ap-tilbake"><a href="#/">${t('← Alle åpninger', '← All openings')}</a></nav>
+      <header class="ap-apning-topp"><p class="eyebrow">${FARGE[apning.farge].toUpperCase()}${apning.eco ? ` · ${esc(apning.eco)}` : ''}</p><h1>${esc(apning.navn)}</h1><p class="ap-startlinje">${apning.startTrekk.length ? `${t('Starter etter', 'Starts after')} ${esc(startNotasjon(apning))}` : t('Fra utgangsstillingen', 'From the starting position')}</p></header>
+      <nav class="ap-faner" aria-label="${t('Del av åpningen', 'Part of the opening')}">${fanerHtml(apning, kurs)}</nav>`);
     if (kurs === undefined) kursLager.hent(id).then(funnet => {
       const nav = main.querySelector('.ap-faner');
       if (!funnet || tilstand.apningId !== id || !nav) return;
@@ -258,18 +262,18 @@ function visOm(apning) {
   brett.sett({ fen: apning.startFen, orientering: apning.farge, laast: true });
   settLinje(apning, [], null);
   const i = apning.intro;
-  const tilbake = kom.startsWith('#/repertoar/bygg') ? 'Tilbake til spørsmålet' : kom.startsWith('#/repertoar/kort') ? 'Tilbake til dagens økt' : '';
+  const tilbake = kom.startsWith('#/repertoar/bygg') ? t('Tilbake til spørsmålet', 'Back to the question') : kom.startsWith('#/repertoar/kort') ? t('Tilbake til dagens økt', "Back to today's session") : '';
   panel().innerHTML = `
     ${tilbake ? `<a class="button secondary ap-bred" href="${kom}">← ${tilbake}</a>` : ''}
     ${trenerBoble(`<p>${esc(i.karakter)}</p>`, { live: false })}
-    <section class="ap-seksjon"><h2>Historien</h2><p>${esc(i.historie)}</p></section>
-    <section class="ap-seksjon"><h2>Passer for deg som …</h2><p>${esc(i.passer)}</p></section>
-    <section class="ap-seksjon"><h2>Typiske planer</h2><ul>${apning.planer.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
-    <section class="ap-seksjon"><h2>Modellideer</h2><ul>${apning.modellideer.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
-    ${apning.sidelinjer.length ? `<section class="ap-seksjon"><h2>Sidelinjer og beslektede ideer</h2>${apning.sidelinjer.map((s, n) => `<div class="ap-sidelinje"><h3>${esc(s.navn)}</h3><p class="ap-notasjon">${esc(startNotasjon(apning))} ${esc(stiFraTrekk(apning, s.trekk))}</p><p>${esc(s.tekst)}</p>${s.kilde ? `<p class="ap-kilde">Kilde: ${esc(s.kilde)}</p>` : ''}<button type="button" class="button secondary" data-side="${n}">Spill gjennom</button></div>`).join('')}</section>` : ''}
-    <section class="ap-seksjon"><h2>I tall</h2><p>${flertall(apning.linjer.length, 'linje', 'linjer')} å øve på, ${apning.stillinger} ulike stillinger og ${flertall(apning.feller.length, 'felle', 'feller')}.</p></section>
-    <section class="ap-seksjon"><h2>Øv på alle kort</h2><p>Så ofte du vil. Teller ikke på timeplanen.</p><div class="ap-kontroller ap-rad"><a class="button secondary" href="#/repertoar/trening/${apning.id}/rekke">I rekkefølge</a><a class="button secondary" href="#/repertoar/trening/${apning.id}/stokket">Stokket</a></div></section>
-    ${kursLager.kjent(apning.id) ? `<a class="button primary ap-bred" href="#/a/${apning.id}/gjennomgang">Se gjennomgangen ▶</a><a class="button secondary ap-bred" href="#/a/${apning.id}/laer">Start å lære</a>` : `<a class="button primary ap-bred" href="#/a/${apning.id}/laer">Start å lære</a>`}`;
+    <section class="ap-seksjon"><h2>${t('Historien', 'The story')}</h2><p>${esc(i.historie)}</p></section>
+    <section class="ap-seksjon"><h2>${t('Passer for deg som …', 'Suits you if you …')}</h2><p>${esc(i.passer)}</p></section>
+    <section class="ap-seksjon"><h2>${t('Typiske planer', 'Typical plans')}</h2><ul>${apning.planer.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
+    <section class="ap-seksjon"><h2>${t('Modellideer', 'Model ideas')}</h2><ul>${apning.modellideer.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
+    ${apning.sidelinjer.length ? `<section class="ap-seksjon"><h2>${t('Sidelinjer og beslektede ideer', 'Sidelines and related ideas')}</h2>${apning.sidelinjer.map((s, n) => `<div class="ap-sidelinje"><h3>${esc(s.navn)}</h3><p class="ap-notasjon">${esc(startNotasjon(apning))} ${esc(stiFraTrekk(apning, s.trekk))}</p><p>${esc(s.tekst)}</p>${s.kilde ? `<p class="ap-kilde">${t('Kilde', 'Source')}: ${esc(s.kilde)}</p>` : ''}<button type="button" class="button secondary" data-side="${n}">${t('Spill gjennom', 'Play through')}</button></div>`).join('')}</section>` : ''}
+    <section class="ap-seksjon"><h2>${t('I tall', 'In numbers')}</h2><p>${t(`${flertall(apning.linjer.length, 'linje', 'linjer')} å øve på, ${apning.stillinger} ulike stillinger og ${flertall(apning.feller.length, 'felle', 'feller')}.`, `${flertall(apning.linjer.length, 'line', 'lines')} to practise, ${apning.stillinger} different positions and ${flertall(apning.feller.length, 'trap', 'traps')}.`)}</p></section>
+    <section class="ap-seksjon"><h2>${t('Øv på alle kort', 'Practise all cards')}</h2><p>${t('Så ofte du vil. Teller ikke på timeplanen.', "As often as you like. Doesn't count toward your schedule.")}</p><div class="ap-kontroller ap-rad"><a class="button secondary" href="#/repertoar/trening/${apning.id}/rekke">${t('I rekkefølge', 'In order')}</a><a class="button secondary" href="#/repertoar/trening/${apning.id}/stokket">${t('Stokket', 'Shuffled')}</a></div></section>
+    ${kursLager.kjent(apning.id) ? `<a class="button primary ap-bred" href="#/a/${apning.id}/gjennomgang">${t('Se gjennomgangen ▶', 'Watch the walkthrough ▶')}</a><a class="button secondary ap-bred" href="#/a/${apning.id}/laer">${t('Start å lære', 'Start learning')}</a>` : `<a class="button primary ap-bred" href="#/a/${apning.id}/laer">${t('Start å lære', 'Start learning')}</a>`}`;
   panel().querySelectorAll('[data-side]').forEach(k => k.addEventListener('click', () => { gaaTil(`#/a/${apning.id}/laer`, () => visSidelinje(apning, apning.sidelinjer[Number(k.dataset.side)], 0)); }));
 }
 
@@ -294,19 +298,19 @@ function visLaer(apning, node, melding = '') {
   tilstand.naarTrekk = trekk => {
     const treff = neste.find(b => b.san === trekk.san);
     if (treff) visLaer(apning, treff);
-    else { brett.rist(); visLaer(apning, node, `${norsk(trekk.san)} er ikke med i repertoaret her. ${vaarTur ? `Vi spiller ${medNummer(neste[0])} – prøv det, eller trykk Neste.` : 'Velg et av motstanderens svar under.'}`); }
+    else { brett.rist(); visLaer(apning, node, t(`${norsk(trekk.san)} er ikke med i repertoaret her. ${vaarTur ? `Vi spiller ${medNummer(neste[0])} – prøv det, eller trykk Neste.` : 'Velg et av motstanderens svar under.'}`, `${norsk(trekk.san)} isn't in the repertoire here. ${vaarTur ? `We play ${medNummer(neste[0])} – try it, or press Next.` : "Pick one of your opponent's replies below."}`)); }
   };
   let tekst;
-  if (!node.san) tekst = `<p class="ap-sier">${esc(apning.intro.karakter)}</p><p>${apning.startTrekk.length ? `Vi starter etter ${esc(startNotasjon(apning))}. ` : ''}Grønne piler viser planer, oransje viser trusler, og den rosa pilen er neste trekk i repertoaret. Du kan også spille trekket selv på brettet.</p>`;
+  if (!node.san) tekst = `<p class="ap-sier">${esc(apning.intro.karakter)}</p><p>${apning.startTrekk.length ? `${t('Vi starter etter', 'We start after')} ${esc(startNotasjon(apning))}. ` : ''}${t('Grønne piler viser planer, oransje viser trusler, og den rosa pilen er neste trekk i repertoaret. Du kan også spille trekket selv på brettet.', 'Green arrows show plans, orange ones show threats, and the pink arrow is the next move in the repertoire. You can also play the move yourself on the board.')}</p>`;
   else tekst = forklaring(node, apning.farge);
-  if (node.overgang) tekst += `<p class="ap-overgang"><span class="ap-etikett plan">Omstilling</span>Samme stilling oppstår etter ${esc(stiTekst(veiTil(node.overgang)))}. Vi fortsetter derfra.</p>`;
+  if (node.overgang) tekst += `<p class="ap-overgang"><span class="ap-etikett plan">${ETIKETT.omstilling()}</span>${t(`Samme stilling oppstår etter ${esc(stiTekst(veiTil(node.overgang)))}. Vi fortsetter derfra.`, `The same position arises after ${esc(stiTekst(veiTil(node.overgang)))}. We go on from there.`)}</p>`;
   if (melding) tekst = `<p class="ap-varsel" role="alert">${esc(melding)}</p>` + tekst;
   const valg = !neste.length
-    ? (node.overgang ? `<button type="button" class="button primary" data-gaa="overgang">Gå til ${esc(medNummer(node.overgang))} ▶</button>` : `<p class="ap-slutt">Slutten av denne linjen.</p><a class="button primary" href="#/a/${apning.id}/ov">Øv på åpningen</a>`)
+    ? (node.overgang ? `<button type="button" class="button primary" data-gaa="overgang">${t('Gå til', 'Go to')} ${esc(medNummer(node.overgang))} ▶</button>` : `<p class="ap-slutt">${t('Slutten av denne linjen.', 'The end of this line.')}</p><a class="button primary" href="#/a/${apning.id}/ov">${t('Øv på åpningen', 'Practise the opening')}</a>`)
     : vaarTur
-      ? `<button type="button" class="button primary ap-neste" data-barn="0">Neste: ${esc(medNummer(neste[0]))} ▶</button>`
-      : `<p class="ap-valg-tittel">${neste.length > 1 ? 'Motstanderen kan svare:' : 'Motstanderen svarer:'}</p><div class="ap-valg">${[...neste].map((b, i) => ({ b, i })).sort((x, y) => (y.b.entry.vekt ?? 1) - (x.b.entry.vekt ?? 1)).map(({ b, i }, plass) => `<button type="button" class="button ${plass === 0 ? 'primary' : 'secondary'}" data-barn="${i}"><b>${esc(medNummer(b))}</b>${b.entry.navn ? ` · ${esc(b.entry.navn)}` : ''}${plass === 0 && neste.length > 1 ? ' <small>vanligst</small>' : ''}</button>`).join('')}</div>`;
-  panel().innerHTML = `${trenerBoble(tekst)}<div class="ap-kontroller">${valg}</div><div class="ap-navigasjon"><button type="button" class="button secondary" data-nav="start" ${node.san ? '' : 'disabled'} aria-label="Til start">⏮</button><button type="button" class="button secondary" data-nav="tilbake" ${node.san ? '' : 'disabled'}>◀ Tilbake</button><button type="button" class="button secondary" data-nav="frem" ${neste.length ? '' : 'disabled'}>Frem ▶</button></div><p class="ap-tips">Tips: piltastene ← → blar når brettet ikke har fokus.</p>`;
+      ? `<button type="button" class="button primary ap-neste" data-barn="0">${t('Neste', 'Next')}: ${esc(medNummer(neste[0]))} ▶</button>`
+      : `<p class="ap-valg-tittel">${neste.length > 1 ? t('Motstanderen kan svare:', 'Your opponent can reply:') : t('Motstanderen svarer:', 'Your opponent replies:')}</p><div class="ap-valg">${[...neste].map((b, i) => ({ b, i })).sort((x, y) => (y.b.entry.vekt ?? 1) - (x.b.entry.vekt ?? 1)).map(({ b, i }, plass) => `<button type="button" class="button ${plass === 0 ? 'primary' : 'secondary'}" data-barn="${i}"><b>${esc(medNummer(b))}</b>${b.entry.navn ? ` · ${esc(b.entry.navn)}` : ''}${plass === 0 && neste.length > 1 ? ` <small>${t('vanligst', 'most common')}</small>` : ''}</button>`).join('')}</div>`;
+  panel().innerHTML = `${trenerBoble(tekst)}<div class="ap-kontroller">${valg}</div><div class="ap-navigasjon"><button type="button" class="button secondary" data-nav="start" ${node.san ? '' : 'disabled'} aria-label="${t('Til start', 'To the start')}">⏮</button><button type="button" class="button secondary" data-nav="tilbake" ${node.san ? '' : 'disabled'}>${t('◀ Tilbake', '◀ Back')}</button><button type="button" class="button secondary" data-nav="frem" ${neste.length ? '' : 'disabled'}>${t('Frem ▶', 'Forward ▶')}</button></div><p class="ap-tips">${t('Tips: piltastene ← → blar når brettet ikke har fokus.', "Tip: the arrow keys ← → step through when the board doesn't have focus.")}</p>`;
   gjenopprettFokus(fokus);
   const frem = () => { if (!neste.length) return; const mest = [...neste].sort((x, y) => (y.entry.vekt ?? 1) - (x.entry.vekt ?? 1))[0]; visLaer(apning, mest); };
   panel().querySelectorAll('[data-barn]').forEach(k => k.addEventListener('click', () => visLaer(apning, neste[Number(k.dataset.barn)])));
@@ -333,7 +337,7 @@ function visSidelinje(apning, linje, i) {
   linjeFelt().textContent = `${startNotasjon(apning)} ${stiFraTrekk(apning, linje.trekk.slice(0, i))}`;
   linjeFelt().scrollLeft = linjeFelt().scrollWidth;
   tilstand.naarTrekk = null;
-  panel().innerHTML = `${trenerBoble(`<p class="eyebrow">SIDELINJE</p><p class="ap-sier"><strong>${esc(linje.navn)}</strong></p><p>${esc(linje.tekst)}</p>${linje.kilde ? `<p class="ap-kilde">Kilde: ${esc(linje.kilde)}</p>` : ''}<p>Trekk ${i} av ${linje.trekk.length}.</p>`)}<div class="ap-navigasjon to"><button type="button" class="button secondary" data-s="-1" ${i ? '' : 'disabled'}>◀ Tilbake</button><button type="button" class="button secondary" data-s="1" ${i < linje.trekk.length ? '' : 'disabled'}>Frem ▶</button></div><a class="button secondary ap-bred" href="#/a/${apning.id}/om">Tilbake til åpningen</a>`;
+  panel().innerHTML = `${trenerBoble(`<p class="eyebrow">${t('SIDELINJE', 'SIDELINE')}</p><p class="ap-sier"><strong>${esc(linje.navn)}</strong></p><p>${esc(linje.tekst)}</p>${linje.kilde ? `<p class="ap-kilde">${t('Kilde', 'Source')}: ${esc(linje.kilde)}</p>` : ''}<p>${t(`Trekk ${i} av ${linje.trekk.length}.`, `Move ${i} of ${linje.trekk.length}.`)}</p>`)}<div class="ap-navigasjon to"><button type="button" class="button secondary" data-s="-1" ${i ? '' : 'disabled'}>${t('◀ Tilbake', '◀ Back')}</button><button type="button" class="button secondary" data-s="1" ${i < linje.trekk.length ? '' : 'disabled'}>${t('Frem ▶', 'Forward ▶')}</button></div><a class="button secondary ap-bred" href="#/a/${apning.id}/om">${t('Tilbake til åpningen', 'Back to the opening')}</a>`;
   panel().querySelectorAll('[data-s]').forEach(k => k.addEventListener('click', () => visSidelinje(apning, linje, i + Number(k.dataset.s))));
   gjenopprettFokus(fokus);
   tastLytter = event => {
@@ -353,8 +357,9 @@ function startOv(apning, forrigeId = null) {
 
 function ovStatus(apning) {
   const s = rep.statusFor(apning, fremgang);
-  return `<div class="ap-ovstatus"><span><b>${s.laert}</b>/${s.totalt} lært</span><span><b>${s.forfaller}</b> til repetisjon</span><span><b>${s.nye}</b> nye</span></div>`;
+  return ovstatusHtml(s);
 }
+const ovstatusHtml = s => `<div class="ap-ovstatus"><span><b>${s.laert}</b>/${s.totalt} ${t('lært', 'learnt')}</span><span><b>${s.forfaller}</b> ${t('til repetisjon', 'to review')}</span><span><b>${s.nye}</b> ${t('nye', 'new')}</span></div>`;
 
 function spillOv(apning) {
   const fokus = fokusNokkel();
@@ -365,29 +370,29 @@ function spillOv(apning) {
   const neste = noder[ov.i];
   const ferdig = !neste;
   // In the mixed drill a name before the opponent's reply would give the reply away.
-  const linjeNavn = !blandet ? linje.navn : ferdig ? `${apning.navn} · ${linje.navn}` : ov.i >= apning.startTrekk.length ? apning.navn : 'Blandet øving';
+  const linjeNavn = !blandet ? linje.navn : ferdig ? `${apning.navn} · ${linje.navn}` : ov.i >= apning.startTrekk.length ? apning.navn : t('Blandet øving', 'Mixed practice');
   const videre = () => (blandet ? startBlandet(blandet.farge, blandet.nokkel) : startOv(apning, linje.id));
   if (blandet) oppslag = oppslagFor(apning);
   const ekstraPiler = ov.feilPil ? [ov.feilPil] : [];
   if (ov.vist && neste) ekstraPiler.push({ fra: neste.fra, til: neste.til, type: 'hint' });
   brett.sett({ fen: forrige.fen, orientering: apning.farge, sist: forrige.san ? { from: forrige.fra, to: forrige.til } : null, piler: ekstraPiler, laast: ferdig || !neste.rep });
   settLinje(blandet ? { startTrekk: [] } : apning, noder.slice(0, ov.i), forrige, null);
-  const grunn = { repetisjon: 'Repetisjon', ny: 'Ny linje', ekstra: 'Ekstrarunde' }[ov.grunn];
+  const grunn = t({ repetisjon: 'Repetisjon', ny: 'Ny linje', ekstra: 'Ekstrarunde' }, { repetisjon: 'Review', ny: 'New line', ekstra: 'Extra round' })[ov.grunn];
   let tekst;
   if (ferdig) {
     const post = rep.linjePost(fremgang, apning.id, linje.id);
-    const nar = post.boks === 0 ? 'Den kommer tilbake snart, så vi får den til å sitte.' : `Neste repetisjon om ${flertall(rep.dagerTil(post.forfall), 'dag', 'dager')}.`;
+    const nar = post.boks === 0 ? t('Den kommer tilbake snart, så vi får den til å sitte.', "It'll come back soon, so we can make it stick.") : t(`Neste repetisjon om ${flertall(rep.dagerTil(post.forfall), 'dag', 'dager')}.`, `Next review in ${flertall(rep.dagerTil(post.forfall), 'day', 'days')}.`);
     const siste = linje.noder.at(-1);
-    tekst = `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier"><strong>${ov.feil ? `Linjen er gjennomført med ${flertall(ov.feil, 'feil', 'feil')}.` : 'Feilfritt! Linjen sitter.'}</strong> ${nar}</p>${siste.entry.plan ? `<p><span class="ap-etikett plan">Planen videre</span>${esc(siste.entry.plan)}</p>` : ''}${siste.overgang ? `<p><span class="ap-etikett plan">Omstilling</span>Her går vi over i ${esc(stiTekst(veiTil(siste.overgang)))} – den øver vi på i en annen linje.</p>` : ''}`;
+    tekst = `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier"><strong>${ov.feil ? t(`Linjen er gjennomført med ${flertall(ov.feil, 'feil', 'feil')}.`, `Line done with ${flertall(ov.feil, 'mistake', 'mistakes')}.`) : t('Feilfritt! Linjen sitter.', 'Flawless! The line has stuck.')}</strong> ${nar}</p>${siste.entry.plan ? `<p><span class="ap-etikett plan">${ETIKETT.plan()}</span>${esc(siste.entry.plan)}</p>` : ''}${siste.overgang ? `<p><span class="ap-etikett plan">${ETIKETT.omstilling()}</span>${t(`Her går vi over i ${esc(stiTekst(veiTil(siste.overgang)))} – den øver vi på i en annen linje.`, `Here we transpose to ${esc(stiTekst(veiTil(siste.overgang)))} – we practise that in another line.`)}</p>` : ''}`;
   } else if (ov.melding) tekst = ov.melding;
-  else if (neste.rep) tekst = `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier">${ov.i === 0 ? 'Vi begynner.' : ''} Din tur – hva spiller vi i repertoaret her?</p>`;
-  else tekst = `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier">Motstanderen tenker …</p>`;
+  else if (neste.rep) tekst = `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier">${ov.i === 0 ? t('Vi begynner.', "Let's begin.") : ''} ${t('Din tur – hva spiller vi i repertoaret her?', 'Your turn – what do we play in the repertoire here?')}</p>`;
+  else tekst = `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier">${t('Motstanderen tenker …', 'Your opponent is thinking …')}</p>`;
   const knapper = ferdig
-    ? `<button type="button" class="button primary" data-ov="neste">Neste linje ▶</button><button type="button" class="button secondary" data-ov="laer">Se linjen i Lær</button>`
-    : neste.rep ? `<button type="button" class="button secondary" data-ov="vis">${ov.vist ? 'Trekket vises' : 'Vis trekket'}</button><button type="button" class="button secondary" data-ov="hopp">Ny linje</button>` : '';
-  respons(ferdig ? (ov.feil ? `Gjennomført med ${flertall(ov.feil, 'feil', 'feil')}.` : 'Feilfritt! Linjen sitter.') : ov.kort ?? (neste.rep ? 'Din tur.' : 'Motstanderen tenker …'), ferdig ? (ov.feil ? '' : 'bra') : ov.stemning);
+    ? `<button type="button" class="button primary" data-ov="neste">${t('Neste linje ▶', 'Next line ▶')}</button><button type="button" class="button secondary" data-ov="laer">${t('Se linjen i Lær', 'See the line in Learn')}</button>`
+    : neste.rep ? `<button type="button" class="button secondary" data-ov="vis">${ov.vist ? t('Trekket vises', 'Move shown') : t('Vis trekket', 'Show the move')}</button><button type="button" class="button secondary" data-ov="hopp">${t('Ny linje', 'New line')}</button>` : '';
+  respons(ferdig ? (ov.feil ? t(`Gjennomført med ${flertall(ov.feil, 'feil', 'feil')}.`, `Done with ${flertall(ov.feil, 'mistake', 'mistakes')}.`) : t('Feilfritt! Linjen sitter.', 'Flawless! The line has stuck.')) : ov.kort ?? (neste.rep ? t('Din tur.', 'Your turn.') : t('Motstanderen tenker …', 'Your opponent is thinking …')), ferdig ? (ov.feil ? '' : 'bra') : ov.stemning);
   const egne = blandet ? [] : rep.vansker({ feil: { [apning.id]: fremgang.feil[apning.id] ?? {} } }, 2).map(v => apning.noder.get(v.sti)?.barn[0]).filter(Boolean);
-  panel().innerHTML = `${trenerBoble(tekst, { stemning: ov.stemning })}<div class="ap-kontroller ap-rad">${knapper}</div>${blandet ? blandetStatus(blandet.farge) : ovStatus(apning)}${egne.length ? `<p class="ap-tips">${TRENER.navn} har lagt merke til at du oftest bommer på ${egne.map(n => esc(medNummer(n))).join(' og ')}.</p>` : ''}`;
+  panel().innerHTML = `${trenerBoble(tekst, { stemning: ov.stemning })}<div class="ap-kontroller ap-rad">${knapper}</div>${blandet ? blandetStatus(blandet.farge) : ovStatus(apning)}${egne.length ? `<p class="ap-tips">${t(`${TRENER.navn} har lagt merke til at du oftest bommer på ${egne.map(n => esc(medNummer(n))).join(' og ')}.`, `${TRENER.navn} has noticed you most often miss ${egne.map(n => esc(medNummer(n))).join(' and ')}.`)}</p>` : ''}`;
   panel().querySelector('[data-ov="neste"]')?.addEventListener('click', videre);
   // Skipping after a mistake still counts the line as failed, so it comes back soon.
   panel().querySelector('[data-ov="hopp"]')?.addEventListener('click', () => { if (ov.feil) { rep.vurderLinje(fremgang, apning.id, linje.id, ov.feil); lagre(); } videre(); });
@@ -426,8 +431,8 @@ function spillOv(apning) {
     notertFeil(trekk.san);
     ov.feilPil = { fra: trekk.from, til: trekk.to, type: 'fare' };
     if (ov.forsok >= 2) ov.vist = true;
-    ov.kort = `${neste.nummer}${norsk(trekk.san)} er ikke repertoartrekket – ${ov.vist ? 'følg den rosa pilen' : 'prøv igjen'}.`;
-    ov.melding = `<p class="ap-sier">${esc(feilKommentar(trekk.san, neste))}</p><p>${ov.vist ? 'Den rosa pilen viser trekket. Spill det på brettet.' : 'Prøv igjen!'}</p>`;
+    ov.kort = t(`${neste.nummer}${norsk(trekk.san)} er ikke repertoartrekket – ${ov.vist ? 'følg den rosa pilen' : 'prøv igjen'}.`, `${neste.nummer}${norsk(trekk.san)} isn't the repertoire move – ${ov.vist ? 'follow the pink arrow' : 'try again'}.`);
+    ov.melding = `<p class="ap-sier">${esc(feilKommentar(trekk.san, neste))}</p><p>${ov.vist ? t('Den rosa pilen viser trekket. Spill det på brettet.', 'The pink arrow shows the move. Play it on the board.') : t('Prøv igjen!', 'Try again!')}</p>`;
     brett.rist();
     spillOv(apning);
   };
@@ -436,8 +441,8 @@ function spillOv(apning) {
       ov.i += 1; ov.feilPil = null;
       const svar = noder[ov.i];
       ov.stemning = '';
-      ov.kort = svar ? `Motstanderen spilte ${medNummer(neste)}. Din tur.` : null;
-      ov.melding = svar ? `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier">Motstanderen spilte <strong>${esc(medNummer(neste))}</strong>. ${esc(neste.entry.hva)}</p><p>Din tur.</p>` : null;
+      ov.kort = svar ? t(`Motstanderen spilte ${medNummer(neste)}. Din tur.`, `Your opponent played ${medNummer(neste)}. Your turn.`) : null;
+      ov.melding = svar ? `<p class="eyebrow">${esc(grunn)} · ${esc(linjeNavn)}</p><p class="ap-sier">${t('Motstanderen spilte', 'Your opponent played')} <strong>${esc(medNummer(neste))}</strong>. ${esc(neste.entry.hva)}</p><p>${t('Din tur.', 'Your turn.')}</p>` : null;
       if (!svar) { rep.vurderLinje(fremgang, apning.id, linje.id, ov.feil); lagre(); }
       spillOv(apning);
     }, ov.i === 0 ? 700 : 550);
@@ -445,20 +450,20 @@ function spillOv(apning) {
 }
 
 // ---------- Mixed drill ----------
-const BLANDET_TITTEL = { w: 'Øv repertoaret som hvit', b: 'Øv repertoaret som svart' };
+const BLANDET_TITTEL = t({ w: 'Øv repertoaret som hvit', b: 'Øv repertoaret som svart' }, { w: 'Practise your repertoire as White', b: 'Practise your repertoire as Black' });
 
 function blandetStatus(farge) {
   const s = valgte().filter(apning => !farge || apning.farge === farge).map(apning => rep.statusFor(apning, fremgang)).reduce((sum, d) => ({ totalt: sum.totalt + d.totalt, laert: sum.laert + d.laert, forfaller: sum.forfaller + d.forfaller, nye: sum.nye + d.nye }), { totalt: 0, laert: 0, forfaller: 0, nye: 0 });
-  return `<div class="ap-ovstatus"><span><b>${s.laert}</b>/${s.totalt} lært</span><span><b>${s.forfaller}</b> til repetisjon</span><span><b>${s.nye}</b> nye</span></div>`;
+  return ovstatusHtml(s);
 }
 
 function visBlandet(farge) {
   const utvalg = valgte().filter(apning => !farge || apning.farge === farge);
   if (!utvalg.length) { location.hash = repertoarAdresse(farge); return; }
-  const tittel = BLANDET_TITTEL[farge] ?? 'Øv hele repertoaret';
-  document.title = `${tittel} · Åpninger`;
+  const tittel = BLANDET_TITTEL[farge] ?? t('Øv hele repertoaret', 'Practise your whole repertoire');
+  document.title = `${tittel} · ${t('Åpninger', 'Openings')}`;
   tilstand = {};
-  lagBrettside(`<nav class="ap-tilbake"><a href="${repertoarAdresse(farge)}">← Mitt repertoar</a></nav><header class="ap-apning-topp"><p class="eyebrow">MITT REPERTOAR</p><h1>${tittel}</h1><p class="ap-startlinje">Fra første trekk. Motstanderen velger, og du følger åpningen du har valgt.</p></header>`);
+  lagBrettside(`<nav class="ap-tilbake"><a href="${repertoarAdresse(farge)}">${t('← Mitt repertoar', '← My repertoire')}</a></nav><header class="ap-apning-topp"><p class="eyebrow">${t('MITT REPERTOAR', 'MY REPERTOIRE')}</p><h1>${tittel}</h1><p class="ap-startlinje">${t('Fra første trekk. Motstanderen velger, og du følger åpningen du har valgt.', 'From move one. Your opponent picks, and you follow the opening you chose.')}</p></header>`);
   startBlandet(farge);
 }
 
@@ -483,8 +488,8 @@ function visFeller(apning, valgt = null) {
     settLinje(apning, [], null);
     respons();
     panel().innerHTML = apning.feller.length
-      ? `${trenerBoble(`<p class="ap-sier">Feller er korte drill: finn trekkene som straffer en vanlig feil – eller unngå fella selv.</p>`, { live: false })}<div class="ap-felleliste">${apning.feller.map((f, i) => `<button type="button" class="ap-felle" data-felle="${i}"><span>${f.type === 'unngå' ? 'Unngå' : 'Slå til'}${fremgang.feller?.[`${apning.id}|${f.id}`] ? ' · ✓ løst' : ''}</span><b>${esc(f.navn)}</b></button>`).join('')}</div>`
-      : trenerBoble('<p>Ingen feller for denne åpningen ennå.</p>', { live: false });
+      ? `${trenerBoble(`<p class="ap-sier">${t('Feller er korte drill: finn trekkene som straffer en vanlig feil – eller unngå fella selv.', 'Traps are short drills: find the moves that punish a common mistake – or avoid the trap yourself.')}</p>`, { live: false })}<div class="ap-felleliste">${apning.feller.map((f, i) => `<button type="button" class="ap-felle" data-felle="${i}"><span>${f.type === 'unngå' ? t('Unngå', 'Avoid') : t('Slå til', 'Strike')}${fremgang.feller?.[`${apning.id}|${f.id}`] ? t(' · ✓ løst', ' · ✓ solved') : ''}</span><b>${esc(f.navn)}</b></button>`).join('')}</div>`
+      : trenerBoble(`<p>${t('Ingen feller for denne åpningen ennå.', 'No traps for this opening yet.')}</p>`, { live: false });
     panel().querySelectorAll('[data-felle]').forEach(k => k.addEventListener('click', () => visFeller(apning, { felle: apning.feller[Number(k.dataset.felle)], i: 0, feil: 0, melding: '' })));
     gjenopprettFokus(fokus);
     return;
@@ -502,24 +507,25 @@ function visFeller(apning, valgt = null) {
   brett.sett({ fen: chess.fen(), orientering: felle.side, sist: sist ? { from: sist.from, to: sist.to } : null, laast: !minTur, piler: valgt.vis && !ferdig ? [{ fra: felle.losning[valgt.i].from, til: felle.losning[valgt.i].to, type: 'hint' }] : [] });
   linjeFelt().textContent = `${startNotasjon(apning)} ${stiFraTrekk(apning, [...felle.forTrekk, ...spilt.slice(0, valgt.i)])}`;
   linjeFelt().scrollLeft = linjeFelt().scrollWidth;
-  respons(ferdig ? (valgt.feil ? 'Løst!' : 'Perfekt – rett i fella!') : valgt.kort ?? '', ferdig ? 'bra' : valgt.stemning ?? '');
+  const lost = valgt.feil ? t('Løst!', 'Solved!') : t('Perfekt – rett i fella!', 'Perfect – straight into the trap!');
+  respons(ferdig ? lost : valgt.kort ?? '', ferdig ? 'bra' : valgt.stemning ?? '');
   const tekst = ferdig
-    ? `<p class="ap-sier"><strong>${valgt.feil ? 'Løst!' : 'Perfekt – rett i fella!'}</strong></p>${valgt.spilt ? `<p>Du spilte ${esc(norsk(valgt.spilt.san))} – det holder også. Hovedtrekket er ${esc(norsk(felle.losning[0].san))}.</p>` : ''}<p>${esc(felle.forklaring)}</p>`
-    : `<p class="eyebrow">${felle.type === 'unngå' ? 'UNNGÅ FELLA' : 'SLÅ TIL'} · ${esc(felle.navn)}</p>${valgt.melding || `<p class="ap-sier">${esc(felle.tekst)}</p>`}`;
-  panel().innerHTML = `${trenerBoble(tekst, { stemning: valgt.stemning ?? '' })}<div class="ap-kontroller ap-rad">${ferdig ? '<button type="button" class="button primary" data-f="liste">Flere feller</button><button type="button" class="button secondary" data-f="igjen">Ta den igjen</button>' : '<button type="button" class="button secondary" data-f="vis">Vis trekket</button><button type="button" class="button secondary" data-f="liste">Alle feller</button>'}</div>`;
+    ? `<p class="ap-sier"><strong>${lost}</strong></p>${valgt.spilt ? `<p>${t(`Du spilte ${esc(norsk(valgt.spilt.san))} – det holder også. Hovedtrekket er ${esc(norsk(felle.losning[0].san))}.`, `You played ${esc(norsk(valgt.spilt.san))} – that works too. The main move is ${esc(norsk(felle.losning[0].san))}.`)}</p>` : ''}<p>${esc(felle.forklaring)}</p>`
+    : `<p class="eyebrow">${felle.type === 'unngå' ? t('UNNGÅ FELLA', 'AVOID THE TRAP') : t('SLÅ TIL', 'STRIKE')} · ${esc(felle.navn)}</p>${valgt.melding || `<p class="ap-sier">${esc(felle.tekst)}</p>`}`;
+  panel().innerHTML = `${trenerBoble(tekst, { stemning: valgt.stemning ?? '' })}<div class="ap-kontroller ap-rad">${ferdig ? `<button type="button" class="button primary" data-f="liste">${t('Flere feller', 'More traps')}</button><button type="button" class="button secondary" data-f="igjen">${t('Ta den igjen', 'Do it again')}</button>` : `<button type="button" class="button secondary" data-f="vis">${t('Vis trekket', 'Show the move')}</button><button type="button" class="button secondary" data-f="liste">${t('Alle feller', 'All traps')}</button>`}</div>`;
   panel().querySelector('[data-f="liste"]').addEventListener('click', () => visFeller(apning));
   panel().querySelector('[data-f="igjen"]')?.addEventListener('click', () => visFeller(apning, { felle, i: 0, feil: 0 }));
   panel().querySelector('[data-f="vis"]')?.addEventListener('click', () => visFeller(apning, { ...valgt, vis: true, feil: valgt.feil + 1 }));
   gjenopprettFokus(fokus);
   if (ferdig) { (fremgang.feller ??= {})[`${apning.id}|${felle.id}`] = { lost: Date.now(), feil: valgt.feil }; lagre(); return; }
-  if (!minTur) { timer = setTimeout(() => visFeller(apning, { ...valgt, i: valgt.i + 1, vis: false, kort: `Motstanderen svarte ${norsk(felle.losning[valgt.i].san)}. Fortsett!`, melding: `<p class="ap-sier">Motstanderen svarte ${esc(norsk(felle.losning[valgt.i].san))}. Fortsett!</p>` }), 600); return; }
+  if (!minTur) { timer = setTimeout(() => visFeller(apning, { ...valgt, i: valgt.i + 1, vis: false, kort: t(`Motstanderen svarte ${norsk(felle.losning[valgt.i].san)}. Fortsett!`, `Your opponent answered ${norsk(felle.losning[valgt.i].san)}. Keep going!`), melding: `<p class="ap-sier">${t(`Motstanderen svarte ${esc(norsk(felle.losning[valgt.i].san))}. Fortsett!`, `Your opponent answered ${esc(norsk(felle.losning[valgt.i].san))}. Keep going!`)}</p>` }), 600); return; }
   tilstand.naarTrekk = trekk => {
     const riktig = felle.losning[valgt.i];
     // Single-move 'avoid' drills may accept other safe moves.
     if (valgt.i === 0 && felle.losning.length === 1 && felle.godta?.includes(trekk.san)) { visFeller(apning, { ...valgt, i: 1, stemning: 'bra', spilt: trekk }); return; }
     const ros = tilfeldig(ROS);
     if (trekk.san === riktig.san) visFeller(apning, { ...valgt, i: valgt.i + 1, vis: false, stemning: 'bra', kort: `${ros} ${norsk(trekk.san)}.`, melding: `<p class="ap-sier"><strong>${ros}</strong> ${esc(norsk(trekk.san))}.</p>` });
-    else { brett.rist(); visFeller(apning, { ...valgt, feil: valgt.feil + 1, vis: valgt.feil >= 1, stemning: 'feil', kort: `${norsk(trekk.san)} er ikke det sterkeste – prøv igjen.`, melding: `<p class="ap-sier">${esc(norsk(trekk.san))} er ikke det sterkeste her. ${valgt.feil >= 1 ? 'Den rosa pilen viser veien.' : 'Se etter sjakker, slag og trusler.'}</p>` }); }
+    else { brett.rist(); visFeller(apning, { ...valgt, feil: valgt.feil + 1, vis: valgt.feil >= 1, stemning: 'feil', kort: t(`${norsk(trekk.san)} er ikke det sterkeste – prøv igjen.`, `${norsk(trekk.san)} isn't the strongest – try again.`), melding: `<p class="ap-sier">${t(`${esc(norsk(trekk.san))} er ikke det sterkeste her.`, `${esc(norsk(trekk.san))} isn't the strongest here.`)} ${valgt.feil >= 1 ? t('Den rosa pilen viser veien.', 'The pink arrow shows the way.') : t('Se etter sjakker, slag og trusler.', 'Look for checks, captures and threats.')}</p>` }); }
   };
 }
 
@@ -553,6 +559,8 @@ window.addEventListener('hashchange', event => {
   window.scrollTo({ top: 0 });
 });
 window.addEventListener('storage', event => { if (event.key === rep.NOKKEL) fremgang = rep.lesFremgang(lager); });
+// The trainer is built from data fetched in one language, so another language starts the page again.
+lastPaNyttVedSprakbytte();
 document.addEventListener('visibilitychange', () => synk.synlig(document.visibilityState === 'visible'));
 
 try {
@@ -561,5 +569,5 @@ try {
   synk.start();
 } catch (error) {
   console.error(error);
-  main.innerHTML = '<p class="form-error" role="alert">Klarte ikke å hente åpningene. Prøv å laste siden på nytt.</p>';
+  main.innerHTML = `<p class="form-error" role="alert">${t('Klarte ikke å hente åpningene. Prøv å laste siden på nytt.', "Couldn't load the openings. Try reloading the page.")}</p>`;
 }

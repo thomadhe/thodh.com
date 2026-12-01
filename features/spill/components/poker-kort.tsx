@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@/lib/sprak"
 import { FARGE_SYMBOL, kortFarge, kortRang, RANG_TEGN } from "../lib/poker/kort"
 
 // A playing card in the duels' pixel look: a cream face with a hard dark outline and a pixel drop shadow, the rank
@@ -58,11 +59,12 @@ export function SpilleKort({
   dempet?: boolean
   className?: string
 }) {
+  const t = useT()
   const s = STORRELSE[storrelse]
 
   if (skjult || kort === null || kort === undefined) {
     return (
-      <div className={`${RAMME} overflow-hidden bg-[#1a1150] ${s.ramme} ${dempet ? "opacity-45" : ""} ${className}`} role="img" aria-label="Skjult kort">
+      <div className={`${RAMME} overflow-hidden bg-[#1a1150] ${s.ramme} ${dempet ? "opacity-45" : ""} ${className}`} role="img" aria-label={t("Skjult kort", "Face-down card")}>
         <div
           className="absolute inset-[3px] border border-[#ff4fd8]/45"
           style={{

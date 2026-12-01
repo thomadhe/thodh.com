@@ -1,0 +1,237 @@
+import type { EnDag } from "../en-typer"
+
+// English twin of ../dager-10.ts (days 41–45), same order.
+export const enDager10: EnDag[] = [
+  {
+    sporsmal: [
+      {
+        tekst: "Name a rice dish or type of rice",
+        alias: {
+          "stekt ris": "fried rice", "jasminris": "jasmine rice", "basmatiris": "basmati rice/basmati", "risengrynsgrøt": "rice porridge", "riskrem": "rice cream",
+          "pilaff": "pilaf/pilau", "langkornet ris": "long-grain rice", "fullkornsris": "brown rice/wholegrain rice", "sushiris": "sushi rice",
+          "klebrig ris": "sticky rice/glutinous rice", "jollofris": "jollof rice/jollof", "rispudding": "rice pudding", "villris": "wild rice", "svart ris": "black rice",
+          "rød ris": "red rice", "hainankylling": "Hainanese chicken rice",
+        },
+      },
+      { tekst: "Name a country that borders Afghanistan" },
+      { tekst: "Name a character from The Jungle Book", alias: { "Kong Louie": "King Louie", "Bandar-log": "Bandar-log/the monkeys" } },
+      {
+        tekst: "Name an item of clothing",
+        alias: {
+          "bukse": "trousers/pants", "genser": "jumper/sweater", "skjorte": "shirt", "t-skjorte": "T-shirt/tee", "jakke": "jacket", "kjole": "frock/gown/sundress",
+          "skjørt": "skirt", "sokker": "socks", "truse": "knickers/underpants/panties/briefs", "bh": "bra", "lue": "beanie/woolly hat/knit cap", "skjerf": "scarf",
+          "votter": "mittens/mitts", "hansker": "gloves", "dress": "suit", "hettegenser": "hoodie/hooded sweatshirt", "vest": "waistcoat",
+          "ullgenser": "wool sweater/wool jumper", "strømpebukse": "pantyhose/stockings", "boksershorts": "boxer shorts/boxers", "pyjamas": "pyjamas/pajamas/PJs",
+          "morgenkåpe": "dressing gown/bathrobe/robe", "regnjakke": "raincoat/rain jacket", "dunjakke": "down jacket/puffer jacket", "anorakk": "anorak",
+          "parkas": "parka", "frakk": "coat/overcoat", "kåpe": "ladies' coat", "slips": "tie/necktie", "belte": "belt", "caps": "cap/baseball cap", "hatt": "hat",
+          "bunad": "bunad/Norwegian national costume", "badedrakt": "swimsuit/swimming costume/bathing suit", "badebukse": "swimming trunks/swim shorts/trunks",
+          "joggebukse": "tracksuit bottoms/joggers/sweatpants", "singlet": "tank top/singlet", "topp": "top/crop top", "body": "bodysuit/body",
+          "poloskjorte": "polo shirt", "ullundertøy": "thermal underwear/wool underwear/long johns", "sports-bh": "sports bra", "tunika": "tunic",
+          "smoking": "tuxedo/dinner jacket/tux", "kjole og hvitt": "white tie/tailcoat/tails", "nikkers": "knickerbockers/plus fours", "overall": "dungarees/overalls",
+          "kjeledress": "boiler suit/coveralls/jumpsuit", "burka": "burqa/burka", "balaklava": "balaclava", "pannebånd": "headband", "ørevarmer": "earmuffs",
+          "sjal": "shawl", "gamasjer": "gaiters/spats/leg warmers", "bukseseler": "braces/suspenders", "slåbrok": "housecoat", "nattkjole": "nightdress/nightgown/nightie",
+          "korsett": "corset", "krinoline": "crinoline", "kofte": "kofte/Norwegian knitted jacket", "lusekofte": "lice jacket/Setesdal sweater/Norwegian sweater",
+          "culotte": "culottes", "kappe": "cloak/mantle",
+        },
+      },
+      {
+        tekst: "Name a chess term",
+        alias: {
+          "sjakk": "check", "sjakkmatt": "checkmate/mate", "rokade": "castling/castle", "patt": "stalemate", "remis": "draw", "gaffel": "fork", "åpning": "opening",
+          "sluttspill": "endgame", "bondeforvandling": "promotion/pawn promotion", "offer": "sacrifice/sac", "binding": "pin", "spidd": "skewer", "midtspill": "middlegame",
+          "dobbeltbonde": "doubled pawn/doubled pawns", "fribonde": "passed pawn", "isolert bonde": "isolated pawn", "tidsnød": "time trouble/time pressure",
+          "lynsjakk": "blitz/lightning chess", "hurtigsjakk": "rapid/rapid chess", "sjakkur": "chess clock", "stormester": "grandmaster/GM", "dobbeltsjakk": "double check",
+          "avdekkingssjakk": "discovered check", "kvalitet": "the exchange/exchange", "mellomtrekk": "intermediate move/in-between move", "sentrum": "centre/center",
+          "kongeside": "kingside", "dronningside": "queenside", "opposisjon": "opposition", "underforvandling": "underpromotion", "triangulering": "triangulation",
+          "Philidor-stillingen": "Philidor position", "blokade": "blockade", "utpost": "outpost", "bondekjede": "pawn chain", "bondestorm": "pawn storm",
+          "minoritetsangrep": "minority attack", "trekkgjentakelse": "repetition/threefold repetition", "femtitrekksregelen": "fifty-move rule",
+          "internasjonal mester": "International Master/IM", "FIDE-mester": "FIDE Master/FM", "simultan": "simul/simultaneous exhibition",
+          "kort rokade": "short castling/kingside castling", "lang rokade": "long castling/queenside castling", "røntgen": "x-ray", "overbelastning": "overloading/overload",
+          "avledning": "deflection", "tiltrekning": "decoy/attraction", "svak rute": "weak square", "hull": "hole", "bondestruktur": "pawn structure",
+          "hengende bønder": "hanging pawns", "motspill": "counterplay",
+        },
+      },
+    ],
+    finale: {
+      tekst: "Name a chess opening",
+      alias: {
+        "Siciliansk": "Sicilian/Sicilian Defence/Sicilian Defense", "Spansk": "Ruy Lopez/Spanish/Spanish Opening", "Italiensk": "Italian Game/Italian/Giuoco Piano",
+        "Dronninggambit": "Queen's Gambit", "Fransk": "French/French Defence/French Defense", "Kongegambit": "King's Gambit", "Engelsk": "English Opening/English",
+        "Kongeindisk": "King's Indian/King's Indian Defence", "Nimzoindisk": "Nimzo-Indian", "Skandinavisk": "Scandinavian/Scandinavian Defence",
+        "London": "London System/London", "Nederlandsk": "Dutch/Dutch Defence", "Slavisk": "Slav/Slav Defence", "Katalansk": "Catalan", "Skotsk": "Scotch/Scotch Game",
+        "Russisk": "Petrov/Petroff/Russian Defence", "Aljechin": "Alekhine/Alekhine's Defence", "Moderne": "Modern/Modern Defence", "Wiener": "Vienna/Vienna Game",
+        "Evans gambit": "Evans Gambit", "Bird": "Bird's Opening/Bird", "Fire springeres spill": "Four Knights/Four Knights Game",
+        "To springeres forsvar": "Two Knights/Two Knights Defence", "Dragevarianten": "Dragon/Sicilian Dragon", "Marshall-angrep": "Marshall Attack",
+        "Berlinforsvar": "Berlin/Berlin Defence", "Smith-Morra": "Smith-Morra Gambit", "Dronningindisk": "Queen's Indian", "Bogoindisk": "Bogo-Indian",
+        "Sokolsky": "Sokolsky/Polish/Orangutan", "Albins motgambit": "Albin Countergambit", "Elefantgambit": "Elephant Gambit", "Lettisk gambit": "Latvian Gambit",
+        "Dansk gambit": "Danish Gambit", "Sentrumspill": "Centre Game/Center Game", "Owen": "Owen's Defence/Owen", "Kongeindisk angrep": "King's Indian Attack",
+        "Gammelindisk": "Old Indian", "Halloween-gambit": "Halloween Gambit", "Stekt lever": "Fried Liver", "Flodhest": "Hippopotamus",
+      },
+    },
+  },
+  {
+    sporsmal: [
+      {
+        tekst: "Name a type of sweets or candy",
+        alias: {
+          "sjokolade": "chocolate", "lakris": "liquorice/licorice", "seigmenn": "jelly men/gummy men", "karamell": "caramels/caramel",
+          "vingummi": "wine gums/gummies/gummy sweets", "kjærlighet på pinne": "lollipop/lolly", "surt godteri": "sour sweets/sour candy",
+          "skumgodteri": "foam sweets", "marsipan": "marzipan", "drops": "boiled sweets/hard candy", "tyggegummi": "chewing gum/gum", "smågodt": "pick and mix/pick 'n' mix",
+          "saltlakris": "salty liquorice/salmiak", "krokan": "brittle/nut brittle", "lakrisbåter": "liquorice boats", "lakrispiper": "liquorice pipes",
+          "bamsemums": "Bamsemums/marshmallow bears", "sukkerspinn": "candy floss/cotton candy", "polkagris": "candy cane/peppermint rock/rock",
+          "skumbananer": "foam bananas", "geléhjerter": "jelly hearts", "gelébjørner": "gummy bears", "pastiller": "pastilles", "konfekt": "chocolates/confectionery",
+          "trøfler": "truffles", "peanøttkaramell": "peanut caramel", "sure føtter": "sour feet", "krokodiller": "gummy crocodiles/crocodiles", "fersken": "gummy peaches/peaches",
+          "lokum": "Turkish delight", "kandissukker": "rock candy/rock sugar", "mint": "mints", "kokosboller": "coconut balls/snowballs", "kamferdrops": "camphor drops",
+          "bringebærdrops": "raspberry drops", "skumputer": "foam pillows", "brente mandler": "candied almonds/burnt almonds", "knekk": "caramel brittle",
+          "fruktkaramell": "fruit chews/fruit toffee", "engelsk konfekt": "liquorice allsorts/allsorts", "sjakkruter": "chess squares",
+          "syrlige drops": "sour drops/acid drops", "sitrondrops": "lemon drops",
+        },
+      },
+      { tekst: "Name a country where Arabic is an official language", nei: "Iran, Turkey, Afghanistan, Pakistan, Israel" },
+      {
+        tekst: "Name a parrot",
+        alias: {
+          "ara": "macaw", "kakadue": "cockatoo", "undulat": "budgie/budgerigar/parakeet", "gråpapegøye": "African grey/grey parrot/gray parrot", "nymfeparakitt": "cockatiel",
+          "dvergpapegøye": "lovebird/lovebirds", "amazonpapegøye": "Amazon parrot/Amazon", "lori": "lory", "halsbåndparakitt": "rose-ringed parakeet/ring-necked parakeet",
+          "munkeparakitt": "monk parakeet/Quaker parrot", "edelpapegøye": "eclectus/eclectus parrot", "hyasintara": "hyacinth macaw", "rosekakadue": "galah",
+          "senegalpapegøye": "Senegal parrot", "kongepapegøye": "king parrot", "rødara": "scarlet macaw", "blågul ara": "blue-and-yellow macaw/blue-and-gold macaw",
+          "palmekakadue": "palm cockatoo", "alexanderparakitt": "Alexandrine parakeet", "grønnvinget ara": "green-winged macaw", "gulhodet amazon": "yellow-headed amazon",
+          "svart kakadue": "black cockatoo", "gang-gang-kakadue": "gang-gang cockatoo",
+        },
+      },
+      { tekst: "Name a member of The Beatles, ABBA, Queen, The Rolling Stones or a-ha" },
+      {
+        tekst: "Name something with wheels",
+        alias: {
+          "bil": "car", "sykkel": "bike/bicycle", "buss": "bus", "tog": "train", "trillebår": "wheelbarrow", "rullestol": "wheelchair", "barnevogn": "pram/pushchair/stroller/buggy",
+          "motorsykkel": "motorbike/motorcycle", "lastebil": "lorry/truck", "traktor": "tractor", "sparkesykkel": "kick scooter/push scooter",
+          "rulleskøyter": "roller skates/rollerblades", "kontorstol": "office chair", "handlevogn": "shopping trolley/shopping cart",
+          "trillekoffert": "suitcase/wheeled suitcase/trolley case", "trikk": "tram/streetcar", "campingvogn": "caravan/camper", "tilhenger": "trailer",
+          "gravemaskin": "excavator/digger", "elsparkesykkel": "electric scooter/e-scooter", "trehjulssykkel": "tricycle/trike", "fly": "plane/aeroplane/airplane",
+          "varebil": "van", "ambulanse": "ambulance", "brannbil": "fire engine/fire truck", "politibil": "police car", "golfbil": "golf cart/golf buggy",
+          "gokart": "go-kart/kart", "enhjulssykkel": "unicycle", "rullator": "rollator/walker", "dukkevogn": "doll's pram/doll stroller", "tralle": "trolley",
+          "sekketralle": "sack truck/hand truck/dolly", "hestevogn": "horse-drawn carriage/horse and cart", "kjerre": "cart/handcart", "diligence": "stagecoach",
+          "karjol": "cariole", "sykehusseng": "hospital bed", "monohjul": "electric unicycle/monowheel", "rulleski": "roller skis/rollerskis",
+          "ladcykkel": "cargo bike/bakfiets", "dumper": "dumper/dump truck", "hjullaster": "wheel loader", "mobilkran": "mobile crane",
+          "betongbil": "cement mixer/concrete mixer truck", "søppelbil": "bin lorry/garbage truck/dustcart", "slepebil": "tow truck/breakdown truck",
+          "minibuss": "minibus", "lokomotiv": "locomotive", "vogn": "wagon/carriage",
+        },
+      },
+    ],
+    finale: {
+      tekst: "Name a city in Spain",
+      alias: { "Sevilla": "Seville/Sevilla", "Zaragoza": "Zaragoza/Saragossa", "A Coruña": "A Coruña/Corunna" },
+      nei: "Majorca, Mallorca, Tenerife, Gran Canaria, Canary Islands, Andalusia, Catalonia, Lisbon, Porto",
+    },
+  },
+  {
+    sporsmal: [
+      {
+        tekst: "Name a seafood dish",
+        alias: {
+          "fiskesuppe": "fish soup", "fiskekaker": "fish cakes/fishcakes", "fiskeboller": "fish balls", "fiskegrateng": "fish gratin/fish bake",
+          "rekesmørbrød": "prawn sandwich/shrimp sandwich", "plukkfisk": "plukkfisk/fish hash", "kokt torsk": "poached cod/boiled cod", "gravlaks": "gravlax/gravadlax",
+          "moules frites": "moules frites/mussels and fries", "fiskepinner": "fish fingers/fish sticks", "klippfisk": "clipfish/dried salted cod",
+          "persetorsk": "pressed cod", "torsketunger": "cod tongues", "fiskepudding": "fish pudding", "sildesalat": "herring salad", "kryddersild": "spiced herring/pickled herring",
+          "hummer thermidor": "lobster thermidor", "krabbekaker": "crab cakes", "fiskeburger": "fish burger", "blekksprutringer": "calamari/squid rings",
+          "rekecocktail": "prawn cocktail/shrimp cocktail", "skagenrøre": "Skagen/toast Skagen", "hvitløksreker": "garlic prawns/garlic shrimp/gambas al ajillo",
+        },
+      },
+      { tekst: "Name a country that borders Sudan" },
+      {
+        tekst: "Name a famous scientist or inventor",
+        alias: {
+          "Kopernikus": "Copernicus/Nicolaus Copernicus", "Arkimedes": "Archimedes", "Wright-brødrene": "the Wright brothers/Wright brothers",
+          "Mendelejev": "Mendeleev/Dmitri Mendeleev", "Euklid": "Euclid", "Hippokrates": "Hippocrates", "Linné": "Linnaeus/Carl Linnaeus",
+          "Gutenberg": "Gutenberg/Johannes Gutenberg",
+        },
+      },
+      { tekst: "Name a character from Toy Story", alias: { "Romvesenene": "the Aliens/Little Green Men" } },
+      {
+        tekst: "Name a unit of time",
+        alias: {
+          "sekund": "second", "minutt": "minute", "time": "hour", "dag": "day", "uke": "week", "måned": "month", "år": "year", "døgn": "24 hours/full day",
+          "tiår": "decade", "århundre": "century", "kvarter": "quarter of an hour/quarter hour", "millisekund": "millisecond", "årtusen": "millennium",
+          "mikrosekund": "microsecond", "nanosekund": "nanosecond", "halvår": "half year/six months", "kvartal": "quarter", "semester": "semester/term",
+          "halvtime": "half an hour/half hour", "skuddår": "leap year", "pikosekund": "picosecond", "femtosekund": "femtosecond", "attosekund": "attosecond",
+          "planck-tid": "Planck time", "olympiade": "olympiad", "eon": "eon/aeon", "epoke": "epoch", "periode": "period", "æra": "era",
+        },
+      },
+    ],
+    finale: { tekst: "Name a capital city anywhere in the world" },
+  },
+  {
+    sporsmal: [
+      { tekst: "Name a fast food or takeaway chain" },
+      { tekst: "Name a country that starts with L" },
+      {
+        tekst: "Name a ball sport",
+        alias: {
+          "fotball": "football/soccer", "håndball": "handball", "bordtennis": "table tennis/ping pong", "amerikansk fotball": "American football",
+          "biljard": "billiards/pool/snooker", "innebandy": "floorball", "landhockey": "field hockey/hockey", "vannpolo": "water polo", "boccia": "bocce/boccia",
+          "petanque": "pétanque/boules", "krokket": "croquet", "minigolf": "mini golf/crazy golf", "kanonball": "dodgeball", "sandvolleyball": "beach volleyball",
+          "gælisk fotball": "Gaelic football", "australsk fotball": "Australian rules football/Aussie rules/AFL", "fotballtennis": "football tennis",
+          "sittende volleyball": "sitting volleyball", "beachhåndball": "beach handball",
+        },
+        nei: "badminton, ice hockey, curling, chess, kubb",
+      },
+      {
+        tekst: "Name a character from the Shrek films",
+        alias: {
+          "Esel": "Donkey", "Fiona": "Fiona/Princess Fiona", "Den bestevlede katten": "Puss in Boots/Puss", "Pepperkakemannen": "Gingerbread Man/Gingy",
+          "Dragen": "Dragon/the Dragon", "Prins Sjarmerende": "Prince Charming", "Feen Gudmor": "Fairy Godmother", "Kong Harold": "King Harold",
+          "Dronning Lillian": "Queen Lillian", "de tre små grisene": "the Three Little Pigs", "Den store stygge ulven": "the Big Bad Wolf",
+          "de tre blinde musene": "the Three Blind Mice", "Rumleskaft": "Rumpelstiltskin", "Speilet": "the Magic Mirror", "Snøhvit": "Snow White",
+          "Askepott": "Cinderella", "Tornerose": "Sleeping Beauty", "Muffinmannen": "the Muffin Man",
+        },
+      },
+      { tekst: "Name a car brand" },
+    ],
+    finale: {
+      tekst: "Name a Norwegian mountain or peak",
+      alias: { "Preikestolen": "Pulpit Rock/Preikestolen", "Trolltunga": "Troll's Tongue/Trolltunga", "Trollveggen": "Troll Wall/Trollveggen" },
+      nei: "Kebnekaise, Mount Everest, Folgefonna, Jostedalsbreen, Hardangerjøkulen",
+    },
+  },
+  {
+    sporsmal: [
+      {
+        tekst: "Name something you can put in coffee",
+        alias: {
+          "melk": "milk", "sukker": "sugar", "fløte": "cream", "havremelk": "oat milk", "kanel": "cinnamon", "sirup": "syrup/vanilla syrup",
+          "karamellsirup": "caramel syrup", "honning": "honey", "kakao": "cocoa", "sjokolade": "chocolate", "kardemomme": "cardamom", "søtstoff": "sweetener",
+          "kremfløte": "whipped cream/whipping cream", "smør": "butter", "is": "ice/ice cream", "likør": "liqueur", "konjakk": "brandy", "karsk": "moonshine/karsk",
+          "kondensert melk": "condensed milk", "eggeplomme": "egg yolk/egg", "muskat": "nutmeg", "ingefær": "ginger", "appelsinskall": "orange peel/orange zest",
+          "mandelmelk": "almond milk", "soyamelk": "soy milk/soya milk", "havrefløte": "oat cream", "kokosmelk": "coconut milk", "gresskarkrydder": "pumpkin spice",
+          "rom": "rum", "peppermynte": "peppermint", "lakrispulver": "liquorice powder", "kokosolje": "coconut oil", "MCT-olje": "MCT oil", "gløgg": "mulled wine",
+          "kollagen": "collagen", "vaniljestang": "vanilla pod/vanilla bean",
+        },
+      },
+      { tekst: "Name a country that borders Colombia" },
+      {
+        tekst: "Name an electric kitchen appliance",
+        alias: {
+          "kjøleskap": "fridge/refrigerator", "komfyr": "cooker/stove/oven/range", "mikrobølgeovn": "microwave", "oppvaskmaskin": "dishwasher",
+          "vannkoker": "kettle/electric kettle", "kaffetrakter": "coffee maker/coffee machine", "brødrister": "toaster", "fryser": "freezer",
+          "platetopp": "hob/cooktop/induction hob", "stavmikser": "stick blender/hand blender/immersion blender", "kjøkkenmaskin": "stand mixer/food mixer",
+          "vaffeljern": "waffle iron/waffle maker", "airfryer": "air fryer", "espressomaskin": "espresso machine", "kjøkkenvifte": "extractor fan/cooker hood/range hood",
+          "foodprosessor": "food processor", "saktekoker": "slow cooker/crock-pot", "riskoker": "rice cooker", "toastjern": "sandwich toaster/toastie maker/panini press",
+          "juicepresse": "juicer", "kaffekvern": "coffee grinder", "vinkjøleskap": "wine fridge/wine cooler", "dampovn": "steam oven", "popkornmaskin": "popcorn maker",
+          "iskremmaskin": "ice cream maker", "brødbakemaskin": "bread maker/breadmaker", "kjøttkvern": "meat grinder/mincer", "vakuumpakker": "vacuum sealer",
+          "kullsyremaskin": "soda maker/SodaStream", "melkeskummer": "milk frother", "elektrisk pepperkvern": "electric pepper mill", "kjøkkenvekt": "kitchen scale",
+          "grillplate": "griddle/grill plate", "raclettegrill": "raclette grill", "krumkakejern": "krumkake iron", "eggekoker": "egg cooker/egg boiler",
+          "isbitmaskin": "ice maker", "fonduesett": "fondue set", "dehydrator": "dehydrator/food dehydrator", "trykkoker": "pressure cooker",
+          "pannekakejern": "pancake maker/crêpe maker", "elektrisk kniv": "electric knife/electric carving knife", "pastamaskin": "pasta machine/pasta maker",
+          "frityrgryte": "deep fryer/deep-fat fryer", "wokplate": "wok burner/induction wok", "termomix": "Thermomix", "kokeplate": "hot plate/hotplate",
+          "varmeskap": "warming cabinet/warming drawer", "vannfilter": "water filter", "smoothiemaskin": "smoothie maker",
+        },
+      },
+      { tekst: "Name a Norwegian ski resort", alias: { "Tryvann": "Tryvann/Oslo Winter Park" }, nei: "Åre, Sälen, Chamonix, Zermatt, St. Anton" },
+      { tekst: "Name a Norwegian football club", nei: "Malmö, AIK, Hammarby, Celtic" },
+    ],
+    finale: {
+      tekst: "Name a landlocked country in Africa",
+      nei: "Kenya, Tanzania, Sudan, Democratic Republic of the Congo, DR Congo, Somalia, Egypt, Morocco",
+    },
+  },
+]

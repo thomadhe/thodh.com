@@ -2,6 +2,7 @@
 
 import { Minus, Plus, RotateCcw } from "lucide-react"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useT } from "@/lib/sprak"
 import kart from "../data/geografi/kart.json"
 
 // World map from precomputed SVG paths (scripts/geo/lag-geodata.mjs). Drag to pan, wheel or buttons to zoom
@@ -75,6 +76,7 @@ export function Verdenskart({
   /** Zoom and pan with the keyboard (+, −, arrows, 0) anywhere on the page, for games without a text field. */
   tastatur?: boolean
 }) {
+  const t = useT()
   const [u, setUraa] = useState<Utsnitt>(() => klem(HELE, maksZoom, forhold))
   const setU = useCallback((ny: Utsnitt | ((f: Utsnitt) => Utsnitt)) => setUraa((f) => klem(typeof ny === "function" ? ny(f) : ny, maksZoom, forhold)), [maksZoom, forhold])
   const [pxBredde, setPxBredde] = useState(0)
@@ -240,7 +242,7 @@ export function Verdenskart({
         viewBox={`${u.x} ${u.y} ${u.b} ${u.b * forhold}`}
         className="block h-auto w-full cursor-grab touch-none select-none active:cursor-grabbing"
         role="img"
-        aria-label="Verdenskart"
+        aria-label={t("Verdenskart", "World map")}
 
         onPointerDown={(e) => {
           if (e.pointerType === "mouse" && e.button !== 0) return
@@ -321,14 +323,14 @@ export function Verdenskart({
       </svg>
       {merke ? <div className="pointer-events-none absolute top-2 left-2">{merke(utsnitt)}</div> : null}
       <div className="absolute right-2 bottom-2 flex flex-col gap-1">
-        <button type="button" className={knapp} onClick={() => zoom(0.6)} aria-label="Zoom inn">
+        <button type="button" className={knapp} onClick={() => zoom(0.6)} aria-label={t("Zoom inn", "Zoom in")}>
           <Plus className="h-4 w-4" />
         </button>
-        <button type="button" className={knapp} onClick={() => zoom(1 / 0.6)} aria-label="Zoom ut">
+        <button type="button" className={knapp} onClick={() => zoom(1 / 0.6)} aria-label={t("Zoom ut", "Zoom out")}>
           <Minus className="h-4 w-4" />
         </button>
         {u.b < k.bredde ? (
-          <button type="button" className={knapp} onClick={() => setU(HELE)} aria-label="Vis hele kartet">
+          <button type="button" className={knapp} onClick={() => setU(HELE)} aria-label={t("Vis hele kartet", "Show the whole map")}>
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
         ) : null}

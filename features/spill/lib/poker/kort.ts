@@ -39,6 +39,10 @@ const RANG_NAVN_FLERTALL = [
   "ess",
 ] as const
 
+const RANK_NAME = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "jack", "queen", "king", "ace"] as const
+
+const RANK_PLURAL = ["twos", "threes", "fours", "fives", "sixes", "sevens", "eights", "nines", "tens", "jacks", "queens", "kings", "aces"] as const
+
 export const kortRang = (c: number) => c % 13
 export const kortFarge = (c: number) => Math.floor(c / 13) as KortFarge
 export const erRoddFarge = (c: number) => {
@@ -59,6 +63,8 @@ export type HandVurdering = {
   besteFem: number[]
   /** Human-readable Norwegian hand description. */
   navn: string
+  /** The same description in English. */
+  navnEn: string
 }
 
 const P1 = 16
@@ -94,6 +100,34 @@ function navnForFem(kategori: HandKategori, r: number[]): string {
   }
 }
 
+function nameForFive(kategori: HandKategori, r: number[]): string {
+  switch (kategori) {
+    case 8:
+      return r[0] === 12 ? "Royal flush!" : `Straight flush, ${RANK_NAME[r[0]]} high`
+    case 7:
+      return `Four of a kind, ${RANK_PLURAL[r[0]]}`
+    case 6:
+      return `Full house, ${RANK_PLURAL[r[0]]} full of ${RANK_PLURAL[r[1]]}`
+    case 5:
+      return `Flush, ${RANK_NAME[r[0]]} high`
+    case 4:
+      return `Straight, ${RANK_NAME[r[0]]} high`
+    case 3:
+      return `Three of a kind, ${RANK_PLURAL[r[0]]}`
+    case 2:
+      return `Two pair, ${RANK_PLURAL[r[0]]} and ${RANK_PLURAL[r[1]]}`
+    case 1:
+      return `Pair of ${RANK_PLURAL[r[0]]}`
+    default:
+      return `High card, ${RANK_NAME[r[0]]}`
+  }
+}
+
+/** Both languages' names, so the server's verdict carries the English one too. */
+function navnBegge(kategori: HandKategori, r: number[]) {
+  return { navn: navnForFem(kategori, r), navnEn: nameForFive(kategori, r) }
+}
+
 /** Evaluates an exact 5-card hand. */
 function vurderFem(fem: number[]): HandVurdering {
   // Sort descending by rank
@@ -118,7 +152,7 @@ function vurderFem(fem: number[]): HandVurdering {
       kategori: 8,
       verdi: pakk(8, straightHoy),
       besteFem: ordnet,
-      navn: navnForFem(8, [straightHoy]),
+      ...navnBegge(8, [straightHoy]),
     }
   }
 
@@ -136,32 +170,32 @@ function vurderFem(fem: number[]): HandVurdering {
   const gR = grupper.map(([r]) => r)
 
   if (m[0] === 4) {
-    return { kategori: 7, verdi: pakk(7, gR[0], gR[1]), besteFem: ordnet, navn: navnForFem(7, gR) }
+    return { kategori: 7, verdi: pakk(7, gR[0], gR[1]), besteFem: ordnet, ...navnBegge(7, gR) }
   }
   if (m[0] === 3 && m[1] === 2) {
-    return { kategori: 6, verdi: pakk(6, gR[0], gR[1]), besteFem: ordnet, navn: navnForFem(6, gR) }
+    return { kategori: 6, verdi: pakk(6, gR[0], gR[1]), besteFem: ordnet, ...navnBegge(6, gR) }
   }
   if (flush) {
-    return { kategori: 5, verdi: pakk(5, ranger[0], ranger[1], ranger[2], ranger[3], ranger[4]), besteFem: sortert, navn: navnForFem(5, ranger) }
+    return { kategori: 5, verdi: pakk(5, ranger[0], ranger[1], ranger[2], ranger[3], ranger[4]), besteFem: sortert, ...navnBegge(5, ranger) }
   }
   if (straightHoy >= 0) {
     const sOrdnet = straightHoy === 3 ? [...sortert.slice(1), sortert[0]] : sortert
-    return { kategori: 4, verdi: pakk(4, straightHoy), besteFem: sOrdnet, navn: navnForFem(4, [straightHoy]) }
+    return { kategori: 4, verdi: pakk(4, straightHoy), besteFem: sOrdnet, ...navnBegge(4, [straightHoy]) }
   }
   if (m[0] === 3) {
-    return { kategori: 3, verdi: pakk(3, gR[0], gR[1], gR[2]), besteFem: ordnet, navn: navnForFem(3, gR) }
+    return { kategori: 3, verdi: pakk(3, gR[0], gR[1], gR[2]), besteFem: ordnet, ...navnBegge(3, gR) }
   }
   if (m[0] === 2 && m[1] === 2) {
-    return { kategori: 2, verdi: pakk(2, gR[0], gR[1], gR[2]), besteFem: ordnet, navn: navnForFem(2, gR) }
+    return { kategori: 2, verdi: pakk(2, gR[0], gR[1], gR[2]), besteFem: ordnet, ...navnBegge(2, gR) }
   }
   if (m[0] === 2) {
-    return { kategori: 1, verdi: pakk(1, gR[0], gR[1], gR[2], gR[3]), besteFem: ordnet, navn: navnForFem(1, gR) }
+    return { kategori: 1, verdi: pakk(1, gR[0], gR[1], gR[2], gR[3]), besteFem: ordnet, ...navnBegge(1, gR) }
   }
   return {
     kategori: 0,
     verdi: pakk(0, ranger[0], ranger[1], ranger[2], ranger[3], ranger[4]),
     besteFem: sortert,
-    navn: navnForFem(0, ranger),
+    ...navnBegge(0, ranger),
   }
 }
 

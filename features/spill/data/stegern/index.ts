@@ -53,5 +53,8 @@ import { dager52 } from "./dager-52"
 import { dager53 } from "./dager-53"
 import type { StegernDag } from "./typer"
 
+/** The bank file by file, so each file can be lined up with its English twin (en/index.ts) on its own. */
+export const stegernDagerFiler: StegernDag[][] = [dager1, dager2, dager3, dager4, dager5, dager6, dager7, dager8, dager9, dager10, dager11, dager12, dager13, dager14, dager15, dager16, dager17, dager18, dager19, dager20, dager21, dager22, dager23, dager24, dager25, dager26, dager27, dager28, dager29, dager30, dager31, dager32, dager33, dager34, dager35, dager36, dager37, dager38, dager39, dager40, dager41, dager42, dager43, dager44, dager45, dager46, dager47, dager48, dager49, dager50, dager51, dager52, dager53]
+
 /** Every day in order from the start date. Add new days at the end so earlier days keep their prompts. */
-export const stegernDager: StegernDag[] = [...dager1, ...dager2, ...dager3, ...dager4, ...dager5, ...dager6, ...dager7, ...dager8, ...dager9, ...dager10, ...dager11, ...dager12, ...dager13, ...dager14, ...dager15, ...dager16, ...dager17, ...dager18, ...dager19, ...dager20, ...dager21, ...dager22, ...dager23, ...dager24, ...dager25, ...dager26, ...dager27, ...dager28, ...dager29, ...dager30, ...dager31, ...dager32, ...dager33, ...dager34, ...dager35, ...dager36, ...dager37, ...dager38, ...dager39, ...dager40, ...dager41, ...dager42, ...dager43, ...dager44, ...dager45, ...dager46, ...dager47, ...dager48, ...dager49, ...dager50, ...dager51, ...dager52, ...dager53]
+export const stegernDager: StegernDag[] = stegernDagerFiler.flat()

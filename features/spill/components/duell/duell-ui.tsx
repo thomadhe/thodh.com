@@ -2,8 +2,9 @@
 
 import { Check, ChevronLeft, ChevronRight, Copy, Crown, Shuffle } from "lucide-react"
 import { useState, type ReactNode } from "react"
-import { blaFigur, FIGUR_VALG, figurFarge, tilfeldigFigur, type Figur as FigurValg } from "../../lib/duell/figur"
+import { blaFigur, FIGUR_VALG, FIGUR_VALG_EN, figurFarge, tilfeldigFigur, type Figur as FigurValg } from "../../lib/duell/figur"
 import { MAKS_SPILLERE, MIN_SPILLERE, NAVN_MAKS, type Deltaker, type Tilstede } from "../../lib/duell/rom"
+import { useT } from "@/lib/sprak"
 import { lyder } from "../../lib/lyd"
 import { Figur, type Stemning } from "../stegern-bane"
 
@@ -12,11 +13,12 @@ import { Figur, type Stemning } from "../stegern-bane"
 
 /** The room code, big, with the invite link. Set in Silkscreen, whose C and O (and B and 8) never look alike. */
 export function Romlinje({ kode, lenke, kompakt, delTekst }: { kode: string; lenke: string; kompakt: boolean; delTekst: string }) {
+  const t = useT()
   const [kopiert, setKopiert] = useState(false)
   const del = async () => {
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: "Duell", text: delTekst, url: lenke })
+        await navigator.share({ title: t("Duell", "Duel"), text: delTekst, url: lenke })
         return
       }
       await navigator.clipboard.writeText(lenke)
@@ -27,12 +29,12 @@ export function Romlinje({ kode, lenke, kompakt, delTekst }: { kode: string; len
   return (
     <section className={`px-panel flex items-center justify-between gap-3 ${kompakt ? "px-3 py-2" : "p-3.5"}`}>
       <div className="min-w-0">
-        <p className="px-etikett">Romkode</p>
+        <p className="px-etikett">{t("Romkode", "Room code")}</p>
         <p className={`px-neon font-[family-name:var(--font-etikett)] leading-none tracking-[0.16em] ${kompakt ? "mt-1 text-[22px]" : "mt-1.5 text-[32px]"}`}>{kode}</p>
       </div>
       <button type="button" onClick={del} className="px-knapp px-knapp-cyan px-knapp-liten">
         {kopiert ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-        {kopiert ? "Kopiert!" : "Kopier lenke"}
+        {kopiert ? t("Kopiert!", "Copied!") : t("Kopier lenke", "Copy link")}
       </button>
     </section>
   )
@@ -40,6 +42,7 @@ export function Romlinje({ kode, lenke, kompakt, delTekst }: { kode: string; len
 
 /** The figure editor: a big preview, and each option stepped through with arrows. */
 export function FigurVelger({ figur, settFigur }: { figur: FigurValg; settFigur: (f: FigurValg) => void }) {
+  const t = useT()
   const bla = (felt: keyof FigurValg, steg: number) => {
     lyder.velg()
     settFigur(blaFigur(figur, felt, steg))
@@ -57,27 +60,30 @@ export function FigurVelger({ figur, settFigur }: { figur: FigurValg; settFigur:
             lyder.velg()
             settFigur(tilfeldigFigur())
           }}
-          aria-label="Tilfeldig figur"
+          aria-label={t("Tilfeldig figur", "Random figure")}
         >
           <Shuffle className="h-4 w-4" />
         </button>
       </div>
       <ul className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-1">
-        {FIGUR_VALG.map((v) => (
-          <li key={v.felt} className="flex items-center gap-1">
-            <span className="px-etikett w-[50px] shrink-0">{v.navn}</span>
-            <button type="button" className="px-knapp px-knapp-mork px-knapp-liten !min-h-[32px] !px-1.5" onClick={() => bla(v.felt, -1)} aria-label={`Forrige ${v.navn.toLowerCase()}`}>
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate text-center text-[14px] font-medium text-white">
-              {v.felt === "kropp" ? <span className="h-2.5 w-2.5 shrink-0" style={{ background: figurFarge(figur) }} aria-hidden="true" /> : null}
-              <span className="min-w-0 truncate">{v.valg[figur[v.felt]]}</span>
-            </span>
-            <button type="button" className="px-knapp px-knapp-mork px-knapp-liten !min-h-[32px] !px-1.5" onClick={() => bla(v.felt, 1)} aria-label={`Neste ${v.navn.toLowerCase()}`}>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </li>
-        ))}
+        {FIGUR_VALG.map((v) => {
+          const navn = t(v.navn, FIGUR_VALG_EN[v.felt].navn)
+          return (
+            <li key={v.felt} className="flex items-center gap-1">
+              <span className="px-etikett w-[50px] shrink-0">{navn}</span>
+              <button type="button" className="px-knapp px-knapp-mork px-knapp-liten !min-h-[32px] !px-1.5" onClick={() => bla(v.felt, -1)} aria-label={t(`Forrige ${navn.toLowerCase()}`, `Previous ${navn.toLowerCase()}`)}>
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate text-center text-[14px] font-medium text-white">
+                {v.felt === "kropp" ? <span className="h-2.5 w-2.5 shrink-0" style={{ background: figurFarge(figur) }} aria-hidden="true" /> : null}
+                <span className="min-w-0 truncate">{t(v.valg[figur[v.felt]], FIGUR_VALG_EN[v.felt].valg[figur[v.felt]])}</span>
+              </span>
+              <button type="button" className="px-knapp px-knapp-mork px-knapp-liten !min-h-[32px] !px-1.5" onClick={() => bla(v.felt, 1)} aria-label={t(`Neste ${navn.toLowerCase()}`, `Next ${navn.toLowerCase()}`)}>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
@@ -122,46 +128,47 @@ export function Lobby({
   /** Room settings: shown to everyone, changeable by the host. */
   innstillinger?: ReactNode
 }) {
+  const t = useT()
   const erVert = meg === vertId
   const plasser = Math.max(MAKS_SPILLERE, iRommet.length)
   return (
     <section className="px-panel px-hopp-inn p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="px-skrift text-[22px] leading-none font-bold text-white">Spillere</h2>
+        <h2 className="px-skrift text-[22px] leading-none font-bold text-white">{t("Spillere", "Players")}</h2>
         <p className={`px-etikett ${antallKlare >= MIN_SPILLERE ? "text-[#a3e635]" : ""}`}>
-          Klar {antallKlare}/{Math.min(iRommet.length, MAKS_SPILLERE)}
+          {t("Klar", "Ready")} {antallKlare}/{Math.min(iRommet.length, MAKS_SPILLERE)}
         </p>
       </div>
       <ul className="mt-3 grid gap-1.5">
         {Array.from({ length: plasser }, (_, i) => {
-          const t = iRommet[i]
-          if (!t)
+          const d = iRommet[i]
+          if (!d)
             return (
               <li key={`ledig-${i}`} className="flex h-[30px] items-center gap-3 border-2 border-dashed border-[#1d2757] px-3">
-                <span className="text-[13px] text-[#8d9cd4]">Ledig plass</span>
+                <span className="text-[13px] text-[#8d9cd4]">{t("Ledig plass", "Open seat")}</span>
               </li>
             )
-          const deg = t.id === meg
+          const deg = d.id === meg
           const tilskuer = i >= MAKS_SPILLERE
-          const erKlar = t.id === vertId || (t.klar && t.runde === runde)
-          const f = deg ? figur : t.figur
+          const erKlar = d.id === vertId || (d.klar && d.runde === runde)
+          const f = deg ? figur : d.figur
           return (
-            <li key={t.id} className={`px-panel px-panel-dempet flex h-[46px] items-center gap-2.5 pr-2 pl-1 ${deg ? "bg-[#14205a]" : ""}`}>
+            <li key={d.id} className={`px-panel px-panel-dempet flex h-[46px] items-center gap-2.5 pr-2 pl-1 ${deg ? "bg-[#14205a]" : ""}`}>
               <Figur figur={f} farge={i} sover={!erKlar} className="h-10 w-[33px] shrink-0" />
               <span className="h-3 w-3 shrink-0" style={{ background: figurFarge(f) }} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate text-[16px] font-semibold text-white">
-                {t.navn || `Spiller ${i + 1}`}
-                {deg ? <span className="text-[#a5b4e8]"> (deg)</span> : null}
+                {d.navn || `${t("Spiller", "Player")} ${i + 1}`}
+                {deg ? <span className="text-[#a5b4e8]"> {t("(deg)", "(you)")}</span> : null}
               </span>
-              {t.id === vertId ? (
+              {d.id === vertId ? (
                 <span className="px-merke bg-[#facc15]">
                   <Crown className="h-3 w-3" />
-                  Vert
+                  {t("Vert", "Host")}
                 </span>
               ) : tilskuer ? (
-                <span className="px-merke bg-[#263370] text-[#c7d2fe]">Ser på</span>
+                <span className="px-merke bg-[#263370] text-[#c7d2fe]">{t("Ser på", "Watching")}</span>
               ) : (
-                <span className={`px-merke ${erKlar ? "bg-[#a3e635]" : "bg-[#263370] text-[#c7d2fe]"}`}>{erKlar ? "Klar" : "Venter"}</span>
+                <span className={`px-merke ${erKlar ? "bg-[#a3e635]" : "bg-[#263370] text-[#c7d2fe]"}`}>{erKlar ? t("Klar", "Ready") : t("Venter", "Waiting")}</span>
               )}
             </li>
           )
@@ -169,7 +176,7 @@ export function Lobby({
       </ul>
 
       <div className="mt-4 border-t-[3px] border-dotted border-[#1d2757] pt-3">
-        <p className="px-etikett mb-2">Din figur</p>
+        <p className="px-etikett mb-2">{t("Din figur", "Your figure")}</p>
         <FigurVelger figur={figur} settFigur={settFigur} />
       </div>
 
@@ -179,8 +186,8 @@ export function Lobby({
           onChange={(e) => settNavn(e.target.value)}
           maxLength={NAVN_MAKS}
           autoComplete="nickname"
-          placeholder="Ditt navn"
-          aria-label="Ditt navn"
+          placeholder={t("Ditt navn", "Your name")}
+          aria-label={t("Ditt navn", "Your name")}
           className="px-felt h-[46px] min-w-0 flex-1 px-3"
         />
         {erVert ? null : (
@@ -193,7 +200,7 @@ export function Lobby({
             }}
             aria-pressed={klar}
           >
-            {klar ? "Ikke klar" : "Klar ✓"}
+            {klar ? t("Ikke klar", "Not ready") : t("Klar ✓", "Ready ✓")}
           </button>
         )}
       </div>
@@ -201,18 +208,18 @@ export function Lobby({
       {erVert ? (
         <div className="mt-3 space-y-2">
           <button type="button" className="px-knapp px-knapp-rosa w-full" disabled={!kanStarte || starter} onClick={start}>
-            {starter ? "Starter …" : "Start duellen ▶"}
+            {starter ? t("Starter …", "Starting …") : t("Start duellen ▶", "Start the duel ▶")}
           </button>
           <p className="text-[13px] leading-5 text-[#a5b4e8]">
             {antallKlare >= MIN_SPILLERE
-              ? "De som er klare, er med. De andre ser på og blir med i neste runde."
+              ? t("De som er klare, er med. De andre ser på og blir med i neste runde.", "Everyone who is ready plays. The rest watch and join next round.")
               : iRommet.length < MIN_SPILLERE
-                ? "Del lenken eller koden. Du kan starte når minst én til er inne og har trykket klar."
-                : "Venter på at minst én av de andre trykker klar."}
+                ? t("Del lenken eller koden. Du kan starte når minst én til er inne og har trykket klar.", "Share the link or the code. You can start once at least one more player is in and ready.")
+                : t("Venter på at minst én av de andre trykker klar.", "Waiting for at least one of the others to press ready.")}
           </p>
         </div>
       ) : (
-        <p className="mt-3 text-[13px] leading-5 text-[#a5b4e8]">{klar ? "Venter på at verten starter." : "Trykk klar når du er med. Navnet er valgfritt."}</p>
+        <p className="mt-3 text-[13px] leading-5 text-[#a5b4e8]">{klar ? t("Venter på at verten starter.", "Waiting for the host to start.") : t("Trykk klar når du er med. Navnet er valgfritt.", "Press ready when you are in. The name is optional.")}</p>
       )}
       {melding ? <p className="mt-2 text-[13px] font-medium text-[#fda4af]">{melding}</p> : null}
       <div className="mt-4 border-t-[3px] border-dotted border-[#1d2757] pt-3 text-[13px] leading-5 text-[#a5b4e8]">{info}</div>
@@ -222,6 +229,7 @@ export function Lobby({
 
 /** Who has answered the open question, as small chips in their colours. */
 export function HarSvart({ deltakere, har, tilstede }: { deltakere: Deltaker[]; har: (id: string) => boolean; tilstede: ReadonlySet<string> }) {
+  const t = useT()
   const svarte = deltakere.filter((d) => har(d.id)).length
   return (
     <div className="mt-4 flex items-center justify-between gap-2 border-t-[3px] border-dotted border-[#1d2757] pt-3">
@@ -230,7 +238,7 @@ export function HarSvart({ deltakere, har, tilstede }: { deltakere: Deltaker[]; 
           const h = har(d.id)
           const borte = !tilstede.has(d.id)
           return (
-            <li key={d.id} className={`px-merke ${h ? "" : "opacity-45"}`} style={{ background: figurFarge(d.figur) }} title={borte ? `${d.navn} er borte` : undefined}>
+            <li key={d.id} className={`px-merke ${h ? "" : "opacity-45"}`} style={{ background: figurFarge(d.figur) }} title={borte ? t(`${d.navn} er borte`, `${d.navn} is away`) : undefined}>
               {h ? <Check className="h-3 w-3" /> : null}
               <span className="max-w-[72px] truncate normal-case">{d.navn}</span>
             </li>
@@ -238,7 +246,7 @@ export function HarSvart({ deltakere, har, tilstede }: { deltakere: Deltaker[]; 
         })}
       </ul>
       <p className="px-etikett shrink-0">
-        {svarte}/{deltakere.length} svar
+        {svarte}/{deltakere.length} {t("svar", "answered")}
       </p>
     </div>
   )
@@ -284,10 +292,11 @@ export function Pall({ rader, verdiKlasse = "text-[14px] font-semibold" }: { rad
  * a panel with a retry button if it has not come back after a long while. Nothing while connected.
  */
 export function Tilkoblingsmerke({ tilkobling, kobleTilIgjen }: { tilkobling: "kobler" | "klar" | "gjenoppretter" | "feil"; kobleTilIgjen?: () => void }) {
+  const t = useT()
   if (tilkobling === "gjenoppretter") {
     return (
       <div role="status" aria-live="polite" className="pointer-events-none fixed top-3 left-1/2 z-50 -translate-x-1/2">
-        <span className="px-merke px-blink bg-[#facc15] !px-3 !py-1.5 shadow-[0_3px_0_#050817]">Kobler til igjen …</span>
+        <span className="px-merke px-blink bg-[#facc15] !px-3 !py-1.5 shadow-[0_3px_0_#050817]">{t("Kobler til igjen …", "Reconnecting …")}</span>
       </div>
     )
   }
@@ -295,12 +304,12 @@ export function Tilkoblingsmerke({ tilkobling, kobleTilIgjen }: { tilkobling: "k
   return (
     <section role="alert" className="px-panel px-panel-rosa flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
-        <p className="text-[17px] font-semibold text-white">Får ikke kontakt med rommet.</p>
-        <p className="mt-1 text-sm text-[#b9c3ea]">Vi prøver igjen av oss selv. Du beholder plassen din.</p>
+        <p className="text-[17px] font-semibold text-white">{t("Får ikke kontakt med rommet.", "Can’t reach the room.")}</p>
+        <p className="mt-1 text-sm text-[#b9c3ea]">{t("Vi prøver igjen av oss selv. Du beholder plassen din.", "We keep trying on our own. You keep your seat.")}</p>
       </div>
       {kobleTilIgjen ? (
         <button type="button" onClick={kobleTilIgjen} className="px-knapp px-knapp-liten">
-          Prøv nå
+          {t("Prøv nå", "Try now")}
         </button>
       ) : null}
     </section>

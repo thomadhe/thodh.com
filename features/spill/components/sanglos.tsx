@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -39,6 +40,14 @@ function sok(tekst: string) {
 }
 
 const LENGST = TRINN[TRINN.length - 1]
+
+// The audio player's own messages are Norwegian (route errors come translated via `meldingEn`).
+const FEIL_EN: Record<string, string> = {
+  "Klarte ikke å hente lydklippet.": "Couldn't load the clip.",
+  "Klarte ikke å spille av lyden.": "Couldn't play the sound.",
+}
+const feilmelding = (melding: string, sprak: Sprak) =>
+  sprak !== "en" ? melding : (FEIL_EN[melding] ?? (/[æøå]/i.test(melding) ? "Something went wrong. Try again." : melding))
 
 /** Whole seconds as m:ss. */
 function klokke(t: number) {
@@ -193,6 +202,8 @@ function SangRunde({
   oppdaterRunde: (endring: (r: Runde) => Runde) => void
 }) {
   const spiller = useLydspiller(dato, kategori)
+  const sprak = useSprak()
+  const t = useT()
   const [sporring, setSporring] = useState("")
   const [aktivt, setAktivt] = useState(0)
   const [opptatt, setOpptatt] = useState(false)
@@ -253,7 +264,7 @@ function SangRunde({
       let sammeArtist = false
       if (forsok) {
         if (runde.forsok.some((f) => f?.id === forsok.id)) {
-          setMelding("Den har du allerede gjettet.")
+          setMelding(t("Den har du allerede gjettet.", "You already guessed that one."))
           return
         }
         ;({ riktig, sammeArtist } = await spor<{ riktig: boolean; sammeArtist: boolean }>({
@@ -278,7 +289,7 @@ function SangRunde({
       else lyder.velg()
       if (riktig || n + 1 >= TRINN.length) await hentFasit()
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding((e as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -300,7 +311,7 @@ function SangRunde({
             onClick={() => (spiller.status === "spiller" ? spiller.stopp() : spiller.spill(lengde))}
             disabled={spiller.status === "laster"}
             className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-violet-600 text-2xl text-white shadow-sm transition hover:scale-105 hover:bg-violet-700 active:scale-95 disabled:opacity-60"
-            aria-label={spiller.status === "spiller" ? "Stopp" : "Spill av utdraget"}
+            aria-label={spiller.status === "spiller" ? t("Stopp", "Stop") : t("Spill av utdraget", "Play the clip")}
           >
             {spiller.status === "laster" ? (
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -312,13 +323,19 @@ function SangRunde({
           </button>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-neutral-900">
-              {ferdig ? "Hele utdraget" : `Forsøk ${runde.forsok.length + 1} av ${TRINN.length}`}
+              {ferdig
+                ? t("Hele utdraget", "The whole clip")
+                : t(`Forsøk ${runde.forsok.length + 1} av ${TRINN.length}`, `Try ${runde.forsok.length + 1} of ${TRINN.length}`)}
             </p>
             <p className="font-mono text-[11px] text-neutral-400">
-              {ferdig ? "30 sek forhåndslytting" : runde.forsok.length ? "Litt mer av låta er låst opp" : "Trykk play og gjett låta"}
+              {ferdig
+                ? t("30 sek forhåndslytting", "30 sec preview")
+                : runde.forsok.length
+                  ? t("Litt mer av låta er låst opp", "A bit more of the song is unlocked")
+                  : t("Trykk play og gjett låta", "Press play and guess the song")}
             </p>
           </div>
-          <label className="flex items-center gap-2 text-neutral-400" title="Volum">
+          <label className="flex items-center gap-2 text-neutral-400" title={t("Volum", "Volume")}>
             <span aria-hidden="true">🔈</span>
             <input
               type="range"
@@ -328,7 +345,7 @@ function SangRunde({
               value={spiller.volum}
               onChange={(e) => spiller.setVolum(Number(e.target.value))}
               className="w-20 accent-violet-600"
-              aria-label="Volum"
+              aria-label={t("Volum", "Volume")}
             />
           </label>
         </div>
@@ -353,7 +370,7 @@ function SangRunde({
           <span>{klokke(spiller.tid)}</span>
           <span>{klokke(ferdig ? 30 : LENGST)}</span>
         </div>
-        {spiller.feil ? <p className="mt-3 text-xs text-rose-600">{spiller.feil}</p> : null}
+        {spiller.feil ? <p className="mt-3 text-xs text-rose-600">{feilmelding(spiller.feil, sprak)}</p> : null}
       </Kort>
 
       {ferdig ? (
@@ -366,7 +383,9 @@ function SangRunde({
           )}
           <div className="min-w-0 flex-1">
             <p className={`font-mono text-[10px] uppercase tracking-widest ${runde.status === "vunnet" ? "text-emerald-600" : "text-rose-600"}`}>
-              {runde.status === "vunnet" ? `Klart på ${runde.forsok.length} forsøk` : "Ikke denne gangen"}
+              {runde.status === "vunnet"
+                ? t(`Klart på ${runde.forsok.length} forsøk`, `Got it in ${runde.forsok.length} ${runde.forsok.length === 1 ? "try" : "tries"}`)
+                : t("Ikke denne gangen", "Not this time")}
             </p>
             <p className="mt-1 truncate text-base font-semibold tracking-tight text-neutral-950">{runde.fasit?.tittel ?? "…"}</p>
             <p className="truncate text-sm text-neutral-500">
@@ -380,7 +399,7 @@ function SangRunde({
                 rel="noopener noreferrer"
                 className="mt-1 inline-block font-mono text-[11px] text-violet-400 hover:underline"
               >
-                Hør på Apple Music ↗
+                {t("Hør på Apple Music ↗", "Listen on Apple Music ↗")}
               </a>
             ) : null}
           </div>
@@ -405,14 +424,14 @@ function SangRunde({
                 velgTreff(treff[aktivt])
               }
             }}
-            placeholder="Søk etter sang eller artist"
+            placeholder={t("Søk etter sang eller artist", "Search for a song or artist")}
             autoComplete="off"
             spellCheck={false}
             disabled={opptatt}
             role="combobox"
             aria-expanded={treff.length > 0}
             aria-controls={`treff-${kategori}`}
-            aria-label="Gjett sangen"
+            aria-label={t("Gjett sangen", "Guess the song")}
             className="h-12 w-full rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-base text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
           />
           {treff.length ? (
@@ -438,7 +457,7 @@ function SangRunde({
           ) : null}
           <div className="mt-2 flex items-center justify-between px-1">
             <p className="font-mono text-[11px] text-neutral-500" role="status">
-              {melding ?? (sok(sporring).length >= 2 && !treff.length ? "Ingen treff." : "")}
+              {melding ?? (sok(sporring).length >= 2 && !treff.length ? t("Ingen treff.", "No results.") : "")}
             </p>
             <button
               type="button"
@@ -446,9 +465,7 @@ function SangRunde({
               disabled={opptatt}
               className={sekundarKnapp}
             >
-              {runde.forsok.length + 1 < TRINN.length
-                ? "Hopp over"
-                : "Gi opp"}
+              {runde.forsok.length + 1 < TRINN.length ? t("Hopp over", "Skip") : t("Gi opp", "Give up")}
             </button>
           </div>
         </div>
@@ -472,10 +489,10 @@ function SangRunde({
             <li key={i} className={`flex h-10 items-center gap-3 rounded-xl border px-3.5 text-sm ${stil}`}>
               <span className="font-mono text-[10px]">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">
-                {!brukt ? "" : f === null ? "Hoppet over" : navn(f)}
+                {!brukt ? "" : f === null ? t("Hoppet over", "Skipped") : navn(f)}
               </span>
               {brukt && f ? (
-                <span className="font-mono text-[10px] uppercase">{vinner ? "✓" : f.sammeArtist ? "Riktig artist" : "✕"}</span>
+                <span className="font-mono text-[10px] uppercase">{vinner ? "✓" : f.sammeArtist ? t("Riktig artist", "Right artist") : "✕"}</span>
               ) : null}
             </li>
           )
@@ -487,6 +504,8 @@ function SangRunde({
 
 export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("sanglos", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
   const [kategori, setKategori] = useState<SangKategori>("alle")
 
   const oppdaterRunde = useCallback(
@@ -510,8 +529,8 @@ export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) 
 
   const alleFerdige = SANG_KATEGORIER.every((k) => verdi.runder[k.id].status !== "pagar")
   const delTekst = [
-    `Sangløs · ${formaterDato(dato, "kort")}`,
-    ...SANG_KATEGORIER.map(({ id, navn }) => {
+    `${t("Sangløs", "Songless")} · ${formaterDato(dato, "kort", sprak)}`,
+    ...SANG_KATEGORIER.map(({ id, navn, en }) => {
       const r = verdi.runder[id]
       const ruter = TRINN.map((_, i) => {
         const f = r.forsok[i]
@@ -519,7 +538,7 @@ export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) 
         if (r.status === "vunnet" && i === r.forsok.length - 1) return "🟩"
         return f === null ? "⬛" : f.sammeArtist ? "🟨" : "🟥"
       }).join("")
-      return `${ruter} ${navn}`
+      return `${ruter} ${t(navn, en)}`
     }),
     "thodh.com/spill",
   ].join("\n")
@@ -527,7 +546,7 @@ export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) 
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-black/5 p-1" role="tablist">
-        {SANG_KATEGORIER.map(({ id, navn }) => {
+        {SANG_KATEGORIER.map(({ id, navn, en }) => {
           const r = verdi.runder[id]
           const merke = r.status === "vunnet" ? "✓" : r.status === "tapt" ? "✕" : r.forsok.length ? `${r.forsok.length}/${TRINN.length}` : ""
           return (
@@ -541,7 +560,7 @@ export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) 
                 kategori === id ? "bg-[var(--spill-flate)] text-neutral-950 shadow-sm" : "text-neutral-500 hover:text-neutral-800"
               }`}
             >
-              {navn}
+              {t(navn, en)}
               {merke ? (
                 <span
                   className={`font-mono text-[10px] ${
@@ -568,7 +587,7 @@ export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) 
       {alleFerdige ? (
         <div className="flex flex-col items-center gap-3 pt-2">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
-            Dagens resultat: {verdi.resultat.etikett}
+            {t("Dagens resultat", "Today's result")}: {verdi.resultat.etikett}
           </p>
           <DelKnapp tekst={delTekst} />
         </div>
@@ -582,7 +601,7 @@ export function Sanglos({ dato, sanger }: { dato: string; sanger: SangValg[] }) 
                 if (neste) setKategori(neste.id)
               }}
             >
-              Neste kategori →
+              {t("Neste kategori →", "Next category →")}
             </Knapp>
           ) : null}
         </div>

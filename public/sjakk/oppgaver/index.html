@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#18191b" />
-  <meta name="description" content="Sjakkoppgaver som følger nivået ditt: dagens oppgave, rangerte oppgaver med egen rating, temaer og Lynløp på tid." />
-  <title>Oppgaver · Sjakk for én</title>
+  <meta name="description" content="Sjakkoppgaver som følger nivået ditt: dagens oppgave, rangerte oppgaver med egen rating, temaer og Lynløp på tid." data-en-content="Chess puzzles that follow your level: the daily puzzle, rated puzzles with your own rating, themes and a timed Lightning Run." />
+  <title data-en="Puzzles · Chess for one">Oppgaver · Sjakk for én</title>
   <link rel="canonical" href="https://thodh.com/sjakk-for-1/oppgaver" />
   <link rel="icon" href="/sjakk-for-1/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/sjakk/styles.css" />
@@ -15,14 +15,14 @@
 </head>
 <body class="morkt">
   <div class="app-shell">
-    <header class="site-header"><a class="brand" href="/sjakk-for-1"><span class="brand-symbol" aria-hidden="true">♚</span><span>Sjakk <i>for én.</i></span></a><a class="local-label ap-tittel" href="/sjakk-for-1/oppgaver">OPPGAVER</a><nav class="hub-links" aria-label="Mer sjakk"><a class="hub-link" href="/sjakk-for-1/apninger">Åpninger</a><a class="hub-link kun-bred" href="/sjakk-for-1">← Sjakk for 1</a></nav></header>
-    <div class="faner" role="tablist" aria-label="Oppgavetype">
-      <button type="button" role="tab" id="fane-dagens" data-fane="dagens" aria-controls="panel" aria-selected="false">Dagens oppgave</button>
-      <button type="button" role="tab" id="fane-rangert" data-fane="rangert" aria-controls="panel" aria-selected="false">Rangert</button>
-      <button type="button" role="tab" id="fane-lynlop" data-fane="lynlop" aria-controls="panel" aria-selected="false">Lynløp</button>
+    <header class="site-header"><a class="brand" href="/sjakk-for-1"><span class="brand-symbol" aria-hidden="true">♚</span><span data-en="Chess <i>for one.</i>">Sjakk <i>for én.</i></span></a><a class="local-label ap-tittel" href="/sjakk-for-1/oppgaver" data-en="PUZZLES">OPPGAVER</a><nav class="hub-links" aria-label="Mer sjakk" data-en-aria-label="More chess"><a class="hub-link" href="/sjakk-for-1/apninger" data-en="Openings">Åpninger</a><a class="hub-link kun-bred" href="/sjakk-for-1" data-en="← Chess for 1">← Sjakk for 1</a></nav></header>
+    <div class="faner" role="tablist" aria-label="Oppgavetype" data-en-aria-label="Puzzle type">
+      <button type="button" role="tab" id="fane-dagens" data-fane="dagens" aria-controls="panel" aria-selected="false" data-en="Daily puzzle">Dagens oppgave</button>
+      <button type="button" role="tab" id="fane-rangert" data-fane="rangert" aria-controls="panel" aria-selected="false" data-en="Rated">Rangert</button>
+      <button type="button" role="tab" id="fane-lynlop" data-fane="lynlop" aria-controls="panel" aria-selected="false" data-en="Lightning Run">Lynløp</button>
     </div>
     <main class="oppgave-layout">
-      <section class="brett-omrade" aria-label="Oppgavebrett">
+      <section class="brett-omrade" aria-label="Oppgavebrett" data-en-aria-label="Puzzle board">
         <div class="oppgave-status">
           <span id="tur-brikke" class="turn-piece" aria-hidden="true">♟</span>
           <div><h1 id="status">Henter oppgaver …</h1><p id="status-detalj" role="status" aria-live="polite"></p></div>
@@ -33,8 +33,9 @@
       </section>
       <aside id="panel" class="oppgave-panel" role="tabpanel" aria-labelledby="fane-rangert"></aside>
     </main>
-    <footer class="kreditt"><span>Oppgaver fra <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess sin åpne database (CC0)</a>.</span><button id="lyd" class="text-button" type="button"></button></footer>
+    <footer class="kreditt"><span data-en="Puzzles from <a href=&quot;https://database.lichess.org/#puzzles&quot; rel=&quot;noopener&quot;>Lichess's open database (CC0)</a>.">Oppgaver fra <a href="https://database.lichess.org/#puzzles" rel="noopener">Lichess sin åpne database (CC0)</a>.</span><button id="lyd" class="text-button" type="button"></button></footer>
   </div>
   <noscript>Slå på JavaScript i nettleseren for å løse sjakkoppgaver.</noscript>
+  <script src="/sjakk/sprak-side.js"></script>
 </body>
 </html>

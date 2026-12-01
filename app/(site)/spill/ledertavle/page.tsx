@@ -17,7 +17,9 @@ export default async function Page() {
     <SpillSosialSide
       aktiv="ledertavle"
       tittel="Ledertavle"
+      tittelEn="Leaderboard"
       undertittel="Dagens seierherre og topplister per dag og måned – globalt og blant venner."
+      undertittelEn="Today's champion and top lists by day and month — globally and among friends."
     >
       <SpillLedertavle innlogget={Boolean(innlogget)} />
     </SpillSosialSide>

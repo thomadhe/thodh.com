@@ -1,8 +1,9 @@
 "use client"
 
 import { Lightbulb } from "lucide-react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
-import type { Omrade } from "../lib/geografi"
+import { landNavn, type Omrade } from "../lib/geografi"
 import { landEtterId } from "../lib/geografi-svar"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -28,8 +29,12 @@ const FARGE: Record<Rusevurdering | "start" | "mal", string> = {
 }
 const EMOJI: Record<Rusevurdering, string> = { perfekt: "✅", bra: "🟩", naer: "🟧", omvei: "🟥", utenfor: "⬜" }
 const TEKST: Record<Rusevurdering, string> = { perfekt: "Neste steg", bra: "På veien", naer: "Nesten", omvei: "Omvei", utenfor: "Ikke på veien" }
+const TEKST_EN: Record<Rusevurdering, string> = { perfekt: "Next step", bra: "On the way", naer: "Close", omvei: "Detour", utenfor: "Off the route" }
 
-const navn = (id: string) => landEtterId.get(id)?.navn ?? id
+const navnPa = (id: string, sprak: Sprak) => {
+  const o = landEtterId.get(id)
+  return o ? landNavn(o, sprak) : id
+}
 
 /** Each guess judged as it was made: "perfekt" when it also joined the walk from the start right then. */
 function vurderinger(fra: string, til: string, gjetninger: string[]) {
@@ -43,6 +48,9 @@ function vurderinger(fra: string, til: string, gjetninger: string[]) {
 
 export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: string }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("rusle", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
+  const navn = (id: string) => navnPa(id, sprak)
   const minst = mellomland(fra, til)
   const maks = minst + EKSTRA
   const ferdig = verdi.resultat.status !== "pagar"
@@ -85,10 +93,13 @@ export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: stri
   for (const id of vei.slice(1, -1)) if (!farger[id]) farger[id] = "#a78bfa"
   const titler = Object.fromEntries(Object.keys(farger).map((id) => [id, navn(id)]))
 
+  const n = verdi.gjetninger.length
   const delTekst = [
-    `Rusle · ${formaterDato(dato, "kort")} · ${navn(fra)} → ${navn(til)}`,
+    `${t("Rusle", "Wander")} · ${formaterDato(dato, "kort", sprak)} · ${navn(fra)} → ${navn(til)}`,
     vurdert.map((v) => EMOJI[v]).join(""),
-    verdi.resultat.status === "vunnet" ? `${verdi.gjetninger.length} gjetninger (+${verdi.gjetninger.length - minst})` : "Kom ikke fram",
+    verdi.resultat.status === "vunnet"
+      ? t(`${n} gjetninger (+${n - minst})`, `${n} ${n === 1 ? "guess" : "guesses"} (+${n - minst})`)
+      : t("Kom ikke fram", "Didn't make it"),
     "thodh.com/spill/rusle",
   ].join("\n")
 
@@ -109,11 +120,11 @@ export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: stri
 
       {ferdig ? (
         <Kort className="px-6 py-6 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{verdi.resultat.status === "vunnet" ? "Fram!" : "Korteste vei"}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{verdi.resultat.status === "vunnet" ? t("Fram!", "Made it!") : t("Korteste vei", "Shortest route")}</p>
           <p className="mt-2 text-sm text-neutral-700">{kortesteVei(fra, til).map(navn).join(" → ")}</p>
           {verdi.resultat.status === "vunnet" ? (
             <p className="mt-2 text-2xl font-semibold text-neutral-950">
-              {verdi.gjetninger.length} gjetninger <span className="text-base text-neutral-500">(+{verdi.gjetninger.length - minst})</span>
+              {n} {t("gjetninger", n === 1 ? "guess" : "guesses")} <span className="text-base text-neutral-500">(+{verdi.gjetninger.length - minst})</span>
             </p>
           ) : null}
           <div className="mt-5 flex justify-center">
@@ -122,10 +133,10 @@ export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: stri
         </Kort>
       ) : (
         <>
-          <LandVelger id="rusle-forslag" utelat={[fra, til, ...verdi.gjetninger]} onVelg={gjett} plassholder="Neste land på veien" />
+          <LandVelger id="rusle-forslag" utelat={[fra, til, ...verdi.gjetninger]} onVelg={gjett} plassholder={t("Neste land på veien", "Next country on the way")} />
           <div className="flex items-center justify-between px-1">
             <p className="font-mono text-[11px] text-neutral-500">
-              Minst {minst} land · {maks - verdi.gjetninger.length} gjetninger igjen
+              {t(`Minst ${minst} land · ${maks - n} gjetninger igjen`, `At least ${minst} ${minst === 1 ? "country" : "countries"} · ${maks - n} ${maks - n === 1 ? "guess" : "guesses"} left`)}
             </p>
             {verdi.hint.length < MAKS_HINT ? (
               <button type="button" onClick={hint} className={sekundarKnapp}>
@@ -137,7 +148,7 @@ export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: stri
             <ul className="flex flex-col gap-1.5">
               {verdi.hint.map((id) => (
                 <li key={id} className="flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-900">
-                  <Lightbulb className="h-4 w-4" /> Veien går gjennom {navn(id)}
+                  <Lightbulb className="h-4 w-4" /> {t(`Veien går gjennom ${navn(id)}`, `The route goes through ${navn(id)}`)}
                 </li>
               ))}
             </ul>
@@ -148,7 +159,7 @@ export function Rusle({ dato, fra, til }: { dato: string; fra: string; til: stri
       {verdi.gjetninger.length ? (
         <ul className="flex flex-wrap gap-1.5">
           {verdi.gjetninger.map((id, i) => (
-            <li key={id} className="rounded-full px-3 py-1 text-xs font-medium text-white" style={{ background: FARGE[vurdert[i]] }} title={TEKST[vurdert[i]]}>
+            <li key={id} className="rounded-full px-3 py-1 text-xs font-medium text-white" style={{ background: FARGE[vurdert[i]] }} title={t(TEKST[vurdert[i]], TEKST_EN[vurdert[i]])}>
               {navn(id)}
             </li>
           ))}

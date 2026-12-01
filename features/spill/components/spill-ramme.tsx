@@ -69,7 +69,6 @@ export function SpillRamme({
   const veksle = (p: Exclude<Panel, null>) => setPanel((n) => (n === p ? null : p))
   // An earlier day says which day it is under the title (wider screens; phones see it in the calendar).
   const visDato = Boolean(dato && dato !== iDag)
-  const norskMerke = sprak === "en" && Boolean(info.norskInnhold)
   // Wide layouts (maps, camera duels) have room for the language toggle in the header from sm and up.
   const sprakIHeader = bred || fullbredde
 
@@ -104,14 +103,9 @@ export function SpillRamme({
             <h1 className="line-clamp-2 font-[family-name:var(--font-visning)] text-[17px] leading-[1.1] font-extrabold tracking-[-0.04em] break-words text-neutral-950 sm:line-clamp-1 sm:text-lg sm:leading-tight">
               {tekst.navn}
             </h1>
-            {visDato || norskMerke ? (
+            {visDato ? (
               <p className="hidden min-w-0 items-center gap-2 font-mono text-[11px] leading-4 text-neutral-500 sm:flex">
-                {visDato ? <span className="truncate">{formaterDato(dato!, "lang", sprak)}</span> : null}
-                {norskMerke ? (
-                  <span className="shrink-0 text-[10px] text-neutral-400" title="Puzzle questions and answers in this game are in Norwegian">
-                    🇳🇴 NO content
-                  </span>
-                ) : null}
+                <span className="truncate">{formaterDato(dato!, "lang", sprak)}</span>
               </p>
             ) : null}
           </div>
@@ -152,12 +146,6 @@ export function SpillRamme({
           {sprakIHeader ? <SprakKnapp variant="mork" className="ml-1 max-sm:hidden" /> : null}
         </header>
 
-        {sprak === "en" && info.norskInnhold ? (
-          <p className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] text-neutral-400 sm:hidden">
-            🇳🇴 Norwegian puzzle content
-          </p>
-        ) : null}
-
         {panel ? (
           <div className="mt-4 rounded-3xl border border-black/5 bg-[var(--spill-flate)] p-5 shadow-sm">
             {panel === "kalender" && dato ? (
@@ -165,11 +153,6 @@ export function SpillRamme({
             ) : (
               <div className="space-y-3 text-sm leading-6 text-neutral-600">
                 <p className="text-neutral-900">{tekst.regel}</p>
-                {sprak === "en" && info.norskInnhold ? (
-                  <p className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-neutral-500">
-                    🇳🇴 Note: The daily questions/answers in this game are in Norwegian.
-                  </p>
-                ) : null}
                 {regler}
                 <div
                   className={`flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-neutral-200 pt-3 ${sprakIHeader ? "sm:hidden" : ""}`}

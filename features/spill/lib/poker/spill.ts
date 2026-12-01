@@ -4,7 +4,7 @@
 
 import { lesFigur, STANDARD_FIGUR, type Figur } from "../duell/figur"
 import { erHeltall, erObjekt, erTekst, NAVN_MAKS, type GrunnStatus } from "../duell/rom"
-import { erGyldigKort, type HandKategori } from "./kort"
+import { erGyldigKort, vurderHand, type HandKategori } from "./kort"
 
 export const POKER_MIN = 2
 export const POKER_MAKS = 8
@@ -77,6 +77,8 @@ export type VinnerUtbetaling = {
   id: string
   gevinst: number
   handNavn: string
+  /** The hand's name in English (left out by tables from before English was added). */
+  handNavnEn?: string
   besteFem?: number[]
 }
 
@@ -112,6 +114,11 @@ export type PokerStatus = GrunnStatus & {
   vinnere: VinnerUtbetaling[]
   /** Short status headline shown in the centre of the table. */
   melding: string
+  /**
+   * The same headline in English. The host writes both, since every player picks their own language; empty from a
+   * table that predates it, and the Norwegian one is shown then.
+   */
+  meldingEn: string
   /** The friends-only table's owner: an opaque server reference and a display name (null until a logged-in host sets it). */
   eier: { ref: string; navn: string } | null
 }
@@ -135,6 +142,7 @@ export function startPokerStatus(innstillinger: PokerInnstillinger = STANDARD_IN
     avslorte: [],
     vinnere: [],
     melding: "",
+    meldingEn: "",
     eier: null,
   }
 }
@@ -305,6 +313,7 @@ export function startNyHand(
     avslorte: [],
     vinnere: [],
     melding: `Hånd #${nesteRunde} · Blinds ${sb}/${bb}`,
+    meldingEn: `Hand #${nesteRunde} · Blinds ${sb}/${bb}`,
   }
 }
 
@@ -372,6 +381,7 @@ export function utforHandling(
   let hoyesteInnsats = status.hoyesteInnsats
   let minHoyning = status.minHoyning
   let melding = status.melding
+  let meldingEn = status.meldingEn
 
   const aSyne = Math.max(0, hoyesteInnsats - s.gateInnsats)
 
@@ -380,11 +390,13 @@ export function utforHandling(
     s.handlet = true
     s.sisteHandling = "Fold"
     melding = `${s.navn} foldet`
+    meldingEn = `${engelskNavn(s.navn)} folded`
   } else if (handling.type === "check") {
     if (aSyne > 0) return status
     s.handlet = true
     s.sisteHandling = "Check"
     melding = `${s.navn} checket`
+    meldingEn = `${engelskNavn(s.navn)} checked`
   } else if (handling.type === "call") {
     const betaler = Math.min(s.stack, aSyne)
     s.stack -= betaler
@@ -395,6 +407,7 @@ export function utforHandling(
     s.handlet = true
     s.sisteHandling = betaler === 0 ? "Check" : s.allIn ? `All-in ${s.gateInnsats}` : `Call ${s.gateInnsats}`
     melding = betaler === 0 ? `${s.navn} checket` : s.allIn ? `${s.navn} gikk all-in!` : `${s.navn} callet ${s.gateInnsats}`
+    meldingEn = betaler === 0 ? `${engelskNavn(s.navn)} checked` : s.allIn ? `${engelskNavn(s.navn)} went all-in!` : `${engelskNavn(s.navn)} called ${s.gateInnsats}`
   } else if (handling.type === "raise") {
     // Betting is not reopened for this player: only an all-in for less than a full raise came since they acted.
     if (s.handlet) return status
@@ -433,6 +446,11 @@ export function utforHandling(
       : varNull
         ? `${s.navn} bettet ${faktiskTil}`
         : `${s.navn} raiset til ${faktiskTil}`
+    meldingEn = s.allIn
+      ? `${engelskNavn(s.navn)} went all-in (${faktiskTil})!`
+      : varNull
+        ? `${engelskNavn(s.navn)} bet ${faktiskTil}`
+        : `${engelskNavn(s.navn)} raised to ${faktiskTil}`
   }
 
   // Check if everyone else folded → immediate uncontested win!
@@ -450,8 +468,9 @@ export function utforHandling(
       hoyesteInnsats,
       minHoyning,
       turFrist: null,
-      vinnere: [{ id: vinner.id, gevinst: pott, handNavn: "Alle andre foldet" }],
+      vinnere: [{ id: vinner.id, gevinst: pott, handNavn: "Alle andre foldet", handNavnEn: "Everyone else folded" }],
       melding: `${vinner.navn} vant ${pott} (alle andre foldet)`,
+      meldingEn: `${engelskNavn(vinner.navn)} won ${pott} (everyone else folded)`,
     }
   }
 
@@ -472,6 +491,7 @@ export function utforHandling(
     minHoyning,
     turFrist: nesteTur >= 0 && status.innstillinger.tidSek > 0 ? naMs + status.innstillinger.tidSek * 1000 : null,
     melding,
+    meldingEn,
   }
 }
 
@@ -505,6 +525,7 @@ export function apneNesteGate(
     minHoyning: status.innstillinger.litenBlind * 2,
     turFrist: turIdx >= 0 && status.innstillinger.tidSek > 0 ? naMs + status.innstillinger.tidSek * 1000 : null,
     melding: `${faseNavn} på bordet`,
+    meldingEn: `${faseNavn} on the board`,
   }
 }
 
@@ -517,6 +538,7 @@ export function startShowdown(status: PokerStatus): PokerStatus {
     turIdx: -1,
     turFrist: null,
     melding: "Showdown – kortene snus!",
+    meldingEn: "Showdown – cards up!",
   }
 }
 
@@ -560,7 +582,7 @@ export function beregnPotter(spillere: Pick<PokerSpiller, "id" | "handInnsats" |
  */
 export function fullforShowdown(
   status: PokerStatus,
-  vurderinger: (AvslortHand & { verdi: number; navn: string; besteFem: number[] })[],
+  vurderinger: (AvslortHand & { verdi: number; navn: string; navnEn?: string; besteFem: number[] })[],
 ): PokerStatus {
   const etterId = new Map(vurderinger.map((v) => [v.id, v]))
   const spillere = status.spillere.map((s) => ({ ...s }))
@@ -601,7 +623,7 @@ export function fullforShowdown(
     .sort((a, b) => b[1] - a[1])
     .map(([id, gevinst]) => {
       const v = etterId.get(id)!
-      return { id, gevinst, handNavn: v.navn, besteFem: v.besteFem }
+      return { id, gevinst, handNavn: v.navn, handNavnEn: engelskHandNavn(v), besteFem: v.besteFem }
     })
 
   const hoved = vinnere[0]
@@ -612,6 +634,13 @@ export function fullforShowdown(
       : hoved
         ? `${hovedNavn} vant ${hoved.gevinst} · ${hoved.handNavn}`
         : "Hånden er over"
+  const navnListe = vinnere.map((v) => engelskNavn(spillere.find((s) => s.id === v.id)?.navn ?? "")).join(" & ")
+  const meldingEn =
+    vinnere.length > 1
+      ? `Split pot! ${navnListe}`
+      : hoved
+        ? `${engelskNavn(spillere.find((s) => s.id === hoved.id)?.navn ?? "Winner")} won ${hoved.gevinst} · ${hoved.handNavnEn ?? hoved.handNavn}`
+        : "Hand over"
 
   return {
     ...status,
@@ -623,7 +652,39 @@ export function fullforShowdown(
     avslorte: vurderinger,
     vinnere,
     melding,
+    meldingEn,
   }
+}
+
+/** The English hand name from the server's verdict, or worked out from its best five cards if it has none. */
+function engelskHandNavn(v: { navn: string; navnEn?: string; besteFem: number[] }) {
+  if (typeof v.navnEn === "string" && v.navnEn) return v.navnEn
+  try {
+    return vurderHand(v.besteFem).navnEn
+  } catch {
+    return v.navn
+  }
+}
+
+/** A name in English: a nameless player gets "Spiller 2" from the host, which reads "Player 2" in English. */
+export function engelskNavn(navn: string) {
+  const m = /^Spiller (\d)$/.exec(navn)
+  return m ? `Player ${m[1]}` : navn
+}
+
+/** A player's name in the reader's language (only the host's stand-in names differ). */
+export function visNavn(navn: string, en: boolean) {
+  return en ? engelskNavn(navn) : navn
+}
+
+/** The badges `sisteHandling` holds are poker English already, all but sitting out. */
+export function handlingEtikett(sisteHandling: string, en: boolean) {
+  return en && sisteHandling === "Sitter over" ? "Sitting out" : sisteHandling
+}
+
+/** The table's headline in the reader's language (a table from before English was added has only Norwegian). */
+export function statusMelding(status: Pick<PokerStatus, "melding" | "meldingEn">, en: boolean) {
+  return en && status.meldingEn ? status.meldingEn : status.melding
 }
 
 /** Next street after the current betting round finishes, or "showdown" after river. */
@@ -716,7 +777,8 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
     !(x.turFrist === null || (typeof x.turFrist === "number" && Number.isFinite(x.turFrist))) ||
     !Array.isArray(x.avslorte) ||
     !Array.isArray(x.vinnere) ||
-    !erTekst(x.melding, 160)
+    !erTekst(x.melding, 160) ||
+    !(x.meldingEn === undefined || erTekst(x.meldingEn, 160))
   ) {
     return null
   }
@@ -741,6 +803,7 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
       id: w.id,
       gevinst: w.gevinst,
       handNavn: w.handNavn,
+      handNavnEn: erTekst(w.handNavnEn, 80) && w.handNavnEn ? w.handNavnEn : undefined,
       besteFem: Array.isArray(w.besteFem) && w.besteFem.every(erGyldigKort) ? w.besteFem : undefined,
     })
   }
@@ -763,6 +826,7 @@ export function lesPokerStatus(x: unknown): PokerStatus | null {
     avslorte,
     vinnere,
     melding: x.melding,
+    meldingEn: typeof x.meldingEn === "string" ? x.meldingEn : "",
     eier,
   }
 }

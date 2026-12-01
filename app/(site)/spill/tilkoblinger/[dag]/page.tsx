@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { Tilkoblinger } from "@/features/spill/components/tilkoblinger"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -25,8 +26,10 @@ export default async function Page({ params }: PageProps<"/spill/tilkoblinger/[d
       iDag={iDag}
       regler={
         <p>
-          Velg fire ruter som hører sammen og trykk Send. De fleste dager er hver gruppe ett land, vist på fire måter: flagg, omriss, hovedstad,
-          severdighet og mer. Hver tredje dag har fire og fire land noe til felles. Fire feil, og det er over.
+          <T
+            no="Velg fire ruter som hører sammen og trykk Send. De fleste dager er hver gruppe ett land, vist på fire måter: flagg, omriss, hovedstad, severdighet og mer. Hver tredje dag har fire og fire land noe til felles. Fire feil, og det er over."
+            en="Pick four tiles that belong together and hit Submit. Most days each group is one country, shown four ways: flag, outline, capital, a famous sight and more. Every third day, groups of four countries share something instead. Four mistakes and you're out."
+          />
         </p>
       }
     >

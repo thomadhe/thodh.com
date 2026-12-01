@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { LandQuiz } from "@/features/spill/components/land-quiz"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 
@@ -12,7 +13,14 @@ export default function Page() {
     <SpillRamme
       spillId="verdens-land"
       bred
-      regler={<p>Norske og engelske navn godtas. Små land vises som prikker. Dra og zoom i kartet.</p>}
+      regler={
+        <p>
+          <T
+            no="Norske og engelske navn godtas. Små land vises som prikker. Dra og zoom i kartet."
+            en="English and Norwegian names both count. Small countries show up as dots. Drag and zoom the map."
+          />
+        </p>
+      }
     >
       <LandQuiz modus="land" />
     </SpillRamme>

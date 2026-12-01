@@ -20,8 +20,10 @@ export default async function AccountPage() {
         <div className="os-tittellinje flex h-7 items-center gap-1.5 pr-1 pl-2 text-[12px] font-bold" data-aktiv="true">
           <span aria-hidden="true">👤</span>
           <h1 id="konto-tittel" className="flex-1 truncate"><Tekst no="Kontoen din" en="Your account" /></h1>
-          <Link href="/" aria-label="Lukk" className="os-knapp flex h-[18px] w-5 items-center justify-center p-0 text-[11px] leading-none font-bold text-black">
-            ✕
+          <Link href="/" className="os-knapp flex h-[18px] w-5 items-center justify-center p-0 text-[11px] leading-none font-bold text-black">
+            {/* Visually hidden label instead of aria-label, so it can follow the reader's language. */}
+            <span aria-hidden="true">✕</span>
+            <span className="sr-only"><Tekst no="Lukk" en="Close" /></span>
           </Link>
         </div>
         <div className="px-3 pt-3 pb-3 text-[12px] text-black sm:px-4">

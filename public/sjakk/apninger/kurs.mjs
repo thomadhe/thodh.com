@@ -4,6 +4,8 @@ import { Chess } from '../vendor/chess.mjs';
 import { deltSti, spill, stilling, trekkNummer } from './modell.mjs';
 import { egneTrekk } from './repertoar.mjs';
 import { norsk } from './trener.mjs';
+import { oversettData } from './engelsk.mjs';
+import { t } from '../sprak.mjs';
 
 export const KURS_SCHEMA = 1;
 const ID = /^[a-z0-9-]+$/;
@@ -233,8 +235,8 @@ export const kursTilbys = (kurs, fremgang) => { const s = kursStatus(kurs, fremg
 
 export function kursMerke(kurs, fremgang) {
   const s = kursStatus(kurs, fremgang);
-  if (s.ferdig) return 'Sett';
-  if (s.sett) return `${s.sett} av ${s.antall} kapitler`;
+  if (s.ferdig) return t('Sett', 'Seen');
+  if (s.sett) return t(`${s.sett} av ${s.antall} kapitler`, `${s.sett} of ${s.antall} chapters`);
   return `${kurs.minutter} min`;
 }
 
@@ -249,7 +251,7 @@ export function lagKursLager({ adresse = id => `/sjakk/apninger/data/kurs/${id}.
     try {
       const svar = await hent(adresse(id));
       if (!svar.ok) return null;
-      const { kurs, feil } = lesKurs(await svar.json(), { apning: apning(id) });
+      const { kurs, feil } = lesKurs(await oversettData(await svar.json(), `kurs/${id}`, hent), { apning: apning(id) });
       if (feil.length) logg.warn?.(`Gjennomgangen for ${id} har feil:`, feil);
       return kurs?.apning === id ? kurs : null;
     } catch {

@@ -5,6 +5,7 @@ import { useState } from "react"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { START_DATO, iDagOslo } from "../lib/dag"
 import { useAlleResultater, type Resultat } from "../lib/lagring"
+import { oversettEtikett } from "../lib/sosial"
 import { spill, spillTekst, type SpillId } from "../lib/spill"
 
 const UKEDAGER: Record<Sprak, readonly string[]> = {
@@ -115,6 +116,11 @@ export function Kalender({ spillIder, href, valgt }: { spillIder: SpillId[]; hre
               </span>
             )
           }
+          // Results store a Norwegian label; English shows the game's own twin or a translation of it.
+          const etikett =
+            resultat?.etikett === undefined || sprak !== "en"
+              ? resultat?.etikett
+              : (resultat.etikettEn ?? oversettEtikett(resultat.etikett, "en"))
           const alleFerdige = !enkelt && ferdigeSpill(dato) === aktive(dato).length
           const bakgrunn = resultat
             ? stil[resultat.status]
@@ -125,10 +131,10 @@ export function Kalender({ spillIder, href, valgt }: { spillIder: SpillId[]; hre
             <Link
               key={dato}
               href={dato === iDag ? href : `${href}?dato=${dato}`}
-              title={resultat?.etikett}
+              title={etikett}
               aria-label={
                 enkelt
-                  ? `${dag}. ${resultat?.etikett ?? t("Ikke spilt", "Not played")}`
+                  ? `${dag}. ${etikett ?? t("Ikke spilt", "Not played")}`
                   : sprak === "en"
                     ? `${dag}. ${ferdigeSpill(dato)} of ${aktive(dato).length} games completed`
                     : `${dag}. ${ferdigeSpill(dato)} av ${aktive(dato).length} spill ferdig`

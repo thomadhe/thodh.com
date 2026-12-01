@@ -1,5 +1,7 @@
 // Gjetteløs: shared rules, scoring and number handling. The answers live on the server (lib/server/gjettelos*).
 
+import type { Sprak } from "../../../lib/sprak"
+
 /** The first day with a puzzle. */
 export const GJETTELOS_START = "2026-11-16"
 export const ANTALL = 5
@@ -54,29 +56,32 @@ export type KjentKategori =
 // Any other lower-case id works too; `string & {}` keeps the known ones in autocomplete.
 export type Kategori = KjentKategori | (string & {})
 
-export const KATEGORIER: Record<KjentKategori, { navn: string; farge: string }> = {
-  norge: { navn: "Norge", farge: "#f87171" },
-  verden: { navn: "Verden", farge: "#38bdf8" },
-  historie: { navn: "Historie", farge: "#d4a373" },
-  sport: { navn: "Sport", farge: "#4ade80" },
-  rommet: { navn: "Vitenskap og rommet", farge: "#a78bfa" },
-  teknologi: { navn: "Teknologi", farge: "#22d3ee" },
-  kultur: { navn: "Kultur", farge: "#f472b6" },
-  okonomi: { navn: "Økonomi", farge: "#facc15" },
-  kropp: { navn: "Kropp og helse", farge: "#fb923c" },
-  rekorder: { navn: "Rekorder", farge: "#e879f9" },
-  hverdag: { navn: "Hverdag", farge: "#94a3b8" },
-  natur: { navn: "Natur", farge: "#a3e635" },
-  dyr: { navn: "Dyr", farge: "#2dd4bf" },
+export const KATEGORIER: Record<KjentKategori, { navn: string; en: string; farge: string }> = {
+  norge: { navn: "Norge", en: "Norway", farge: "#f87171" },
+  verden: { navn: "Verden", en: "World", farge: "#38bdf8" },
+  historie: { navn: "Historie", en: "History", farge: "#d4a373" },
+  sport: { navn: "Sport", en: "Sport", farge: "#4ade80" },
+  rommet: { navn: "Vitenskap og rommet", en: "Science and space", farge: "#a78bfa" },
+  teknologi: { navn: "Teknologi", en: "Technology", farge: "#22d3ee" },
+  kultur: { navn: "Kultur", en: "Culture", farge: "#f472b6" },
+  okonomi: { navn: "Økonomi", en: "Money", farge: "#facc15" },
+  kropp: { navn: "Kropp og helse", en: "Body and health", farge: "#fb923c" },
+  rekorder: { navn: "Rekorder", en: "Records", farge: "#e879f9" },
+  hverdag: { navn: "Hverdag", en: "Everyday life", farge: "#94a3b8" },
+  natur: { navn: "Natur", en: "Nature", farge: "#a3e635" },
+  dyr: { navn: "Dyr", en: "Animals", farge: "#2dd4bf" },
 }
 
 export const erKjentKategori = (k: string): k is KjentKategori => Object.hasOwn(KATEGORIER, k)
 
-/** Name and colour for a category; unknown ones get their id as a name and a neutral grey. */
-export function kategoriInfo(k: Kategori): { navn: string; farge: string; kjent: boolean } {
-  if (erKjentKategori(k)) return { ...KATEGORIER[k], kjent: true }
+/** Name (in `sprak`) and colour for a category; unknown ones get their id as a name and a neutral grey. */
+export function kategoriInfo(k: Kategori, sprak: Sprak = "no"): { navn: string; farge: string; kjent: boolean } {
+  if (erKjentKategori(k)) {
+    const { navn, en, farge } = KATEGORIER[k]
+    return { navn: sprak === "en" ? en : navn, farge, kjent: true }
+  }
   const navn = k.replace(/[-_]+/g, " ").trim()
-  return { navn: navn ? navn[0].toUpperCase() + navn.slice(1) : "Spørsmål", farge: "#a1a1aa", kjent: false }
+  return { navn: navn ? navn[0].toUpperCase() + navn.slice(1) : sprak === "en" ? "Question" : "Spørsmål", farge: "#a1a1aa", kjent: false }
 }
 
 export type Vansk = 1 | 2 | 3
@@ -87,7 +92,14 @@ export type SporsmalVisning = {
   enhet: string
   kategori: Kategori
   aarstall: boolean
+  /** The question in English, when it has a twin (data/gjettelos/en). The page picks by the reader's language. */
+  en?: { tekst: string; enhet: string }
 }
+
+/** The question's text in the reader's language (Norwegian when there is no English twin). */
+export const sporsmalTekst = (s: SporsmalVisning, sprak: Sprak) => (sprak === "en" && s.en ? s.en.tekst : s.tekst)
+/** The question's unit in the reader's language. */
+export const sporsmalEnhet = (s: SporsmalVisning, sprak: Sprak) => (sprak === "en" && s.en ? s.en.enhet : s.enhet)
 
 /** What the server says once a guess is in. */
 export type Fasit = {
@@ -99,7 +111,30 @@ export type Fasit = {
   /** The answer is rounded. */
   ca?: boolean
   info?: string
+  /** `info` in English. Answers saved before it existed have only `info`. */
+  infoEn?: string
 }
+
+/** The extra fact in the reader's language. English readers get nothing rather than Norwegian when it is missing. */
+export const infoTekst = (f: { info?: string; infoEn?: string }, sprak: Sprak) => (sprak === "en" ? f.infoEn : f.info)
+
+/** "per 2024" as the reader says it. */
+export const perTekst = (per: string, sprak: Sprak) => (sprak === "en" ? `as of ${per}` : `per ${per}`)
+
+/** A source name for English readers: "mfl." (et al.) and "tall fra" are the only Norwegian in most of them. */
+export const kildeTekst = (kilde: string, sprak: Sprak) =>
+  sprak === "en" ? kilde.replace(/\bmfl\./g, "et al.").replace(/\(tall fra /g, "(figures from ") : kilde
+
+// The API's error messages in English, for a fetch helper that passes on only the Norwegian `melding`.
+const FEIL_EN: Record<string, string> = {
+  "Ugyldig forespørsel.": "Invalid request.",
+  "Noe gikk galt.": "Something went wrong.",
+  "Duellen trenger minst én tidligere dag å hente spørsmål fra.": "The duel needs at least one earlier day to take questions from.",
+  "Spørsmålet hører ikke til en duell.": "That question isn't part of a duel.",
+}
+
+/** An error message from the API in the reader's language. Anything else (already English, or a browser error) stays. */
+export const feilmelding = (melding: string, sprak: Sprak) => (sprak === "en" && Object.hasOwn(FEIL_EN, melding) ? FEIL_EN[melding] : melding)
 
 /**
  * How many times off a guess is, as a signed power of ten: 0 is exact, 1 is ten times too high, −1 ten
@@ -146,8 +181,9 @@ export function poengFor(gjett: number, fasit: number, aarstall = false, skala: 
   return poengForAvstand(avstand(gjett, fasit, aarstall), skala)
 }
 
-/** A points value as Norwegians write it, always with one decimal: "74,6", "100,0". */
-export const formaterPoeng = (p: number) => p.toLocaleString("nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+/** A points value, always with one decimal: "74,6", "100,0" in Norwegian, "74.6" in English. */
+export const formaterPoeng = (p: number, sprak: Sprak = "no") =>
+  p.toLocaleString(sprak === "en" ? "en-GB" : "nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 /** Sum of points without floating-point crumbs. */
 export const summer = (poeng: number[]) => Math.round(poeng.reduce((s, p) => s + p, 0) * 10) / 10
@@ -160,12 +196,24 @@ const ORD: [RegExp, number][] = [
   [/^(?:trill|trillioner|trillion)$/, 1e18],
 ]
 
+// English words, tried before the Norwegian ones in English, where a billion is 10^9 and not 10^12.
+const ORD_EN: [RegExp, number][] = [
+  [/^(?:k|thousand|thousands)$/, 1e3],
+  [/^(?:m|mil|mill|mio|mln|million|millions)$/, 1e6],
+  [/^(?:b|bn|bil|bill|billion|billions)$/, 1e9],
+  [/^(?:t|tn|tril|trill|trillion|trillions)$/, 1e12],
+  [/^(?:quadrillion|quadrillions)$/, 1e15],
+  [/^(?:quintillion|quintillions)$/, 1e18],
+]
+
 /**
  * Reads a number the way Norwegians type it: "1 200 000", "1,5 mill.", "2 mrd", "12 000", "1.500" (a thousand
  * separator when three digits follow each dot), "3.5" or "6e23". Any kind of space separates thousands.
- * Returns null for anything else or for numbers that are not above zero.
+ * Returns null for anything else or for numbers that are not above zero. With `sprak` "en" it reads the
+ * English way instead (tolkTallEn).
  */
-export function tolkTall(tekst: string): number | null {
+export function tolkTall(tekst: string, sprak: Sprak = "no"): number | null {
+  if (sprak === "en") return tolkTallEn(tekst)
   const t = tekst
     .toLowerCase()
     .replace(/[\s'’]+/g, " ")
@@ -197,6 +245,36 @@ export function tolkTall(tekst: string): number | null {
   return Number.isFinite(verdi) && verdi > 0 ? verdi : null
 }
 
+/**
+ * Reads a number the way English speakers type it: "1,200,000", "1.5 million", "2bn", "3.5", "6e23", or
+ * "1 500 000" as the field groups it. Commas separate thousands when three digits follow each one; a lone
+ * "1,5" still reads as a decimal, for Europeans. A dot is the decimal point unless it groups thousands at
+ * least twice ("1.500.000").
+ */
+function tolkTallEn(tekst: string): number | null {
+  const t = tekst
+    .toLowerCase()
+    .replace(/[\s'’]+/g, " ")
+    .replace(/\.$/, "")
+    .trim()
+  const treff = /^([0-9][0-9 .,]*?)(?:\s*(?:e|[·x×*]\s*10\^?)\s*([+-]?\d{1,3}))?\s*([a-zæøå]+)?\.?$/.exec(t)
+  if (!treff) return null
+  let tall = treff[1].replace(/ /g, "")
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(tall)) tall = tall.replace(/,/g, "")
+  else if (/^\d{1,3}(?:\.\d{3}){2,}$/.test(tall)) tall = tall.replace(/\./g, "")
+  else if (/^\d+,\d+$/.test(tall)) tall = tall.replace(",", ".")
+  if (!/^\d+(?:\.\d+)?$/.test(tall)) return null
+  let verdi = Number(tall)
+  if (treff[2]) verdi *= 10 ** Number(treff[2])
+  const ord = treff[3]
+  if (ord) {
+    const faktor = (ORD_EN.find(([r]) => r.test(ord)) ?? ORD.find(([r]) => r.test(ord)))?.[1]
+    if (!faktor) return null
+    verdi *= faktor
+  }
+  return Number.isFinite(verdi) && verdi > 0 ? verdi : null
+}
+
 /** A year: whole numbers from 1 to 9999, nothing else. */
 export function tolkAar(tekst: string): number | null {
   const treff = /^\s*(\d{1,4})\s*$/.exec(tekst)
@@ -205,7 +283,7 @@ export function tolkAar(tekst: string): number | null {
 }
 
 /** A guess as typed, read as a year or a number depending on the question. */
-export const tolkGjett = (tekst: string, aarstall: boolean) => (aarstall ? tolkAar(tekst) : tolkTall(tekst))
+export const tolkGjett = (tekst: string, aarstall: boolean, sprak: Sprak = "no") => (aarstall ? tolkAar(tekst) : tolkTall(tekst, sprak))
 
 /**
  * The thousand separator the field puts in while typing: a no-break space, as Intl writes "nb-NO". The narrow
@@ -253,19 +331,41 @@ export function markorEtterGruppering(gruppert: string, foran: string) {
 }
 
 const vanlig = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 2 })
+const vanligEn = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 })
 
-function desimal(n: number, maksSiffer = 4) {
-  return n.toLocaleString("nb-NO", { maximumSignificantDigits: maksSiffer })
+function desimal(n: number, maksSiffer = 4, sprak: Sprak = "no") {
+  return n.toLocaleString(sprak === "en" ? "en-GB" : "nb-NO", { maximumSignificantDigits: maksSiffer })
 }
 
-/** A number for display: "1905" for years, "2 469", "91 000", "5,594 mill.", "19 742 mrd.", "43 trillioner". */
-export function formaterTall(n: number, aarstall = false) {
-  if (aarstall) return String(Math.round(n))
+const opphoyd = (eksponent: number) => String(eksponent).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)])
+
+/** `formaterTall` in English: "2,469", "91,000", "5.594 million", "19.74 trillion", "6.671 × 10²¹". */
+function formaterTallEn(n: number) {
   const abs = Math.abs(n)
   if (abs >= 1e21) {
     const eksponent = Math.floor(Math.log10(abs))
-    const opphoyd = String(eksponent).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)])
-    return `${desimal(n / 10 ** eksponent)} · 10${opphoyd}`
+    return `${desimal(n / 10 ** eksponent, 4, "en")} × 10${opphoyd(eksponent)}`
+  }
+  if (abs >= 1e18) return `${desimal(n / 1e18, 4, "en")} quintillion`
+  if (abs >= 1e15) return `${desimal(n / 1e15, 4, "en")} quadrillion`
+  if (abs >= 1e12) return `${desimal(n / 1e12, 4, "en")} trillion`
+  if (abs >= 1e9) return `${desimal(n / 1e9, 4, "en")} billion`
+  if (abs >= 1e6) return `${desimal(n / 1e6, 4, "en")} million`
+  if (abs >= 100) return vanligEn.format(n)
+  return desimal(n, 4, "en")
+}
+
+/**
+ * A number for display: "1905" for years, "2 469", "91 000", "5,594 mill.", "19 742 mrd.", "43 trillioner".
+ * With `sprak` "en" the English way (formaterTallEn).
+ */
+export function formaterTall(n: number, aarstall = false, sprak: Sprak = "no") {
+  if (aarstall) return String(Math.round(n))
+  if (sprak === "en") return formaterTallEn(n)
+  const abs = Math.abs(n)
+  if (abs >= 1e21) {
+    const eksponent = Math.floor(Math.log10(abs))
+    return `${desimal(n / 10 ** eksponent)} · 10${opphoyd(eksponent)}`
   }
   if (abs >= 1e18) return `${desimal(n / 1e18)} trillioner`
   if (abs >= 1e14) return `${desimal(n / 1e12)} billioner`
@@ -275,13 +375,32 @@ export function formaterTall(n: number, aarstall = false) {
   return desimal(n)
 }
 
-/** Every digit, grouped: "1 500 000" for what was typed as "1,5 mill.". */
-export const formaterFullt = (n: number) => (Math.abs(n) < 1e21 ? vanlig.format(n) : formaterTall(n))
+/** Every digit, grouped: "1 500 000" for what was typed as "1,5 mill." ("1,500,000" in English). */
+export const formaterFullt = (n: number, sprak: Sprak = "no") =>
+  Math.abs(n) < 1e21 ? (sprak === "en" ? vanligEn : vanlig).format(n) : formaterTall(n, false, sprak)
 
-const ganger = (f: number) => f.toLocaleString("nb-NO", { maximumFractionDigits: f < 10 ? 1 : 0 })
+const ganger = (f: number, sprak: Sprak = "no") =>
+  f.toLocaleString(sprak === "en" ? "en-GB" : "nb-NO", { maximumFractionDigits: f < 10 ? 1 : 0 })
+
+/** `avvik` in English: "Spot on", "12% too low", "3.2× too high", "10 years too late". */
+function avvikEn(gjett: number, fasit: number, aarstall: boolean) {
+  if (aarstall) {
+    const d = Math.round(gjett - fasit)
+    if (d === 0) return "Right year"
+    return `${Math.abs(d)} ${Math.abs(d) === 1 ? "year" : "years"} too ${d < 0 ? "early" : "late"}`
+  }
+  if (gjett === fasit) return "Spot on"
+  const forhold = gjett / fasit
+  const retning = forhold < 1 ? "low" : "high"
+  if (forhold >= 1.95 || forhold <= 1 / 1.95) return `${ganger(forhold >= 1 ? forhold : 1 / forhold, "en")}× too ${retning}`
+  const prosent = Math.abs(forhold - 1) * 100
+  if (prosent < 0.5) return "Almost spot on"
+  return `${prosent.toLocaleString("en-GB", { maximumFractionDigits: prosent < 10 ? 1 : 0 })}% too ${retning}`
+}
 
 /** How far off a guess was, in few words: "Helt riktig", "12 % for lavt", "3,2× for høyt", "10 år for sent". */
-export function avvik(gjett: number, fasit: number, aarstall = false) {
+export function avvik(gjett: number, fasit: number, aarstall = false, sprak: Sprak = "no") {
+  if (sprak === "en") return avvikEn(gjett, fasit, aarstall)
   if (aarstall) {
     const d = Math.round(gjett - fasit)
     if (d === 0) return "Riktig år"

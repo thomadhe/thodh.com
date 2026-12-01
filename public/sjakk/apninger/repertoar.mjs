@@ -2,21 +2,22 @@
 import { Chess } from '../vendor/chess.mjs';
 import { stilling, trekkNummer } from './modell.mjs';
 import { linjePost } from './repetisjon.mjs';
+import { t } from '../sprak.mjs';
 
 // Openings are matched against linjer, so a new data file finds its slot without being listed here.
 export const SLOTS = [
-  { id: 'w-e5', farge: 'w', mot: '1…e5', navn: 'Åpent spill', linjer: [['e4', 'e5']] },
-  { id: 'w-c5', farge: 'w', mot: '1…c5', navn: 'Siciliansk', linjer: [['e4', 'c5']] },
-  { id: 'w-e6', farge: 'w', mot: '1…e6', navn: 'Fransk', linjer: [['e4', 'e6']] },
+  { id: 'w-e5', farge: 'w', mot: '1…e5', navn: t('Åpent spill', 'Open games'), linjer: [['e4', 'e5']] },
+  { id: 'w-c5', farge: 'w', mot: '1…c5', navn: t('Siciliansk', 'Sicilian'), linjer: [['e4', 'c5']] },
+  { id: 'w-e6', farge: 'w', mot: '1…e6', navn: t('Fransk', 'French'), linjer: [['e4', 'e6']] },
   { id: 'w-c6', farge: 'w', mot: '1…c6', navn: 'Caro-Kann', linjer: [['e4', 'c6']] },
-  { id: 'w-d5', farge: 'w', mot: '1…d5', navn: 'Skandinavisk', linjer: [['e4', 'd5']] },
-  { id: 'w-nf6', farge: 'w', mot: '1…Sf6', navn: 'Aljechin', linjer: [['e4', 'Nf6']] },
-  { id: 'w-d6', farge: 'w', mot: '1…d6 / 1…g6', navn: 'Pirc og moderne', linjer: [['e4', 'd6'], ['e4', 'g6']] },
-  { id: 'b-e4', farge: 'b', mot: '1.e4 og sidesporene', navn: '1.e4 generelt', sporsmal: 'Hva vil du svare når hvit åpner med 1.e4?', linjer: [['e4']] },
-  { id: 'b-spansk', farge: 'b', mot: '1.e4 e5 2.Sf3 Sc6 3.Lb5', navn: 'Spansk', sporsmal: 'Og når hvit går for spansk, 3.Lb5?', vekt: 15, linjer: [['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']] },
-  { id: 'b-italiensk', farge: 'b', mot: '1.e4 e5 2.Sf3 Sc6 3.Lc4', navn: 'Italiensk', sporsmal: 'Og når hvit går for italiensk, 3.Lc4?', vekt: 10, linjer: [['e4', 'e5', 'Nf3', 'Nc6', 'Bc4']] },
-  { id: 'b-d4', farge: 'b', mot: '1.d4', navn: 'Dronningbonden', sporsmal: 'Hva vil du svare når hvit åpner med 1.d4?', linjer: [['d4']] },
-  { id: 'b-resten', farge: 'b', mot: '1.c4, 1.Sf3 og 1.f4', navn: 'Resten', sporsmal: 'Og mot de roligere åpningene, 1.c4, 1.Sf3 og 1.f4?', linjer: [['c4'], ['Nf3'], ['f4']] },
+  { id: 'w-d5', farge: 'w', mot: '1…d5', navn: t('Skandinavisk', 'Scandinavian'), linjer: [['e4', 'd5']] },
+  { id: 'w-nf6', farge: 'w', mot: t('1…Sf6', '1…Nf6'), navn: t('Aljechin', 'Alekhine'), linjer: [['e4', 'Nf6']] },
+  { id: 'w-d6', farge: 'w', mot: '1…d6 / 1…g6', navn: t('Pirc og moderne', 'Pirc and Modern'), linjer: [['e4', 'd6'], ['e4', 'g6']] },
+  { id: 'b-e4', farge: 'b', mot: t('1.e4 og sidesporene', '1.e4 and the sidelines'), navn: t('1.e4 generelt', '1.e4 in general'), sporsmal: t('Hva vil du svare når hvit åpner med 1.e4?', 'What do you want to answer when White opens 1.e4?'), linjer: [['e4']] },
+  { id: 'b-spansk', farge: 'b', mot: t('1.e4 e5 2.Sf3 Sc6 3.Lb5', '1.e4 e5 2.Nf3 Nc6 3.Bb5'), navn: t('Spansk', 'Ruy Lopez'), sporsmal: t('Og når hvit går for spansk, 3.Lb5?', 'And when White goes for the Ruy Lopez, 3.Bb5?'), vekt: 15, linjer: [['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']] },
+  { id: 'b-italiensk', farge: 'b', mot: t('1.e4 e5 2.Sf3 Sc6 3.Lc4', '1.e4 e5 2.Nf3 Nc6 3.Bc4'), navn: t('Italiensk', 'Italian'), sporsmal: t('Og når hvit går for italiensk, 3.Lc4?', 'And when White goes for the Italian, 3.Bc4?'), vekt: 10, linjer: [['e4', 'e5', 'Nf3', 'Nc6', 'Bc4']] },
+  { id: 'b-d4', farge: 'b', mot: '1.d4', navn: t('Dronningbonden', "Queen's pawn"), sporsmal: t('Hva vil du svare når hvit åpner med 1.d4?', 'What do you want to answer when White opens 1.d4?'), linjer: [['d4']] },
+  { id: 'b-resten', farge: 'b', mot: t('1.c4, 1.Sf3 og 1.f4', '1.c4, 1.Nf3 and 1.f4'), navn: t('Resten', 'The rest'), sporsmal: t('Og mot de roligere åpningene, 1.c4, 1.Sf3 og 1.f4?', 'And against the quieter openings, 1.c4, 1.Nf3 and 1.f4?'), linjer: [['c4'], ['Nf3'], ['f4']] },
 ];
 
 // The owner's own examples, one per colour. They are only ever offered, never selected unasked.
@@ -80,7 +81,7 @@ function andelAvLinje(apning, linje) {
 
 // Every opening lands in the deepest slot it starts in and in every slot its tree reaches; the rest go to "Andre".
 export function fordel(apninger) {
-  const slots = [...SLOTS, ...['w', 'b'].map(farge => ({ id: `${farge}-andre`, farge, mot: 'Andre åpninger', navn: 'Andre', linjer: [] }))].map(slot => ({ ...slot, apninger: [] }));
+  const slots = [...SLOTS, ...['w', 'b'].map(farge => ({ id: `${farge}-andre`, farge, mot: t('Andre åpninger', 'Other openings'), navn: t('Andre', 'Others'), linjer: [] }))].map(slot => ({ ...slot, apninger: [] }));
   for (const apning of apninger) {
     const egne = slots.filter(slot => slot.farge === apning.farge);
     const treff = egne.map(slot => ({ slot, styrke: Math.max(0, ...slot.linjer.map(linje => dekning(apning, linje))) })).filter(t => t.styrke > 0);
@@ -105,7 +106,7 @@ export function startNoder(apning) {
     const nummer = trekkNummer(chess.fen());
     const trekk = chess.move(san);
     const rep = trekk.color === apning.farge;
-    return { sti: i === apning.startTrekk.length - 1 ? '' : null, san: trekk.san, fra: trekk.from, til: trekk.to, farge: trekk.color, rep, fen: chess.fen(), nummer, barn: [], entry: rep ? { hva: 'Det er trekket vårt her.', ide: 'det er det trekket du har valgt i repertoaret.' } : { hva: i === sisteSvar ? `Da går vi for ${apning.navn}.` : 'Et vanlig svar.' } };
+    return { sti: i === apning.startTrekk.length - 1 ? '' : null, san: trekk.san, fra: trekk.from, til: trekk.to, farge: trekk.color, rep, fen: chess.fen(), nummer, barn: [], entry: rep ? { hva: t('Det er trekket vårt her.', 'This is our move here.'), ide: t('det er det trekket du har valgt i repertoaret.', "it's the move you chose in your repertoire.") } : { hva: i === sisteSvar ? t(`Da går vi for ${apning.navn}.`, `Then we go for ${apning.navn}.`) : t('Et vanlig svar.', 'A common reply.') } };
   });
 }
 
@@ -161,20 +162,20 @@ export function slotVekt(slot) {
 
 // Keeps the numbers as rough as they are.
 export function omtrentProsent(prosent) {
-  if (prosent <= 0) return '0 %';
-  return prosent < 2.5 ? 'under 5 %' : `omtrent ${Math.round(prosent / 5) * 5} %`;
+  if (prosent <= 0) return t('0 %', '0%');
+  return prosent < 2.5 ? t('under 5 %', 'under 5%') : t(`omtrent ${Math.round(prosent / 5) * 5} %`, `about ${Math.round(prosent / 5) * 5}%`);
 }
 
 // What the question says: a reply's whole share, also the part that deeper slots ask about later.
 export const svarAndel = slot => slot.vekt ?? sum(slot.linjer.map(linje => linjeVekt(slot.farge, linje)));
 
 export function dekningTekst({ prosent }, farge) {
-  const hva = farge === 'w' ? 'det motstanderen spiller mot 1.e4' : 'det hvit åpner med';
-  return prosent >= 97.5 ? `Du har svar på det aller meste av ${hva}.` : `Du har svar på ${omtrentProsent(prosent)} av ${hva}.`;
+  const hva = farge === 'w' ? t('det motstanderen spiller mot 1.e4', 'what opponents play against 1.e4') : t('det hvit åpner med', 'what White opens with');
+  return prosent >= 97.5 ? t(`Du har svar på det aller meste av ${hva}.`, `You have an answer to nearly all of ${hva}.`) : t(`Du har svar på ${omtrentProsent(prosent)} av ${hva}.`, `You have an answer to ${omtrentProsent(prosent)} of ${hva}.`);
 }
 
 export function hullTekst({ slot, vekt, dekket }) {
-  return dekket > 0 ? `Størst hull: ${slot.mot}, som bare er delvis dekket.` : `Størst hull: ${slot.mot}, ${omtrentProsent(vekt)}.`;
+  return dekket > 0 ? t(`Størst hull: ${slot.mot}, som bare er delvis dekket.`, `Biggest gap: ${slot.mot}, which is only partly covered.`) : t(`Størst hull: ${slot.mot}, ${omtrentProsent(vekt)}.`, `Biggest gap: ${slot.mot}, ${omtrentProsent(vekt)}.`);
 }
 
 // Once the chosen openings leave a slot's line with a move of ours, the player never gets there.

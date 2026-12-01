@@ -41,14 +41,35 @@ export function merkServertid(na: unknown, sendt: number, mottatt: number) {
 /** Now, in server time (epoch ms). */
 export const serverNa = () => Math.round(Date.now() + forskyvning)
 
+/** A failed request: the server's message, and its English version (`en`) when the server sent one. */
+export class DuellFeil extends Error {
+  constructor(
+    melding: string,
+    readonly en: string,
+  ) {
+    super(melding)
+  }
+}
+
 /** A POST to a game's API that also reads the server clock from the `na` in the answer. */
 export async function duellPost<T>(url: string, body: unknown): Promise<T> {
   const sendt = Date.now()
   const svar = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-  const data = await svar.json().catch(() => ({ melding: "Noe gikk galt." }))
+  const data = await svar.json().catch(() => ({ melding: "Noe gikk galt.", meldingEn: "Something went wrong." }))
   merkServertid(data?.na, sendt, Date.now())
-  if (!svar.ok) throw new Error(data?.melding ?? "Noe gikk galt.")
+  if (!svar.ok) {
+    const melding = typeof data?.melding === "string" ? data.melding : "Noe gikk galt."
+    throw new DuellFeil(melding, typeof data?.meldingEn === "string" ? data.meldingEn : "Something went wrong.")
+  }
   return data as T
+}
+
+/** An error's message in the reader's language; `en` comes from DuellFeil (or any error that carries one). */
+export function feilmelding(e: unknown, sprak: "no" | "en") {
+  const melding = e instanceof Error ? e.message : "Noe gikk galt."
+  if (sprak === "no") return melding
+  const en = (e as { en?: unknown } | null)?.en
+  return typeof en === "string" ? en : "Something went wrong. Try again."
 }
 
 // ---- checking signatures ----

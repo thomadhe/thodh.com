@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { Canvas } from "@/features/spill/components/canvas"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -23,7 +24,14 @@ export default async function Page({ params }: PageProps<"/spill/canvas/[dag]">)
       spillId="canvas"
       dato={dato}
       iDag={iDag}
-      regler={<p>Rutene åpner seg i samme rekkefølge for alle. Avstand og retning hjelper deg. Flagg: flagcdn.com.</p>}
+      regler={
+        <p>
+          <T
+            no="Rutene åpner seg i samme rekkefølge for alle. Avstand og retning hjelper deg. Flagg: flagcdn.com."
+            en="The tiles open in the same order for everyone. Distance and direction help you along. Flags: flagcdn.com."
+          />
+        </p>
+      }
     >
       <Canvas key={dato} dato={dato} nokkel={nokkel} />
     </SpillRamme>

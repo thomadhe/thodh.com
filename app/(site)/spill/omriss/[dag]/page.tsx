@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { OmrissFaner } from "@/features/spill/components/omriss-faner"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -26,8 +27,10 @@ export default async function Page({ params }: PageProps<"/spill/omriss/[dag]">)
       iDag={iDag}
       regler={
         <p>
-          Pilen peker mot landet, og prosenten viser hvor nær du er. Er omrisset et territorium og ikke et land, står det på
-          kortet. Under Øving velger du bare land eller territorier også. Kartdata: Natural Earth.
+          <T
+            no="Pilen peker mot landet, og prosenten viser hvor nær du er. Er omrisset et territorium og ikke et land, står det på kortet. Under Øving velger du bare land eller territorier også. Kartdata: Natural Earth."
+            en="The arrow points towards the country, and the percentage shows how close you are. If the outline is a territory rather than a country, the card says so. In Practice, pick countries only or territories too. Map data: Natural Earth."
+          />
         </p>
       }
     >

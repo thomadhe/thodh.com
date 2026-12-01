@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { T } from "@/components/t"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { StegernDuell } from "@/features/spill/components/stegern-duell"
 import { stegernSkrift } from "@/features/spill/components/stegern-skrift"
@@ -28,18 +29,29 @@ export default async function Page({ params, searchParams }: PageProps<"/spill/6
       regler={
         <>
           <p>
-            Duell for {MIN_SPILLERE}–{MAKS_SPILLERE} spillere. Den som lager rommet, er vert og starter når minst én til er klar. Alle får de samme fem
-            spørsmålene samtidig, med {SEKUNDER} sekunder på hvert.
+            <T
+              no={`Duell for ${MIN_SPILLERE}–${MAKS_SPILLERE} spillere. Den som lager rommet, er vert og starter når minst én til er klar. Alle får de samme fem spørsmålene samtidig, med ${SEKUNDER} sekunder på hvert.`}
+              en={`A duel for ${MIN_SPILLERE}–${MAKS_SPILLERE} players. Whoever creates the room is the host and starts once at least one more player is ready. Everyone gets the same five prompts at once, with ${SEKUNDER} seconds on each.`}
+            />
           </p>
           <p>
-            Etter hvert spørsmål ser dere hverandres svar, og alle Stegernene hopper side om side. Lengste sum vinner. Spørsmålene er hentet fra tidligere
-            dager, og duellen teller ikke i statistikken din.
+            <T
+              no="Etter hvert spørsmål ser dere hverandres svar, og alle Stegernene hopper side om side. Lengste sum vinner. Spørsmålene er hentet fra tidligere dager, og duellen teller ikke i statistikken din."
+              en="After each question you see each other's answers, and all the Stegerns jump side by side. The longest total wins. The prompts come from earlier days, and the duel doesn't count in your stats."
+            />
           </p>
           <p>
-            Verten kan også velge Startpistolen: den som har pistolen, må gi et gyldig svar som ingen har sagt, før den skjulte lunta går av. Et svar sender
-            pistolen videre, smeller den, mister du et liv, og sist på beina vinner. Hoppene dine fyller livsmåleren og kan gi deg et liv tilbake.
+            <T
+              no="Verten kan også velge Startpistolen: den som har pistolen, må gi et gyldig svar som ingen har sagt, før den skjulte lunta går av. Et svar sender pistolen videre, smeller den, mister du et liv, og sist på beina vinner. Hoppene dine fyller livsmåleren og kan gi deg et liv tilbake."
+              en="The host can also pick the Starting Pistol: whoever holds the pistol must give a valid answer nobody has said before the hidden fuse goes off. An answer passes the pistol on; if it goes off on you, you lose a life, and the last one standing wins. Your jumps fill the life bar and can win you a life back."
+            />
           </p>
-          <p>Går verten, tar den som har vært lengst i rommet over. Laster du siden på nytt, kommer du tilbake på samme plass.</p>
+          <p>
+            <T
+              no="Går verten, tar den som har vært lengst i rommet over. Laster du siden på nytt, kommer du tilbake på samme plass."
+              en="If the host leaves, whoever has been in the room longest takes over. Reload the page and you come back to the same spot."
+            />
+          </p>
         </>
       }
     >

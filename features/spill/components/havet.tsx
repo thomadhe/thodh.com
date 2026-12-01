@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
 import { landEtterId } from "../lib/geografi-svar"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
@@ -15,7 +16,10 @@ import { DelKnapp, Kort, sekundarKnapp } from "./spill-ramme"
 type Tilstand = { v: 2; plassert: [number, number][]; resultat: Resultat }
 const tom = (): Tilstand => ({ v: 2, plassert: [], resultat: { status: "pagar" } })
 
-const navn = (id: string) => landEtterId.get(id)?.navn ?? id
+const landNavn = (id: string, sprak: Sprak) => {
+  const l = landEtterId.get(id)
+  return l ? (sprak === "en" ? l.en : l.navn) : id
+}
 const flagg = (id: string) => landEtterId.get(id)?.flagg ?? id.toLowerCase()
 const farge = (p: number) => (p >= 70 ? "text-emerald-700" : p >= 40 ? "text-amber-700" : "text-rose-700")
 const emoji = (p: number) => (p >= 70 ? "🟩" : p >= 40 ? "🟨" : "🟥")
@@ -52,6 +56,9 @@ function besteFordeling(poeng: number[][]) {
 
 export function Havet({ dato, oppgave }: { dato: string; oppgave: HavetOppgave }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("havet", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
+  const navn = (id: string) => landNavn(id, sprak)
   const [visBeste, setVisBeste] = useState(false)
   const [valgtLand, setValgtLand] = useState<number | null>(null)
   // The country whose flag is shown large.
@@ -87,7 +94,7 @@ export function Havet({ dato, oppgave }: { dato: string; oppgave: HavetOppgave }
   const fordeling = visBeste ? besteFordeling(oppgave.poeng) : katFor
   const iKategori = (k: number) => fordeling.indexOf(k)
   const delTekst = [
-    `Havet · ${formaterDato(dato, "kort")} · ${total}/${oppgave.maks}`,
+    `${t("Havet", "The Ocean")} · ${formaterDato(dato, "kort", sprak)} · ${total}/${oppgave.maks}`,
     ...[0, 1, 2].map((r) => [0, 1, 2].map((c) => {
       const k = r * 3 + c
       const l = katFor.indexOf(k)
@@ -122,36 +129,36 @@ export function Havet({ dato, oppgave }: { dato: string; oppgave: HavetOppgave }
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- small flags from flagcdn */}
                     <img src={`https://flagcdn.com/w40/${flagg(id)}.png`} alt="" className={`h-4 w-auto shrink-0 rounded-[2px] shadow-sm ${plassert ? "opacity-40" : ""}`} />
-                    <span className={`min-w-0 hyphens-auto break-words ${plassert ? "line-through" : ""}`} lang="nb">
+                    <span className={`min-w-0 hyphens-auto break-words ${plassert ? "line-through" : ""}`} lang={t("nb", "en")}>
                       {navn(id)}
                     </span>
                   </button>
-                  <ForstorrKnapp onClick={() => setZoom(id)} etikett={`Forstørr flagget til ${navn(id)}`} className="absolute top-1/2 right-0.5 -translate-y-1/2" />
+                  <ForstorrKnapp onClick={() => setZoom(id)} etikett={t(`Forstørr flagget til ${navn(id)}`, `Enlarge the flag of ${navn(id)}`)} className="absolute top-1/2 right-0.5 -translate-y-1/2" />
                 </div>
               )
             })}
           </div>
           <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400" role="status">
-            {aktiv === null ? "Velg et land" : `Hvor skal ${navn(oppgave.land[aktiv])}?`} · {verdi.plassert.length}/{n}
+            {aktiv === null ? t("Velg et land", "Pick a country") : t(`Hvor skal ${navn(oppgave.land[aktiv])}?`, `Where does ${navn(oppgave.land[aktiv])} go?`)} · {verdi.plassert.length}/{n}
           </p>
         </>
       ) : (
         <Kort className="px-6 py-5 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{visBeste ? "Beste fordeling" : "Din sum"}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">{visBeste ? t("Beste fordeling", "Best placement") : t("Din sum", "Your total")}</p>
           <p className="mt-1 text-4xl font-semibold tabular-nums text-neutral-950">
             {visBeste ? oppgave.maks : total}
             <span className="text-xl text-neutral-400"> / {oppgave.maks}</span>
           </p>
           <div className="mt-4 flex justify-center gap-2">
             <button type="button" onClick={() => setVisBeste((v) => !v)} className={sekundarKnapp}>
-              {visBeste ? "Vis min" : "Se beste"}
+              {visBeste ? t("Vis min", "Show mine") : t("Se beste", "See best")}
             </button>
             <DelKnapp tekst={delTekst} />
           </div>
         </Kort>
       )}
 
-      <Forstorrelse apen={zoom !== null} onLukk={() => setZoom(null)} etikett={zoom ? `Flagget til ${navn(zoom)}` : "Flagg"}>
+      <Forstorrelse apen={zoom !== null} onLukk={() => setZoom(null)} etikett={zoom ? t(`Flagget til ${navn(zoom)}`, `The flag of ${navn(zoom)}`) : t("Flagg", "Flag")}>
         {zoom ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- large flags from flagcdn */}
@@ -188,8 +195,8 @@ export function Havet({ dato, oppgave }: { dato: string; oppgave: HavetOppgave }
               <span className="text-2xl" aria-hidden="true">
                 {kat.ikon}
               </span>
-              <span className="text-sm font-semibold leading-tight text-neutral-950">{kat.navn}</span>
-              <span className="text-[11px] leading-tight text-neutral-500">{kat.regel}</span>
+              <span className="text-sm font-semibold leading-tight text-neutral-950">{t(kat.navn, kat.navnEn)}</span>
+              <span className="text-[11px] leading-tight text-neutral-500">{t(kat.regel, kat.regelEn)}</span>
               {i >= 0 ? (
                 <span className="mel-inn mt-auto flex flex-col items-center gap-0.5 pt-1">
                   <span className="flex items-center gap-1 text-xs text-neutral-700">

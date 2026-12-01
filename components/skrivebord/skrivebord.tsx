@@ -9,6 +9,7 @@ import { synkLagretFigurEnGang } from "@/features/spill/lib/duell/figur"
 import { useAlleResultater } from "@/features/spill/lib/lagring"
 import { settJul } from "@/features/spill/lib/jul"
 import { erFeiringsuke } from "@/features/spill/lib/manedsvinner"
+import { oversettEtikett } from "@/features/spill/lib/sosial"
 import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
@@ -317,7 +318,7 @@ function DagensSpill({ apne, forvarsel }: { apne: (mal: string) => void; forvars
               >
                 <ProgramIkon p={p} storrelse={20} />
                 <span className="flex-1">{programNavn(p, sprak)}</span>
-                {r?.etikett && r.status !== "pagar" ? <span className="text-[10px] opacity-70">{r.etikett}</span> : null}
+                {r?.etikett && r.status !== "pagar" ? <span className="text-[10px] opacity-70">{oversettEtikett(r.etikett, sprak)}</span> : null}
                 <span className={`min-w-6 px-1 text-center text-[10px] font-bold ${stil}`}>{merke}</span>
               </button>
             </li>

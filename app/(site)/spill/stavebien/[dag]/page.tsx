@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import lydfiler from "@/features/spill/data/stavebien/lyd.json"
+import { T } from "@/components/t"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { Stavebien, type StaveOrd } from "@/features/spill/components/stavebien"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -38,7 +39,11 @@ export default async function Page({ params }: PageProps<"/spill/stavebien/[dag]
       spillId="stavebien"
       dato={dato}
       iDag={iDag}
-      regler={<p>Definisjon og eksempel er lov å bruke. Britisk staving godtas.</p>}
+      regler={
+        <p>
+          <T no="Definisjon og eksempel er lov å bruke. Britisk staving godtas." en="Definitions and examples are allowed. British spelling counts." />
+        </p>
+      }
     >
       <Stavebien key={dato} dato={dato} ord={medLyd(dato)} />
     </SpillRamme>

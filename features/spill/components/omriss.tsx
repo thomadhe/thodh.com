@@ -1,8 +1,9 @@
 "use client"
 
 import { useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
-import type { Omrade as Land } from "../lib/geografi"
+import { hovedstadNavn, landNavn, type Omrade as Land } from "../lib/geografi"
 import { landEtterId } from "../lib/geografi-svar"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -15,15 +16,47 @@ const FORSOK = 6
 
 /** Marks an outline that is a territory rather than a state, so nobody looks among the countries only. */
 export function TerritoriumMerke() {
+  const t = useT()
   return (
-    <span className="absolute top-3 left-3 rounded-full bg-amber-100 px-2.5 py-1 font-mono text-[11px] text-amber-900" title="Ikke et selvstendig land">
-      Territorium
+    <span
+      className="absolute top-3 left-3 rounded-full bg-amber-100 px-2.5 py-1 font-mono text-[11px] text-amber-900"
+      title={t("Ikke et selvstendig land", "Not an independent country")}
+    >
+      {t("Territorium", "Territory")}
     </span>
   )
 }
 
 /** "Danmark" for Greenland: the state a territory belongs to, if any. */
-export const tilhorerNavn = (o: Land) => (o.tilhorer ? landEtterId.get(o.tilhorer)?.navn : undefined)
+export const tilhorerNavn = (o: Land, sprak: Sprak = "no") => {
+  const eier = o.tilhorer ? landEtterId.get(o.tilhorer) : undefined
+  return eier ? landNavn(eier, sprak) : undefined
+}
+
+/** Name by id in the reader's language (the id itself if unknown). */
+export const navnFor = (id: string, sprak: Sprak) => {
+  const l = landEtterId.get(id)
+  return l ? landNavn(l, sprak) : id
+}
+
+/** Server messages (Norwegian) the player can actually meet, for English mode. */
+const MELDINGER_EN: Record<string, string> = {
+  "Ugyldig forespørsel.": "Invalid request.",
+  "Ukjent land.": "Unknown country.",
+  "Dagens runde er allerede ferdig.": "Today's round is already over.",
+  "Noe gikk galt.": "Something went wrong.",
+}
+
+/** A Norwegian server message in the reader's language ("Du har allerede gjettet X." included). */
+export function oversettMelding(melding: string, sprak: Sprak) {
+  if (sprak !== "en") return melding
+  const gjettet = /^Du har allerede gjettet (.+)\.$/.exec(melding)
+  if (gjettet) {
+    const l = [...landEtterId.values()].find((o) => o.navn === gjettet[1])
+    return `You already guessed ${l ? l.en : gjettet[1]}.`
+  }
+  return MELDINGER_EN[melding] ?? melding
+}
 
 type Gjetning = {
   id: string
@@ -41,6 +74,8 @@ type Svar = Gjetning & { fasitId?: string }
 
 export function Omriss({ dato, form, suveren }: { dato: string; form: string; suveren: boolean }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("omriss", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
   const [melding, setMelding] = useState<string | null>(null)
   const [opptatt, setOpptatt] = useState(false)
 
@@ -51,7 +86,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
   const gjett = async (l: Land) => {
     if (ferdig || opptatt) return
     if (gjettedeIder.includes(l.id)) {
-      setMelding(`Du har allerede gjettet ${l.navn}.`)
+      setMelding(t(`Du har allerede gjettet ${l.navn}.`, `You already guessed ${l.en}.`))
       return
     }
     setMelding(null)
@@ -94,7 +129,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
         return { ...t, gjetninger }
       })
     } catch (err) {
-      setMelding((err as Error).message)
+      setMelding(oversettMelding((err as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -103,7 +138,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
   if (!lastet) return <div key="laster" className="h-96 animate-pulse rounded-3xl bg-white/5" />
 
   const delTekst = [
-    `Omriss · ${formaterDato(dato, "kort")} · ${verdi.resultat.status === "vunnet" ? verdi.gjetninger.length : "X"}/${FORSOK}`,
+    `${t("Omriss", "Outline")} · ${formaterDato(dato, "kort", sprak)} · ${verdi.resultat.status === "vunnet" ? verdi.gjetninger.length : "X"}/${FORSOK}`,
     ...verdi.gjetninger.map((g) => delRadVerdier(g.riktig, g.naerhetPct, g.retningDeg)),
     "thodh.com/spill/omriss",
   ].join("\n")
@@ -111,7 +146,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
   return (
     <div className="flex flex-col gap-4">
       <Kort className="relative flex items-center justify-center p-6">
-        <svg viewBox="0 0 200 200" className="h-56 w-56 sm:h-64 sm:w-64" role="img" aria-label="Omrisset av dagens land">
+        <svg viewBox="0 0 200 200" className="h-56 w-56 sm:h-64 sm:w-64" role="img" aria-label={t("Omrisset av dagens land", "Outline of today's country")}>
           <path d={form} className="fill-sky-400" />
         </svg>
         {suveren ? null : <TerritoriumMerke />}
@@ -120,12 +155,12 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
       {ferdig && fasit ? (
         <Kort className="px-6 py-6 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-            {verdi.resultat.status === "vunnet" ? "Riktig!" : "Det var"}
+            {verdi.resultat.status === "vunnet" ? t("Riktig!", "Correct!") : t("Det var", "It was")}
           </p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{fasit.navn}</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{landNavn(fasit, sprak)}</p>
           <p className="mt-1 text-sm text-neutral-500">
-            Hovedstad: {fasit.hovedstad}
-            {tilhorerNavn(fasit) ? ` · tilhører ${tilhorerNavn(fasit)}` : ""}
+            {t("Hovedstad", "Capital")}: {hovedstadNavn(fasit, sprak)}
+            {tilhorerNavn(fasit, sprak) ? ` · ${t("tilhører", "part of")} ${tilhorerNavn(fasit, sprak)}` : ""}
           </p>
           <div className="mt-5 flex justify-center">
             <DelKnapp tekst={delTekst} />
@@ -145,7 +180,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
         {verdi.gjetninger.map((g) => (
           <GjetningsRadVerdier
             key={g.id}
-            navn={landEtterId.get(g.id)?.navn ?? g.id}
+            navn={navnFor(g.id, sprak)}
             riktig={g.riktig}
             avstandKm={g.avstandKm}
             retningDeg={g.retningDeg}

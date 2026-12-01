@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -10,10 +11,15 @@ import { SOKET_FORSOK, type Bokstavsvar } from "../lib/soket"
 import { DelKnapp, Kort } from "./spill-ramme"
 
 type Rad = { ord: string; farger: Bokstavsvar[] }
-type Tilstand = { v: 1; rader: Rad[]; svar?: string; resultat: Resultat }
+/** `sprak` is only stored for English games, so Norwegian saves look exactly as before. */
+type Tilstand = { v: 1; rader: Rad[]; svar?: string; sprak?: "en"; resultat: Resultat }
 const tom = (): Tilstand => ({ v: 1, rader: [], resultat: { status: "pagar" } })
 
-const TASTATUR = ["qwertyuiopå", "asdfghjkløæ", "⏎zxcvbnm⌫"]
+const TASTATUR: Record<Sprak, string[]> = {
+  no: ["qwertyuiopå", "asdfghjkløæ", "⏎zxcvbnm⌫"],
+  en: ["qwertyuiop", "asdfghjkl", "⏎zxcvbnm⌫"],
+}
+const BOKSTAV: Record<Sprak, RegExp> = { no: /^[a-zæøå]$/i, en: /^[a-z]$/i }
 const RANG: Record<Bokstavsvar, number> = { ikke: 1, plass: 2, riktig: 3 }
 const RUTE: Record<Bokstavsvar, string> = {
   riktig: "border-emerald-600 bg-emerald-600 text-white",
@@ -24,8 +30,19 @@ const EMOJI: Record<Bokstavsvar, string> = { riktig: "🟩", plass: "🟨", ikke
 
 const spor = <T,>(body: Record<string, unknown>) => spillSpor<T>("soket", "/spill/api/soket", body)
 
-export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; lengde: number }) {
+/** The route sends `meldingEn` (picked by spillSpor); anything still Norwegian gets a plain English line. */
+const feilmelding = (melding: string, sprak: Sprak) =>
+  sprak === "en" && /[æøå]|^Noe gikk galt|^Ugyldig/i.test(melding) ? "Something went wrong. Try again." : melding
+
+type Versjon = { prompt: string; lengde: number }
+
+export function Soket({ dato, prompt: promptNo, lengde: lengdeNo, en }: { dato: string; prompt: string; lengde: number; en: Versjon }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("soket", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
+  // English is a different puzzle, so a game keeps the language it was started in. Older saves are Norwegian.
+  const spillSprak: Sprak = verdi.sprak ?? (verdi.rader.length ? "no" : sprak)
+  const { prompt, lengde } = spillSprak === "en" ? en : { prompt: promptNo, lengde: lengdeNo }
   const [tekst, setTekst] = useState("")
   const [melding, setMelding] = useState<string | null>(null)
   const [opptatt, setOpptatt] = useState(false)
@@ -36,36 +53,37 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
   const trengerSvar = lastet && ferdig && !verdi.svar
   useEffect(() => {
     if (!trengerSvar) return
-    spor<{ svar: string }>({ type: "fasit", dato })
+    spor<{ svar: string }>({ type: "fasit", dato, sprak: spillSprak })
       .then((s) => oppdater((t) => ({ ...t, svar: s.svar })))
       .catch(() => undefined)
-  }, [trengerSvar, dato, oppdater])
+  }, [trengerSvar, dato, spillSprak, oppdater])
 
   const send = async () => {
     if (ferdig || opptatt) return
     if ([...tekst].length !== lengde) {
-      setMelding(`Ordet har ${lengde} bokstaver.`)
+      setMelding(t(`Ordet har ${lengde} bokstaver.`, `The word has ${lengde} letters.`))
       setRist((n) => n + 1)
       return
     }
     setOpptatt(true)
     setMelding(null)
     try {
-      const { farger } = await spor<{ farger: Bokstavsvar[] }>({ type: "gjett", dato, ord: tekst })
+      const { farger } = await spor<{ farger: Bokstavsvar[] }>({ type: "gjett", dato, ord: tekst, sprak: spillSprak })
       const vunnet = farger.every((f) => f === "riktig")
       const n = verdi.rader.length + 1
       oppdater((t) => {
         if (t.resultat.status !== "pagar") return t
         const rader = [...t.rader, { ord: tekst, farger }]
-        if (vunnet) return { ...t, rader, svar: tekst, resultat: { status: "vunnet", etikett: `${n}/${SOKET_FORSOK}`, poeng: SOKET_FORSOK + 1 - n } }
-        if (n >= SOKET_FORSOK) return { ...t, rader, resultat: { status: "tapt", etikett: `X/${SOKET_FORSOK}`, poeng: 0 } }
-        return { ...t, rader }
+        const med = spillSprak === "en" ? { ...t, sprak: "en" as const } : t
+        if (vunnet) return { ...med, rader, svar: tekst, resultat: { status: "vunnet", etikett: `${n}/${SOKET_FORSOK}`, poeng: SOKET_FORSOK + 1 - n } }
+        if (n >= SOKET_FORSOK) return { ...med, rader, resultat: { status: "tapt", etikett: `X/${SOKET_FORSOK}`, poeng: 0 } }
+        return { ...med, rader }
       })
       farger.forEach((_, i) => setTimeout(() => lyder.tikk(i / lengde), i * 180))
       setTimeout(() => (vunnet ? lyder.seier() : n >= SOKET_FORSOK ? lyder.feil() : undefined), lengde * 180 + 150)
       setTekst("")
     } catch (e) {
-      setMelding((e as Error).message)
+      setMelding(feilmelding((e as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -80,15 +98,17 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
 
   // Physical keyboard too.
   const trykkRef = useRef(trykk)
+  const spillSprakRef = useRef(spillSprak)
   useEffect(() => {
     trykkRef.current = trykk
+    spillSprakRef.current = spillSprak
   })
   useEffect(() => {
     const ved = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === "Enter") trykkRef.current("⏎")
       else if (e.key === "Backspace") trykkRef.current("⌫")
-      else if (/^[a-zæøå]$/i.test(e.key)) trykkRef.current(e.key.toLowerCase())
+      else if (BOKSTAV[spillSprakRef.current].test(e.key)) trykkRef.current(e.key.toLowerCase())
       else return
       e.preventDefault()
     }
@@ -107,7 +127,7 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
   }
 
   const delTekst = [
-    `Søket · ${formaterDato(dato, "kort")} · ${verdi.resultat.status === "vunnet" ? verdi.rader.length : "X"}/${SOKET_FORSOK}`,
+    `${t("Søket", "The Search")} · ${formaterDato(dato, "kort", sprak)} · ${verdi.resultat.status === "vunnet" ? verdi.rader.length : "X"}/${SOKET_FORSOK}`,
     ...verdi.rader.map((r) => r.farger.map((f) => EMOJI[f]).join("")),
     "thodh.com/spill/soket",
   ].join("\n")
@@ -153,6 +173,12 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
         })}
       </div>
 
+      {spillSprak !== sprak ? (
+        <p className="text-center font-mono text-[11px] text-neutral-500">
+          {t("Dagens søk ble startet på engelsk.", "You started today's search in Norwegian.")}
+        </p>
+      ) : null}
+
       {melding ? (
         <p className="text-center font-mono text-[11px] text-neutral-500" role="status">
           {melding}
@@ -162,7 +188,7 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
       {ferdig ? (
         <Kort className="px-6 py-6 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-            {verdi.resultat.status === "vunnet" ? "Riktig!" : "Svaret var"}
+            {verdi.resultat.status === "vunnet" ? t("Riktig!", "Correct!") : t("Svaret var", "The answer was")}
           </p>
           <p className="mt-1 text-2xl font-semibold tracking-tight text-neutral-950">
             {prompt} {verdi.svar ?? "…"}
@@ -172,8 +198,8 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
           </div>
         </Kort>
       ) : (
-        <div className="flex flex-col items-center gap-1.5" aria-label="Tastatur">
-          {TASTATUR.map((rad) => (
+        <div className="flex flex-col items-center gap-1.5" aria-label={t("Tastatur", "Keyboard")}>
+          {TASTATUR[spillSprak].map((rad) => (
             <div key={rad} className="flex gap-1">
               {[...rad].map((tast) => {
                 const f = tasteFarge.get(tast)
@@ -184,7 +210,7 @@ export function Soket({ dato, prompt, lengde }: { dato: string; prompt: string; 
                     type="button"
                     onClick={() => trykk(tast)}
                     disabled={opptatt}
-                    aria-label={tast === "⏎" ? "Gjett" : tast === "⌫" ? "Slett" : tast}
+                    aria-label={tast === "⏎" ? t("Gjett", "Guess") : tast === "⌫" ? t("Slett", "Delete") : tast}
                     className={`flex h-12 items-center justify-center rounded-md text-sm font-semibold uppercase transition active:scale-95 ${
                       bred ? "w-12 sm:w-14" : "w-7 sm:w-9"
                     } ${f ? RUTE[f] : "bg-neutral-300 text-neutral-950 hover:bg-neutral-400"}`}

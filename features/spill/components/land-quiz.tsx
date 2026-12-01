@@ -2,7 +2,8 @@
 
 import { Lightbulb } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { land, type Land } from "../lib/geografi"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
+import { hovedstadNavn, kontinentNavn, land, landNavn, type Kontinent, type Land } from "../lib/geografi"
 import { finnSvar, kanBliLengre, landEtterId, type QuizModus } from "../lib/geografi-svar"
 import { lyder } from "../lib/lyd"
 import { Knapp, Kort } from "./spill-ramme"
@@ -17,7 +18,7 @@ const VENT_MS = 900
 const FARGE: Record<QuizModus, string> = { land: "#22d3ee", hovedsteder: "#e879f9" }
 const MANGLET = "#f43f5e"
 const HINT = "#fbbf24"
-const KONTINENTER = ["Europa", "Asia", "Afrika", "Nord-Amerika", "Sør-Amerika", "Oseania"]
+const KONTINENTER: Kontinent[] = ["Europa", "Asia", "Afrika", "Nord-Amerika", "Sør-Amerika", "Oseania"]
 
 type Status = "klar" | "spiller" | "ferdig"
 type Hint = { id: string; bokstaver: number }
@@ -35,9 +36,12 @@ function lesRekord(modus: QuizModus) {
   }
 }
 
-const svarFor = (modus: QuizModus, l: Pick<Land, "navn" | "hovedstad">) => (modus === "land" ? l.navn : l.hovedstad)
+/** The answer as shown (table, hints): the reader's language; both languages are accepted when typing. */
+const svarFor = (modus: QuizModus, l: Pick<Land, "navn" | "en" | "hovedstad" | "hovedstadEn">, sprak: Sprak) => (modus === "land" ? landNavn(l, sprak) : hovedstadNavn(l, sprak))
 
 export function LandQuiz({ modus }: { modus: QuizModus }) {
+  const sprak = useSprak()
+  const t = useT()
   const [status, setStatus] = useState<Status>("klar")
   const [ovelse, setOvelse] = useState(false)
   const [funnet, setFunnet] = useState<string[]>([])
@@ -127,7 +131,7 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
   const visHint = () => {
     const mal = hint && !funnetSett.has(hint.id) ? landEtterId.get(hint.id) : undefined
     if (mal) {
-      setHint({ id: mal.id, bokstaver: Math.min(hint!.bokstaver + 1, svarFor(modus, mal).length) })
+      setHint({ id: mal.id, bokstaver: Math.min(hint!.bokstaver + 1, svarFor(modus, mal, sprak).length) })
     } else {
       const igjen = land.filter((l) => !funnetSett.has(l.id))
       if (!igjen.length) return
@@ -144,7 +148,7 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
 
   const titler: Record<string, string> = {}
   for (const l of land) {
-    if (status === "ferdig" || funnetSett.has(l.id)) titler[l.id] = modus === "land" ? l.navn : `${l.hovedstad} · ${l.navn}`
+    if (status === "ferdig" || funnetSett.has(l.id)) titler[l.id] = modus === "land" ? landNavn(l, sprak) : `${hovedstadNavn(l, sprak)} · ${landNavn(l, sprak)}`
   }
 
   const siste = funnet.at(-1)
@@ -166,7 +170,7 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
           >
             {status === "spiller" && ovelse ? klokke(brukt) : klokke(igjen)}
           </p>
-          {status === "spiller" && ovelse ? <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">Øving</span> : null}
+          {status === "spiller" && ovelse ? <span className="font-mono text-[11px] uppercase tracking-widest text-neutral-400">{t("Øving", "Practice")}</span> : null}
         </div>
         {status === "spiller" ? (
           <div className="flex gap-2">
@@ -175,15 +179,15 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
               Hint{antallHint ? ` (${antallHint})` : ""}
             </Knapp>
             <Knapp variant="sekundar" onClick={() => avslutt(funnet.length)}>
-              {ovelse ? "Avslutt" : "Gi opp"}
+              {ovelse ? t("Avslutt", "Finish") : t("Gi opp", "Give up")}
             </Knapp>
           </div>
         ) : (
           <div className="flex gap-2">
             <Knapp variant="sekundar" onClick={() => begynn(true)}>
-              Øv uten tid
+              {t("Øv uten tid", "Practise, no clock")}
             </Knapp>
-            <Knapp onClick={() => begynn(false)}>{status === "klar" ? "Start" : "Igjen"}</Knapp>
+            <Knapp onClick={() => begynn(false)}>{status === "klar" ? "Start" : t("Igjen", "Again")}</Knapp>
           </div>
         )}
       </div>
@@ -201,16 +205,20 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
             ref={felt}
             value={tekst}
             onChange={(e) => skriv(e.target.value)}
-            placeholder={modus === "land" ? "Skriv et land" : "Skriv en hovedstad"}
+            placeholder={modus === "land" ? t("Skriv et land", "Type a country") : t("Skriv en hovedstad", "Type a capital")}
             autoCapitalize="none"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            aria-label={modus === "land" ? "Skriv et land" : "Skriv en hovedstad"}
+            aria-label={modus === "land" ? t("Skriv et land", "Type a country") : t("Skriv en hovedstad", "Type a capital")}
             className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-base text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
           />
           <p className="hidden w-52 truncate text-sm text-neutral-500 sm:block" aria-live="polite">
-            {sisteLand ? (modus === "land" ? `✓ ${sisteLand.navn}` : `✓ ${sisteLand.hovedstad} (${sisteLand.navn})`) : ""}
+            {sisteLand
+              ? modus === "land"
+                ? `✓ ${landNavn(sisteLand, sprak)}`
+                : `✓ ${hovedstadNavn(sisteLand, sprak)} (${landNavn(sisteLand, sprak)})`
+              : ""}
           </p>
         </form>
       ) : null}
@@ -218,18 +226,24 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
       {status === "ferdig" ? (
         <Kort className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <p className="text-neutral-900">
-            {funnet.length === total ? "Alle sammen! 🎉" : `${funnet.length} av ${total}`}
-            {ovelse ? <span className="ml-3 font-mono text-xs text-neutral-500">øving · {klokke(brukt)}</span> : null}
-            {antallHint ? <span className="ml-3 font-mono text-xs text-neutral-500">{antallHint} hint</span> : null}
-            {rekord ? <span className="ml-3 font-mono text-xs text-neutral-500">Rekord {rekord}</span> : null}
+            {funnet.length === total ? t("Alle sammen! 🎉", "All of them! 🎉") : t(`${funnet.length} av ${total}`, `${funnet.length} of ${total}`)}
+            {ovelse ? (
+              <span className="ml-3 font-mono text-xs text-neutral-500">
+                {t("øving", "practice")} · {klokke(brukt)}
+              </span>
+            ) : null}
+            {antallHint ? <span className="ml-3 font-mono text-xs text-neutral-500">{t(`${antallHint} hint`, `${antallHint} ${antallHint === 1 ? "hint" : "hints"}`)}</span> : null}
+            {rekord ? <span className="ml-3 font-mono text-xs text-neutral-500">{t("Rekord", "Record")} {rekord}</span> : null}
           </p>
-          {manglet.length ? <p className="font-mono text-[11px] text-rose-700">{manglet.length} manglet – se rødt under</p> : null}
+          {manglet.length ? (
+            <p className="font-mono text-[11px] text-rose-700">{t(`${manglet.length} manglet – se rødt under`, `${manglet.length} missed – see red below`)}</p>
+          ) : null}
         </Kort>
       ) : null}
 
       <Verdenskart farger={farger} titler={titler} fremhevet={fremhevet} />
 
-      {status === "klar" && rekord ? <p className="text-center font-mono text-[11px] text-neutral-500">Rekord {rekord}</p> : null}
+      {status === "klar" && rekord ? <p className="text-center font-mono text-[11px] text-neutral-500">{t("Rekord", "Record")} {rekord}</p> : null}
 
       <Tabell
         modus={modus}
@@ -242,7 +256,9 @@ export function LandQuiz({ modus }: { modus: QuizModus }) {
   )
 }
 
-const alfabetisk = (a: Land, b: Land) => a.navn.localeCompare(b.navn, "nb")
+/** Alphabetical by the name the reader sees (Norwegian order in Norwegian, English order in English). */
+const alfabetisk = (sprak: Sprak) => (a: Land, b: Land) =>
+  sprak === "en" ? a.en.localeCompare(b.en, "en") : a.navn.localeCompare(b.navn, "nb")
 
 /**
  * Sporcle-style answer table: one column per continent, every country in alphabetical order. Slots stay
@@ -261,22 +277,23 @@ function Tabell({
   siste?: string
   hint: Hint | null
 }) {
+  const sprak = useSprak()
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
       {KONTINENTER.map((k) => {
-        const liste = land.filter((l) => l.kontinent === k).sort(alfabetisk)
+        const liste = land.filter((l) => l.kontinent === k).sort(alfabetisk(sprak))
         const n = liste.filter((l) => funnet.has(l.id)).length
         return (
-          <section key={k} aria-label={k}>
+          <section key={k} aria-label={kontinentNavn(k, sprak)}>
             <p className="mb-1.5 flex justify-between font-mono text-[10px] uppercase tracking-widest text-neutral-400">
-              <span>{k}</span>
+              <span>{kontinentNavn(k, sprak)}</span>
               <span className={n === liste.length ? "text-neutral-900" : ""}>
                 {n}/{liste.length}
               </span>
             </p>
             <ol className="space-y-0.5">
               {liste.map((l) => {
-                const svar = svarFor(modus, l)
+                const svar = svarFor(modus, l, sprak)
                 const hintet = hint?.id === l.id && !funnet.has(l.id)
                 const stil = funnet.has(l.id)
                   ? l.id === siste
@@ -290,7 +307,7 @@ function Tabell({
                 const vist = funnet.has(l.id) || ferdig ? svar : hintet ? `${svar.slice(0, hint!.bokstaver)}…` : ""
                 return (
                   <li key={l.id} className={`flex h-6 items-center gap-1.5 truncate rounded px-1.5 text-xs transition-colors ${stil}`}>
-                    {modus === "hovedsteder" ? <span className="shrink-0 text-neutral-400">{l.navn}:</span> : null}
+                    {modus === "hovedsteder" ? <span className="shrink-0 text-neutral-400">{landNavn(l, sprak)}:</span> : null}
                     <span className="truncate">{vist}</span>
                   </li>
                 )

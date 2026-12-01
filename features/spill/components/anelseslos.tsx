@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
 import { fargetone, naerhetsfarge, type Fargeanker } from "../lib/farger"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
@@ -32,6 +33,16 @@ const ANKER: Fargeanker = [
   [1, 145],
 ]
 const farge = (avstand: number) => naerhetsfarge(fargetone(ANKER, naerhet(avstand)))
+const tallTekst = (n: number, sprak: Sprak) => n.toLocaleString(sprak === "en" ? "en-GB" : "nb-NO")
+
+/** Server messages (Norwegian) the player can meet, for English mode. */
+const MELDINGER_EN: Record<string, string> = {
+  "Ugyldig forespørsel.": "Invalid request.",
+  "Den dagen kan ikke spilles ennå.": "That day can't be played yet.",
+  "Du er så nær at det ikke finnes flere hint.": "You're so close there are no hints left.",
+  "Noe gikk galt.": "Something went wrong.",
+}
+const oversett = (melding: string, sprak: Sprak) => (sprak === "en" ? (MELDINGER_EN[melding] ?? melding) : melding)
 
 /** Bar length: past 1000 a sliver (10 % down to 3 % at the last word); from there it grows to the whole row
  * (#100 ≈ 60 %, #6 ≈ 94 %). */
@@ -41,6 +52,7 @@ function andelFor(avstand: number, antall: number) {
 }
 
 function Rad({ g, antall, fremhevet, nr }: { g: Gjetning; antall: number; fremhevet?: boolean; nr?: number }) {
+  const sprak = useSprak()
   const andel = andelFor(g.avstand, antall)
   const bar = farge(g.avstand)
   return (
@@ -58,7 +70,7 @@ function Rad({ g, antall, fremhevet, nr }: { g: Gjetning; antall: number; fremhe
         {g.hint ? <span className="ml-2 font-mono text-[10px] uppercase tracking-wider opacity-70">hint</span> : null}
       </span>
       <span className="relative font-mono text-sm tabular-nums text-neutral-950 [text-shadow:0_1px_1px_rgb(0_0_0/0.35)]">
-        {g.avstand === 1 ? "🏆" : g.avstand.toLocaleString("nb-NO")}
+        {g.avstand === 1 ? "🏆" : tallTekst(g.avstand, sprak)}
       </span>
     </li>
   )
@@ -69,6 +81,7 @@ function Rad({ g, antall, fremhevet, nr }: { g: Gjetning; antall: number; fremhe
  * and a line for the best so far.
  */
 function Vei({ gjetninger, antall }: { gjetninger: Gjetning[]; antall: number }) {
+  const t = useT()
   const B = 320
   const H = 140
   const V = 26
@@ -82,7 +95,7 @@ function Vei({ gjetninger, antall }: { gjetninger: Gjetning[]; antall: number })
   })
   const nivaer = [1, 10, 100, 1000, 10000].filter((t) => t < antall)
   return (
-    <svg viewBox={`0 0 ${B} ${H}`} className="w-full text-neutral-900" role="img" aria-label="Gjetningene dine i rekkefølge">
+    <svg viewBox={`0 0 ${B} ${H}`} className="w-full text-neutral-900" role="img" aria-label={t("Gjetningene dine i rekkefølge", "Your guesses in order")}>
       {nivaer.map((t) => (
         <g key={t}>
           <line x1={V} x2={B - P} y1={y(t)} y2={y(t)} stroke="currentColor" strokeOpacity={0.08} />
@@ -105,6 +118,8 @@ const spor = <T,>(body: Record<string, unknown>) => spillSpor<T>("anelseslos", "
 
 export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("anelseslos", dato, tom)
+  const sprak = useSprak()
+  const t = useT()
   const [tekst, setTekst] = useState("")
   const [melding, setMelding] = useState<string | null>(null)
   const [siste, setSiste] = useState<string | null>(null)
@@ -156,31 +171,39 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
     setMelding(null)
     if (verdi.gjetninger.some((g) => g.ord === ord)) {
       setSiste(ord)
-      setMelding(`Du har allerede prøvd «${ord}».`)
+      setMelding(t(`Du har allerede prøvd «${ord}».`, `You already tried “${ord}”.`))
       setTekst("")
       return
     }
     setOpptatt(true)
     try {
-      const svar = await spor<{ ok: true; ord: string; avstand: number } | { ok: false; melding: string }>({
+      const svar = await spor<{ ok: true; ord: string; avstand: number } | { ok: false; feil?: "ugyldig" | "ukjent"; melding: string }>({
         type: "gjett",
         dato,
         ord,
       })
       if (!svar.ok) {
-        setMelding(svar.melding)
+        setMelding(
+          sprak !== "en"
+            ? svar.melding
+            : svar.feil === "ugyldig"
+              ? "Type one English word, letters a–z only."
+              : svar.feil === "ukjent"
+                ? `Don't know “${ord}”. Try another word.`
+                : svar.melding,
+        )
         return
       }
       setTekst("")
-      if (svar.ord !== ord) setMelding(`Tolket som «${svar.ord}».`)
+      if (svar.ord !== ord) setMelding(t(`Tolket som «${svar.ord}».`, `Read as “${svar.ord}”.`))
       if (verdi.gjetninger.some((g) => g.ord === svar.ord)) {
         setSiste(svar.ord)
-        setMelding(`Du har allerede prøvd «${svar.ord}».`)
+        setMelding(t(`Du har allerede prøvd «${svar.ord}».`, `You already tried “${svar.ord}”.`))
         return
       }
       leggTil({ ord: svar.ord, avstand: svar.avstand })
     } catch (err) {
-      setMelding((err as Error).message)
+      setMelding(oversett((err as Error).message, sprak))
     } finally {
       setOpptatt(false)
       felt.current?.focus()
@@ -200,7 +223,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
       })
       leggTil({ ...h, hint: true })
     } catch (err) {
-      setMelding((err as Error).message)
+      setMelding(oversett((err as Error).message, sprak))
     } finally {
       setOpptatt(false)
     }
@@ -213,11 +236,13 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
 
   if (!lastet) return <div key="laster" className="h-96 animate-pulse rounded-3xl bg-white/5" />
 
+  const gjettEn = `${antallGjett} ${antallGjett === 1 ? "guess" : "guesses"}`
+  const hintEn = `${antallHint} ${antallHint === 1 ? "hint" : "hints"}`
   const delTekst = [
-    `Anelsesløs · ${formaterDato(dato, "kort")}`,
+    `${t("Anelsesløs", "Clueless")} · ${formaterDato(dato, "kort", sprak)}`,
     verdi.resultat.status === "vunnet"
-      ? `Funnet på ${antallGjett} gjetninger${antallHint ? ` og ${antallHint} hint` : ""}`
-      : `Ga opp etter ${antallGjett} gjetninger`,
+      ? t(`Funnet på ${antallGjett} gjetninger${antallHint ? ` og ${antallHint} hint` : ""}`, `Found in ${gjettEn}${antallHint ? ` and ${hintEn}` : ""}`)
+      : t(`Ga opp etter ${antallGjett} gjetninger`, `Gave up after ${gjettEn}`),
     [...verdi.gjetninger]
       .filter((g) => !g.hint)
       .map((g) => (g.avstand === 1 ? "🟩" : g.avstand <= 50 ? "🟢" : g.avstand <= 200 ? "🟡" : g.avstand <= 1000 ? "🟠" : "🔴"))
@@ -231,15 +256,18 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
       {ferdig ? (
         <Kort className="px-6 py-7 text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-            {verdi.resultat.status === "vunnet" ? "Du fant det!" : "Dagens ord var"}
+            {verdi.resultat.status === "vunnet" ? t("Du fant det!", "You got it!") : t("Dagens ord var", "Today's word was")}
           </p>
           <p className="mt-2 text-4xl font-semibold tracking-tight text-neutral-950">{verdi.fasit?.ord ?? "…"}</p>
           <p className="mt-2 text-sm text-neutral-500">
-            {antallGjett} gjetninger{antallHint ? ` · ${antallHint} hint (teller ikke på ledertavlen)` : ""}
+            {t(
+              `${antallGjett} gjetninger${antallHint ? ` · ${antallHint} hint (teller ikke på ledertavlen)` : ""}`,
+              `${gjettEn}${antallHint ? ` · ${hintEn} (not on the leaderboard)` : ""}`,
+            )}
           </p>
           {verdi.fasit?.naermeste.length ? (
             <p className="mx-auto mt-4 max-w-sm text-xs leading-5 text-neutral-500">
-              Nærmeste ord: {verdi.fasit.naermeste.join(", ")}
+              {t("Nærmeste ord", "Closest words")}: {verdi.fasit.naermeste.join(", ")}
             </p>
           ) : null}
           <div className="mt-5 flex justify-center">
@@ -252,25 +280,28 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
             ref={felt}
             value={tekst}
             onChange={(e) => setTekst(e.target.value)}
-            placeholder="Skriv et engelsk ord"
+            placeholder={t("Skriv et engelsk ord", "Type an English word")}
             autoFocus
             autoCapitalize="none"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="send"
-            aria-label="Gjett et engelsk ord"
+            aria-label={t("Gjett et engelsk ord", "Guess an English word")}
             className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-base text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
           />
           <Knapp type="submit" disabled={opptatt || !tekst.trim()} className="h-12 rounded-2xl">
-            Gjett
+            {t("Gjett", "Guess")}
           </Knapp>
         </form>
       )}
 
       <div className="flex min-h-5 items-center justify-between gap-3 px-1">
         <p className="font-mono text-[11px] text-neutral-500" role="status">
-          {melding ?? (verdi.gjetninger.length ? `Gjetninger: ${antallGjett}${antallHint ? ` · Hint: ${antallHint}` : ""}` : "")}
+          {melding ??
+            (verdi.gjetninger.length
+              ? t(`Gjetninger: ${antallGjett}${antallHint ? ` · Hint: ${antallHint}` : ""}`, `Guesses: ${antallGjett}${antallHint ? ` · Hints: ${antallHint}` : ""}`)
+              : "")}
         </p>
         {!ferdig ? (
           <div className="flex shrink-0 gap-1">
@@ -278,7 +309,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
               type="button"
               onClick={hentHint}
               disabled={opptatt}
-              title="Bruk av hint disker deg fra dagens ledertavle"
+              title={t("Bruk av hint disker deg fra dagens ledertavle", "Using a hint takes you off today's leaderboard")}
               className={sekundarKnapp}
             >
               Hint
@@ -289,7 +320,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
                 onClick={giOpp}
                 className="rounded-full bg-rose-600 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-white"
               >
-                Sikker?
+                {t("Sikker?", "Sure?")}
               </button>
             ) : (
               <button
@@ -298,7 +329,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
                 disabled={opptatt || verdi.gjetninger.length === 0}
                 className={sekundarKnapp}
               >
-                Gi opp
+                {t("Gi opp", "Give up")}
               </button>
             )}
           </div>
@@ -314,8 +345,8 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
       {ferdig && verdi.gjetninger.length > 1 ? (
         <div className="flex justify-center gap-1" role="tablist">
           {[
-            ["Nærmest først", false],
-            ["Din vei", true],
+            [t("Nærmest først", "Closest first"), false],
+            [t("Din vei", "Your path"), true],
           ].map(([navn, vei]) => (
             <button
               key={String(vei)}
@@ -352,14 +383,14 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
         </ul>
       ) : (
         <Kort className="px-6 py-8 text-center">
-          <p className="text-sm text-neutral-600">Jo nærmere i betydning, jo lavere tall.</p>
+          <p className="text-sm text-neutral-600">{t("Jo nærmere i betydning, jo lavere tall.", "The closer in meaning, the lower the number.")}</p>
           <div className="mx-auto mt-5 flex max-w-xs flex-col gap-1.5 text-left">
             <Rad g={{ ord: "apple", avstand: 1 }} antall={antall} />
             <Rad g={{ ord: "fruit", avstand: 4 }} antall={antall} />
             <Rad g={{ ord: "food", avstand: 120 }} antall={antall} />
             <Rad g={{ ord: "car", avstand: 6400 }} antall={antall} />
           </div>
-          <p className="mt-3 font-mono text-[10px] text-neutral-400">Hvis ordet var «apple»</p>
+          <p className="mt-3 font-mono text-[10px] text-neutral-400">{t("Hvis ordet var «apple»", "If the word were “apple”")}</p>
         </Kort>
       )}
     </div>

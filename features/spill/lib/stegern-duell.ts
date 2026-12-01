@@ -38,9 +38,10 @@ import { erNyere } from "./duell/rom"
 export const VISNING_SEKUNDER = 12
 export const SVAR_MS = SEKUNDER * 1000
 
-/** One answer once its signed verdict has been checked. `ts` is when the server judged it. */
-export type DuellSvar = { t: string; n: Nivaa; treff: string | null; ts: number }
-export type DuellSporsmal = { dato: string; nr: number; tekst: string }
+/** One answer once its signed verdict has been checked. `ts` is when the server judged it; `treffEn` is the English name. */
+export type DuellSvar = { t: string; n: Nivaa; treff: string | null; treffEn?: string; ts: number }
+/** A prompt, with its English text when the bank has one. */
+export type DuellSporsmal = { dato: string; nr: number; tekst: string; tekstEn?: string }
 export type Fase = "lobby" | "sporsmal" | "visning" | "pistol" | "slutt"
 /** "runder": five prompts for everyone at once. "pistol": Startpistolen, the hot-potato mode (lib/stegern-pistol.ts). */
 export type Modus = "runder" | "pistol"
@@ -110,7 +111,7 @@ export function godkjennDom(data: Record<string, unknown> | null, kode: string, 
   if (!q || data.s !== "stegern" || data.k !== kode || data.r !== s.runde || data.i !== i || data.id !== id || data.d !== q.dato || data.nr !== q.nr) return null
   if (!erTekst(data.t, 80) || !erHeltall(data.n, 0, 5) || !(data.tr === null || erTekst(data.tr, 120)) || typeof data.ts !== "number") return null
   if (!iTide(data.ts, s.frister[i], SVAR_MS)) return null
-  return { t: data.t, n: data.n as Nivaa, treff: data.tr, ts: data.ts }
+  return { t: data.t, n: data.n as Nivaa, treff: data.tr, ...(erTekst(data.te, 120) && data.te ? { treffEn: data.te } : {}), ts: data.ts }
 }
 
 /**
@@ -192,7 +193,7 @@ export function lesStatus(x: unknown): Status | null {
   const sp: DuellSporsmal[] = []
   for (const s of sporsmal) {
     if (!erObjekt(s) || !erTekst(s.dato, 10) || !erHeltall(s.nr, 0, 9999) || !erTekst(s.tekst, 200)) return null
-    sp.push({ dato: s.dato, nr: s.nr, tekst: s.tekst })
+    sp.push({ dato: s.dato, nr: s.nr, tekst: s.tekst, ...(erTekst(s.tekstEn, 200) ? { tekstEn: s.tekstEn } : {}) })
   }
   if ((fase === "sporsmal" || fase === "visning" || (fase === "slutt" && modus === "runder")) && sp.length !== NORMALE) return null
   if (!frister.every((f) => erHeltall(f, 0, 1e14))) return null

@@ -1,12 +1,13 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { land, omrader, territorier, type Omrade as Land } from "../lib/geografi"
+import { useSprak, useT } from "@/lib/sprak"
+import { land, landNavn, omrader, territorier, type Omrade as Land } from "../lib/geografi"
 import { landEtterId } from "../lib/geografi-svar"
 import { lyder } from "../lib/lyd"
 import type { OvelsesUtvalg } from "../lib/server/omriss"
 import { LandVelger } from "./land-gjetting"
-import { TerritoriumMerke, tilhorerNavn } from "./omriss"
+import { navnFor, TerritoriumMerke, tilhorerNavn } from "./omriss"
 import { Knapp, Kort, sekundarKnapp } from "./spill-ramme"
 
 // Omriss practice: outlines in rapid fire for 60 seconds. One guess each – right or wrong, the next
@@ -18,9 +19,9 @@ const FASIT_MS = 1700
 type Form = { id: string; form: string }
 type Svar = { id: string; riktig: boolean }
 
-const UTVALG: { id: OvelsesUtvalg; navn: string; antall: number }[] = [
-  { id: "land", navn: "Land", antall: land.length },
-  { id: "alle", navn: "Med territorier", antall: omrader.length },
+const UTVALG: { id: OvelsesUtvalg; navn: string; en: string; antall: number }[] = [
+  { id: "land", navn: "Land", en: "Countries", antall: land.length },
+  { id: "alle", navn: "Med territorier", en: "With territories", antall: omrader.length },
 ]
 // Records from before the choice came from a pool with territories, so they stay with "alle".
 const rekordNokkel = (u: OvelsesUtvalg) => (u === "alle" ? "omriss:ovelse:rekord" : "omriss:ovelse:rekord:land")
@@ -42,6 +43,8 @@ function lagre(nokkel: string, verdi: string) {
 const lesRekord = (u: OvelsesUtvalg) => Number(les(rekordNokkel(u))) || 0
 
 export function OmrissOvelse() {
+  const sprak = useSprak()
+  const t = useT()
   const [ko, setKo] = useState<Form[]>([])
   const [status, setStatus] = useState<"klar" | "spiller" | "ferdig">("klar")
   const [svar, setSvar] = useState<Svar[]>([])
@@ -149,7 +152,7 @@ export function OmrissOvelse() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between px-1">
         <p className="font-[family-name:var(--font-visning)] text-2xl font-extrabold tabular-nums tracking-tight text-neutral-950">
-          {riktige} <span className="text-base font-normal text-neutral-400">riktige</span>
+          {riktige} <span className="text-base font-normal text-neutral-400">{t("riktige", "correct")}</span>
         </p>
         <p className={`font-mono text-xl tabular-nums ${status === "spiller" && igjen <= 10 ? "text-rose-500" : "text-neutral-600"}`}>
           {status === "spiller" ? `0:${String(igjen).padStart(2, "0")}` : "1:00"}
@@ -158,7 +161,7 @@ export function OmrissOvelse() {
 
       <Kort className={`relative flex items-center justify-center p-6 transition-colors duration-200 ${visFasit ? "bg-rose-50" : ""}`}>
         {form && status !== "klar" ? (
-          <svg key={form.id} viewBox="0 0 200 200" className="mel-inn h-56 w-56 sm:h-64 sm:w-64" role="img" aria-label="Omrisset av et land">
+          <svg key={form.id} viewBox="0 0 200 200" className="mel-inn h-56 w-56 sm:h-64 sm:w-64" role="img" aria-label={t("Omrisset av et land", "Outline of a country")}>
             {/* A thin edge in the same colour keeps the smallest islands of an atoll nation visible. */}
             <path d={form.form} strokeWidth={2} strokeLinejoin="round" className={visFasit ? "fill-rose-400 stroke-rose-400" : "fill-sky-400 stroke-sky-400"} />
           </svg>
@@ -166,12 +169,12 @@ export function OmrissOvelse() {
           <div className="flex h-56 flex-col items-center justify-center gap-2 text-center sm:h-64">
             <p className="text-lg font-semibold text-neutral-950">
               {status === "ferdig"
-                ? `${riktige} av ${svar.length}`
+                ? t(`${riktige} av ${svar.length}`, `${riktige} of ${svar.length}`)
                 : utvalg === "alle"
-                  ? "Så mange land og territorier du klarer på ett minutt"
-                  : "Så mange land du klarer på ett minutt"}
+                  ? t("Så mange land og territorier du klarer på ett minutt", "As many countries and territories as you can in one minute")
+                  : t("Så mange land du klarer på ett minutt", "As many countries as you can in one minute")}
             </p>
-            {rekord ? <p className="font-mono text-[11px] text-neutral-500">Rekord {rekord}</p> : null}
+            {rekord ? <p className="font-mono text-[11px] text-neutral-500">{t("Rekord", "Record")} {rekord}</p> : null}
           </div>
         )}
         {status === "spiller" && formOmrade && !formOmrade.suveren ? <TerritoriumMerke /> : null}
@@ -182,29 +185,29 @@ export function OmrissOvelse() {
           <LandVelger
             id="ovelse-forslag"
             utelat={utvalg === "land" ? territorieIder : []}
-            plassholder={utvalg === "alle" ? "Hvilket land eller territorium?" : undefined}
+            plassholder={utvalg === "alle" ? t("Hvilket land eller territorium?", "Which country or territory?") : undefined}
             onVelg={(l) => gjett(l)}
             deaktivert={Boolean(visFasit)}
           />
           <div className="flex justify-end">
             <button type="button" onClick={() => gjett(null)} className={sekundarKnapp} disabled={Boolean(visFasit)}>
-              Hopp over
+              {t("Hopp over", "Skip")}
             </button>
           </div>
           {/* After a miss or a skip the answer covers the (locked) input for a moment, leaving the shape in view. */}
           {visFasit ? (
             <div className="mel-inn absolute inset-x-0 top-0 flex h-12 items-center justify-center gap-2 rounded-2xl border border-rose-300 bg-rose-50 px-4" role="status">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-rose-600">Det var</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-rose-600">{t("Det var", "It was")}</span>
               {/* eslint-disable-next-line @next/next/no-img-element -- small flags from flagcdn */}
               <img src={`https://flagcdn.com/w40/${visFasit.flagg}.png`} alt="" className="h-4 w-auto shrink-0 rounded-[2px] shadow-sm" />
-              <span className="truncate text-lg font-semibold text-neutral-950">{visFasit.navn}</span>
-              {tilhorerNavn(visFasit) ? <span className="shrink-0 text-xs text-neutral-500">· {tilhorerNavn(visFasit)}</span> : null}
+              <span className="truncate text-lg font-semibold text-neutral-950">{landNavn(visFasit, sprak)}</span>
+              {tilhorerNavn(visFasit, sprak) ? <span className="shrink-0 text-xs text-neutral-500">· {tilhorerNavn(visFasit, sprak)}</span> : null}
             </div>
           ) : null}
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3">
-          <div role="radiogroup" aria-label="Hva du øver på" className="flex gap-1 rounded-2xl bg-neutral-100 p-1">
+          <div role="radiogroup" aria-label={t("Hva du øver på", "What to practise")} className="flex gap-1 rounded-2xl bg-neutral-100 p-1">
             {UTVALG.map((u) => (
               <button
                 key={u.id}
@@ -216,19 +219,19 @@ export function OmrissOvelse() {
                   utvalg === u.id ? "bg-[var(--spill-flate)] text-neutral-950 shadow-sm" : "text-neutral-500 hover:text-neutral-900"
                 }`}
               >
-                {u.navn} <span className="font-mono text-[11px] text-neutral-400">{u.antall}</span>
+                {t(u.navn, u.en)} <span className="font-mono text-[11px] text-neutral-400">{u.antall}</span>
               </button>
             ))}
           </div>
           <Knapp onClick={start} disabled={!form}>
-            {status === "ferdig" ? "En runde til" : "Start"}
+            {status === "ferdig" ? t("En runde til", "Again") : "Start"}
           </Knapp>
         </div>
       )}
 
       {status === "ferdig" && svar.some((s) => !s.riktig) ? (
         <p className="text-center text-sm text-neutral-500">
-          Bom: {svar.filter((s) => !s.riktig).map((s) => landEtterId.get(s.id)?.navn).join(", ")}
+          {t("Bom", "Missed")}: {svar.filter((s) => !s.riktig).map((s) => navnFor(s.id, sprak)).join(", ")}
         </p>
       ) : null}
     </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { MerEllerMindre } from "@/features/spill/components/mer-eller-mindre"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -22,7 +23,14 @@ export default async function Page({ params }: PageProps<"/spill/mer-eller-mindr
       spillId="mer-eller-mindre"
       dato={dato}
       iDag={iDag}
-      regler={<p>Tastatur: 1 og 2 eller piltastene. Runder med nesten like tall er luket ut.</p>}
+      regler={
+        <p>
+          <T
+            no="Tastatur: 1 og 2 eller piltastene. Runder med nesten like tall er luket ut."
+            en="Keyboard: 1 and 2 or the arrow keys. Rounds with near-identical numbers are weeded out."
+          />
+        </p>
+      }
     >
       <MerEllerMindre key={dato} dato={dato} kategorier={dagensMerEllerMindreVisning(dato)} />
     </SpillRamme>

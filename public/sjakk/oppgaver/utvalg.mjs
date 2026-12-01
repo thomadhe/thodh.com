@@ -1,16 +1,17 @@
 // Which puzzle to show: rating bands, difficulty offsets and the daily puzzle.
 // Data rows are [id, fen, moves, rating, rd, themes] as written by scripts/sjakk-oppgaver/bygg.mjs.
+import { lokale } from '../sprak.mjs';
 
 export const BAND_MIN = 400;
 export const BAND_MAX = 2900;
 export const bandFor = rating => Math.min(BAND_MAX, Math.max(BAND_MIN, Math.floor(rating / 100) * 100));
 
 export const VANSKELIGHET = [
-  { id: 'enklest', navn: 'Enklest', avvik: -600 },
-  { id: 'enklere', navn: 'Enklere', avvik: -300 },
-  { id: 'normal', navn: 'Normal', avvik: 0 },
-  { id: 'vanskeligere', navn: 'Vanskeligere', avvik: 300 },
-  { id: 'vanskeligst', navn: 'Vanskeligst', avvik: 600 },
+  { id: 'enklest', navn: 'Enklest', en: 'Easiest', avvik: -600 },
+  { id: 'enklere', navn: 'Enklere', en: 'Easier', avvik: -300 },
+  { id: 'normal', navn: 'Normal', en: 'Normal', avvik: 0 },
+  { id: 'vanskeligere', navn: 'Vanskeligere', en: 'Harder', avvik: 300 },
+  { id: 'vanskeligst', navn: 'Vanskeligst', en: 'Hardest', avvik: 600 },
 ];
 
 export function malRating(rating, vanskelighet) {
@@ -56,7 +57,7 @@ export const dagNummer = dato => Math.round((Date.parse(`${dato}T00:00:00Z`) - D
 export const leggTilDager = (dato, dager) => new Date(Date.parse(`${dato}T00:00:00Z`) + dager * 86_400_000).toISOString().slice(0, 10);
 
 export function kortDato(dato) {
-  return new Intl.DateTimeFormat('nb-NO', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${dato}T00:00:00Z`)).replace(/\.$/, '');
+  return new Intl.DateTimeFormat(lokale(), { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${dato}T00:00:00Z`)).replace(/\.$/, '');
 }
 
 function hash(tekst) {

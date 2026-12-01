@@ -5,6 +5,7 @@ import { Outfit } from "next/font/google"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { useT } from "@/lib/sprak"
 import { erGyldigKode, lagKode, normaliserKode } from "../lib/duell/rom"
 import { lyder } from "../lib/lyd"
 
@@ -17,6 +18,7 @@ export const GJ_DUELL_STI = "/spill/gjettelos/duell"
 
 export function GjettelosDuellInngang() {
   const router = useRouter()
+  const t = useT()
   const [kode, setKode] = useState("")
   const [feil, setFeil] = useState(false)
   return (
@@ -26,13 +28,15 @@ export function GjettelosDuellInngang() {
           <Users className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-[17px] font-semibold text-neutral-950">Duell med venner</h2>
-          <p className="text-[13px] text-neutral-500">2–6 spillere, samme spørsmål samtidig</p>
+          <h2 className="text-[17px] font-semibold text-neutral-950">{t("Duell med venner", "Duel with friends")}</h2>
+          <p className="text-[13px] text-neutral-500">{t("2–6 spillere, samme spørsmål samtidig", "2–6 players, same questions at the same time")}</p>
         </div>
       </div>
       <p className="mt-3 text-sm leading-6 text-neutral-700">
-        Alle gjetter på de samme tallene med klokka på, og så ser dere hvem som kom nærmest. Spørsmålene er fra tidligere dager, og duellen teller ikke i
-        statistikken.
+        {t(
+          "Alle gjetter på de samme tallene med klokka på, og så ser dere hvem som kom nærmest. Spørsmålene er fra tidligere dager, og duellen teller ikke i statistikken.",
+          "Everyone guesses the same numbers against the clock, then you see who came closest. The questions are from earlier days, and the duel doesn't count in your stats.",
+        )}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
@@ -43,7 +47,7 @@ export function GjettelosDuellInngang() {
             router.push(`${GJ_DUELL_STI}/${lagKode()}`)
           }}
         >
-          Lag rom
+          {t("Lag rom", "Create room")}
         </button>
         <form
           className="flex min-w-0 flex-1 items-center gap-2"
@@ -64,8 +68,8 @@ export function GjettelosDuellInngang() {
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            placeholder="KODE"
-            aria-label="Romkode"
+            placeholder={t("KODE", "CODE")}
+            aria-label={t("Romkode", "Room code")}
             aria-invalid={feil}
             className="h-11 w-[92px] min-w-0 rounded-2xl border border-white/10 bg-[rgb(0_0_0/0.24)] px-2 text-center text-[16px] font-semibold tracking-[0.14em] text-neutral-950 uppercase outline-none placeholder:text-neutral-400 focus:border-white/35"
           />
@@ -73,14 +77,14 @@ export function GjettelosDuellInngang() {
             type="submit"
             className="inline-flex h-11 items-center justify-center rounded-2xl border border-white/10 px-4 text-[15px] font-semibold text-neutral-800 transition hover:border-white/30"
           >
-            Bli med
+            {t("Bli med", "Join")}
           </button>
         </form>
       </div>
-      {feil ? <p className="mt-2 text-[13px] text-rose-400">Koden er fire bokstaver, uten vokaler.</p> : null}
+      {feil ? <p className="mt-2 text-[13px] text-rose-400">{t("Koden er fire bokstaver, uten vokaler.", "The code is four letters, no vowels.")}</p> : null}
       <p className="mt-3 text-xs text-neutral-500">
         <Link href="/spill/dueller" className="underline-offset-4 hover:text-neutral-800 hover:underline">
-          Utfordre venner eller se duell-innboks →
+          {t("Utfordre venner eller se duell-innboks →", "Challenge friends or see your duel inbox →")}
         </Link>
       </p>
     </section>

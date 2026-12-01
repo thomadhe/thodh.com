@@ -27,6 +27,14 @@ export const FIGUR_VALG = [
   { felt: "ekstra", navn: "Ekstra", valg: EKSTRA },
 ] as const satisfies readonly { felt: keyof Figur; navn: string; valg: readonly string[] }[]
 
+/** The same options in English, field by field and in the same order, for English players. */
+export const FIGUR_VALG_EN = {
+  kropp: { navn: "Colour", valg: ["Lime", "Cyan", "Pink", "Yellow", "Purple", "Orange", "Red", "Snow"] },
+  hode: { navn: "Head", valg: ["Sweatband", "Cap", "Beanie", "Crown", "Propeller", "None"] },
+  oyne: { navn: "Eyes", valg: ["Happy", "Shades", "Determined", "Pleased"] },
+  ekstra: { navn: "Extra", valg: ["None", "Moustache", "Bow tie", "Medal"] },
+} as const satisfies Record<keyof Figur, { navn: string; valg: readonly string[] }>
+
 /** Stegern as he looks on the daily page: lime, red sweatband. */
 export const STANDARD_FIGUR: Figur = { kropp: 0, hode: 0, oyne: 0, ekstra: 0 }
 

@@ -2,6 +2,7 @@
 // Kept free of "server-only" so unit tests can import and verify every rule directly.
 
 import {
+  formaterTall,
   formaterTidSek,
   TAVLE_META,
   TAVLE_SPILL,
@@ -37,8 +38,14 @@ function avrund(n: number, desimaler = 1): number {
 }
 
 function formaterDesimal(n: number, maks = 1): string {
-  return n.toLocaleString("nb-NO", { minimumFractionDigits: 0, maximumFractionDigits: maks })
+  return formaterTall(n, "no", maks)
 }
+
+function formaterDesimalEn(n: number, maks = 1): string {
+  return formaterTall(n, "en", maks)
+}
+
+const flertall = (n: number, en: string, flere: string) => (n === 1 ? en : flere)
 
 function erGyldigRad(spillId: ServerSpillId, r: RaTavleRad, krevSignatur: boolean): boolean {
   if (!krevSignatur) return true
@@ -160,37 +167,50 @@ export function aggregerLedertavle(
 
     let sortVerdi: number | null = null
     let verdiTekst = ""
+    // English twin of verdiTekst; the client picks one, since the server does not know the page language.
+    let verdiTekstEn = ""
 
     switch (valgtMetrikk) {
       case "lost":
         if (s.lost <= 0) continue
         sortVerdi = s.lost
         verdiTekst = meta.lostRegel === "vunnet" ? `${s.lost} løst` : `${s.lost} ${s.lost === 1 ? "dag" : "dager"}`
+        verdiTekstEn = meta.lostRegel === "vunnet" ? `${s.lost} solved` : `${s.lost} ${flertall(s.lost, "day", "days")}`
         break
       case "tid":
         if (snittTidSek === null) continue
         sortVerdi = snittTidSek
         verdiTekst = formaterTidSek(snittTidSek)
+        verdiTekstEn = formaterTidSek(snittTidSek, "en")
         break
       case "hint":
         if (snittHint === null) continue
         sortVerdi = snittHint
         verdiTekst = `${formaterDesimal(snittHint, 2)} hint`
+        verdiTekstEn = `${formaterDesimalEn(snittHint, 2)} ${flertall(snittHint, "hint", "hints")}`
         break
       case "forsok":
         if (snittForsok === null) continue
         sortVerdi = snittForsok
         verdiTekst = `${formaterDesimal(snittForsok, 1)} ${spillId === "anelseslos" ? "gjett" : "forsøk"}`
+        verdiTekstEn = `${formaterDesimalEn(snittForsok, 1)} ${
+          spillId === "anelseslos" ? flertall(snittForsok, "guess", "guesses") : flertall(snittForsok, "try", "tries")
+        }`
         break
       case "feil":
         if (snittFeil === null) continue
         sortVerdi = snittFeil
         verdiTekst = `${formaterDesimal(snittFeil, 2)} feil`
+        verdiTekstEn = `${formaterDesimalEn(snittFeil, 2)} ${flertall(snittFeil, "mistake", "mistakes")}`
         break
       case "poeng":
         if (snittPoeng === null) continue
         sortVerdi = snittPoeng
-        verdiTekst = `${formaterDesimal(snittPoeng, 1)}${meta.poengEnhet ? (meta.poengEnhet.startsWith("/") ? meta.poengEnhet : ` ${meta.poengEnhet}`) : ""}`
+        {
+          const enhet = meta.poengEnhet ? (meta.poengEnhet.startsWith("/") ? meta.poengEnhet : ` ${meta.poengEnhet}`) : ""
+          verdiTekst = `${formaterDesimal(snittPoeng, 1)}${enhet}`
+          verdiTekstEn = `${formaterDesimalEn(snittPoeng, 1)}${enhet}`
+        }
         break
     }
 
@@ -206,6 +226,7 @@ export function aggregerLedertavle(
       snittFeil,
       snittPoeng,
       verdiTekst,
+      verdiTekstEn,
       sortVerdi,
     })
   }
@@ -318,15 +339,18 @@ export function aggregerSeierherre(
       if (enkeltDag && dato === enkeltDag) {
         const forstePlass = rangert.filter((r) => r.plass === 1)
         const v0 = forstePlass[0]
-        const sekundarTekst =
-          spillId === "anelseslos" && v0.snittForsok !== null && forstePlass.length === 1
-            ? `${formaterDesimal(v0.snittForsok, 1)} gjett`
-            : undefined
+        const visGjett = spillId === "anelseslos" && v0.snittForsok !== null && forstePlass.length === 1
+        const sekundarTekst = visGjett ? `${formaterDesimal(v0.snittForsok!, 1)} gjett` : undefined
+        const sekundarTekstEn = visGjett
+          ? `${formaterDesimalEn(v0.snittForsok!, 1)} ${flertall(v0.snittForsok!, "guess", "guesses")}`
+          : undefined
         spillVinnere.push({
           spillId,
           vinnere: forstePlass.map((r) => ({ brukerId: r.brukerId, visningsnavn: r.visningsnavn, erMeg: r.erMeg })),
           verdiTekst: v0.verdiTekst,
+          ...(v0.verdiTekstEn ? { verdiTekstEn: v0.verdiTekstEn } : {}),
           ...(sekundarTekst ? { sekundarTekst } : {}),
+          ...(sekundarTekstEn ? { sekundarTekstEn } : {}),
           deltakere: rangert.length,
         })
       }

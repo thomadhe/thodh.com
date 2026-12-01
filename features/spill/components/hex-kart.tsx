@@ -5,6 +5,7 @@ import "./hex-kart.css"
 import { AttributionControl, LngLatBounds, Map as Kart, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl"
 import { Minus, Plus, RotateCcw } from "lucide-react"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useT } from "@/lib/sprak"
 import { nivaaForZoom } from "../lib/heksagon"
 import { celleFor, omriss, sentrum, sirkel, synligeCeller } from "../lib/heksagon-celler"
 
@@ -210,6 +211,7 @@ export default function HexKart({
   const [kart, setKart] = useState<Kart | null>(null)
   const [nivaa, setNivaa] = useState(0)
   const [feil, setFeil] = useState(() => !harWebGL())
+  const t = useT()
   const nivaaRef = useRef(0)
   // The loaded map; effects check it to skip one already removed (React re-runs effects in development).
   const levende = useRef<Kart | null>(null)
@@ -438,24 +440,27 @@ export default function HexKart({
     <div className="heks-kart relative overflow-hidden rounded-2xl" style={{ background: FARGE.hav, aspectRatio: `${1 / forhold}` }}>
       {feil ? (
         <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/70">
-          Kartet trenger WebGL, og det er ikke tilgjengelig i denne nettleseren. Prøv en annen nettleser, eller slå på maskinvareakselerasjon.
+          {t(
+            "Kartet trenger WebGL, og det er ikke tilgjengelig i denne nettleseren. Prøv en annen nettleser, eller slå på maskinvareakselerasjon.",
+            "The map needs WebGL, and it isn't available in this browser. Try another browser, or turn on hardware acceleration.",
+          )}
         </p>
       ) : (
         <div ref={boks} className="h-full w-full" />
       )}
       {kart ? (
         <div className="absolute right-2 bottom-2 flex flex-col gap-1">
-          <button type="button" className={knapp} onClick={() => kart.zoomIn()} aria-label="Zoom inn">
+          <button type="button" className={knapp} onClick={() => kart.zoomIn()} aria-label={t("Zoom inn", "Zoom in")}>
             <Plus className="h-4 w-4" />
           </button>
-          <button type="button" className={knapp} onClick={() => kart.zoomOut()} aria-label="Zoom ut">
+          <button type="button" className={knapp} onClick={() => kart.zoomOut()} aria-label={t("Zoom ut", "Zoom out")}>
             <Minus className="h-4 w-4" />
           </button>
           <button
             type="button"
             className={knapp}
             onClick={() => kart.easeTo({ center: SENTRUM, zoom: startZoom(kart.getContainer().clientWidth) })}
-            aria-label="Vis hele kartet"
+            aria-label={t("Vis hele kartet", "Show the whole map")}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

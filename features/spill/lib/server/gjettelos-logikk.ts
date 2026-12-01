@@ -3,6 +3,7 @@
 
 import { gjettelosSporsmal } from "../../data/gjettelos"
 import { gjettelosDuellBank } from "../../data/gjettelos-duell"
+import { engelskFor } from "../../data/gjettelos/en"
 import { gjettelosPlan } from "../../data/gjettelos/plan"
 import type { GjSporsmal } from "../../data/gjettelos/typer"
 import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager } from "../dag"
@@ -50,14 +51,24 @@ export function erRepris(dato: string) {
   return dagerSidenStart(dato) >= gjettelosPlan.length
 }
 
+/** What a page may show of a question: its words in both languages, never the answer, source or difficulty. */
+function visning(s: GjSporsmal): SporsmalVisning {
+  const en = engelskFor(s.id)
+  return { tekst: s.tekst, enhet: s.enhet, kategori: s.kategori, aarstall: s.aarstall, ...(en ? { en: { tekst: en.tekst, enhet: en.enhet } } : {}) }
+}
+
+/** The English `info`, only where the Norwegian question has one (it goes out with the answer, never before). */
+const infoEnFor = (s: GjSporsmal) => (s.info ? engelskFor(s.id)?.info : undefined)
+
 /** What the page gets: the questions without answers, sources or difficulty. */
 export function dagensSporsmal(dato: string): SporsmalVisning[] {
-  return dagFor(dato).map((s) => ({ tekst: s.tekst, enhet: s.enhet, kategori: s.kategori, aarstall: s.aarstall }))
+  return dagFor(dato).map(visning)
 }
 
 /** The answer to question `nr` and the points for `gjett`. Only asked for once the player has guessed. */
 export function vurder(dato: string, nr: number, gjett: number): Fasit {
   const s = dagFor(dato)[nr]
+  const infoEn = infoEnFor(s)
   return {
     fasit: s.fasit,
     poeng: poengFor(gjett, s.fasit, s.aarstall, skalaFor(dato)),
@@ -65,6 +76,7 @@ export function vurder(dato: string, nr: number, gjett: number): Fasit {
     ...(s.per ? { per: s.per } : {}),
     ...(s.ca ? { ca: true } : {}),
     ...(s.info ? { info: s.info } : {}),
+    ...(infoEn ? { infoEn } : {}),
   }
 }
 
@@ -115,10 +127,7 @@ export function gjettelosDuellSporsmal(kode: string, runde: number, iDag = iDagO
     const p = iRotasjon(pulje, n, `gjettelos:duell:${kode}`)
     if (!valgt.some((v) => v.dato === p.dato && v.nr === p.nr)) valgt.push(p)
   }
-  return valgt.map(({ dato, nr }) => {
-    const s = duellSporsmalFor(dato, nr)
-    return { dato, nr, tekst: s.tekst, enhet: s.enhet, kategori: s.kategori, aarstall: s.aarstall }
-  })
+  return valgt.map(({ dato, nr }) => ({ dato, nr, ...visning(duellSporsmalFor(dato, nr)) }))
 }
 
 /** Whether a duel may use question `nr` of `dato` now. Yesterday's pool counts too, for a round begun before midnight. */
@@ -138,6 +147,7 @@ export function gjettelosDuellStempel(p: DuellRef & { id: string; gjett: number 
 /** The answer to a duel question, signed, for the host to share once the question has closed. */
 export function gjettelosDuellFasit(p: DuellRef) {
   const s = duellSporsmalFor(p.dato, p.nr)
+  const infoEn = infoEnFor(s)
   return signerDom({
     s: "gjettelos-fasit",
     k: p.kode,
@@ -151,5 +161,6 @@ export function gjettelosDuellFasit(p: DuellRef) {
     ...(s.per ? { per: s.per } : {}),
     ...(s.ca ? { ca: true } : {}),
     ...(s.info ? { info: s.info } : {}),
+    ...(infoEn ? { infoEn } : {}),
   })
 }

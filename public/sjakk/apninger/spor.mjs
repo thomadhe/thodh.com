@@ -1,8 +1,9 @@
 // The session's progress bar, which also goes back: one segment per card, coloured by result.
 // Dragging, tapping and the arrow keys all end in naarValgt; what a card shows is up to the session.
 import { esc } from './trener.mjs';
+import { t } from '../sprak.mjs';
 
-const STATUS = { ny: 'ikke tatt ennå', vist: 'vist', riktig: 'riktig', hint: 'riktig med hint', feil: 'bom' };
+const STATUS = t({ ny: 'ikke tatt ennå', vist: 'vist', riktig: 'riktig', hint: 'riktig med hint', feil: 'bom' }, { ny: 'not done yet', vist: 'shown', riktig: 'correct', hint: 'correct with a hint', feil: 'miss' });
 
 // A card can be opened once it has been shown. The ones still to come stay shut, and so does one waiting
 // for its test or a new try: a peek at the answer would make the test worth nothing.
@@ -18,7 +19,7 @@ export function sporSegmenter(okt, aktivId = null) {
 // The name says where and how it went, never the move, so a screen reader gives nothing away before the answer.
 export function segmentNavn(segment, plass, antall) {
   const kilde = segment.kort.kilder.find(k => k.node) ?? segment.kort.kilder[0];
-  return `Kort ${plass + 1} av ${antall}: ${kilde.apning.navn}, ${STATUS[segment.status]}${segment.aktiv ? ', du er her' : ''}`;
+  return t(`Kort ${plass + 1} av ${antall}: ${kilde.apning.navn}, ${STATUS[segment.status]}${segment.aktiv ? ', du er her' : ''}`, `Card ${plass + 1} of ${antall}: ${kilde.apning.navn}, ${STATUS[segment.status]}${segment.aktiv ? ', you are here' : ''}`);
 }
 
 // Where a finger on the bar lands: the segment under it, or the closest one that can be opened.
@@ -36,7 +37,7 @@ export function nesteSegment(segmenter, fra, retning) {
 }
 
 // navn and etikett let another kind of bar use it: the walkthrough's steps.
-export function lagSpor(rot, { naarValgt, navn = segmentNavn, etikett = 'Kortene i økta. Piltastene går frem og tilbake.' }) {
+export function lagSpor(rot, { naarValgt, navn = segmentNavn, etikett = t('Kortene i økta. Piltastene går frem og tilbake.', 'The cards in this session. The arrow keys go back and forth.') }) {
   let segmenter = [];
   let vist = -1;
   let dra = null;

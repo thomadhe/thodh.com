@@ -10,6 +10,8 @@ export type Resultat = {
   status: "pagar" | "vunnet" | "tapt" | "ferdig"
   /** Short label for calendars and summaries, e.g. "18/25" or "12 gjetninger". */
   etikett?: string
+  /** Optional English twin of `etikett`; without it the calendar translates the common Norwegian patterns. */
+  etikettEn?: string
   /** Numeric score for averages, where higher is better. */
   poeng?: number
 }

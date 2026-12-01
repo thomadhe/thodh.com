@@ -5,9 +5,10 @@ import { TRENER, esc } from './trener.mjs';
 import { flertall, forsteSetning, fyllKursLenker, helTrekk, kursPlass, miniBrett, sanTekst, skarphet, trenerBoble } from './ui.mjs';
 import { STARTFORSLAG, alternativer, byggAdresse, byggSteg, dekningTekst, erValgt, fordel, forsteSteg, hullTekst, nabostSteg, oktAdresse, omtrentProsent, repertoarAdresse, settValgt, svarAndel, svarDekning, veiInnTrekk, velgApning } from './repertoar.mjs';
 import { lagKort, nyePerDag } from './kort.mjs';
+import { t } from '../sprak.mjs';
 
 const VISTE = 3;
-const FARGE_NAVN = { w: 'SOM HVIT', b: 'SOM SVART' };
+const FARGE_NAVN = t({ w: 'SOM HVIT', b: 'SOM SVART' }, { w: 'AS WHITE', b: 'AS BLACK' });
 const adresse = (slot, bareHull) => `#/repertoar/bygg/${slot.id}${bareHull ? '/hull' : ''}`;
 
 let helListe = null;
@@ -24,7 +25,7 @@ export function kortFor(apning) {
 function omfang(apning, tempo) {
   const antall = kortFor(apning).length;
   const dager = Math.ceil(antall / tempo);
-  return `${flertall(antall, 'kort', 'kort')} å lære, ${dager > 1 ? `rundt ${dager} dager` : 'én dag'}`;
+  return t(`${flertall(antall, 'kort', 'kort')} å lære, ${dager > 1 ? `rundt ${dager} dager` : 'én dag'}`, `${flertall(antall, 'card', 'cards')} to learn, ${dager > 1 ? `around ${dager} days` : 'one day'}`);
 }
 
 function fenEtter(sans) {
@@ -36,7 +37,7 @@ function fenEtter(sans) {
 function valgKort(apning, fremgang) {
   const valgt = erValgt(fremgang, apning.id);
   const vei = veiInnTrekk(apning);
-  const merke = valgt ? '<span class="ap-alt-merke valgt">Valgt</span>' : STARTFORSLAG.includes(apning.id) ? `<span class="ap-alt-merke">${TRENER.navn}s forslag</span>` : '';
+  const merke = valgt ? `<span class="ap-alt-merke valgt">${t('Valgt', 'Chosen')}</span>` : STARTFORSLAG.includes(apning.id) ? `<span class="ap-alt-merke">${t(`${TRENER.navn}s forslag`, `${TRENER.navn}'s pick`)}</span>` : '';
   return `<li class="ap-alt">
     <button type="button" class="ap-alt-knapp" aria-pressed="${valgt}" data-ta="${apning.id}">
       ${miniBrett(fenEtter(vei), apning.farge)}
@@ -44,10 +45,10 @@ function valgKort(apning, fremgang) {
         <span class="ap-alt-navn"><b>${esc(apning.navn)}</b>${merke}</span>
         <span class="ap-veiinn">${esc(sanTekst(vei))}</span>
         <span class="ap-alt-setning">${esc(forsteSetning(apning.kort))}</span>
-        <span class="ap-merker"><span class="ap-skarp">Skarphet ${skarphet(apning)}</span><span>${esc(omfang(apning, nyePerDag(fremgang)))}</span></span>
+        <span class="ap-merker"><span class="ap-skarp">${t('Skarphet', 'Sharpness')} ${skarphet(apning)}</span><span>${esc(omfang(apning, nyePerDag(fremgang)))}</span></span>
       </span>
     </button>
-    <a class="ap-apne" href="#/a/${apning.id}/om" aria-label="Les om ${esc(apning.navn)}">Les om</a>
+    <a class="ap-apne" href="#/a/${apning.id}/om" aria-label="${t('Les om', 'Read about')} ${esc(apning.navn)}">${t('Les om', 'Read more')}</a>
     ${kursPlass(apning.id)}
   </li>`;
 }
@@ -68,21 +69,21 @@ function visSporsmal(ui, slots, slot, bareHull) {
   const vis = helListe === slot.id ? liste : liste.slice(0, VISTE);
   const harValg = slot.apninger.some(apning => erValgt(fremgang, apning.id));
   const andel = svarAndel(slot);
-  const sporsmal = slot.sporsmal ?? (slot.linjer.length ? `Hva vil du spille når motstanderen svarer ${slot.mot}?` : 'Vil du ha med noe mer?');
-  const foran = nummer > 1 ? '' : slot.farge === 'w' ? '<p>Som hvit åpner du med 1.e4. Nå velger vi hva du spiller mot hvert svar, det vanligste først.</p>' : '<p>Som svart velger vi svaret ditt på det hvit åpner med, det vanligste først.</p>';
-  const hvorOfte = andel ? `<p>Det møter du i ${esc(omtrentProsent(andel))} av partiene ${slot.farge === 'w' ? 'mot 1.e4' : 'som svart'}. Tallet er et grovt anslag.</p>` : '';
-  const merkelapp = liste.length === 1 ? `<p>Her har jeg ett forslag. Ta det, eller hopp over.</p>` : '';
+  const sporsmal = slot.sporsmal ?? (slot.linjer.length ? t(`Hva vil du spille når motstanderen svarer ${slot.mot}?`, `What do you want to play when your opponent answers ${slot.mot}?`) : t('Vil du ha med noe mer?', 'Want to add anything else?'));
+  const foran = nummer > 1 ? '' : slot.farge === 'w' ? t('<p>Som hvit åpner du med 1.e4. Nå velger vi hva du spiller mot hvert svar, det vanligste først.</p>', '<p>As White you open 1.e4. Now we pick what you play against each reply, the most common first.</p>') : t('<p>Som svart velger vi svaret ditt på det hvit åpner med, det vanligste først.</p>', '<p>As Black we pick your answer to what White opens with, the most common first.</p>');
+  const hvorOfte = andel ? t(`<p>Det møter du i ${esc(omtrentProsent(andel))} av partiene ${slot.farge === 'w' ? 'mot 1.e4' : 'som svart'}. Tallet er et grovt anslag.</p>`, `<p>You meet this in ${esc(omtrentProsent(andel))} of your games ${slot.farge === 'w' ? 'with 1.e4' : 'as Black'}. The number is a rough estimate.</p>`) : '';
+  const merkelapp = liste.length === 1 ? t('<p>Her har jeg ett forslag. Ta det, eller hopp over.</p>', '<p>I have one suggestion here. Take it, or skip.</p>') : '';
   const forrige = nabostSteg(slots, fremgang, slot.id, -1, { bareHull });
   const tilbake = forrige ? adresse(forrige, bareHull) : slot.farge === 'b' && etterHvit ? '#/repertoar/bygg/hvit-klar' : repertoarAdresse(slot.farge);
   const videre = () => { const neste = nabostSteg(slots, ui.fremgang(), slot.id, 1, { bareHull }); return neste ? adresse(neste, bareHull) : etterSiste(slot.farge); };
   ui.main.innerHTML = `
-    <header class="ap-okt-topp ap-bygg-topp"><a href="${repertoarAdresse(slot.farge)}">← Ferdig for nå</a><span class="ap-okt-teller">${slot.farge === 'w' ? 'Hvit' : 'Svart'} · ${nummer} av ${steg.length}</span><span class="ap-spor"><span style="width:${Math.round(nummer / steg.length * 100)}%"></span></span></header>
+    <header class="ap-okt-topp ap-bygg-topp"><a href="${repertoarAdresse(slot.farge)}">${t('← Ferdig for nå', '← Done for now')}</a><span class="ap-okt-teller">${slot.farge === 'w' ? t('Hvit', 'White') : t('Svart', 'Black')} · ${nummer} ${t('av', 'of')} ${steg.length}</span><span class="ap-spor"><span style="width:${Math.round(nummer / steg.length * 100)}%"></span></span></header>
     ${kvittering ? `<p class="ap-bygg-kvittering" role="status">${esc(kvittering)}</p>` : ''}
-    <section class="ap-hero ap-bygg-hero">${trenerBoble(`<p class="eyebrow">BYGG REPERTOARET · ${FARGE_NAVN[slot.farge]}</p><h1>${helTrekk(esc(sporsmal))}</h1>${foran}${hvorOfte}${merkelapp}`, { live: false })}</section>
+    <section class="ap-hero ap-bygg-hero">${trenerBoble(`<p class="eyebrow">${t('BYGG REPERTOARET', 'BUILD YOUR REPERTOIRE')} · ${FARGE_NAVN[slot.farge]}</p><h1>${helTrekk(esc(sporsmal))}</h1>${foran}${hvorOfte}${merkelapp}`, { live: false })}</section>
     <ul class="ap-alternativer">${vis.map(apning => valgKort(apning, fremgang)).join('')}</ul>
-    ${vis.length < liste.length ? `<button type="button" class="ap-lenke ap-bygg-flere" data-alle>Vis alle ${liste.length} åpningene her</button>` : ''}
-    <div class="ap-bygg-knapper"><a class="button secondary" href="${tilbake}">◀ Tilbake</a><button type="button" class="button secondary" data-hopp>${harValg ? 'Behold og gå videre ▶' : 'Hopp over ▶'}</button></div>
-    ${harValg ? '<p class="ap-bygg-fjern"><button type="button" class="ap-lenke" data-fjern>Fjern valget her</button></p>' : ''}
+    ${vis.length < liste.length ? `<button type="button" class="ap-lenke ap-bygg-flere" data-alle>${t(`Vis alle ${liste.length} åpningene her`, `Show all ${liste.length} openings here`)}</button>` : ''}
+    <div class="ap-bygg-knapper"><a class="button secondary" href="${tilbake}">${t('◀ Tilbake', '◀ Back')}</a><button type="button" class="button secondary" data-hopp>${harValg ? t('Behold og gå videre ▶', 'Keep and go on ▶') : t('Hopp over ▶', 'Skip ▶')}</button></div>
+    ${harValg ? `<p class="ap-bygg-fjern"><button type="button" class="ap-lenke" data-fjern>${t('Fjern valget her', 'Remove the choice here')}</button></p>` : ''}
     ${dekningLinje(slots, fremgang, slot.farge)}`;
   kvittering = '';
   fyllKursLenker(ui.main, ui);
@@ -100,7 +101,7 @@ function visSporsmal(ui, slots, slot, bareHull) {
     if (!erValgt(naa, apning.id)) {
       const byttet = velgApning(naa, apning, slot);
       ui.lagre();
-      kvittering = byttet.length ? `${apning.navn} er med, i stedet for ${byttet.map(a => a.navn).join(' og ')}.` : `${apning.navn} er med.`;
+      kvittering = byttet.length ? t(`${apning.navn} er med, i stedet for ${byttet.map(a => a.navn).join(' og ')}.`, `${apning.navn} is in, instead of ${byttet.map(a => a.navn).join(' and ')}.`) : t(`${apning.navn} er med.`, `${apning.navn} is in.`);
     }
     helListe = null;
     location.hash = videre();
@@ -110,7 +111,7 @@ function visSporsmal(ui, slots, slot, bareHull) {
 function valgListe(slots, fremgang, farge) {
   const rader = byggSteg(slots).filter(slot => slot.farge === farge).map(slot => {
     const valgte = slot.apninger.filter(apning => erValgt(fremgang, apning.id));
-    return `<li><a href="${adresse(slot)}"><span>Mot ${esc(slot.mot)}</span><b${valgte.length ? '' : ' class="tom"'}>${valgte.length ? esc(valgte.map(a => a.navn).join(' og ')) : 'Ikke valgt'}</b></a></li>`;
+    return `<li><a href="${adresse(slot)}"><span>${t('Mot', 'Against')} ${esc(slot.mot)}</span><b${valgte.length ? '' : ' class="tom"'}>${valgte.length ? esc(valgte.map(a => a.navn).join(t(' og ', ' and '))) : t('Ikke valgt', 'Not chosen')}</b></a></li>`;
   });
   return `<ul class="ap-bygg-liste">${rader.join('')}</ul>`;
 }
@@ -123,12 +124,12 @@ function hullLinje(slots, fremgang, farge) {
 function visHvitKlar(ui, slots) {
   const fremgang = ui.fremgang();
   const dekning = svarDekning(slots, fremgang, 'w');
-  const tittel = dekning.valgte ? 'Da er hvit på plass' : 'Du hoppet over hvit';
+  const tittel = dekning.valgte ? t('Da er hvit på plass', 'White is all set') : t('Du hoppet over hvit', 'You skipped White');
   const svart = forsteSteg(slots, fremgang, 'b');
   ui.main.innerHTML = `
-    <section class="ap-hero ap-bygg-hero ap-rep-hero">${trenerBoble(`<p class="eyebrow">BYGG REPERTOARET · SOM HVIT</p><h1>${tittel}</h1>${dekning.valgte ? `<p>${esc(dekningTekst(dekning, 'w'))}</p>${hullLinje(slots, fremgang, 'w')}` : '<p>Det er helt greit. Du kan ta svart nå, eller gå tilbake og velge.</p>'}`, { live: false })}</section>
+    <section class="ap-hero ap-bygg-hero ap-rep-hero">${trenerBoble(`<p class="eyebrow">${t('BYGG REPERTOARET · SOM HVIT', 'BUILD YOUR REPERTOIRE · AS WHITE')}</p><h1>${tittel}</h1>${dekning.valgte ? `<p>${esc(dekningTekst(dekning, 'w'))}</p>${hullLinje(slots, fremgang, 'w')}` : t('<p>Det er helt greit. Du kan ta svart nå, eller gå tilbake og velge.</p>', '<p>That is totally fine. You can do Black now, or go back and choose.</p>')}`, { live: false })}</section>
     ${valgListe(slots, fremgang, 'w')}
-    <div class="ap-bygg-knapper ap-bygg-slutt">${svart ? '<a class="button primary" href="#/repertoar/bygg/svart/videre">Fortsett med svart ▶</a>' : ''}${dekning.valgte ? `<a class="button ${svart ? 'secondary' : 'primary'}" href="${oktAdresse('w')}">Stopp her og start dagens økt</a>` : `<a class="button secondary" href="${repertoarAdresse('w')}">Til repertoaret</a>`}</div>`;
+    <div class="ap-bygg-knapper ap-bygg-slutt">${svart ? `<a class="button primary" href="#/repertoar/bygg/svart/videre">${t('Fortsett med svart ▶', 'Go on with Black ▶')}</a>` : ''}${dekning.valgte ? `<a class="button ${svart ? 'secondary' : 'primary'}" href="${oktAdresse('w')}">${t('Stopp her og start dagens økt', "Stop here and start today's session")}</a>` : `<a class="button secondary" href="${repertoarAdresse('w')}">${t('Til repertoaret', 'To your repertoire')}</a>`}</div>`;
 }
 
 // The end of Black on its own: only Black's answers, and White stays an offer.
@@ -137,9 +138,9 @@ function visSvartKlar(ui, slots) {
   const dekning = svarDekning(slots, fremgang, 'b');
   const hvitTom = !svarDekning(slots, fremgang, 'w').valgte;
   ui.main.innerHTML = `
-    <section class="ap-hero ap-bygg-hero ap-rep-hero">${trenerBoble(`<p class="eyebrow">BYGG REPERTOARET · SOM SVART</p><h1>${dekning.valgte ? 'Da er svart på plass' : 'Ingenting er valgt ennå'}</h1>${dekning.valgte ? `<p>${esc(dekningTekst(dekning, 'b'))}</p>${hullLinje(slots, fremgang, 'b')}<p>Nå lærer jeg deg trekkene, litt hver dag. Du kan bytte når du vil.</p>` : '<p>Det går fint. Start på nytt når du er klar, eller se gjennom alt selv.</p>'}`, { live: false })}</section>
+    <section class="ap-hero ap-bygg-hero ap-rep-hero">${trenerBoble(`<p class="eyebrow">${t('BYGG REPERTOARET · SOM SVART', 'BUILD YOUR REPERTOIRE · AS BLACK')}</p><h1>${dekning.valgte ? t('Da er svart på plass', 'Black is all set') : t('Ingenting er valgt ennå', 'Nothing chosen yet')}</h1>${dekning.valgte ? `<p>${esc(dekningTekst(dekning, 'b'))}</p>${hullLinje(slots, fremgang, 'b')}${t('<p>Nå lærer jeg deg trekkene, litt hver dag. Du kan bytte når du vil.</p>', '<p>Now I teach you the moves, a little every day. You can switch whenever you like.</p>')}` : t('<p>Det går fint. Start på nytt når du er klar, eller se gjennom alt selv.</p>', "<p>That's fine. Start again when you're ready, or look through it all yourself.</p>")}`, { live: false })}</section>
     ${valgListe(slots, fremgang, 'b')}
-    <div class="ap-bygg-knapper ap-bygg-slutt">${dekning.valgte ? `<a class="button primary" href="${oktAdresse('b')}">Start dagens økt ▶</a>` : `<a class="button primary" href="${byggAdresse('b')}">Start på nytt</a>`}<a class="button secondary" href="${repertoarAdresse('b')}">Til repertoaret</a>${hvitTom ? `<a class="button secondary" href="${byggAdresse('w')}">Sett opp hvit også</a>` : ''}</div>`;
+    <div class="ap-bygg-knapper ap-bygg-slutt">${dekning.valgte ? `<a class="button primary" href="${oktAdresse('b')}">${t('Start dagens økt ▶', "Start today's session ▶")}</a>` : `<a class="button primary" href="${byggAdresse('b')}">${t('Start på nytt', 'Start again')}</a>`}<a class="button secondary" href="${repertoarAdresse('b')}">${t('Til repertoaret', 'To your repertoire')}</a>${hvitTom ? `<a class="button secondary" href="${byggAdresse('w')}">${t('Sett opp hvit også', 'Set up White too')}</a>` : ''}</div>`;
 }
 
 function visFerdig(ui, slots) {
@@ -149,15 +150,15 @@ function visFerdig(ui, slots) {
   const noe = hvit.valgte || svart.valgte;
   const linjer = [[hvit, 'w'], [svart, 'b']].filter(([d]) => d.valgte).map(([d, farge]) => `<p>${esc(dekningTekst(d, farge))}</p>`).join('');
   ui.main.innerHTML = `
-    <section class="ap-hero ap-bygg-hero ap-rep-hero">${trenerBoble(`<p class="eyebrow">BYGG REPERTOARET</p><h1>${noe ? 'Da er repertoaret klart' : 'Ingenting er valgt ennå'}</h1>${noe ? `${linjer}<p>Nå lærer jeg deg trekkene, litt hver dag. Du kan bytte når du vil.</p>` : '<p>Det går fint. Start på nytt når du er klar, eller se gjennom alt selv.</p>'}`, { live: false })}</section>
-    <section class="ap-gruppe"><h2>Som hvit</h2>${valgListe(slots, fremgang, 'w')}</section>
-    <section class="ap-gruppe"><h2>Som svart</h2>${valgListe(slots, fremgang, 'b')}</section>
-    <div class="ap-bygg-knapper ap-bygg-slutt">${noe ? '<a class="button primary" href="#/repertoar/kort">Start dagens økt ▶</a><a class="button secondary" href="#/repertoar">Til repertoaret</a>' : '<a class="button primary" href="#/repertoar/bygg">Start på nytt</a><a class="button secondary" href="#/repertoar">Til repertoaret</a>'}</div>`;
+    <section class="ap-hero ap-bygg-hero ap-rep-hero">${trenerBoble(`<p class="eyebrow">${t('BYGG REPERTOARET', 'BUILD YOUR REPERTOIRE')}</p><h1>${noe ? t('Da er repertoaret klart', 'Your repertoire is ready') : t('Ingenting er valgt ennå', 'Nothing chosen yet')}</h1>${noe ? `${linjer}${t('<p>Nå lærer jeg deg trekkene, litt hver dag. Du kan bytte når du vil.</p>', '<p>Now I teach you the moves, a little every day. You can switch whenever you like.</p>')}` : t('<p>Det går fint. Start på nytt når du er klar, eller se gjennom alt selv.</p>', "<p>That's fine. Start again when you're ready, or look through it all yourself.</p>")}`, { live: false })}</section>
+    <section class="ap-gruppe"><h2>${t('Som hvit', 'As White')}</h2>${valgListe(slots, fremgang, 'w')}</section>
+    <section class="ap-gruppe"><h2>${t('Som svart', 'As Black')}</h2>${valgListe(slots, fremgang, 'b')}</section>
+    <div class="ap-bygg-knapper ap-bygg-slutt">${noe ? t('<a class="button primary" href="#/repertoar/kort">Start dagens økt ▶</a><a class="button secondary" href="#/repertoar">Til repertoaret</a>', '<a class="button primary" href="#/repertoar/kort">Start today\'s session ▶</a><a class="button secondary" href="#/repertoar">To your repertoire</a>') : t('<a class="button primary" href="#/repertoar/bygg">Start på nytt</a><a class="button secondary" href="#/repertoar">Til repertoaret</a>', '<a class="button primary" href="#/repertoar/bygg">Start again</a><a class="button secondary" href="#/repertoar">To your repertoire</a>')}</div>`;
 }
 
 export function visBygg(ui, hvor, modus) {
   ui.brettBort();
-  document.title = 'Bygg repertoaret · Åpninger';
+  document.title = t('Bygg repertoaret · Åpninger', 'Build your repertoire · Openings');
   const slots = fordel(ui.alle());
   const fremgang = ui.fremgang();
   if (hvor === 'svart' || modus === 'hull') etterHvit = modus === 'videre';

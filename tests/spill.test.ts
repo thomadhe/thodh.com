@@ -63,6 +63,7 @@ import {
   finaleBillett,
   finnAlternativ,
   finnBoydKjent,
+  finnViaEngelsk,
   finnViaAlias,
   forslagFor,
   forslagForOppgave,
@@ -597,7 +598,7 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
         if (i === null) continue
         // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
         // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
-        if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
+        if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k) || i === finnViaEngelsk(o, k)) continue
         const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
         if (!godkjent.has(linje)) feil.push(linje)
       }
@@ -806,14 +807,15 @@ test("6/7-stegern: hver dag i banken er velformet", () => {
       const o = byggOppgave(s)
       assert.ok(o.alternativer.length >= 4, hvor)
       assert.ok(o.alternativer.some((a) => a.nivaa === 1), hvor)
-      assert.ok(o.alternativer.every((a) => a.nokler.length > 0), hvor)
+      assert.ok(o.alternativer.every((a) => a.kunEn || a.nokler.length > 0), hvor)
       assert.deepEqual(konflikter(s), [], hvor)
       // A listed wrong answer is never also a right one, and no answer is listed twice.
       assert.deepEqual([...o.nei].filter((k) => o.indeks.has(k)), [], hvor)
-      const viste = o.alternativer.map((a) => normaliser(a.vis))
+      // English-only extra answers (word play lists) are not shown in Norwegian.
+      const viste = o.alternativer.filter((a) => !a.kunEn).map((a) => normaliser(a.vis))
       assert.equal(new Set(viste).size, viste.length, `${hvor}: samme svar to ganger`)
       // Every answer is found from its own name.
-      for (const [j, a] of o.alternativer.entries()) assert.equal(finnAlternativ(o, a.vis), j, `${hvor}: ${a.vis}`)
+      for (const [j, a] of o.alternativer.entries()) if (!a.kunEn) assert.equal(finnAlternativ(o, a.vis), j, `${hvor}: ${a.vis}`)
       // A wrong answer never slips through.
       assert.equal(finnAlternativ(o, "xqzv"), null, hvor)
     }
@@ -1100,7 +1102,11 @@ test("Gjetteløs: dagens spørsmål, repris og skjult fasit", () => {
     assert.equal(dag.length, ANTALL)
     assert.deepEqual(gjettelosDag(dato), dag, "deterministisk")
     // The page never gets the answer or the source.
-    for (const s of dag) assert.deepEqual(Object.keys(s).sort(), ["aarstall", "enhet", "kategori", "tekst"])
+    for (const s of dag) {
+      assert.deepEqual(Object.keys(s).sort(), ["aarstall", "en", "enhet", "kategori", "tekst"])
+      // The English twin carries only words, never the answer.
+      assert.deepEqual(Object.keys(s.en ?? {}).sort(), ["enhet", "tekst"])
+    }
   }
   assert.equal(erGjettelosRepris(leggTilDager(GJETTELOS_START, gjettelosPlan.length - 1)), false)
   assert.equal(erGjettelosRepris(leggTilDager(GJETTELOS_START, gjettelosPlan.length)), true)
@@ -1349,7 +1355,8 @@ test("Gjetteløs duell: spørsmål bare fra tidligere dager, aldri dagens eller 
     for (const q of runde) {
       assert.ok(erGjettelosDuellSporsmal(q.dato, q.nr, iDag))
       // The page never gets the answer before a guess.
-      assert.deepEqual(Object.keys(q).sort(), ["aarstall", "dato", "enhet", "kategori", "nr", "tekst"])
+      assert.deepEqual(Object.keys(q).sort(), ["aarstall", "dato", "en", "enhet", "kategori", "nr", "tekst"])
+      assert.deepEqual(Object.keys(q.en ?? {}).sort(), ["enhet", "tekst"])
     }
   }
   assert.ok(gjettelosDuellPulje(GJETTELOS_START).every((p) => p.dato === GJ_BANK), "første dag: bare duellbanken")

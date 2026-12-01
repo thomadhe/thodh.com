@@ -1,13 +1,14 @@
 // Rules for Heksagonal jakt (our HexHunt): hex sizes, how the zoom picks one, feedback and points.
 // Shared by the page and the server. The H3 grid itself lives in heksagon-celler.ts, so this stays light.
 
-/** Hex sizes, coarse to fine: the index is the H3 resolution. `zoom` is the map zoom where it starts, as in HexHunt. */
+/** Hex sizes, coarse to fine: the index is the H3 resolution. `zoom` is the map zoom where it starts, as in HexHunt.
+ * `navn` and `en` are the level's name in Norwegian and English. */
 export const NIVAER = [
-  { navn: "Vid", zoom: 0, poeng: 80, km2: 4_250_000 },
-  { navn: "Region", zoom: 2.6, poeng: 120, km2: 607_000 },
-  { navn: "Fokus", zoom: 4.2, poeng: 155, km2: 86_800 },
-  { navn: "Presis", zoom: 5.8, poeng: 180, km2: 12_400 },
-  { navn: "Ekspert", zoom: 7.4, poeng: 200, km2: 1_770 },
+  { navn: "Vid", en: "Wide", zoom: 0, poeng: 80, km2: 4_250_000 },
+  { navn: "Region", en: "Region", zoom: 2.6, poeng: 120, km2: 607_000 },
+  { navn: "Fokus", en: "Focus", zoom: 4.2, poeng: 155, km2: 86_800 },
+  { navn: "Presis", en: "Precise", zoom: 5.8, poeng: 180, km2: 12_400 },
+  { navn: "Ekspert", en: "Expert", zoom: 7.4, poeng: 200, km2: 1_770 },
 ] as const
 
 export const MAKS_POENG = NIVAER[NIVAER.length - 1].poeng
@@ -49,6 +50,15 @@ export const heksUnna = (nivaa: number, km: number) => Math.max(1, Math.round(iH
 
 /** What each feedback means in hexes away, for the legend. Rounding puts 3 and 6 on both sides of a boundary. */
 export const UNNA: Record<Exclude<Utfall, "funnet">, string> = { het: "1", varm: "2–3", lunken: "3–6", kald: "6+" }
+
+/** Feedback names in Norwegian and English. */
+export const UTFALL_NAVN: Record<Utfall, { no: string; en: string }> = {
+  funnet: { no: "Funnet", en: "Found" },
+  het: { no: "Het", en: "Hot" },
+  varm: { no: "Varm", en: "Warm" },
+  lunken: { no: "Lunken", en: "Lukewarm" },
+  kald: { no: "Kald", en: "Cold" },
+}
 
 /** Share of the level's points kept for the round's last guess. */
 const TREFF: Record<Utfall, number> = { funnet: 1, het: 0.6, varm: 0.3, lunken: 0, kald: 0 }

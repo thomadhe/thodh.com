@@ -6,6 +6,7 @@
 import { Chess } from '../vendor/chess.mjs';
 import { stilling } from './modell.mjs';
 import { lagMotor } from './motor.mjs';
+import { desimal, t } from '../sprak.mjs';
 
 const NOKKEL = 'sjakk-apninger-evalbar';
 const FORSTE_PAUSE = 500;
@@ -15,7 +16,7 @@ const TIDLIGST = 10;
 const TIDLIGST_OVER_LAGRET = 12;
 const MINNE_MAKS = 500;
 
-export const KREDITT = 'Stillingsvurderingen regnes ut i nettleseren din av <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a> (<a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.1">Stockfish.js 19</a>), fri programvare under <a href="/sjakk/vendor/stockfish-LICENSE.txt">GPLv3</a>.';
+export const KREDITT = t('Stillingsvurderingen regnes ut i nettleseren din av <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a> (<a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.1">Stockfish.js 19</a>), fri programvare under <a href="/sjakk/vendor/stockfish-LICENSE.txt">GPLv3</a>.', 'The evaluation is worked out in your browser by <a href="https://github.com/official-stockfish/Stockfish">Stockfish</a> (<a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.1">Stockfish.js 19</a>), free software under <a href="/sjakk/vendor/stockfish-LICENSE.txt">GPLv3</a>.');
 
 // Lichess' curve: -1 to 1, where a few pawns already decide most of the bar.
 const sjanse = cp => 2 / (1 + Math.exp(-0.00368208 * cp)) - 1;
@@ -30,15 +31,15 @@ export function vurderingTekst(verdi) {
   if (verdi.slutt) return verdi.slutt;
   if ('matt' in verdi) return `#${verdi.matt}`;
   const bonder = Math.max(-99, Math.min(99, Math.round(verdi.cp / 10) / 10));
-  return `${bonder > 0 ? '+' : bonder < 0 ? '−' : ''}${Math.abs(bonder).toFixed(1).replace('.', ',')}`;
+  return `${bonder > 0 ? '+' : bonder < 0 ? '−' : ''}${desimal(Math.abs(bonder))}`;
 }
 
 export function vurderingBeskrivelse(verdi) {
-  if (verdi.slutt) return { '1-0': 'Hvit har vunnet.', '0-1': 'Svart har vunnet.' }[verdi.slutt] ?? 'Remis.';
-  if ('matt' in verdi) return `${verdi.matt > 0 ? 'Hvit' : 'Svart'} setter matt i ${Math.abs(verdi.matt)} trekk.`;
+  if (verdi.slutt) return t({ '1-0': 'Hvit har vunnet.', '0-1': 'Svart har vunnet.' }, { '1-0': 'White has won.', '0-1': 'Black has won.' })[verdi.slutt] ?? t('Remis.', 'Draw.');
+  if ('matt' in verdi) return t(`${verdi.matt > 0 ? 'Hvit' : 'Svart'} setter matt i ${Math.abs(verdi.matt)} trekk.`, `${verdi.matt > 0 ? 'White' : 'Black'} mates in ${Math.abs(verdi.matt)}.`);
   const bonder = Math.abs(Math.round(verdi.cp / 10) / 10);
-  if (bonder < 0.2) return 'Stillingen er omtrent lik.';
-  return `${verdi.cp > 0 ? 'Hvit' : 'Svart'} står ${bonder.toFixed(1).replace('.', ',')} bonde bedre.`;
+  if (bonder < 0.2) return t('Stillingen er omtrent lik.', 'The position is about equal.');
+  return t(`${verdi.cp > 0 ? 'Hvit' : 'Svart'} står ${desimal(bonder)} bonde bedre.`, `${verdi.cp > 0 ? 'White' : 'Black'} is ${desimal(bonder)} pawns better.`);
 }
 
 export function spillSlutt(fen) {
@@ -71,7 +72,7 @@ const OYE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke=
 
 export function lagEvalbar(rot, { lager = null } = {}) {
   rot.classList.add('ap-eval');
-  rot.innerHTML = `<div class="ap-eval-vis" role="img"><span class="ap-eval-tall" aria-hidden="true"></span><span class="ap-eval-spor" aria-hidden="true"><span class="ap-eval-hvit"></span></span><span class="ap-eval-dybde" aria-hidden="true" title="Dybde"></span></div><span class="ap-eval-av">Vurdering skjult</span><span class="ap-eval-vent">Vurderingen kommer etter svaret</span><button type="button" class="ap-eval-bryter" aria-label="Vis stillingsvurdering">${OYE}</button>`;
+  rot.innerHTML = `<div class="ap-eval-vis" role="img"><span class="ap-eval-tall" aria-hidden="true"></span><span class="ap-eval-spor" aria-hidden="true"><span class="ap-eval-hvit"></span></span><span class="ap-eval-dybde" aria-hidden="true" title="${t('Dybde', 'Depth')}"></span></div><span class="ap-eval-av">${t('Vurdering skjult', 'Evaluation hidden')}</span><span class="ap-eval-vent">${t('Vurderingen kommer etter svaret', 'The evaluation comes after your answer')}</span><button type="button" class="ap-eval-bryter" aria-label="${t('Vis stillingsvurdering', 'Show evaluation')}">${OYE}</button>`;
   const vis = rot.querySelector('.ap-eval-vis');
   const tall = rot.querySelector('.ap-eval-tall');
   const hvit = rot.querySelector('.ap-eval-hvit');
@@ -97,7 +98,7 @@ export function lagEvalbar(rot, { lager = null } = {}) {
     tall.textContent = vurderingTekst(verdi);
     hvit.style.transform = `scaleX(${(hvitAndel(verdi) / 100).toFixed(4)})`;
     dybdeFelt.textContent = dybde ? `d${dybde}` : '';
-    vis.setAttribute('aria-label', `Stillingsvurdering: ${vurderingBeskrivelse(verdi)}`);
+    vis.setAttribute('aria-label', `${t('Stillingsvurdering', 'Evaluation')}: ${vurderingBeskrivelse(verdi)}`);
     rot.classList.remove('ap-eval-gammel', 'ap-eval-tom');
   }
 
@@ -136,7 +137,7 @@ export function lagEvalbar(rot, { lager = null } = {}) {
     else if (feilet) rot.classList.add('ap-eval-tom');
     else {
       rot.classList.add('ap-eval-gammel');
-      vis.setAttribute('aria-label', 'Stillingsvurdering: regner …');
+      vis.setAttribute('aria-label', t('Stillingsvurdering: regner …', 'Evaluation: thinking …'));
     }
     if (slutt || husket?.ferdig || feilet) return;
     rot.classList.add('ap-eval-regner');
@@ -145,7 +146,7 @@ export function lagEvalbar(rot, { lager = null } = {}) {
 
   function settBryter() {
     bryter.setAttribute('aria-pressed', String(paa));
-    bryter.title = paa ? 'Skjul vurderingen' : 'Vis vurderingen';
+    bryter.title = paa ? t('Skjul vurderingen', 'Hide the evaluation') : t('Vis vurderingen', 'Show the evaluation');
   }
   bryter.addEventListener('click', () => {
     paa = !paa;

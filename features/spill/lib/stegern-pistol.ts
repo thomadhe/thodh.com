@@ -50,10 +50,10 @@ export function rensInnstillinger(x: Partial<PistolInnstillinger>): PistolInnsti
 
 export type PistolSpiller = { id: string; liv: number; /** Decimetres in the life bar. */ bar: number }
 
-/** An accepted answer to the current prompt. */
-export type PistolSvar = { id: string; tr: string; n: Nivaa; dom: Signert }
+/** An accepted answer to the current prompt; `te` is its English name, for English players. */
+export type PistolSvar = { id: string; tr: string; te?: string; n: Nivaa; dom: Signert }
 
-export type PistolSporsmal = { dato: string; nr: number; tekst: string }
+export type PistolSporsmal = { dato: string; nr: number; tekst: string; tekstEn?: string }
 
 export type Pistol = {
   innst: PistolInnstillinger
@@ -151,8 +151,9 @@ export function vurderPistolsvar(data: Record<string, unknown> | null, kode: str
   if (data.i !== p.sp || data.d !== q?.dato || data.nr !== q?.nr) return { ok: false, grunn: "feil-sporsmal" }
   if (typeof data.ts !== "number" || data.ts < p.tur - PISTOL_SLINGRING_MS || data.ts > p.lunte + PISTOL_SLINGRING_MS) return { ok: false, grunn: "for-sent" }
   if (!erHeltall(data.n, 0, 5) || data.n === 0 || !erTekst(data.tr, 120) || !data.tr) return { ok: false, grunn: "bom" }
+  // The Norwegian name decides, so "apple" after "eple" is the same answer in either language.
   if (p.svar.some((s) => s.tr === data.tr)) return { ok: false, grunn: "allerede-sagt" }
-  return { ok: true, svar: { id: data.id, tr: data.tr, n: data.n as Nivaa } }
+  return { ok: true, svar: { id: data.id, tr: data.tr, ...(erTekst(data.te, 120) && data.te ? { te: data.te } : {}), n: data.n as Nivaa } }
 }
 
 /** A valid answer: the holder jumps, fills the life bar, and the pistol goes to the next living player. */
@@ -234,7 +235,7 @@ export function lesPistol(x: unknown, deltakere: Deltaker[]): Pistol | null {
   const sporsmal: PistolSporsmal[] = []
   for (const s of x.sporsmal) {
     if (!erObjekt(s) || !erTekst(s.dato, 10) || !erHeltall(s.nr, 0, 9999) || !erTekst(s.tekst, 200)) return null
-    sporsmal.push({ dato: s.dato, nr: s.nr, tekst: s.tekst })
+    sporsmal.push({ dato: s.dato, nr: s.nr, tekst: s.tekst, ...(erTekst(s.tekstEn, 200) ? { tekstEn: s.tekstEn } : {}) })
   }
   const ider = new Set(deltakere.map((d) => d.id))
   const spillere: PistolSpiller[] = []
@@ -245,7 +246,7 @@ export function lesPistol(x: unknown, deltakere: Deltaker[]): Pistol | null {
   const svar: PistolSvar[] = []
   for (const s of x.svar.slice(0, SVAR_PER_SPORSMAL)) {
     if (!erObjekt(s) || typeof s.id !== "string" || !erTekst(s.tr, 120) || !erHeltall(s.n, 1, 5) || !erObjekt(s.dom) || typeof s.dom.j !== "string" || typeof s.dom.s !== "string") return null
-    svar.push({ id: s.id, tr: s.tr, n: s.n as Nivaa, dom: { j: s.dom.j, s: s.dom.s } })
+    svar.push({ id: s.id, tr: s.tr, ...(erTekst(s.te, 120) && s.te ? { te: s.te } : {}), n: s.n as Nivaa, dom: { j: s.dom.j, s: s.dom.s } })
   }
   const tid = (v: unknown) => (typeof v === "number" && (Number.isFinite(v) || v === Infinity) ? v : null)
   const hendelse = <T extends Record<string, unknown>>(v: unknown, sjekk: (o: Record<string, unknown>) => T | null): T | null => (erObjekt(v) ? sjekk(v) : null)

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { T } from "@/components/t"
 import { Havet } from "@/features/spill/components/havet"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
@@ -22,7 +23,14 @@ export default async function Page({ params }: PageProps<"/spill/havet/[dag]">) 
       spillId="havet"
       dato={dato}
       iDag={iDag}
-      regler={<p>Velg et land, og legg det i kategorien der det gir mest. Hver kategori kan bare brukes én gang, og du kan ikke angre. Det finnes alltid en fordeling der alle land passer.</p>}
+      regler={
+        <p>
+          <T
+            no="Velg et land, og legg det i kategorien der det gir mest. Hver kategori kan bare brukes én gang, og du kan ikke angre. Det finnes alltid en fordeling der alle land passer."
+            en="Pick a country and drop it in the category where it scores the most. Each category can only be used once, and there's no undo. There's always a way to place every country somewhere it fits."
+          />
+        </p>
+      }
     >
       <Havet key={dato} dato={dato} oppgave={dagensHavet(dato)} />
     </SpillRamme>

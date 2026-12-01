@@ -13,17 +13,17 @@ import {
 } from "@/features/spill/lib/sosial"
 import { aggregerLedertavle, aggregerSeierherre, type RaTavleRad } from "@/features/spill/lib/server/ledertavle-logikk"
 import { harFastResultatNokkel } from "@/features/spill/lib/server/resultat-signatur"
-import { DB_IKKE_KLAR_MELDING, erDatabaseMangel, hentBruker, jsonPrivat } from "@/features/spill/lib/server/sosial-api"
+import { DB_IKKE_KLAR, erDatabaseMangel, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 
 export async function GET(request: Request) {
   const innlogget = await hentBruker()
-  if (!innlogget) return jsonPrivat({ melding: "Logg inn for å se ledertavlen." }, 401)
+  if (!innlogget) return jsonPrivat(melding("Logg inn for å se ledertavlen.", "Sign in to see the leaderboard."), 401)
 
   const url = new URL(request.url)
   const spillParam = url.searchParams.get("spill") ?? "totalt"
   const erTotalt = spillParam === "totalt"
   if (!erTotalt && !erTavleSpill(spillParam)) {
-    return jsonPrivat({ melding: "Dette spillet har ikke ledertavle." }, 400)
+    return jsonPrivat(melding("Dette spillet har ikke ledertavle.", "This game has no leaderboard."), 400)
   }
 
   const periodeParam = url.searchParams.get("periode")
@@ -40,7 +40,7 @@ export async function GET(request: Request) {
   if (periode === "dag") {
     const datoParam = url.searchParams.get("dato") ?? iDag
     if (!kanSpilles(datoParam, iDag)) {
-      return jsonPrivat({ melding: "Ugyldig dato." }, 400)
+      return jsonPrivat(melding("Ugyldig dato.", "Invalid date."), 400)
     }
     dato = datoParam
     maned = dato.slice(0, 7)
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
   } else {
     const manedParam = url.searchParams.get("maned") ?? maned
     if (!erGyldigManed(manedParam)) {
-      return jsonPrivat({ melding: "Ugyldig måned." }, 400)
+      return jsonPrivat(melding("Ugyldig måned.", "Invalid month."), 400)
     }
     maned = manedParam
     const grenser = manedGrenser(manedParam)
@@ -90,10 +90,10 @@ export async function GET(request: Request) {
           spillVinnere: [],
           harVisningsnavn: false,
           databaseKlar: false,
-          melding: DB_IKKE_KLAR_MELDING,
+          ...DB_IKKE_KLAR,
         })
       }
-      return jsonPrivat({ melding: "Klarte ikke å hente ledertavlen." }, 500)
+      return jsonPrivat(melding("Klarte ikke å hente ledertavlen.", "Couldn't load the leaderboard."), 500)
     }
 
     const perSpill: Partial<Record<ServerSpillId, RaTavleRad[]>> = {}
@@ -151,10 +151,10 @@ export async function GET(request: Request) {
         rader: [],
         harVisningsnavn: false,
         databaseKlar: false,
-        melding: DB_IKKE_KLAR_MELDING,
+        ...DB_IKKE_KLAR,
       })
     }
-    return jsonPrivat({ melding: "Klarte ikke å hente ledertavlen." }, 500)
+    return jsonPrivat(melding("Klarte ikke å hente ledertavlen.", "Couldn't load the leaderboard."), 500)
   }
 
   const liste = aggregerLedertavle(spillParam, (rader ?? []) as RaTavleRad[], innlogget.user.id, metrikk, krevSignatur)

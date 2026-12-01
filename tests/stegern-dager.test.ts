@@ -1,10 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { stegernDager } from "../features/spill/data/stegern"
+import { stegernDager, stegernDagerFiler } from "../features/spill/data/stegern"
+import { enStegernDagerFiler } from "../features/spill/data/stegern/en"
 import { stegernDuellBank } from "../features/spill/data/stegern-duell"
 import { dagNummer, iDagOslo, leggTilDager } from "../features/spill/lib/dag"
 import { byggOppgave, dagFor, duellDager, erRepris } from "../features/spill/lib/server/stegern-logikk"
 import { STEGERN_START } from "../features/spill/lib/stegern"
+import { sjekkTvilling } from "./stegern-tvilling"
 
 // The prompts of days 1–60 (2026-11-02 to 2026-12-31), the first round of the bank. These dates have been played,
 // so their prompts must never change or move: new days go at the end of the bank.
@@ -149,4 +151,21 @@ test("6/7-stegern: duellen kan bruke alle tidligere dager i første runde av ban
     assert.equal(dager.length, antall, iDag)
     assert.equal(dager[0], STEGERN_START, iDag)
   }
+})
+
+test("6/7-stegern: hver dag har en engelsk tvilling med de samme spørsmålene", () => {
+  assert.equal(enStegernDagerFiler.length, stegernDagerFiler.length)
+  let dag = 0
+  const feil: string[] = []
+  for (const [f, fil] of stegernDagerFiler.entries()) {
+    const en = enStegernDagerFiler[f]
+    assert.equal(en.length, fil.length, `dager-${f + 1}.ts: ${en.length} engelske dager mot ${fil.length} norske`)
+    for (const [i, d] of fil.entries()) {
+      dag++
+      assert.equal(en[i].sporsmal.length, 5, `dag ${dag}`)
+      d.sporsmal.forEach((s, j) => feil.push(...sjekkTvilling(s, en[i].sporsmal[j], `dag ${dag}, spørsmål ${j + 1}`)))
+      feil.push(...sjekkTvilling(d.finale, en[i].finale, `dag ${dag}, finale`))
+    }
+  }
+  assert.deepEqual(feil, [])
 })

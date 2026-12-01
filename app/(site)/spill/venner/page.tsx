@@ -20,7 +20,9 @@ export default async function Page({ searchParams }: PageProps<"/spill/venner">)
     <SpillSosialSide
       aktiv="venner"
       tittel="Venner"
+      tittelEn="Friends"
       undertittel="Legg til venner med vennekode eller invitasjonslenke, og utfordre dem til duell."
+      undertittelEn="Add friends with a friend code or invite link, and challenge them to a duel."
     >
       <SpillVenner innlogget={Boolean(innlogget)} startKode={startKode} supabaseUrl={url} supabaseNokkel={key} />
     </SpillSosialSide>

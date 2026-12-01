@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react"
 import { useEffect, useState } from "react"
+import { useSprak, useT } from "@/lib/sprak"
 import { formaterDato, stokk } from "../lib/dag"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -27,14 +28,19 @@ const EMOJI = ["🟨", "🟩", "🟦", "🟪"]
 
 const spor = <T,>(body: Record<string, unknown>) => spillSpor<T>("tilkoblinger", "/spill/api/tilkoblinger", body)
 
+/** The server's error messages are Norwegian; these are the ones a player can meet. */
+const FEIL_EN: Record<string, string> = { "Ugyldig forespørsel.": "Invalid request.", "Noe gikk galt.": "Something went wrong." }
+
 function GruppeRad({ g }: { g: Funnet }) {
+  const t = useT()
   return (
     <div className={`mel-inn rounded-2xl px-4 py-3 text-center ${FARGE[g.nr]}`}>
-      <p className="text-sm font-bold uppercase tracking-wide">{g.navn}</p>
-      <p className="mt-0.5 text-sm">{g.detaljer}</p>
+      {/* Groups saved before English existed have no English fields. */}
+      <p className="text-sm font-bold uppercase tracking-wide">{t(g.navn, g.navnEn ?? g.navn)}</p>
+      <p className="mt-0.5 text-sm">{t(g.detaljer, g.detaljerEn ?? g.detaljer)}</p>
       {g.kreditt ? (
         <p className="mt-1 text-[10px] opacity-70">
-          Foto:{" "}
+          {t("Foto", "Photo")}:{" "}
           <a href={g.kreditt.kilde} target="_blank" rel="noreferrer" className="underline underline-offset-2">
             {g.kreditt.fotograf}
           </a>
@@ -47,8 +53,17 @@ function GruppeRad({ g }: { g: Funnet }) {
 
 const bildeSrc = (dato: string, b: Brikke) => `/spill/api/tilkoblinger/bilde?dato=${dato}&b=${b.id}`
 const SLAGNAVN: Record<Brikke["slag"], string> = { flagg: "Flagg", omriss: "Omriss", foto: "Bilde", tekst: "Tekst" }
+const SLAGNAVN_EN: Record<Brikke["slag"], string> = { flagg: "Flag", omriss: "Outline", foto: "Picture", tekst: "Text" }
+
+/** A tile's text and label in the reader's language. */
+function brikkeTekst(b: Brikke, en: boolean) {
+  return { tekst: en ? (b.tekstEn ?? b.tekst) : b.tekst, etikett: en ? (b.etikettEn ?? b.etikett) : b.etikett }
+}
 
 function Rute({ b, dato, aktiv, onVelg, onForstorr }: { b: Brikke; dato: string; aktiv: boolean; onVelg: () => void; onForstorr: () => void }) {
+  const en = useSprak() === "en"
+  const { tekst, etikett } = brikkeTekst(b, en)
+  const slagnavn = (en ? SLAGNAVN_EN : SLAGNAVN)[b.slag]
   const src = bildeSrc(dato, b)
   const foto = b.slag === "foto"
   return (
@@ -57,7 +72,7 @@ function Rute({ b, dato, aktiv, onVelg, onForstorr }: { b: Brikke; dato: string;
         type="button"
         onClick={onVelg}
         aria-pressed={aktiv}
-        aria-label={b.tekst ?? SLAGNAVN[b.slag]}
+        aria-label={tekst ?? slagnavn}
         className={`relative flex h-24 w-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl px-1 py-2 text-center leading-tight transition active:scale-95 sm:h-28 ${
           aktiv ? (foto ? "ring-4 ring-neutral-900" : "bg-neutral-900 text-neutral-50") : "bg-neutral-100 text-neutral-950 hover:bg-neutral-200"
         }`}
@@ -66,16 +81,16 @@ function Rute({ b, dato, aktiv, onVelg, onForstorr }: { b: Brikke; dato: string;
         {b.slag === "foto" ? <img src={src} alt="" className={`absolute inset-0 h-full w-full object-cover transition ${aktiv ? "scale-105 brightness-75" : ""}`} /> : null}
         {b.slag === "flagg" ? (
           // eslint-disable-next-line @next/next/no-img-element -- flag via our proxy route
-          <img src={src} alt="" className={`w-auto rounded-[2px] shadow-sm ${b.tekst ? "h-4" : "max-h-12 max-w-[85%] sm:max-h-14"}`} />
+          <img src={src} alt="" className={`w-auto rounded-[2px] shadow-sm ${tekst ? "h-4" : "max-h-12 max-w-[85%] sm:max-h-14"}`} />
         ) : null}
         {b.slag === "omriss" ? (
           // eslint-disable-next-line @next/next/no-img-element -- outline via our proxy route
-          <img src={src} alt="" className={b.tekst ? "h-8 w-8" : "h-16 w-16 sm:h-20 sm:w-20"} />
+          <img src={src} alt="" className={tekst ? "h-8 w-8" : "h-16 w-16 sm:h-20 sm:w-20"} />
         ) : null}
-        {b.etikett ? <span className="font-mono text-[9px] uppercase tracking-wider opacity-60">{b.etikett}</span> : null}
-        {b.tekst ? (
-          <span className={`hyphens-auto break-words font-semibold ${b.slag === "tekst" ? "text-[13px]" : "text-[12px]"}`} lang="nb">
-            {b.tekst}
+        {etikett ? <span className="font-mono text-[9px] uppercase tracking-wider opacity-60">{etikett}</span> : null}
+        {tekst ? (
+          <span className={`hyphens-auto break-words font-semibold ${b.slag === "tekst" ? "text-[13px]" : "text-[12px]"}`} lang={en ? "en" : "nb"}>
+            {tekst}
           </span>
         ) : null}
         {aktiv && b.slag !== "tekst" ? (
@@ -84,13 +99,18 @@ function Rute({ b, dato, aktiv, onVelg, onForstorr }: { b: Brikke; dato: string;
           </span>
         ) : null}
       </button>
-      {b.slag !== "tekst" ? <ForstorrKnapp onClick={onForstorr} etikett={`Forstørr ${SLAGNAVN[b.slag].toLowerCase()}`} className="absolute top-0.5 left-0.5" /> : null}
+      {b.slag !== "tekst" ? (
+        <ForstorrKnapp onClick={onForstorr} etikett={`${en ? "Enlarge" : "Forstørr"} ${slagnavn.toLowerCase()}`} className="absolute top-0.5 left-0.5" />
+      ) : null}
     </div>
   )
 }
 
 export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "land" | "kategori"; brikker: Brikke[] }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("tilkoblinger", dato, tom)
+  const sprak = useSprak()
+  const en = sprak === "en"
+  const t = useT()
   const [valgt, setValgt] = useState<string[]>([])
   const [orden, setOrden] = useState(brikker)
   const [melding, setMelding] = useState<string | null>(null)
@@ -121,7 +141,7 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
     if (valgt.length !== 4 || opptatt || ferdig) return
     const nokkel = [...valgt].sort().join(",")
     if (verdi.forsok.some((f) => [...f].sort().join(",") === nokkel)) {
-      setMelding("Den har du allerede prøvd.")
+      setMelding(t("Den har du allerede prøvd.", "You've already tried that one."))
       return
     }
     setOpptatt(true)
@@ -145,7 +165,7 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
         setKnust(feil - 1)
         setTimeout(() => setKnust(null), 700)
         lyder.feil()
-        setMelding(svar.enUnna ? "Én unna!" : null)
+        setMelding(svar.enUnna ? t("Én unna!", "One away!") : null)
         oppdater((t) => ({
           ...t,
           forsok: [...t.forsok, valgt],
@@ -154,7 +174,8 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
         }))
       }
     } catch (e) {
-      setMelding((e as Error).message)
+      const m = (e as Error).message
+      setMelding(t(m, FEIL_EN[m] ?? m))
     } finally {
       setOpptatt(false)
     }
@@ -171,7 +192,7 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
   ]
   const gruppeAv = (id: string) => verdi.fasit?.findIndex((g) => g.ider.includes(id)) ?? -1
   const delTekst = [
-    `Tilkoblinger · ${formaterDato(dato, "kort")}`,
+    `${t("Tilkoblinger", "Connections")} · ${formaterDato(dato, "kort", sprak)}`,
     ...verdi.forsok.map((f) => f.map((id) => EMOJI[gruppeAv(id)] ?? "⬜").join("")),
     "thodh.com/spill/tilkoblinger",
   ].join("\n")
@@ -179,7 +200,9 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
   return (
     <div className="flex flex-col gap-3">
       <p className="text-center text-sm text-neutral-500">
-        {slag === "land" ? "Fire land, vist på fire måter hver. Finn hvilke som hører sammen." : "Finn fire grupper med fire land som har noe til felles."}
+        {slag === "land"
+          ? t("Fire land, vist på fire måter hver. Finn hvilke som hører sammen.", "Four countries, each shown four ways. Find which belong together.")
+          : t("Finn fire grupper med fire land som har noe til felles.", "Find four groups of four countries that have something in common.")}
       </p>
 
       <div className="flex flex-col gap-2">
@@ -196,7 +219,7 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
         </div>
       ) : null}
 
-      <Forstorrelse apen={zoom !== null} onLukk={() => setZoom(null)} etikett={zoom ? SLAGNAVN[zoom.slag] : "Bilde"}>
+      <Forstorrelse apen={zoom !== null} onLukk={() => setZoom(null)} etikett={zoom ? (en ? SLAGNAVN_EN : SLAGNAVN)[zoom.slag] : t("Bilde", "Picture")}>
         {zoom ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- tile pictures come from our own proxy route */}
@@ -205,17 +228,20 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
               alt=""
               className={`max-h-[60vh] w-full object-contain ${zoom.slag === "foto" ? "rounded-2xl" : "drop-shadow-lg"} ${zoom.slag === "omriss" ? "max-w-80" : ""}`}
             />
-            {zoom.etikett || zoom.tekst ? (
-              <p className="text-center">
-                {zoom.etikett ? <span className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500">{zoom.etikett}</span> : null}
-                {zoom.tekst ? <span className="text-xl font-semibold text-neutral-950">{zoom.tekst}</span> : null}
-              </p>
-            ) : null}
+            {(() => {
+              const { tekst, etikett } = brikkeTekst(zoom, en)
+              return etikett || tekst ? (
+                <p className="text-center">
+                  {etikett ? <span className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500">{etikett}</span> : null}
+                  {tekst ? <span className="text-xl font-semibold text-neutral-950">{tekst}</span> : null}
+                </p>
+              ) : null
+            })()}
           </>
         ) : null}
       </Forstorrelse>
 
-      <div className="flex items-center justify-center gap-2 py-1" aria-label={`${LIV - verdi.feil} liv igjen`}>
+      <div className="flex items-center justify-center gap-2 py-1" aria-label={t(`${LIV - verdi.feil} liv igjen`, `${LIV - verdi.feil} lives left`)}>
         {Array.from({ length: LIV }, (_, i) => {
           const borte = i >= LIV - verdi.feil
           return (
@@ -238,19 +264,23 @@ export function Tilkoblinger({ dato, slag, brikker }: { dato: string; slag: "lan
 
       {ferdig ? (
         <div className="mt-2 flex flex-col items-center gap-2">
-          <p className="text-lg font-semibold text-neutral-950">{verdi.resultat.status === "vunnet" ? (verdi.feil ? `Klart med ${verdi.feil} feil` : "Feilfritt! 🎉") : "Ikke denne gangen"}</p>
+          <p className="text-lg font-semibold text-neutral-950">{verdi.resultat.status === "vunnet"
+              ? verdi.feil
+                ? t(`Klart med ${verdi.feil} feil`, `Solved with ${verdi.feil} ${verdi.feil === 1 ? "mistake" : "mistakes"}`)
+                : t("Feilfritt! 🎉", "Flawless! 🎉")
+              : t("Ikke denne gangen", "Not this time")}</p>
           <DelKnapp tekst={delTekst} />
         </div>
       ) : (
         <div className="flex justify-center gap-2">
           <button type="button" onClick={() => setOrden((o) => stokk(o, `${Math.random()}`))} className={sekundarKnapp}>
-            Stokk
+            {t("Stokk", "Shuffle")}
           </button>
           <button type="button" onClick={() => setValgt([])} disabled={!valgt.length} className={sekundarKnapp}>
-            Fjern valg
+            {t("Fjern valg", "Deselect")}
           </button>
           <Knapp onClick={() => void send()} disabled={valgt.length !== 4 || opptatt} className="h-9 px-4">
-            Send
+            {t("Send", "Submit")}
           </Knapp>
         </div>
       )}

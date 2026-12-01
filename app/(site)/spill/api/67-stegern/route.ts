@@ -7,7 +7,9 @@ import {
   erGjentatt,
   finaleBillett,
   finaleTekst,
+  finaleTekstEn,
   forslagFor,
+  forslagForEn,
   harFinaleBillett,
   harKvittering,
   kanSpillesStegern,
@@ -70,35 +72,47 @@ function lesDmKart(v: unknown): Record<string, number> {
   return ut
 }
 
+// Error messages go out in both languages; the client shows `meldingEn` to English players.
+const feil = (melding: string, meldingEn: string, status: number) => Response.json({ melding, meldingEn }, { status })
+
 // Answers are judged here so the page never carries the lists. Question 6 names its earlier question only
 // when it comes up, and the final's prompt is only told once it is unlocked.
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!tolket.success) return feil("Ugyldig forespørsel.", "Invalid request.", 400)
   const data = tolket.data
   if (data.type === "duell") {
     const sporsmal = duellSporsmal(data.kode, data.runde, undefined, data.antall)
-    if (!sporsmal.length) return Response.json({ melding: "Duellen trenger minst én tidligere dag å hente spørsmål fra." }, { status: 409 })
+    if (!sporsmal.length) return feil("Duellen trenger minst én tidligere dag å hente spørsmål fra.", "The duel needs at least one earlier day to take prompts from.", 409)
     return Response.json({ sporsmal, na: Date.now() })
   }
   if (data.type === "duell-svar") {
-    if (!erDuellSporsmal(data.dato, data.nr)) return Response.json({ melding: "Spørsmålet hører ikke til en duell." }, { status: 400 })
-    const { dom, vurdering } = stegernDuellDom(data)
-    return Response.json({ dom, vanligste: vurdering.vanligste, sjeldneste: vurdering.sjeldneste, antall: vurdering.antall, na: Date.now() })
+    if (!erDuellSporsmal(data.dato, data.nr)) return feil("Spørsmålet hører ikke til en duell.", "That prompt isn't part of a duel.", 400)
+    const { dom, vurdering: v } = stegernDuellDom(data)
+    return Response.json({
+      dom,
+      vanligste: v.vanligste,
+      sjeldneste: v.sjeldneste,
+      antall: v.antall,
+      vanligsteEn: v.vanligsteEn,
+      sjeldnesteEn: v.sjeldnesteEn,
+      antallEn: v.antallEn,
+      na: Date.now(),
+    })
   }
-  if (!kanSpillesStegern(data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  if (!kanSpillesStegern(data.dato)) return feil("Ugyldig forespørsel.", "Invalid request.", 400)
   if (data.type === "forslag") {
     if (data.nr === 6 && !harFinaleBillett(data.dato, data.billett)) {
-      return Response.json({ forslag: [] })
+      return Response.json({ forslag: [], forslagEn: [] })
     }
-    return Response.json({ forslag: forslagFor(data.dato, data.nr, data.tekst) })
+    return Response.json({ forslag: forslagFor(data.dato, data.nr, data.tekst), forslagEn: forslagForEn(data.dato, data.nr, data.tekst) })
   }
   const okt = await lastOkt(request, "67-stegern", data.dato, data.okt)
   const dm = lesDmKart(okt.data.dm)
 
   if (data.type === "svar") {
     if (data.nr === 6) {
-      if (!harFinaleBillett(data.dato, data.billett)) return Response.json({ melding: "Finalen er ikke låst opp." }, { status: 403 })
+      if (!harFinaleBillett(data.dato, data.billett)) return feil("Finalen er ikke låst opp.", "The final isn't unlocked.", 403)
       const res = vurderSvar(data.dato, 6, data.svar)
       if (dm["6"] === undefined) dm["6"] = hoppDm(res.nivaa, true)
       const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
@@ -139,7 +153,11 @@ export async function POST(request: Request) {
 
   const nr = sjetteNr(data.dato) - 1
   if (!harKvittering(data.dato, nr, data.tidligere, data.kvittering)) {
-    return Response.json({ melding: `Fant ikke svaret ditt på spørsmål ${nr + 1}. Svaret mangler kvittering fra serveren.` }, { status: 403 })
+    return feil(
+      `Fant ikke svaret ditt på spørsmål ${nr + 1}. Svaret mangler kvittering fra serveren.`,
+      `Couldn't find your answer to question ${nr + 1}. It has no receipt from the server.`,
+      403,
+    )
   }
   const riktig = erGjentatt(data.dato, data.tidligere, data.svar)
   const gjenta = typeof okt.data.gjenta === "boolean" ? okt.data.gjenta : riktig
@@ -167,7 +185,7 @@ export async function POST(request: Request) {
   }
   return Response.json(
     riktig
-      ? { riktig, finale: finaleTekst(data.dato), billett: finaleBillett(data.dato), okt: nyOkt }
+      ? { riktig, finale: finaleTekst(data.dato), finaleEn: finaleTekstEn(data.dato), billett: finaleBillett(data.dato), okt: nyOkt }
       : { riktig, okt: nyOkt, ...(bevis ? { bevis } : {}) },
   )
 }

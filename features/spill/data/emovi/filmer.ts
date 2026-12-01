@@ -1,11 +1,14 @@
 // Emovi-filmer: fem emojier beskriver en film. Emojiene og hintene er skrevet for spillet.
 // `tittel` er tittelen nordmenn flest bruker; `originaltittel` står bare der `tittel` ikke er originaltittelen.
+// `en` is the title shown in English, only where it differs from `tittel` (or `tittel` has Nordic letters).
+// It must match the film's `en` in titler.ts. Genres are translated with SJANGER_EN in lib/emovi.ts.
 // Tre hint avdekkes ved feil gjetning: 1) år, 2) regi og to hovedrolleinnehavere, 3) sjanger.
 
 export type EmoviFilm = {
   id: string
   tittel: string
   originaltittel?: string
+  en?: string
   aar: number
   emoji: string
   regi: string
@@ -64,14 +67,14 @@ export const emoviFilmer: EmoviFilm[] = [
   { id: "the-incredibles-2004", tittel: "The Incredibles", aar: 2004, emoji: "🦸💣🚆👶✈️", regi: "Brad Bird", skuespillere: ["Craig T. Nelson", "Holly Hunter"], sjanger: "animasjon" },
   { id: "cars-2006", tittel: "Cars", aar: 2006, emoji: "🚗🏁⚡🏜️🏆", regi: "John Lasseter", skuespillere: ["Owen Wilson", "Paul Newman"], sjanger: "animasjon" },
   { id: "coco-2017", tittel: "Coco", aar: 2017, emoji: "💀🎸🎶🖼️👟", regi: "Lee Unkrich", skuespillere: ["Anthony Gonzalez", "Gael García Bernal"], sjanger: "animasjon" },
-  { id: "frost-2013", tittel: "Frost", originaltittel: "Frozen", aar: 2013, emoji: "❄️👑⛄🦌🏰", regi: "Chris Buck og Jennifer Lee", skuespillere: ["Kristen Bell", "Idina Menzel"], sjanger: "animasjon" },
+  { id: "frost-2013", tittel: "Frost", originaltittel: "Frozen", en: "Frozen", aar: 2013, emoji: "❄️👑⛄🦌🏰", regi: "Chris Buck og Jennifer Lee", skuespillere: ["Kristen Bell", "Idina Menzel"], sjanger: "animasjon" },
   { id: "moana-2016", tittel: "Moana", aar: 2016, emoji: "🏝️🐷🐓🌊🌋", regi: "Ron Clements og John Musker", skuespillere: ["Auliʻi Cravalho", "Dwayne Johnson"], sjanger: "animasjon" },
   { id: "encanto-2021", tittel: "Encanto", aar: 2021, emoji: "🕯️🏠📸💪🌺", regi: "Byron Howard og Jared Bush", skuespillere: ["Stephanie Beatriz", "María Cecilia Botero"], sjanger: "animasjon" },
   { id: "tangled-2010", tittel: "Tangled", aar: 2010, emoji: "👱🌼🏮🐴👑", regi: "Nathan Greno og Byron Howard", skuespillere: ["Mandy Moore", "Zachary Levi"], sjanger: "animasjon" },
-  { id: "zootropolis-2016", tittel: "Zootropolis", originaltittel: "Zootopia", aar: 2016, emoji: "🐰🦊👮🏙️🦥", regi: "Byron Howard og Rich Moore", skuespillere: ["Ginnifer Goodwin", "Jason Bateman"], sjanger: "animasjon" },
+  { id: "zootropolis-2016", tittel: "Zootropolis", originaltittel: "Zootopia", en: "Zootopia", aar: 2016, emoji: "🐰🦊👮🏙️🦥", regi: "Byron Howard og Rich Moore", skuespillere: ["Ginnifer Goodwin", "Jason Bateman"], sjanger: "animasjon" },
   { id: "big-hero-6-2014", tittel: "Big Hero 6", aar: 2014, emoji: "🤖👦🔥🎭🚀", regi: "Don Hall og Chris Williams", skuespillere: ["Ryan Potter", "Scott Adsit"], sjanger: "animasjon" },
   { id: "aladdin-1992", tittel: "Aladdin", aar: 1992, emoji: "🧞🪔🐒👸💎", regi: "Ron Clements og John Musker", skuespillere: ["Scott Weinger", "Robin Williams"], sjanger: "animasjon" },
-  { id: "lovenes-konge-1994", tittel: "Løvenes konge", originaltittel: "The Lion King", aar: 1994, emoji: "🦁👑🐗🐒🐦", regi: "Roger Allers og Rob Minkoff", skuespillere: ["Matthew Broderick", "Jeremy Irons"], sjanger: "animasjon" },
+  { id: "lovenes-konge-1994", tittel: "Løvenes konge", originaltittel: "The Lion King", en: "The Lion King", aar: 1994, emoji: "🦁👑🐗🐒🐦", regi: "Roger Allers og Rob Minkoff", skuespillere: ["Matthew Broderick", "Jeremy Irons"], sjanger: "animasjon" },
   { id: "beauty-and-the-beast-1991", tittel: "Beauty and the Beast", aar: 1991, emoji: "🌹📚🕰️🕯️🍵", regi: "Gary Trousdale og Kirk Wise", skuespillere: ["Paige O'Hara", "Robby Benson"], sjanger: "animasjon" },
   { id: "the-little-mermaid-1989", tittel: "The Little Mermaid", aar: 1989, emoji: "🧜🦀🚢🎶👑", regi: "Ron Clements og John Musker", skuespillere: ["Jodi Benson", "Samuel E. Wright"], sjanger: "animasjon" },
   { id: "mulan-1998", tittel: "Mulan", aar: 1998, emoji: "🧱✂️🗡️🐉🦗", regi: "Tony Bancroft og Barry Cook", skuespillere: ["Ming-Na Wen", "Eddie Murphy"], sjanger: "animasjon" },
@@ -81,7 +84,7 @@ export const emoviFilmer: EmoviFilm[] = [
   { id: "kung-fu-panda-2008", tittel: "Kung Fu Panda", aar: 2008, emoji: "🐼🥋🍜🐢🐅", regi: "Mark Osborne og John Stevenson", skuespillere: ["Jack Black", "Dustin Hoffman"], sjanger: "animasjon" },
   { id: "how-to-train-your-dragon-2010", tittel: "How to Train Your Dragon", aar: 2010, emoji: "🐉👦🔨🔥🦿", regi: "Dean DeBlois og Chris Sanders", skuespillere: ["Jay Baruchel", "Gerard Butler"], sjanger: "animasjon" },
   { id: "despicable-me-2010", tittel: "Despicable Me", aar: 2010, emoji: "🦹🌙👧🍪🟡", regi: "Pierre Coffin og Chris Renaud", skuespillere: ["Steve Carell", "Jason Segel"], sjanger: "animasjon" },
-  { id: "leon-1994", tittel: "Léon", aar: 1994, emoji: "🔫👧🌱💊💥", regi: "Luc Besson", skuespillere: ["Jean Reno", "Natalie Portman"], sjanger: "krim" },
+  { id: "leon-1994", tittel: "Léon", en: "Léon: The Professional", aar: 1994, emoji: "🔫👧🌱💊💥", regi: "Luc Besson", skuespillere: ["Jean Reno", "Natalie Portman"], sjanger: "krim" },
   { id: "ice-age-2002", tittel: "Ice Age", aar: 2002, emoji: "🧊🌊🦥🐯👶", regi: "Chris Wedge", skuespillere: ["Ray Romano", "John Leguizamo"], sjanger: "animasjon" },
   { id: "the-lego-movie-2014", tittel: "The Lego Movie", aar: 2014, emoji: "🧱👷🧙🦇👦", regi: "Phil Lord og Christopher Miller", skuespillere: ["Chris Pratt", "Will Arnett"], sjanger: "animasjon" },
   { id: "spirited-away-2001", tittel: "Spirited Away", originaltittel: "Sen to Chihiro no kamikakushi", aar: 2001, emoji: "👧🐷♨️👻🐉", regi: "Hayao Miyazaki", skuespillere: ["Rumi Hiiragi", "Miyu Irino"], sjanger: "animasjon" },
@@ -231,7 +234,7 @@ export const emoviFilmer: EmoviFilm[] = [
   { id: "the-grand-budapest-hotel-2014", tittel: "The Grand Budapest Hotel", aar: 2014, emoji: "🏨🛎️🖼️🚂🔫", regi: "Wes Anderson", skuespillere: ["Ralph Fiennes", "Tony Revolori"], sjanger: "komedie" },
   { id: "everything-everywhere-all-at-once-2022", tittel: "Everything Everywhere All at Once", aar: 2022, emoji: "🥯🌌🧺🧾👧", regi: "Daniel Kwan og Daniel Scheinert", skuespillere: ["Michelle Yeoh", "Stephanie Hsu"], sjanger: "sci-fi" },
   { id: "wicked-2024", tittel: "Wicked", aar: 2024, emoji: "💚🧹🎈🏫🧪", regi: "Jon M. Chu", skuespillere: ["Cynthia Erivo", "Ariana Grande"], sjanger: "musikal" },
-  { id: "intouchables-2011", tittel: "Intouchables", aar: 2011, emoji: "🚗♿🪂🎨🎶", regi: "Olivier Nakache og Éric Toledano", skuespillere: ["François Cluzet", "Omar Sy"], sjanger: "komedie" },
+  { id: "intouchables-2011", tittel: "Intouchables", en: "The Intouchables", aar: 2011, emoji: "🚗♿🪂🎨🎶", regi: "Olivier Nakache og Éric Toledano", skuespillere: ["François Cluzet", "Omar Sy"], sjanger: "komedie" },
   { id: "big-1988", tittel: "Big", aar: 1988, emoji: "🔮👦🧸🎹🏢", regi: "Penny Marshall", skuespillere: ["Tom Hanks", "Elizabeth Perkins"], sjanger: "komedie" },
   { id: "tarzan-1999", tittel: "Tarzan", aar: 1999, emoji: "🚢👶🦍🐆🌴", regi: "Kevin Lima og Chris Buck", skuespillere: ["Tony Goldwyn", "Minnie Driver"], sjanger: "animasjon" },
   { id: "hercules-1997", tittel: "Hercules", aar: 1997, emoji: "💪⚡🔥🐴🏛️", regi: "Ron Clements og John Musker", skuespillere: ["Tate Donovan", "Danny DeVito"], sjanger: "animasjon" },
@@ -301,14 +304,14 @@ export const emoviFilmer: EmoviFilm[] = [
   { id: "the-emperor-s-new-groove-2000", tittel: "The Emperor's New Groove", aar: 2000, emoji: "🦙👑🧪👵🐱", regi: "Mark Dindal", skuespillere: ["David Spade", "John Goodman"], sjanger: "animasjon" },
   { id: "red-notice-2021", tittel: "Red Notice", aar: 2021, emoji: "🥚👑⛓️🎭🖼️", regi: "Rawson Marshall Thurber", skuespillere: ["Dwayne Johnson", "Ryan Reynolds"], sjanger: "action" },
   { id: "a-minecraft-movie-2025", tittel: "A Minecraft Movie", aar: 2025, emoji: "⛏️🟩🐷🚪🧟", regi: "Jared Hess", skuespillere: ["Jason Momoa", "Jack Black"], sjanger: "eventyr" },
-  { id: "flaklypa-grand-prix-1975", tittel: "Flåklypa Grand Prix", aar: 1975, emoji: "🏎️🔧🦔🐦🛢️", regi: "Ivo Caprino", skuespillere: ["Frank Robert", "Kari Simonsen"], sjanger: "animasjon" },
+  { id: "flaklypa-grand-prix-1975", tittel: "Flåklypa Grand Prix", en: "Pinchcliffe Grand Prix", aar: 1975, emoji: "🏎️🔧🦔🐦🛢️", regi: "Ivo Caprino", skuespillere: ["Frank Robert", "Kari Simonsen"], sjanger: "animasjon" },
   { id: "kon-tiki-2012", tittel: "Kon-Tiki", aar: 2012, emoji: "🛶🌊🦈🦜🗿", regi: "Joachim Rønning og Espen Sandberg", skuespillere: ["Pål Sverre Hagen", "Anders Baasmo Christiansen"], sjanger: "eventyr" },
-  { id: "max-manus-2008", tittel: "Max Manus", aar: 2008, emoji: "❄️🕵️💣🚢🏅", regi: "Joachim Rønning og Espen Sandberg", skuespillere: ["Aksel Hennie", "Nicolai Cleve Broch"], sjanger: "krig" },
+  { id: "max-manus-2008", tittel: "Max Manus", en: "Max Manus: Man of War", aar: 2008, emoji: "❄️🕵️💣🚢🏅", regi: "Joachim Rønning og Espen Sandberg", skuespillere: ["Aksel Hennie", "Nicolai Cleve Broch"], sjanger: "krig" },
   { id: "bird-box-2018", tittel: "Bird Box", aar: 2018, emoji: "🐦🚣🙈🤰🏫", regi: "Susanne Bier", skuespillere: ["Sandra Bullock", "Trevante Rhodes"], sjanger: "skrekk" },
-  { id: "bolgen-2015", tittel: "Bølgen", aar: 2015, emoji: "🌊⛰️😱🏠⏰", regi: "Roar Uthaug", skuespillere: ["Kristoffer Joner", "Ane Dahl Torp"], sjanger: "thriller" },
-  { id: "trolljegeren-2010", tittel: "Trolljegeren", aar: 2010, emoji: "👹🎥🐻🔦🚙", regi: "André Øvredal", skuespillere: ["Otto Jespersen", "Glenn Erland Tosterud"], sjanger: "skrekk" },
+  { id: "bolgen-2015", tittel: "Bølgen", en: "The Wave", aar: 2015, emoji: "🌊⛰️😱🏠⏰", regi: "Roar Uthaug", skuespillere: ["Kristoffer Joner", "Ane Dahl Torp"], sjanger: "thriller" },
+  { id: "trolljegeren-2010", tittel: "Trolljegeren", en: "Troll Hunter", aar: 2010, emoji: "👹🎥🐻🔦🚙", regi: "André Øvredal", skuespillere: ["Otto Jespersen", "Glenn Erland Tosterud"], sjanger: "skrekk" },
   { id: "the-purge-2013", tittel: "The Purge", aar: 2013, emoji: "🔫🏡🕖🎭🚨", regi: "James DeMonaco", skuespillere: ["Ethan Hawke", "Lena Headey"], sjanger: "skrekk" },
-  { id: "borning-2014", tittel: "Børning", aar: 2014, emoji: "🚗🏁👧🔧🗺️", regi: "Hallvard Bræin", skuespillere: ["Anders Baasmo Christiansen", "Sven Nordin"], sjanger: "action" },
+  { id: "borning-2014", tittel: "Børning", en: "Børning", aar: 2014, emoji: "🚗🏁👧🔧🗺️", regi: "Hallvard Bræin", skuespillere: ["Anders Baasmo Christiansen", "Sven Nordin"], sjanger: "action" },
   { id: "us-2019", tittel: "Us", aar: 2019, emoji: "🎡👥🏖️🔥🤝", regi: "Jordan Peele", skuespillere: ["Lupita Nyong'o", "Winston Duke"], sjanger: "skrekk" },
   { id: "bullet-train-2022", tittel: "Bullet Train", aar: 2022, emoji: "🚅🐞🍋🍊💼", regi: "David Leitch", skuespillere: ["Brad Pitt", "Joey King"], sjanger: "action" },
   { id: "sinners-2025", tittel: "Sinners", aar: 2025, emoji: "👬🏚️🎸🧛🌅", regi: "Ryan Coogler", skuespillere: ["Michael B. Jordan", "Hailee Steinfeld"], sjanger: "skrekk" },

@@ -25,6 +25,13 @@ try {
   const duellTilkobling = path.join(temporary, "duell-tilkobling.test.mjs");
   const manedsvinner = path.join(temporary, "manedsvinner.test.mjs");
   const appInstallasjon = path.join(temporary, "app-installasjon.test.mjs");
+  const pokerEngelsk = path.join(temporary, "poker-engelsk.test.mjs");
+  const geografiEn = path.join(temporary, "geografi-en.test.mjs");
+  const melEngelsk = path.join(temporary, "mer-eller-mindre-engelsk.test.mjs");
+  const sosialEngelsk = path.join(temporary, "spill-sosial-engelsk.test.mjs");
+  const geografiEngelsk = path.join(temporary, "geografi-engelsk.test.mjs");
+  const gjettelosEn = path.join(temporary, "gjettelos-en.test.mjs");
+  const engelskInnhold = path.join(temporary, "spill-engelsk-innhold.test.mjs");
   for (const [entry, outfile] of [
     ["tests/accounts.test.ts", accounts],
     ["tests/chess-relay.test.ts", chessRelay],
@@ -45,10 +52,17 @@ try {
     ["tests/duell-tilkobling.test.ts", duellTilkobling],
     ["tests/manedsvinner.test.ts", manedsvinner],
     ["tests/app-installasjon.test.ts", appInstallasjon],
+    ["tests/poker-engelsk.test.ts", pokerEngelsk],
+    ["tests/geografi-en.test.ts", geografiEn],
+    ["tests/mer-eller-mindre-engelsk.test.ts", melEngelsk],
+    ["tests/spill-sosial-engelsk.test.ts", sosialEngelsk],
+    ["tests/geografi-engelsk.test.ts", geografiEngelsk],
+    ["tests/gjettelos-en.test.ts", gjettelosEn],
+    ["tests/spill-engelsk-innhold.test.ts", engelskInnhold],
   ]) {
     await build({ entryPoints: [entry], outfile, bundle: true, platform: "node", format: "esm" });
   }
-  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, manedsvinner, appInstallasjon, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, manedsvinner, appInstallasjon, pokerEngelsk, geografiEn, melEngelsk, sosialEngelsk, geografiEngelsk, gjettelosEn, engelskInnhold, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs", "tests/sjakk-engelsk.test.mjs"], { stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 } finally {
   // Only remove the dedicated directory created for this test run.

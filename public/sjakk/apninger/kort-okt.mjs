@@ -3,7 +3,8 @@ import { Chess } from '../vendor/chess.mjs';
 import { piler } from './brett.mjs';
 import { INTERVALL_DAGER, noterFeil } from './repetisjon.mjs';
 import { OVELSE_STORRELSE, dagStart, delerNye, forfallerIMorgen, introSett, klarTekst, kortKo, lagOkt, lagOvelse, medFarge, merkIntro, nesteEkstra, nesteSteg, oktInnhold, oktTekst, ovelseRekke, svarKort, vanskeligst, vistKort } from './kort.mjs';
-import { ROS, esc, feilKommentar, medNummer, norsk, stor } from './trener.mjs';
+import { ETIKETT, ROS, esc, feilKommentar, medNummer, norsk, stor } from './trener.mjs';
+import { t } from '../sprak.mjs';
 import { FARGE, flertall, forsteSetning, kursMeta, sanTekst, startNotasjon, trenerBoble } from './ui.mjs';
 import { blandetAdresse, byggAdresse, fargeFra, flereAdresse, motsatt, oktAdresse, repertoarAdresse, veiInnTrekk } from './repertoar.mjs';
 import { kortFor } from './bygg.mjs';
@@ -14,7 +15,7 @@ const STEG = 300;
 const FORSTE_PAUSE = 380;
 const HALVTREKK = 4;
 const HALVTREKK_IGJEN = 2;
-const IKKE_TIMEPLAN = 'Teller ikke på timeplanen.';
+const IKKE_TIMEPLAN = t('Teller ikke på timeplanen.', "Doesn't count toward your schedule.");
 
 // "Ta flere" lasts for the day, or until the page reloads.
 let ekstra = { dag: 0, antall: 0 };
@@ -57,17 +58,18 @@ const fargeMerke = farge => (farge ? ` · ${FARGE[farge].toUpperCase()}` : '');
 // Straight into the other colour's session, when it has something ready.
 function fargeKnapp(ui, farge, klasse = 'secondary') {
   const antall = klareKort(ui, farge).kort.length;
-  return antall ? `<a class="button ${klasse}" href="${oktAdresse(farge)}">${FARGE[farge]}: ${flertall(antall, 'kort', 'kort')}</a>` : '';
+  return antall ? `<a class="button ${klasse}" href="${oktAdresse(farge)}">${FARGE[farge]}: ${kortTall(antall)}</a>` : '';
 }
-const beggeKnapp = ui => `<a class="button secondary ap-begge" href="${oktAdresse(null)}">Begge: ${flertall(klareKort(ui).kort.length, 'kort', 'kort')}</a>`;
+const kortTall = antall => flertall(antall, t('kort', 'card'), t('kort', 'cards'));
+const beggeKnapp = ui => `<a class="button secondary ap-begge" href="${oktAdresse(null)}">${t('Begge', 'Both')}: ${kortTall(klareKort(ui).kort.length)}</a>`;
 // New cards wait for the whole repertoire's reviews, which can all be in the other colour.
-const pauseTekst = ko => (ko.pause && !ko.kort.length ? ' Nye kort venter til repetisjonene er tatt igjen.' : '');
+const pauseTekst = ko => (ko.pause && !ko.kort.length ? t(' Nye kort venter til repetisjonene er tatt igjen.', ' New cards wait until the reviews are caught up.') : '');
 
 // Both colours chosen: the library says what each has ready, and either can be started from here.
 function fargeValg(ui) {
   const [hvit, svart] = [klareKort(ui, 'w'), klareKort(ui, 'b')];
-  const delt = delerNye(hvit, svart, klareKort(ui)) ? ' De nye kortene deles mellom fargene.' : '';
-  const start = farge => `<a class="button primary" href="${oktAdresse(farge)}">Start ${fargeNavn(farge)} ▶</a>`;
+  const delt = delerNye(hvit, svart, klareKort(ui)) ? t(' De nye kortene deles mellom fargene.', ' The new cards are shared between the colours.') : '';
+  const start = farge => `<a class="button primary" href="${oktAdresse(farge)}">${t(`Start ${fargeNavn(farge)}`, `Start ${FARGE[farge]}`)} ▶</a>`;
   const klare = [[hvit, 'w'], [svart, 'b']].filter(([ko]) => ko.kort.length).map(([, farge]) => start(farge));
   return { tekst: `${klarTekst(hvit.kort.length, svart.kort.length)}.${delt}`, knapper: `${klare.join('')}${klare.length > 1 ? beggeKnapp(ui) : ''}` };
 }
@@ -84,26 +86,26 @@ export function nesteStegHtml(ui, fane = null) {
   const steg = nesteSteg(antall, ko);
   const merke = fargeMerke(fane);
   const annen = fane && farger.has(motsatt(fane)) ? fargeKnapp(ui, motsatt(fane)) : '';
-  const boks = ({ eyebrow, tittel, tekst, knapper }) => `<section class="ap-neste" aria-label="Neste steg"><div class="ap-neste-tekst"><p class="eyebrow">${eyebrow}</p><h2>${tittel}</h2><p>${tekst}</p></div><div class="ap-neste-knapper">${knapper}</div></section>`;
-  if (steg.type === 'bygg') return boks({ eyebrow: `KOM I GANG${merke}`, tittel: fane ? `Sett opp ${fargeNavn(fane)}` : 'Bygg repertoaret', tekst: 'Noen korte spørsmål, ett om gangen. Så vet jeg hva jeg skal lære deg.', knapper: `<a class="button primary" href="${byggAdresse(fane)}">Begynn ▶</a>` });
-  if (steg.type === 'okt' && !farge) return boks({ eyebrow: 'NESTE STEG', tittel: 'Dagens økt', ...fargeValg(ui) });
-  if (steg.type === 'okt') return boks({ eyebrow: `NESTE STEG${merke}`, tittel: 'Dagens økt', tekst: `${esc(oktTekst(steg))}${steg.etterpa ? `, så ${steg.etterpa} til etterpå` : ''}`, knapper: `<a class="button primary" href="${oktAdresse(farge)}">${fane ? `Start ${fargeNavn(fane)}` : 'Start'} ▶</a>${annen ? beggeKnapp(ui) : ''}` });
+  const boks = ({ eyebrow, tittel, tekst, knapper }) => `<section class="ap-neste" aria-label="${t('Neste steg', 'Next step')}"><div class="ap-neste-tekst"><p class="eyebrow">${eyebrow}</p><h2>${tittel}</h2><p>${tekst}</p></div><div class="ap-neste-knapper">${knapper}</div></section>`;
+  if (steg.type === 'bygg') return boks({ eyebrow: `${t('KOM I GANG', 'GET STARTED')}${merke}`, tittel: fane ? t(`Sett opp ${fargeNavn(fane)}`, `Set up ${FARGE[fane]}`) : t('Bygg repertoaret', 'Build your repertoire'), tekst: t('Noen korte spørsmål, ett om gangen. Så vet jeg hva jeg skal lære deg.', 'A few short questions, one at a time. Then I know what to teach you.'), knapper: `<a class="button primary" href="${byggAdresse(fane)}">${t('Begynn', 'Begin')} ▶</a>` });
+  if (steg.type === 'okt' && !farge) return boks({ eyebrow: t('NESTE STEG', 'NEXT STEP'), tittel: t('Dagens økt', "Today's session"), ...fargeValg(ui) });
+  if (steg.type === 'okt') return boks({ eyebrow: `${t('NESTE STEG', 'NEXT STEP')}${merke}`, tittel: t('Dagens økt', "Today's session"), tekst: `${esc(oktTekst(steg))}${steg.etterpa ? t(`, så ${steg.etterpa} til etterpå`, `, then ${steg.etterpa} more afterwards`) : ''}`, knapper: `<a class="button primary" href="${oktAdresse(farge)}">${fane ? t(`Start ${fargeNavn(fane)}`, `Start ${FARGE[fane]}`) : 'Start'} ▶</a>${annen ? beggeKnapp(ui) : ''}` });
   const iMorgen = forfallerIMorgen(medFarge(ui.kort(), farge), ui.fremgang());
-  const senere = `${iMorgen ? `${flertall(iMorgen, 'kort kommer', 'kort kommer')} tilbake i morgen.` : 'Ingen kort venter nå.'}${pauseTekst(ko)}`;
-  if (steg.type === 'flere') return boks({ eyebrow: `NESTE STEG${merke}`, tittel: 'Dagens økt er gjort', tekst: `${senere} Har du lyst på mer, står ${ko.pause ? 'flere repetisjoner' : 'nye kort'} klare.`, knapper: `<a class="button primary" href="${flereAdresse(farge)}">${flereTekst(ko)} ▶</a><a class="button secondary" href="${blandetAdresse(farge)}">Blandet øving</a>${annen}` });
-  return boks({ eyebrow: `NESTE STEG${merke}`, tittel: 'Dagens økt er gjort', tekst: `${senere} Har du lyst på mer, kan du øve ${fane ? `alt du har som ${fargeNavn(fane)}` : 'hele repertoaret'} fra første trekk.`, knapper: `<a class="button primary" href="${blandetAdresse(farge)}">Blandet øving ▶</a>${annen}` });
+  const senere = `${iMorgen ? t(`${flertall(iMorgen, 'kort kommer', 'kort kommer')} tilbake i morgen.`, `${flertall(iMorgen, 'card comes', 'cards come')} back tomorrow.`) : t('Ingen kort venter nå.', 'No cards waiting now.')}${pauseTekst(ko)}`;
+  if (steg.type === 'flere') return boks({ eyebrow: `${t('NESTE STEG', 'NEXT STEP')}${merke}`, tittel: t('Dagens økt er gjort', "Today's session is done"), tekst: t(`${senere} Har du lyst på mer, står ${ko.pause ? 'flere repetisjoner' : 'nye kort'} klare.`, `${senere} If you want more, ${ko.pause ? 'more reviews are' : 'new cards are'} ready.`), knapper: `<a class="button primary" href="${flereAdresse(farge)}">${flereTekst(ko)} ▶</a><a class="button secondary" href="${blandetAdresse(farge)}">${t('Blandet øving', 'Mixed practice')}</a>${annen}` });
+  return boks({ eyebrow: `${t('NESTE STEG', 'NEXT STEP')}${merke}`, tittel: t('Dagens økt er gjort', "Today's session is done"), tekst: t(`${senere} Har du lyst på mer, kan du øve ${fane ? `alt du har som ${fargeNavn(fane)}` : 'hele repertoaret'} fra første trekk.`, `${senere} If you want more, you can practise ${fane ? `everything you have as ${FARGE[fane]}` : 'your whole repertoire'} from move one.`), knapper: `<a class="button primary" href="${blandetAdresse(farge)}">${t('Blandet øving', 'Mixed practice')} ▶</a>${annen}` });
 }
 
 // While the reviews are behind, more means more of those and no new cards.
-const flereTekst = ko => (ko.pause ? 'Ta flere repetisjoner' : 'Ta flere nye kort');
+const flereTekst = ko => (ko.pause ? t('Ta flere repetisjoner', 'Do more reviews') : t('Ta flere nye kort', 'Take more new cards'));
 const rolig = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const tilfeldig = liste => liste[Math.floor(Math.random() * liste.length)];
-const tilbake = farge => `<nav class="ap-tilbake"><a href="${repertoarAdresse(farge)}">← Mitt repertoar</a></nav>`;
+const tilbake = farge => `<nav class="ap-tilbake"><a href="${repertoarAdresse(farge)}">${t('← Mitt repertoar', '← My repertoire')}</a></nav>`;
 
 function nesteGang(post) {
   const dager = INTERVALL_DAGER[post.boks];
-  if (!dager) return 'Den kommer snart igjen.';
-  return dager === 1 ? 'Neste gang i morgen.' : `Neste gang om ${dager} dager.`;
+  if (!dager) return t('Den kommer snart igjen.', "It'll be back soon.");
+  return dager === 1 ? t('Neste gang i morgen.', 'Next time tomorrow.') : t(`Neste gang om ${dager} dager.`, `Next time in ${dager} days.`);
 }
 
 // What stays on screen after every answer: why the move is played, and the plan at the end of a line.
@@ -113,13 +115,13 @@ function forklaringFor(kort, san, { ideErSagt = false, felleErSagt = false, innE
   const felle = kilder.find(kilde => kilde.felle)?.felle;
   const inn = kilder.find(kilde => kilde.innledning);
   const deler = [];
-  if (inn && !node && !innErSagt) deler.push(`<p><span class="ap-etikett">Idé</span>Dette trekket tar deg inn i ${esc(inn.apning.navn)}.</p>`);
-  if (node?.entry.ide && !ideErSagt) deler.push(`<p><span class="ap-etikett">Idé</span>${esc(stor(node.entry.ide))}</p>`);
-  if (node?.entry.vurdering) deler.push(`<p><span class="ap-etikett ærlig">Ærlig talt</span>${esc(node.entry.vurdering)}</p>`);
-  if (node?.entry.plan && !node.barn.length) deler.push(`<p><span class="ap-etikett plan">Planen videre</span>${esc(node.entry.plan)}</p>`);
+  if (inn && !node && !innErSagt) deler.push(`<p><span class="ap-etikett">${ETIKETT.ide()}</span>${t('Dette trekket tar deg inn i', 'This move takes you into')} ${esc(inn.apning.navn)}.</p>`);
+  if (node?.entry.ide && !ideErSagt) deler.push(`<p><span class="ap-etikett">${ETIKETT.ide()}</span>${esc(stor(node.entry.ide))}</p>`);
+  if (node?.entry.vurdering) deler.push(`<p><span class="ap-etikett ærlig">${ETIKETT.aerlig()}</span>${esc(node.entry.vurdering)}</p>`);
+  if (node?.entry.plan && !node.barn.length) deler.push(`<p><span class="ap-etikett plan">${ETIKETT.plan()}</span>${esc(node.entry.plan)}</p>`);
   if (felle && !felleErSagt) {
-    deler.push(`<p><span class="ap-etikett fare">Felle</span>${esc(felle.forklaring)}</p>`);
-    if (felle.losning.length > 1) deler.push(`<p class="ap-kilde">Hele løsningen: ${esc(felle.losning.map(m => norsk(m.san)).join(' '))}</p>`);
+    deler.push(`<p><span class="ap-etikett fare">${ETIKETT.felle()}</span>${esc(felle.forklaring)}</p>`);
+    if (felle.losning.length > 1) deler.push(`<p class="ap-kilde">${t('Hele løsningen', 'The whole solution')}: ${esc(felle.losning.map(m => norsk(m.san)).join(' '))}</p>`);
   }
   return deler.join('');
 }
@@ -127,18 +129,18 @@ function forklaringFor(kort, san, { ideErSagt = false, felleErSagt = false, innE
 // What the player is shown before playing a new move: the opponent's last move, then ours and why.
 function laerTekst(kort, kilde) {
   const { node, felle, apning, san } = kilde;
-  if (felle && !node) return `<p class="ap-sier">${esc(felle.tekst)}</p><p class="ap-sier">Trekket er <strong>${esc(norsk(san))}</strong>.</p><p><span class="ap-etikett fare">Felle</span>${esc(felle.forklaring)}</p>`;
-  if (!node) return `<p class="ap-sier">Her spiller vi <strong>${esc(norsk(san))}</strong>.</p><p><span class="ap-etikett">Idé</span>Dette trekket tar deg inn i ${esc(apning.navn)}.</p>`;
+  if (felle && !node) return `<p class="ap-sier">${esc(felle.tekst)}</p><p class="ap-sier">${t('Trekket er', 'The move is')} <strong>${esc(norsk(san))}</strong>.</p><p><span class="ap-etikett fare">${ETIKETT.felle()}</span>${esc(felle.forklaring)}</p>`;
+  if (!node) return `<p class="ap-sier">${t('Her spiller vi', 'Here we play')} <strong>${esc(norsk(san))}</strong>.</p><p><span class="ap-etikett">${ETIKETT.ide()}</span>${t('Dette trekket tar deg inn i', 'This move takes you into')} ${esc(apning.navn)}.</p>`;
   const motstander = node.forelder?.san ? `<p class="ap-motstander">${esc(medNummer(node.forelder))}: ${esc(node.forelder.entry.hva)}</p>` : '';
-  return `${motstander}<p class="ap-sier"><strong>${esc(medNummer(node))}</strong> – ${esc(node.entry.hva)}</p><p><span class="ap-etikett">Idé</span>${esc(stor(node.entry.ide))}</p>`;
+  return `${motstander}<p class="ap-sier"><strong>${esc(medNummer(node))}</strong> – ${esc(node.entry.hva)}</p><p><span class="ap-etikett">${ETIKETT.ide()}</span>${esc(stor(node.entry.ide))}</p>`;
 }
 
 function feilTekst(kort, spilt) {
   const hoved = kort.kilder.find(kilde => kilde.node) ?? kort.kilder[0];
   const andre = kort.trekk.filter(san => san !== hoved.san);
-  const tillegg = andre.length ? ` ${andre.map(norsk).join(' og ')} er også i repertoaret ditt.` : '';
+  const tillegg = andre.length ? t(` ${andre.map(norsk).join(' og ')} er også i repertoaret ditt.`, ` ${andre.map(norsk).join(' and ')} ${andre.length > 1 ? 'are' : 'is'} also in your repertoire.`) : '';
   if (hoved.node) return feilKommentar(spilt, hoved.node) + tillegg;
-  return `Du spilte ${norsk(spilt)}, men her er ${norsk(hoved.san)} trekket.${tillegg}`;
+  return t(`Du spilte ${norsk(spilt)}, men her er ${norsk(hoved.san)} trekket.${tillegg}`, `You played ${norsk(spilt)}, but here the move is ${norsk(hoved.san)}.${tillegg}`);
 }
 
 // The screen without a board: nothing chosen, nothing ready, or the session summary.
@@ -150,18 +152,18 @@ function tekstSide(ui, innhold, farge = null) {
 function intetKlart(ui, ko, farge) {
   const iMorgen = forfallerIMorgen(medFarge(ui.kort(), farge), ui.fremgang());
   const annen = farge ? fargeKnapp(ui, motsatt(farge)) : '';
-  tekstSide(ui, `<p class="eyebrow">DAGENS ØKT${fargeMerke(farge)}</p><h1>Ingen kort akkurat nå</h1><p>${iMorgen ? `Godt jobbet! ${iMorgen} kort kommer tilbake i morgen.` : 'Godt jobbet! Nå er du ajour.'}${pauseTekst(ko)}</p><div class="ap-tekst-knapper">${ko.flere ? `<button type="button" class="button primary" data-flere>${flereTekst(ko)}</button><a class="button secondary" href="${blandetAdresse(farge)}">Blandet øving</a>` : `<a class="button primary" href="${blandetAdresse(farge)}">Blandet øving</a><a class="button secondary" href="${repertoarAdresse(farge)}">Til repertoaret</a>`}${annen}</div>`, farge);
+  tekstSide(ui, `<p class="eyebrow">${t('DAGENS ØKT', "TODAY'S SESSION")}${fargeMerke(farge)}</p><h1>${t('Ingen kort akkurat nå', 'No cards right now')}</h1><p>${iMorgen ? t(`Godt jobbet! ${iMorgen} kort kommer tilbake i morgen.`, `Nice work! ${flertall(iMorgen, 'card comes', 'cards come')} back tomorrow.`) : t('Godt jobbet! Nå er du ajour.', "Nice work! You're all caught up.")}${pauseTekst(ko)}</p><div class="ap-tekst-knapper">${ko.flere ? `<button type="button" class="button primary" data-flere>${flereTekst(ko)}</button><a class="button secondary" href="${blandetAdresse(farge)}">${t('Blandet øving', 'Mixed practice')}</a>` : `<a class="button primary" href="${blandetAdresse(farge)}">${t('Blandet øving', 'Mixed practice')}</a><a class="button secondary" href="${repertoarAdresse(farge)}">${t('Til repertoaret', 'To your repertoire')}</a>`}${annen}</div>`, farge);
   ui.main.querySelector('[data-flere]')?.addEventListener('click', () => taFlere(ui, farge));
 }
 
 // Both are practice, so they can be pressed as often as the player likes.
 function repeterKnapper(ui, okt, valg = {}) {
   const bom = [...okt.bom.values()].map(({ kort }) => kort);
-  return { html: `<div class="ap-kontroller ap-rad ap-okt-slutt ap-repeter"><button type="button" class="button secondary" data-repeter>Repeter disse kortene</button>${bom.length ? '<button type="button" class="button secondary" data-repeter-bom>Repeter de jeg bommet på</button>' : ''}</div><p class="ap-ovelse-linje">${IKKE_TIMEPLAN}</p>`, koble() {
+  return { html: `<div class="ap-kontroller ap-rad ap-okt-slutt ap-repeter"><button type="button" class="button secondary" data-repeter>${t('Repeter disse kortene', 'Repeat these cards')}</button>${bom.length ? `<button type="button" class="button secondary" data-repeter-bom>${t('Repeter de jeg bommet på', 'Repeat the ones I missed')}</button>` : ''}</div><p class="ap-ovelse-linje">${IKKE_TIMEPLAN}</p>`, koble() {
     // What was left of a long practice comes after the repeat, so it is not lost.
     const etter = { etter: valg.rest ?? [], hovedTittel: valg.hovedTittel ?? valg.tittel, farge: valg.farge };
-    ui.main.querySelector('[data-repeter]').addEventListener('click', () => visOvelse(ui, okt.kortliste, { tittel: 'Repeter kortene', ...etter }));
-    ui.main.querySelector('[data-repeter-bom]')?.addEventListener('click', () => visOvelse(ui, bom, { tittel: 'Repeter de du bommet på', ...etter }));
+    ui.main.querySelector('[data-repeter]').addEventListener('click', () => visOvelse(ui, okt.kortliste, { tittel: t('Repeter kortene', 'Repeat the cards'), ...etter }));
+    ui.main.querySelector('[data-repeter-bom]')?.addEventListener('click', () => visOvelse(ui, bom, { tittel: t('Repeter de du bommet på', 'Repeat the ones you missed'), ...etter }));
   } };
 }
 
@@ -172,15 +174,15 @@ function oppsummering(ui, okt, farge) {
   const igjen = klareKort(ui, farge);
   // A card alone in a session is only taught, so there can be nothing to judge.
   const testet = okt.vurdert.size;
-  const dom = !testet ? 'Da er det lært. Testen kommer litt senere.' : okt.riktige === testet ? 'Alt satt på første forsøk!' : okt.riktige * 2 >= testet ? 'Godt jobbet. Det som glapp, tar vi igjen snart.' : 'Dette var harde kort, og det er derfor vi øver. De kommer tilbake til de sitter.';
+  const dom = !testet ? t('Da er det lært. Testen kommer litt senere.', "That's learnt. The test comes a little later.") : okt.riktige === testet ? t('Alt satt på første forsøk!', 'Everything right on the first try!') : okt.riktige * 2 >= testet ? t('Godt jobbet. Det som glapp, tar vi igjen snart.', "Nice work. What slipped, we'll catch again soon.") : t('Dette var harde kort, og det er derfor vi øver. De kommer tilbake til de sitter.', "These were hard cards, and that's why we practise. They'll come back until they stick.");
   const flere = igjen.kort.length || igjen.flere;
-  const laert = okt.vist.size ? `<p>Du lærte ${flertall(okt.vist.size, 'nytt trekk', 'nye trekk')}. De kommer tilbake, så de får satt seg.</p>` : '';
+  const laert = okt.vist.size ? t(`<p>Du lærte ${flertall(okt.vist.size, 'nytt trekk', 'nye trekk')}. De kommer tilbake, så de får satt seg.</p>`, `<p>You learnt ${flertall(okt.vist.size, 'new move', 'new moves')}. They'll come back, so they stick.</p>`) : '';
   const repeter = repeterKnapper(ui, okt, { farge });
-  tekstSide(ui, `<p class="eyebrow">DAGENS ØKT${fargeMerke(farge)} · FERDIG</p><h1>${esc(dom)}</h1>${laert}`, farge);
+  tekstSide(ui, `<p class="eyebrow">${t('DAGENS ØKT', "TODAY'S SESSION")}${fargeMerke(farge)} · ${t('FERDIG', 'DONE')}</p><h1>${esc(dom)}</h1>${laert}`, farge);
   ui.main.insertAdjacentHTML('beforeend', `
-    <div class="ap-ovstatus ap-okt-tall"><span><b>${okt.riktige}</b>av ${testet} riktig</span><span><b>${okt.hint}</b>med hint</span><span><b>${iMorgen}</b>i morgen</span></div>
-    ${tunge.length ? `<section class="ap-gruppe ap-okt-tunge"><h2>Disse var tyngst</h2><ul class="ap-felleliste">${tunge.map(({ kort, antall }, i) => { const kilde = kort.kilder[0]; return `<li><button type="button" class="ap-felle" data-tung="${i}"><span>${esc(kilde.apning.navn)} · ${flertall(antall, 'bom', 'bom')}</span><b>${esc(kilde.linje)}</b><small>${esc(sanTekst(kilde.forTrekk))}</small></button></li>`; }).join('')}</ul></section>` : ''}
-    <div class="ap-kontroller ap-rad ap-okt-slutt">${flere ? `<button type="button" class="button primary" data-flere>${igjen.kort.length ? `Fortsett: ${esc(oktTekst(oktInnhold(igjen)))}` : 'Ta flere'}</button>` : ''}${farge ? fargeKnapp(ui, motsatt(farge)) : ''}<a class="button ${flere ? 'secondary' : 'primary'}" href="${repertoarAdresse(farge)}">Til repertoaret</a></div>
+    <div class="ap-ovstatus ap-okt-tall"><span><b>${okt.riktige}</b>${t(`av ${testet} riktig`, `of ${testet} right`)}</span><span><b>${okt.hint}</b>${t('med hint', 'with a hint')}</span><span><b>${iMorgen}</b>${t('i morgen', 'tomorrow')}</span></div>
+    ${tunge.length ? `<section class="ap-gruppe ap-okt-tunge"><h2>${t('Disse var tyngst', 'These were the toughest')}</h2><ul class="ap-felleliste">${tunge.map(({ kort, antall }, i) => { const kilde = kort.kilder[0]; return `<li><button type="button" class="ap-felle" data-tung="${i}"><span>${esc(kilde.apning.navn)} · ${flertall(antall, t('bom', 'miss'), t('bom', 'misses'))}</span><b>${esc(kilde.linje)}</b><small>${esc(sanTekst(kilde.forTrekk))}</small></button></li>`; }).join('')}</ul></section>` : ''}
+    <div class="ap-kontroller ap-rad ap-okt-slutt">${flere ? `<button type="button" class="button primary" data-flere>${igjen.kort.length ? `${t('Fortsett', 'Continue')}: ${esc(oktTekst(oktInnhold(igjen)))}` : t('Ta flere', 'Take more')}</button>` : ''}${farge ? fargeKnapp(ui, motsatt(farge)) : ''}<a class="button ${flere ? 'secondary' : 'primary'}" href="${repertoarAdresse(farge)}">${t('Til repertoaret', 'To your repertoire')}</a></div>
     ${repeter.html}`);
   repeter.koble();
   ui.main.querySelector('[data-flere]')?.addEventListener('click', () => { if (igjen.kort.length) visKortokt(ui, farge); else taFlere(ui, farge); });
@@ -195,12 +197,12 @@ function oppsummering(ui, okt, farge) {
 function ovelseFerdig(ui, okt, valg) {
   const { tittel, rest = [], hovedTittel = tittel, farge = null } = valg;
   const repeter = repeterKnapper(ui, okt, valg);
-  tekstSide(ui, `<p class="eyebrow">${esc(tittel.toUpperCase())} · FERDIG</p><h1>${okt.bom.size ? 'Da har du øvd. Noen glapp, og det er bare å ta dem igjen.' : 'Alt satt!'}</h1>`, farge);
+  tekstSide(ui, `<p class="eyebrow">${esc(tittel.toUpperCase())} · ${t('FERDIG', 'DONE')}</p><h1>${okt.bom.size ? t('Da har du øvd. Noen glapp, og det er bare å ta dem igjen.', 'Practice done. A few slipped, so just take them again.') : t('Alt satt!', 'All correct!')}</h1>`, farge);
   ui.main.insertAdjacentHTML('beforeend', `
-    <div class="ap-ovstatus ap-okt-tall"><span><b>${okt.riktige}</b>riktig</span><span><b>${okt.hint}</b>med hint</span><span><b>${okt.bom.size}</b>bom</span></div>
-    ${rest.length ? `<div class="ap-kontroller ap-rad ap-okt-slutt"><button type="button" class="button primary" data-videre>Fortsett med ${flertall(rest.length, 'kort', 'kort')} til</button></div>` : ''}
+    <div class="ap-ovstatus ap-okt-tall"><span><b>${okt.riktige}</b>${t('riktig', 'right')}</span><span><b>${okt.hint}</b>${t('med hint', 'with a hint')}</span><span><b>${okt.bom.size}</b>${t('bom', 'missed')}</span></div>
+    ${rest.length ? `<div class="ap-kontroller ap-rad ap-okt-slutt"><button type="button" class="button primary" data-videre>${t(`Fortsett med ${flertall(rest.length, 'kort', 'kort')} til`, `Go on with ${flertall(rest.length, 'more card', 'more cards')}`)}</button></div>` : ''}
     ${repeter.html}
-    <div class="ap-kontroller ap-rad ap-okt-slutt"><a class="button ${rest.length ? 'secondary' : 'primary'}" href="${repertoarAdresse(farge)}">Til repertoaret</a></div>`);
+    <div class="ap-kontroller ap-rad ap-okt-slutt"><a class="button ${rest.length ? 'secondary' : 'primary'}" href="${repertoarAdresse(farge)}">${t('Til repertoaret', 'To your repertoire')}</a></div>`);
   repeter.koble();
   ui.main.querySelector('[data-videre]')?.addEventListener('click', () => visOvelse(ui, rest, { tittel: hovedTittel, farge }));
 }
@@ -210,7 +212,7 @@ export function visOvelse(ui, kort, valg) {
   const utvalg = kort.slice(0, OVELSE_STORRELSE);
   ui.stopp();
   ui.settTast(null);
-  document.title = `${valg.tittel} · Åpninger`;
+  document.title = `${valg.tittel} · ${t('Åpninger', 'Openings')}`;
   kjorOkt(ui, lagOvelse(utvalg, ui.fremgang()), { ...valg, rest: [...kort.slice(OVELSE_STORRELSE), ...(valg.etter ?? [])] });
 }
 
@@ -220,18 +222,18 @@ export function visTrening(ui, hvem, orden) {
   const farge = fargeFra(hvem);
   const kort = apning ? kortFor(apning) : hvem === 'alle' || farge ? medFarge(ui.kort(), farge) : [];
   if (!kort.length) {
-    tekstSide(ui, `<p class="eyebrow">ØV PÅ ALLE KORT${fargeMerke(farge)}</p><h1>Ingen kort å øve på ennå</h1><p>Kortene kommer fra repertoaret ditt, så vi begynner der.</p><a class="button primary" href="${byggAdresse(farge)}">Bygg repertoaret</a>`, farge);
+    tekstSide(ui, `<p class="eyebrow">${t('ØV PÅ ALLE KORT', 'PRACTISE ALL CARDS')}${fargeMerke(farge)}</p><h1>${t('Ingen kort å øve på ennå', 'No cards to practise yet')}</h1><p>${t('Kortene kommer fra repertoaret ditt, så vi begynner der.', 'The cards come from your repertoire, so we start there.')}</p><a class="button primary" href="${byggAdresse(farge)}">${t('Bygg repertoaret', 'Build your repertoire')}</a>`, farge);
     return;
   }
-  visOvelse(ui, ovelseRekke(kort, { stokket: orden === 'stokket' }), { tittel: apning ? `Øv på ${apning.navn}` : farge ? `Øv på alle kort som ${fargeNavn(farge)}` : 'Øv på alle kort', farge: farge ?? apning?.farge ?? null });
+  visOvelse(ui, ovelseRekke(kort, { stokket: orden === 'stokket' }), { tittel: apning ? t(`Øv på ${apning.navn}`, `Practise ${apning.navn}`) : farge ? t(`Øv på alle kort som ${fargeNavn(farge)}`, `Practise all cards as ${FARGE[farge]}`) : t('Øv på alle kort', 'Practise all cards'), farge: farge ?? apning?.farge ?? null });
 }
 
 export function visKortokt(ui, farge = null) {
   ui.stopp();
   ui.settTast(null);
-  document.title = `Dagens økt${farge ? ` · ${FARGE[farge]}` : ''} · Åpninger`;
+  document.title = `${t('Dagens økt', "Today's session")}${farge ? ` · ${FARGE[farge]}` : ''} · ${t('Åpninger', 'Openings')}`;
   if (!medFarge(ui.valgte(), farge).length) {
-    tekstSide(ui, `<p class="eyebrow">DAGENS ØKT${fargeMerke(farge)}</p><h1>Velg åpningene dine først</h1><p>Kortene kommer fra repertoaret ditt, så vi begynner der.</p><a class="button primary" href="${byggAdresse(farge)}">Bygg repertoaret</a>`, farge);
+    tekstSide(ui, `<p class="eyebrow">${t('DAGENS ØKT', "TODAY'S SESSION")}${fargeMerke(farge)}</p><h1>${t('Velg åpningene dine først', 'Choose your openings first')}</h1><p>${t('Kortene kommer fra repertoaret ditt, så vi begynner der.', 'The cards come from your repertoire, so we start there.')}</p><a class="button primary" href="${byggAdresse(farge)}">${t('Bygg repertoaret', 'Build your repertoire')}</a>`, farge);
     return;
   }
   const ko = klareKort(ui, farge);
@@ -247,7 +249,7 @@ export function visKortokt(ui, farge = null) {
 }
 
 function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
-  const { brett, evalbar, panel, linje } = ui.brettside(`<header class="ap-okt-topp"><a href="${repertoarAdresse(farge)}">← Avslutt</a><span class="ap-okt-teller" id="ap-okt-teller"></span><div id="ap-okt-spor"></div>${ovelse ? `<p class="ap-ovelse-linje">${IKKE_TIMEPLAN}</p>` : ''}</header>`);
+  const { brett, evalbar, panel, linje } = ui.brettside(`<header class="ap-okt-topp"><a href="${repertoarAdresse(farge)}">${t('← Avslutt', '← Quit')}</a><span class="ap-okt-teller" id="ap-okt-teller"></span><div id="ap-okt-spor"></div>${ovelse ? `<p class="ap-ovelse-linje">${IKKE_TIMEPLAN}</p>` : ''}</header>`);
   const teller = ui.main.querySelector('#ap-okt-teller');
   let aktiv = null;
   // Set while the player looks back at another card: { plass, kort, kilde }.
@@ -297,13 +299,13 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
   function visSporsmal() {
     const { kort, kilde, igjen, fersk } = aktiv;
     // A trap's name can be the answer ("Rokade mot …Sxe4"), so it waits until the card is answered.
-    const eyebrow = `${esc(kilde.apning.navn.toUpperCase())} · ${kilde.felle ? 'Felle' : esc(kilde.linje)}`;
-    const sporsmal = kilde.felle && !kilde.node ? esc(kilde.felle.tekst) : igjen ? 'Denne tar vi en gang til. Hva spiller du?' : fersk ? 'Husker du denne? Hva spiller du her?' : 'Hva spiller du her?';
-    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">${eyebrow}</p><p class="ap-sier">${sporsmal}</p>`)}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-hint ${aktiv.klar && !aktiv.hint ? '' : 'disabled'}>${aktiv.hint ? 'Brikken er merket' : 'Hint'}</button></div>`;
+    const eyebrow = `${esc(kilde.apning.navn.toUpperCase())} · ${kilde.felle ? ETIKETT.felle() : esc(kilde.linje)}`;
+    const sporsmal = kilde.felle && !kilde.node ? esc(kilde.felle.tekst) : igjen ? t('Denne tar vi en gang til. Hva spiller du?', "Let's take this one again. What do you play?") : fersk ? t('Husker du denne? Hva spiller du her?', 'Remember this one? What do you play here?') : t('Hva spiller du her?', 'What do you play here?');
+    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">${eyebrow}</p><p class="ap-sier">${sporsmal}</p>`)}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-hint ${aktiv.klar && !aktiv.hint ? '' : 'disabled'}>${aktiv.hint ? t('Brikken er merket', 'The piece is marked') : 'Hint'}</button></div>`;
     panel.querySelector('[data-hint]').addEventListener('click', () => {
       aktiv.hint = true;
       brett.sett({ sist: aktiv.sist, merket: kort.kilder.map(k => k.fra) });
-      ui.respons('Brikken er merket.');
+      ui.respons(t('Brikken er merket.', 'The piece is marked.'));
       visSporsmal();
     });
   }
@@ -314,8 +316,8 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
   // A new card: the arrow shows the move, the coach says why, and the player plays it.
   function visLaering() {
     const { kort, kilde, klar } = aktiv;
-    const eyebrow = `NYTT TREKK · ${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}`;
-    panel.innerHTML = trenerBoble(`<p class="eyebrow">${eyebrow}</p>${laerTekst(kort, kilde)}<p class="ap-gjor">${klar ? 'Din tur: spill trekket på brettet, der pilen viser.' : 'Se på stillingen først.'}</p>`);
+    const eyebrow = `${t('NYTT TREKK', 'NEW MOVE')} · ${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}`;
+    panel.innerHTML = trenerBoble(`<p class="eyebrow">${eyebrow}</p>${laerTekst(kort, kilde)}<p class="ap-gjor">${klar ? t('Din tur: spill trekket på brettet, der pilen viser.', 'Your turn: play the move on the board, where the arrow points.') : t('Se på stillingen først.', 'Look at the position first.')}</p>`);
   }
 
   function laertTrekk(trekk) {
@@ -323,17 +325,17 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     if (!kort.trekk.includes(trekk.san)) {
       brett.rist();
       brett.sett({ sist, piler: visPiler(), merket: visFra() });
-      ui.respons(`Følg den rosa pilen: ${norsk(kilde.san)}.`, 'feil');
+      ui.respons(t(`Følg den rosa pilen: ${norsk(kilde.san)}.`, `Follow the pink arrow: ${norsk(kilde.san)}.`), 'feil');
       return;
     }
     vistKort(okt, kort, ui.fremgang());
     if (!okt.ovelse) ui.lagre();
     ui.settTrekk(null);
     spillPaBrettet(trekk, kort, kilde);
-    const ros = tilfeldig(['Sånn ja!', 'Akkurat sånn.', 'Fint!']);
+    const ros = tilfeldig(t(['Sånn ja!', 'Akkurat sånn.', 'Fint!'], ["That's it!", 'Just like that.', 'Nice!']));
     svarRespons(`${ros} ${norsk(trekk.san)}`, 'bra');
     evalbar.hold(false);
-    fremover(`<p class="eyebrow">${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}</p><p class="ap-sier"><strong>${ros}</strong> Nå har du spilt ${esc(norsk(trekk.san))} selv.</p>${forklaringFor(kort, trekk.san, { ideErSagt: true, felleErSagt: true, innErSagt: true })}${okt.ovelse ? '' : '<p class="ap-kilde">Om litt spør jeg deg om den igjen.</p>'}`, 'bra');
+    fremover(`<p class="eyebrow">${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}</p><p class="ap-sier"><strong>${ros}</strong> ${t(`Nå har du spilt ${esc(norsk(trekk.san))} selv.`, `Now you've played ${esc(norsk(trekk.san))} yourself.`)}</p>${forklaringFor(kort, trekk.san, { ideErSagt: true, felleErSagt: true, innErSagt: true })}${okt.ovelse ? '' : `<p class="ap-kilde">${t('Om litt spør jeg deg om den igjen.', "In a bit I'll ask you about it again.")}</p>`}`, 'bra');
   }
 
   function spillPaBrettet(trekk, kort, kilde) {
@@ -355,7 +357,7 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     aktiv.svart = { tekst, stemning, linje: linje.textContent };
     tegnSpor();
     const siste = okt.ko.length === 1;
-    panel.innerHTML = `${trenerBoble(tekst, { stemning })}<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary" data-neste>${siste ? 'Se oppsummering ▶' : 'Neste ▶'}</button></div>`;
+    panel.innerHTML = `${trenerBoble(tekst, { stemning })}<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary" data-neste>${siste ? t('Se oppsummering ▶', 'See summary ▶') : t('Neste ▶', 'Next ▶')}</button></div>`;
     const knapp = panel.querySelector('[data-neste]');
     const neste = () => { const tastatur = knapp.matches(':focus-visible'); okt.ko.shift(); okt.gjort += 1; visKort(tastatur); };
     knapp.addEventListener('click', neste);
@@ -386,10 +388,10 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     evalbar.hold(false);
     linje.textContent = sanTekst(kilde.forTrekk);
     linje.scrollLeft = linje.scrollWidth;
-    teller.textContent = `Ser på kort ${plass + 1}`;
+    teller.textContent = t(`Ser på kort ${plass + 1}`, `Looking at card ${plass + 1}`);
     const status = okt.resultat.get(kort.id);
-    const etikett = status === 'vist' ? '' : `<p class="ap-kilde">Første svar: ${statusTekst(status)}.</p>`;
-    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">TILBAKE · ${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}</p>${laerTekst(kort, kilde)}${forklaringFor(kort, kilde.san, { ideErSagt: true, felleErSagt: true, innErSagt: true })}${etikett}`, { live: false })}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-prov>Prøv igjen</button><button type="button" class="button primary" data-her>Til kortet du er på ▶</button></div>`;
+    const etikett = status === 'vist' ? '' : `<p class="ap-kilde">${t('Første svar', 'First answer')}: ${statusTekst(status)}.</p>`;
+    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">${t('TILBAKE', 'LOOKING BACK')} · ${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}</p>${laerTekst(kort, kilde)}${forklaringFor(kort, kilde.san, { ideErSagt: true, felleErSagt: true, innErSagt: true })}${etikett}`, { live: false })}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-prov>${t('Prøv igjen', 'Try again')}</button><button type="button" class="button primary" data-her>${t('Til kortet du er på ▶', 'To your current card ▶')}</button></div>`;
     panel.querySelector('[data-prov]').addEventListener('click', () => provIgjen(plass));
     panel.querySelector('[data-her]').addEventListener('click', tilAktiv);
     tegnSpor();
@@ -401,19 +403,19 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     const { fen, sist } = stillingFor(kilde);
     evalbar.hold(true);
     brett.sett({ fen, orientering: kort.farge, sist, laast: false, piler: melding ? visPilerFor(kort) : [] });
-    ui.respons(melding ? `Her vil vi spille ${norsk(kilde.san)}.` : '', melding ? 'feil' : '');
-    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">PRØV IGJEN · ${esc(kilde.apning.navn.toUpperCase())}</p><p class="ap-sier">${melding ? esc(melding) : 'Hva spiller du her?'}</p><p class="ap-kilde">${IKKE_TIMEPLAN}</p>`, { stemning: melding ? 'feil' : '' })}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-tilbake-kort>Se forklaringen</button><button type="button" class="button primary" data-her>Til kortet du er på ▶</button></div>`;
+    ui.respons(melding ? t(`Her vil vi spille ${norsk(kilde.san)}.`, `Here we want ${norsk(kilde.san)}.`) : '', melding ? 'feil' : '');
+    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">${t('PRØV IGJEN', 'TRY AGAIN')} · ${esc(kilde.apning.navn.toUpperCase())}</p><p class="ap-sier">${melding ? esc(melding) : t('Hva spiller du her?', 'What do you play here?')}</p><p class="ap-kilde">${IKKE_TIMEPLAN}</p>`, { stemning: melding ? 'feil' : '' })}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-tilbake-kort>${t('Se forklaringen', 'See the explanation')}</button><button type="button" class="button primary" data-her>${t('Til kortet du er på ▶', 'To your current card ▶')}</button></div>`;
     panel.querySelector('[data-tilbake-kort]').addEventListener('click', () => visTilbake(plass));
     panel.querySelector('[data-her]').addEventListener('click', tilAktiv);
     ui.settTrekk(trekk => {
-      if (!kort.trekk.includes(trekk.san)) { brett.rist(); provIgjen(plass, `Du spilte ${norsk(trekk.san)}. Følg den rosa pilen.`); return; }
+      if (!kort.trekk.includes(trekk.san)) { brett.rist(); provIgjen(plass, t(`Du spilte ${norsk(trekk.san)}. Følg den rosa pilen.`, `You played ${norsk(trekk.san)}. Follow the pink arrow.`)); return; }
       ui.settTrekk(null);
       const etter = new Chess(fen);
       etter.move(trekk.san);
       brett.sett({ fen: etter.fen(), orientering: kort.farge, sist: { from: trekk.from, to: trekk.to }, laast: true, gli: true });
       evalbar.hold(false);
       ui.respons(`${tilfeldig(ROS)} ${norsk(trekk.san)}`, 'bra');
-      panel.innerHTML = `${trenerBoble(`<p class="ap-sier"><strong>${tilfeldig(ROS)}</strong> ${esc(norsk(trekk.san))}.</p><p class="ap-kilde">${IKKE_TIMEPLAN}</p>`, { stemning: 'bra' })}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-prov>Prøv igjen</button><button type="button" class="button primary" data-her>Til kortet du er på ▶</button></div>`;
+      panel.innerHTML = `${trenerBoble(`<p class="ap-sier"><strong>${tilfeldig(ROS)}</strong> ${esc(norsk(trekk.san))}.</p><p class="ap-kilde">${IKKE_TIMEPLAN}</p>`, { stemning: 'bra' })}<div class="ap-kontroller ap-rad"><button type="button" class="button secondary" data-prov>${t('Prøv igjen', 'Try again')}</button><button type="button" class="button primary" data-her>${t('Til kortet du er på ▶', 'To your current card ▶')}</button></div>`;
       panel.querySelector('[data-prov]').addEventListener('click', () => provIgjen(plass));
       panel.querySelector('[data-her]').addEventListener('click', tilAktiv);
     });
@@ -447,8 +449,8 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
 
   function settTeller() {
     const { laer, igjen, fersk } = aktiv;
-    const merke = okt.ovelse ? 'Øving' : laer ? 'Nytt trekk' : igjen ? 'En gang til' : fersk ? 'Husker du?' : 'Repetisjon';
-    teller.textContent = `${farge ? `${FARGE[farge]} · ` : ''}${merke} · ${okt.gjort + 1} av ${okt.gjort + okt.ko.length}`;
+    const merke = okt.ovelse ? t('Øving', 'Practice') : laer ? t('Nytt trekk', 'New move') : igjen ? t('En gang til', 'Once more') : fersk ? t('Husker du?', 'Remember?') : t('Repetisjon', 'Review');
+    teller.textContent = `${farge ? `${FARGE[farge]} · ` : ''}${merke} · ${okt.gjort + 1} ${t('av', 'of')} ${okt.gjort + okt.ko.length}`;
   }
 
   function framme(sist, tastatur) {
@@ -458,7 +460,7 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     if (laer) {
       ui.settTrekk(laertTrekk);
       brett.sett({ sist, piler: visPiler(), merket: visFra() });
-      ui.respons(`Spill ${norsk(kilde.san)}: følg den rosa pilen.`);
+      ui.respons(t(`Spill ${norsk(kilde.san)}: følg den rosa pilen.`, `Play ${norsk(kilde.san)}: follow the pink arrow.`));
       visLaering();
     } else {
       ui.settTrekk(svar);
@@ -480,11 +482,11 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     brett.sett({ fen: apning.startFen, orientering: apning.farge, laast: true });
     linje.textContent = sanTekst(veiInnTrekk(apning));
     linje.scrollLeft = 0;
-    teller.textContent = 'Kort fortalt';
+    teller.textContent = t('Kort fortalt', 'In short');
     ui.main.classList.add('ap-kun-tekst');
     aktiv = null;
-    const slik = forstegang ? `<p class="ap-kilde">Slik gjør vi det: Jeg viser deg trekkene ett og ett, og du spiller dem selv. Etter noen kort spør jeg deg om dem igjen.</p>` : '';
-    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">KORT FORTALT · ${esc(apning.navn.toUpperCase())}</p><p class="ap-sier">${esc(forsteSetning(apning.intro.karakter))}</p><p><span class="ap-etikett plan">Planen</span>${esc(apning.planer[0])}</p>${apning.startTrekk.length ? `<p class="ap-kilde">Vi starter etter ${esc(startNotasjon(apning))}.</p>` : ''}${slik}`)}<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary" data-videre>Vis meg trekkene ▶</button><a class="ap-mer" href="#/a/${apning.id}/om">Les mer om ${esc(apning.navn)}</a></div>`;
+    const slik = forstegang ? `<p class="ap-kilde">${t('Slik gjør vi det: Jeg viser deg trekkene ett og ett, og du spiller dem selv. Etter noen kort spør jeg deg om dem igjen.', "Here's how it works: I show you the moves one at a time, and you play them yourself. After a few cards I ask you about them again.")}</p>` : '';
+    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">${t('KORT FORTALT', 'IN SHORT')} · ${esc(apning.navn.toUpperCase())}</p><p class="ap-sier">${esc(forsteSetning(apning.intro.karakter))}</p><p><span class="ap-etikett plan">${t('Planen', 'The plan')}</span>${esc(apning.planer[0])}</p>${apning.startTrekk.length ? `<p class="ap-kilde">${t('Vi starter etter', 'We start after')} ${esc(startNotasjon(apning))}.</p>` : ''}${slik}`)}<div class="ap-kontroller ap-okt-neste"><button type="button" class="button primary" data-videre>${t('Vis meg trekkene ▶', 'Show me the moves ▶')}</button><a class="ap-mer" href="#/a/${apning.id}/om">${t('Les mer om', 'Read more about')} ${esc(apning.navn)}</a></div>`;
     const ferdig = () => { ui.main.classList.remove('ap-kun-tekst'); videre(); };
     panel.querySelector('[data-videre]').addEventListener('click', ferdig);
     enter = ferdig;
@@ -501,13 +503,13 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     brett.sett({ fen: apning.startFen, orientering: apning.farge, laast: true });
     linje.textContent = sanTekst(veiInnTrekk(apning));
     linje.scrollLeft = 0;
-    teller.textContent = 'Før vi begynner';
+    teller.textContent = t('Før vi begynner', 'Before we start');
     ui.main.classList.add('ap-kun-tekst');
     aktiv = null;
     const se = `#/a/${apning.id}/gjennomgang`;
-    panel.innerHTML = `${trenerBoble(`<p class="eyebrow">GJENNOMGANG · ${esc(apning.navn.toUpperCase())}</p><p class="ap-sier">Før jeg lærer deg trekkene: Jeg har en gjennomgang av ${esc(apning.navn)}, omtrent ${flertall(kurs.minutter, 'minutt', 'minutter')}.</p><p>Der viser jeg ideene og planene på brettet, så trekkene gir mening. Vil du se den først? Kortene venter.</p>${kursMeta(kurs)}`)}<div class="ap-kontroller ap-okt-neste"><a class="button primary" href="${se}">Se gjennomgangen ▶</a><button type="button" class="button secondary" data-videre>Nei takk, ta kortene</button></div>`;
+    panel.innerHTML = `${trenerBoble(t(`<p class="eyebrow">GJENNOMGANG · ${esc(apning.navn.toUpperCase())}</p><p class="ap-sier">Før jeg lærer deg trekkene: Jeg har en gjennomgang av ${esc(apning.navn)}, omtrent ${flertall(kurs.minutter, 'minutt', 'minutter')}.</p><p>Der viser jeg ideene og planene på brettet, så trekkene gir mening. Vil du se den først? Kortene venter.</p>${kursMeta(kurs)}`, `<p class="eyebrow">WALKTHROUGH · ${esc(apning.navn.toUpperCase())}</p><p class="ap-sier">Before I teach you the moves: I have a walkthrough of ${esc(apning.navn)}, about ${flertall(kurs.minutter, 'minute', 'minutes')}.</p><p>In it I show the ideas and plans on the board, so the moves make sense. Want to watch it first? The cards will wait.</p>${kursMeta(kurs)}`))}<div class="ap-kontroller ap-okt-neste"><a class="button primary" href="${se}">${t('Se gjennomgangen ▶', 'Watch the walkthrough ▶')}</a><button type="button" class="button secondary" data-videre>${t('Nei takk, ta kortene', 'No thanks, go to the cards')}</button></div>`;
     // The board shows what is offered: the walkthrough's poster. The button beside it is the one a keyboard and a screen reader meet.
-    brett.ramme.insertAdjacentHTML('beforeend', `<a class="ap-plakat ap-tilbud-plakat" href="${se}" tabindex="-1" aria-hidden="true"><span class="ap-plakat-knapp"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><span class="ap-plakat-tekst">Gjennomgang</span></a>`);
+    brett.ramme.insertAdjacentHTML('beforeend', `<a class="ap-plakat ap-tilbud-plakat" href="${se}" tabindex="-1" aria-hidden="true"><span class="ap-plakat-knapp"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><span class="ap-plakat-tekst">${t('Gjennomgang', 'Walkthrough')}</span></a>`);
     const ferdig = () => { ui.main.classList.remove('ap-kun-tekst'); brett.ramme.querySelector('.ap-tilbud-plakat')?.remove(); videre(); };
     panel.querySelector('[data-videre]').addEventListener('click', ferdig);
     enter = () => { location.hash = se; };
@@ -553,7 +555,7 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
     let tekst;
     if (riktig) {
       const treff = spillPaBrettet(trekk, kort, kilde);
-      const ros = hint ? 'Riktig, med litt hjelp.' : tilfeldig(ROS);
+      const ros = hint ? t('Riktig, med litt hjelp.', 'Right, with a little help.') : tilfeldig(ROS);
       const hva = treff.node ? ` ${esc(medNummer(treff.node))} – ${esc(treff.node.entry.hva)}` : ` ${esc(norsk(trekk.san))}.`;
       tekst = `<p class="ap-sier"><strong>${ros}</strong>${hva}</p>${forklaringFor(kort, trekk.san)}`;
       svarRespons(`${ros} ${norsk(trekk.san)}`, 'bra');
@@ -563,10 +565,10 @@ function kjorOkt(ui, okt, ovelse = null, farge = ovelse?.farge ?? null) {
       brett.sett(aktiv.bilde);
       const vanlig = kilde.node?.entry.vanligeFeil?.[trekk.san];
       tekst = `<p class="ap-sier">${esc(feilTekst(kort, trekk.san))}</p>${forklaringFor(kort, kilde.san, { ideErSagt: !vanlig })}`;
-      svarRespons(`Her vil vi spille ${norsk(kilde.san)}.`, 'feil');
+      svarRespons(t(`Her vil vi spille ${norsk(kilde.san)}.`, `Here we want ${norsk(kilde.san)}.`), 'feil');
     }
     evalbar.hold(false);
-    const hvaNa = !riktig ? 'Den kommer tilbake om litt.' : post ? (hint ? `Den blir stående der den var. ${nesteGang(post)}` : nesteGang(post)) : 'Nå satt den.';
+    const hvaNa = !riktig ? t('Den kommer tilbake om litt.', "It'll be back in a bit.") : post ? (hint ? t(`Den blir stående der den var. ${nesteGang(post)}`, `It stays where it was. ${nesteGang(post)}`) : nesteGang(post)) : t('Nå satt den.', 'Now it stuck.');
     fremover(`<p class="eyebrow">${esc(kilde.apning.navn.toUpperCase())} · ${esc(kilde.linje)}</p>${tekst}<p class="ap-kilde">${hvaNa}</p>`, riktig ? 'bra' : 'feil');
   }
 

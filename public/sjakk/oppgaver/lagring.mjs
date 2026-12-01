@@ -1,6 +1,7 @@
 // The player's puzzle state in localStorage, versioned so later formats can migrate.
 import { START, etterPause, oppdater } from './glicko.mjs';
 import { VANSKELIGHET } from './utvalg.mjs';
+import { t as tekst } from '../sprak.mjs';
 
 export const NOKKEL = 'sjakk-oppgaver-v1';
 const MAKS_SETT = 8000;
@@ -58,10 +59,13 @@ export function lagre(t, lager = globalThis.localStorage) {
 
 /** How the daily puzzle went, in words. */
 export function resultatTekst(d) {
-  if (d.status === 'feilet') return 'ikke løst';
-  if (d.status !== 'løst') return 'ikke ferdig';
-  return `løst på ${d.forsok <= 1 ? 'første' : `${d.forsok}.`} forsøk${d.hint ? ' med hint' : ''}`;
+  if (d.status === 'feilet') return tekst('ikke løst', 'not solved');
+  if (d.status !== 'løst') return tekst('ikke ferdig', 'not finished');
+  return tekst(`løst på ${d.forsok <= 1 ? 'første' : `${d.forsok}.`} forsøk${d.hint ? ' med hint' : ''}`, `solved on the ${d.forsok <= 1 ? 'first' : ordenstall(d.forsok)} try${d.hint ? ' with a hint' : ''}`);
 }
+
+// 2nd, 3rd, 11th, 21st.
+const ordenstall = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
 
 export function markerSett(t, id) {
   if (t.sett.includes(id)) return;
