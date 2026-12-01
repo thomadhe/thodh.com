@@ -53,6 +53,44 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
   )
 }
 
+export const YOUTUBE_KANAL = "https://www.youtube.com/@thodhyt"
+
+/** The YouTube channel: a short hello from Thomas and a subscribe button (opens YouTube's subscribe prompt). */
+export function YouTubeHilsen({ lukk }: { lukk: () => void }) {
+  const t = useT()
+  return (
+    <div className="flex h-full flex-col gap-4 p-4 text-[12px] text-black">
+      <div className="flex gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small local image */}
+        <img src="/logos/thodh-youtube.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full" />
+        <div className="space-y-1.5">
+          <p className="text-[15px] font-bold">{t("thodh på YouTube", "thodh on YouTube")}</p>
+          <p>
+            {t(
+              "Sjekk gjerne ut thodh på YouTube og trykk abonner. Det ville betydd mye! Jeg lover spennende videoer <3",
+              "Check out thodh on YouTube and hit subscribe. It would mean a lot! I promise exciting videos <3",
+            )}
+          </p>
+          <p className="text-neutral-700">
+            {t("Ny video hver uke, på engelsk.", "A new video every week.")}
+          </p>
+        </div>
+      </div>
+      <div className="mt-auto flex justify-end gap-2">
+        <a
+          href={`${YOUTUBE_KANAL}?sub_confirmation=1`}
+          target="_blank"
+          rel="noopener"
+          className="os-knapp inline-flex min-h-[26px] min-w-[76px] items-center justify-center gap-2 px-3 text-[12px] font-bold text-black"
+        >
+          {t("Abonner…", "Subscribe…")}
+        </a>
+        <OsKnapp onClick={lukk}>OK</OsKnapp>
+      </div>
+    </div>
+  )
+}
+
 export function Papirkurv({ apneFlereSpill }: { apneFlereSpill: () => void }) {
   const t = useT()
   return (

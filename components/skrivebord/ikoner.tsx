@@ -36,6 +36,7 @@ export type IkonNavn =
   | "ledertavle"
   | "dueller"
   | "historikk"
+  | "tv"
 
 const omriss = "#111"
 
@@ -304,6 +305,18 @@ const tegninger: Record<IkonNavn, React.ReactNode> = {
       <circle cx="16" cy="16" r="8.5" fill="#18191b" stroke="#38bdf8" strokeWidth="2.2" />
       <path d="M16 11v5.5l4 2.5" fill="none" stroke="#f4f4f5" strokeWidth="2" strokeLinecap="square" />
       <path d="M8 11l3-3v4Z" fill="#38bdf8" />
+    </>
+  ),
+  tv: (
+    <>
+      <path d="M11 3l5 5 5-5" fill="none" stroke={omriss} strokeWidth="1.5" />
+      <rect x="3" y="8" width="26" height="19" rx="3" fill="#3a2a5e" stroke={omriss} />
+      <rect x="6" y="11" width="16" height="13" rx="1" fill="#1a1722" />
+      <path d="M12 14v7l6-3.5Z" fill="#f0c64a" />
+      <rect x="24" y="12" width="3" height="3" fill="#e0687f" />
+      <rect x="24" y="17" width="3" height="3" fill="#34b26a" />
+      <rect x="7" y="27" width="4" height="2" fill={omriss} />
+      <rect x="21" y="27" width="4" height="2" fill={omriss} />
     </>
   ),
 }

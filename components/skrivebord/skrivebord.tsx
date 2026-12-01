@@ -14,7 +14,7 @@ import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { Ikon, type IkonNavn } from "./ikoner"
-import { OmThodh, Papirkurv } from "./innhold"
+import { OmThodh, Papirkurv, YouTubeHilsen } from "./innhold"
 import { AppTips, InstallerApp } from "./installer"
 
 // thodh 98: the front page is a small desktop where games and apps are programs you open.
@@ -73,6 +73,7 @@ const sosialProgrammer: Program[] = [
 
 const appProgrammer: Program[] = [
   { id: "karriere", navn: "Karrierepiloten", mal: "https://karrierepiloten.com", logo: "/logos/karrierepiloten.jpg" },
+  { id: "youtube", navn: "thodh på YouTube", navnEn: "thodh on YouTube", mal: "youtube", ikon: "tv", b: 420, h: 250 },
 ]
 
 const systemProgrammer: Program[] = [
@@ -572,6 +573,7 @@ export function Skrivebord() {
   const innhold = (v: Vindu) => {
     if (v.mal === "om") return <OmThodh lukk={() => lukk(v.mal)} />
     if (v.mal === "installer") return <InstallerApp lukk={() => lukk(v.mal)} />
+    if (v.mal === "youtube") return <YouTubeHilsen lukk={() => lukk(v.mal)} />
     if (v.mal === "flere-spill") {
       return (
         <div className="flex h-full flex-col bg-[var(--os-flate)] p-1.5 text-[12px] text-black">
