@@ -375,8 +375,9 @@ function snoSkygger(antall: number, fro: number) {
   return ut.join(",")
 }
 
-const SNO_NAER = snoSkygger(46, 7)
-const SNO_FJERN = snoSkygger(60, 31)
+// Kept sparse on purpose: a calm, light snowfall rather than a blizzard.
+const SNO_NAER = snoSkygger(22, 7)
+const SNO_FJERN = snoSkygger(28, 31)
 
 /** Three stepped tiers of a pixel pine: [from y, to y, half width at the top, half width at the bottom]. */
 const GRAN_LAG = [

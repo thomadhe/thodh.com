@@ -271,12 +271,10 @@ export function VinnerPall({ apne }: { apne: () => void }) {
     const iDag = iDagOslo()
     void lastVinnere().then((d) => {
       if (!aktiv || !d) return
-      // The first day of the month it is back on every visit, even if it was hidden.
-      if (!iDag.endsWith("-01")) {
-        try {
-          if (localStorage.getItem(skjultNokkel(d.maned))) return
-        } catch {}
-      }
+      // Hidden with the ✕ means gone on this device until next month's winners, the first day included.
+      try {
+        if (localStorage.getItem(skjultNokkel(d.maned))) return
+      } catch {}
       // Confetti the first week (or when `?vinner=` asks for the look).
       setFest(erFeiringsuke(iDag) || window.location.search.includes("vinner="))
       setData(d)

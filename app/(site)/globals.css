@@ -204,13 +204,13 @@ body {
     left: 0;
     width: 3px;
     height: 3px;
-    animation: jul-fall 26s linear infinite;
+    animation: jul-fall 34s linear infinite;
   }
   .jul-sno[data-lag="fjern"] {
     width: 2px;
     height: 2px;
     opacity: 0.55;
-    animation-duration: 40s;
+    animation-duration: 52s;
   }
   @keyframes jul-fall {
     from {
