@@ -31,12 +31,10 @@ type Program = {
   h?: number
   /** Daily game whose status shows in the "I dag" gadget. */
   spill?: SpillId
-  /** Keep the label on one line; it may reach a few pixels past the icon. */
-  enLinje?: true
 }
 
 const dagligeProgrammer: Program[] = [
-  { id: "mel", navn: "Mer eller Mindre", navnEn: "More or Less", mal: "/spill/mer-eller-mindre", ikon: "mel", spill: "mer-eller-mindre", enLinje: true },
+  { id: "mel", navn: "Mer eller Mindre", navnEn: "More or Less", mal: "/spill/mer-eller-mindre", ikon: "mel", spill: "mer-eller-mindre" },
   { id: "anelse", navn: "Anelsesløs", navnEn: "Clueless", mal: "/spill/anelseslos", ikon: "anelse", spill: "anelseslos" },
   { id: "omriss", navn: "Omriss", navnEn: "Outline", mal: "/spill/omriss", ikon: "form", spill: "omriss" },
   { id: "67-stegern", navn: "6/7-Stegern", navnEn: "6/7-Stegern", mal: "/spill/67-stegern", ikon: "stegern", spill: "67-stegern" },
@@ -272,7 +270,7 @@ function SkrivebordIkon({
           </span>
         ) : null}
       </span>
-      <span className={`os-ikon-tekst px-0.5 text-[12px] leading-tight text-white ${p.enLinje ? "whitespace-nowrap" : ""}`}>{programNavn(p, sprak)}</span>
+      <span className="os-ikon-tekst px-0.5 text-[12px] leading-tight text-white">{programNavn(p, sprak)}</span>
     </button>
   )
 }
