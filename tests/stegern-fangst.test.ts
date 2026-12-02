@@ -16,10 +16,12 @@ import {
   finnSvar,
   forslagFor,
   forslagForOppgave,
+  kanHaOppfolgere,
   normaliser,
   oppgave,
   sjetteNr,
   stegernDuellDom,
+  tallIOrd,
   tallordKonflikter,
   vurderSvar,
   type Oppgave,
@@ -434,4 +436,77 @@ test("6/7-stegern begge språk: ordlek bytter bare land som står på begge list
   const rim = medEngelsk("Nevn et ord som rimer på «sol»", "pol, stol | | | | ", { tekst: "Name a word that rhymes with “sun”", svar: "fun, run | | | | " }, { streng: true })
   assert.equal(finnPaBegge(rim.no, rim.en, "fun"), null)
   assert.equal(finnPaBegge(rim.en, rim.no, "stol"), null)
+})
+
+// ---- Sequels: "Rocky V" is Rocky where the prompt lists Rocky, not each film by number ----
+
+test("6/7-stegern oppfølgere: et nummer etter svaret gir svaret det fortsetter", () => {
+  const stallone = syn("Nevn en film med Sylvester Stallone", "Rocky, Rambo, Cliffhanger, Rocky Balboa | | | | ")
+  for (const t of ["Rocky 5", "Rocky V", "Rocky Five", "rocky fem", "Rocky Part 5", "Rocky 6"]) assert.equal(vis(stallone, t), "Rocky", t)
+  for (const t of ["Rambo 2", "Rambo III", "Rambo: First Blood Part II"]) assert.equal(vis(stallone, t), t === "Rambo: First Blood Part II" ? null : "Rambo", t)
+  // A listed film wins over the rule.
+  assert.equal(vis(stallone, "Rocky Balboa"), "Rocky Balboa")
+  // Large numbers and years mean something else.
+  for (const t of ["Rocky 11", "Rocky 1985", "Cliffhanger 2000"]) assert.equal(vis(stallone, t), null, t)
+  const film = syn("Nevn en film", "The Godfather, Toy Story, Avatar: Den siste luftbetvinger/Avatar | | | | ")
+  for (const t of ["The Godfather 2", "Godfather II"]) assert.equal(vis(film, t), "The Godfather", t)
+  assert.equal(vis(film, "Toy Story 4"), "Toy Story")
+  // Only by the answer's own name: "Avatar" is short for the series here, and "Avatar 2" is another film.
+  assert.equal(vis(film, "Avatar 2"), null)
+})
+
+test("6/7-stegern oppfølgere: bare for filmer, serier, spill og bøker", () => {
+  // Elsewhere a number after a name is something else: a shop, a TV channel, a fatty acid, a mountain, a club.
+  assert.equal(vis(syn("Nevn en dagligvarekjede", "Spar, Kiwi | | | | "), "Spar 5"), null)
+  assert.equal(vis(syn("Nevn en TV-kanal", "NRK, TV 2 | | | | "), "NRK1"), null)
+  assert.equal(vis(syn("Nevn et romprogram", "Apollo, Gemini | | | | "), "Apollo 8"), null)
+  // A character is no work, and a leading zero is no sequel.
+  assert.equal(vis(syn("Nevn en videospillfigur", "Sonic, Mario | | | | "), "Sonic 2"), null)
+  assert.equal(vis(syn("Nevn en film", "Sarpsborg | | | | "), "Sarpsborg 08"), null)
+})
+
+test("6/7-stegern oppfølgere: nummererte svar og personer må fortsatt stemme nøyaktig", () => {
+  // The prompt lists the series by number, so each number is its own answer.
+  const rocky = syn("Nevn en Rocky-film", "Rocky, Rocky II, Rocky III | Rocky IV | | | ")
+  for (const t of ["Rocky V", "Rocky 5", "Rocky Five"]) assert.equal(vis(rocky, t), null, t)
+  assert.equal(vis(rocky, "Rocky 2"), "Rocky II")
+  const ocean = syn("Nevn en film", "Ocean's Eleven, Ocean's Twelve | | | | ")
+  assert.equal(vis(ocean, "Ocean's Thirteen"), null)
+  assert.equal(vis(ocean, "Ocean's Eleven 2"), null)
+  // An answer with a number of its own is never continued: "seven high" is no sequel.
+  assert.equal(vis(syn("Nevn en pokerhånd", "seven high, par | | | | "), "seven high 2"), null)
+  // A number after a person's name is another person.
+  const konger = syn("Nevn en norsk konge", "Olav Kyrre/Olav, Harald Hårfagre | | | | ")
+  assert.equal(vis(konger, "Olav 5"), null)
+  assert.equal(vis(konger, "Harald V"), null)
+})
+
+test("6/7-stegern oppfølgere: et nummer etter et svar treffer aldri et annet svar i banken", () => {
+  const tall = ["2", "V", "Three"]
+  const feil: string[] = []
+  let dekket = 0
+  for (const s of allePrompter) {
+    for (const sprak of ["no", "en"] as const) {
+      const o = oppgave(s, sprak)
+      // Elsewhere the rule never runs (people, shops, mountains: a number means something else there).
+      if (!kanHaOppfolgere(o)) continue
+      dekket++
+      o.alternativer.forEach((a, i) => {
+        if (a.ekstra || a.geo) return
+        const navn = sprak === "en" ? (a.en ?? a.vis) : a.vis
+        // A name with a number already ("B1") just gets a longer number, which the rule leaves alone.
+        if (tallIOrd(navn) !== "" || /\d/.test(navn)) return
+        for (const n of tall) {
+          const j = finnAlternativ(o, `${navn} ${n}`)
+          if (j === null || j === i) continue
+          const b = o.alternativer[j]
+          // A listed numbered answer ("Rocky II" for "Rocky 2") or the same answer shown twice is a better match.
+          if (b.nokler.some((k) => o.tall.get(k) === tallIOrd(`x ${n}`)) || normaliser(b.vis) === normaliser(a.vis)) continue
+          feil.push(`${sprak}: ${s.tekst}: «${navn} ${n}» gir ${b.vis}`)
+        }
+      })
+    }
+  }
+  assert.ok(dekket > 50, `bare ${dekket} spørsmål om verk`)
+  assert.deepEqual(feil.slice(0, 40), [])
 })

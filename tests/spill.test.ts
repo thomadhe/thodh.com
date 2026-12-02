@@ -73,6 +73,7 @@ import {
   konflikter,
   kvittering,
   normaliser,
+  oppfolgerAv,
   sjetteNr,
   tallIOrd,
   vurderSvar,
@@ -604,6 +605,8 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
         if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
         // So is the same number written another way ("31" or "trettien" for "Thirty-one", "sju" for "Seven").
         if ((/\d/.test(k) || kanoniser(k) !== kanoniser(k, "ingen")) && o.kanonIndeks.get(kanoniser(k)) === i) continue
+        // And a sequel of a listed film, series, game or book ("toystory2" for Toy Story).
+        if (i === oppfolgerAv(o, k)) continue
         const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
         if (!godkjent.has(linje)) feil.push(linje)
       }

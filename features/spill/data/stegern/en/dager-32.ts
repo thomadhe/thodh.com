@@ -11,7 +11,7 @@ export const enDager32: EnDag[] = [
       },
       {
         tekst: "Name a type of boat",
-        alias: {
+        alias: { "nordlandsbåt": "Nordland boat/nordlandsbåt",
           "robåt": "rowing boat/rowboat",
           "seilbåt": "sailing boat/sailboat",
           "motorbåt": "motorboat",

@@ -333,7 +333,7 @@ export const enMatOgDrikke: EnSp[] = [
   },
   {
     tekst: "Name a Swedish, Danish or Finnish dish or bake",
-    alias: {
+    alias: { "rårakor": "potato pancakes/rårakor", "flæskestegssandwich": "roast pork sandwich/flæskestegssandwich", "räksmörgås": "shrimp sandwich/prawn sandwich/räksmörgås", "æggekage": "Danish omelette/æggekage", "smørrebrød": "smørrebrød/open sandwich/open-faced sandwich",
       köttbullar: "Swedish meatballs/köttbullar/meatballs",
       wienerbrød: "Danish pastry/Danish",
       kanelbulle: "cinnamon bun/cinnamon roll/kanelbulle",

@@ -131,7 +131,7 @@ export const enDager8: EnDag[] = [
       { tekst: "Name a country that starts with G", svar: "#DE, #GR, #GH | #GE, #GT, #GL | #GN, #GM, #GA | #GY, #GW, #GD | @start:G" },
       {
         tekst: "Name a type of boat or ship",
-        alias: {
+        alias: { "nordlandsbåt": "Nordland boat/nordlandsbåt",
           "seilbåt": "sailboat/sailing boat", "robåt": "rowing boat/rowboat", "kano": "canoe", "kajakk": "kayak", "motorbåt": "motorboat/powerboat", "ferje": "ferry",
           "cruiseskip": "cruise ship", "fiskebåt": "fishing boat", "ubåt": "submarine/sub", "tankskip": "tanker/oil tanker", "containerskip": "container ship/cargo ship/freighter",
           "gondol": "gondola", "speedbåt": "speedboat", "rib": "RIB/rigid inflatable boat", "seilskute": "sailing ship/tall ship", "hurtigbåt": "express boat/fast ferry",

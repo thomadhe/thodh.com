@@ -270,7 +270,7 @@ export const enDager14: EnDag[] = [
     sporsmal: [
       {
         tekst: "Name a type of pancake",
-        alias: {
+        alias: { "æbleskiver": "æbleskiver/aebleskiver/pancake puffs",
           "tynne pannekaker": "thin pancakes/Norwegian pancakes", "amerikanske pannekaker": "American pancakes/pancakes", "sveler": "sveler/griddle cakes",
           "potetpannekake": "potato pancake", "ovnspannekake": "oven pancake/baked pancake", "fleskepannekake": "bacon pancake", "bananpannekaker": "banana pancakes",
           "havregrynspannekaker": "oat pancakes/oatmeal pancakes", "blåbærpannekaker": "blueberry pancakes", "sjokoladepannekaker": "chocolate pancakes",

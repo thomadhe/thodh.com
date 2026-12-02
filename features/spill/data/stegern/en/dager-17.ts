@@ -269,7 +269,7 @@ export const enDager17: EnDag[] = [
       { tekst: "Name a country that borders Kenya", nei: "Sudan, Rwanda, Eritrea, Burundi, Zambia" },
       {
         tekst: "Name a part of the head or face",
-        alias: {
+        alias: { "nakkehår": "nape hair/neck hair",
           "nese": "nose", "munn": "mouth", "øye": "eye/eyes", "øre": "ear/ears", "panne": "forehead", "kinn": "cheek/cheeks", "hake": "chin", "leppe": "lip/lips",
           "tenner": "teeth/tooth", "tunge": "tongue", "øyenbryn": "eyebrow/eyebrows", "øyevipper": "eyelashes/lashes", "hår": "hair", "hodeskalle": "skull",
           "hjerne": "brain", "kjeve": "jaw", "tinning": "temple/temples", "nesebor": "nostril/nostrils", "øreflipp": "earlobe", "isse": "crown/top of the head",

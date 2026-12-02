@@ -8,7 +8,7 @@ export const enDager9: EnDag[] = [
         tekst: "Name a tea or herbal tea",
         alias: {
           "grønn te": "green tea", "svart te": "black tea", "kamillete": "chamomile tea/chamomile/camomile", "peppermyntete": "peppermint tea/peppermint",
-          "ingefærte": "ginger tea", "jasminte": "jasmine tea", "nypete": "rosehip tea", "fruktte": "fruit tea", "iste": "iced tea/ice tea", "hvit te": "white tea",
+          "ingefærte": "ginger tea", "jasminte": "jasmine tea", "nypete": "rosehip tea/rosehip", "fruktte": "fruit tea", "iste": "iced tea/ice tea", "hvit te": "white tea",
           "hibiskuste": "hibiscus tea/hibiscus", "brenneslete": "nettle tea", "salvie": "sage tea/sage", "sitronmelisse": "lemon balm", "fennikelte": "fennel tea",
           "lakriste": "liquorice tea/licorice tea", "lindeblomst": "linden tea/lime blossom", "longjing": "Longjing/Dragon Well", "rød te": "red tea",
           "thai iste": "Thai iced tea", "yuzu-te": "yuzu tea", "ringblomst": "calendula tea/marigold tea",

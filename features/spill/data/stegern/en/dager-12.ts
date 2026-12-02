@@ -72,7 +72,7 @@ export const enDager12: EnDag[] = [
       { tekst: "Name a programming language" },
       {
         tekst: "Name a word that rhymes with “cat”",
-        svar: "hat, bat, rat, mat, fat | sat, that, flat, chat, pat, splat | brat, gnat, spat, scat, vat, drat, combat, doormat, format, acrobat, diplomat, thermostat, wombat, habitat, chitchat, aristocrat, democrat, bureaucrat | top hat, sun hat, hard hat, bobcat, tomcat, copycat, fruit bat, cowboy hat, laundromat, welcome mat | tat, stat, matte, Pat, Matt, Nat, caveat, autocrat, technocrat, plutocrat",
+        svar: "hat, bat, rat, mat, fat | sat, that, flat, chat, pat, splat | brat, gnat, spat, scat, vat, drat, combat, doormat, format, acrobat, diplomat, thermostat, wombat, habitat, chitchat, aristocrat, democrat, bureaucrat | top hat, sun hat, hard hat, bobcat, tomcat, copycat, fruit bat, cowboy hat, laundromat, welcome mat | tat, stat, matte, Matt, Nat, caveat, autocrat, technocrat, plutocrat",
         nei: "cat, cats, kitten",
       },
     ],

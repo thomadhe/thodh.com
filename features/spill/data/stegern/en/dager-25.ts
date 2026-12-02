@@ -6,7 +6,7 @@ export const enDager25: EnDag[] = [
     sporsmal: [
       {
         tekst: "Name a Swedish dish",
-        alias: {
+        alias: { "smörgåsbord": "smorgasbord/smörgåsbord", "smörgåstårta": "sandwich cake/smörgåstårta",
           "kjøttboller": "Swedish meatballs/meatballs/köttbullar",
           kanelbulle: "cinnamon bun/kanelbulle/cinnamon roll",
           semla: "semla/semlor/cream bun",

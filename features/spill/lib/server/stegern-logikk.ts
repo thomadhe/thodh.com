@@ -1348,6 +1348,59 @@ function finnSammensatt(o: Oppgave, t: string, tallene: TekstTall): number | und
   return undefined
 }
 
+// Words between a title and its number ("Rocky Part 5", "del 2").
+const DEL_ORD = new Set(["part", "del", "chapter", "kapittel"])
+const DEL_NUMMER = /^(?:part|del|chapter|kapittel)?\d+$/
+/** The highest sequel number: years, "Apollo 11", "Area 51" and "Blink-182" keep their meaning. */
+const MAKS_OPPFOLGER = 10
+// Prompts about works that have sequels: films, series, video games and books. Elsewhere a number after a name is
+// something else ("Spar 5", "NRK1", "omega-3", "Gasherbrum II", "kløver 10"). A character ("videospillfigur") is no work.
+const VERK = /(?:film|filmer|serie|serier|videospill|dataspill|tv-spill|bok|bøker|roman|romaner|franchise)(?![\p{L}])/iu
+
+/** For tests: the answer a text names as a sequel (see `finnOppfolger`), if it does. */
+export const oppfolgerAv = (o: Oppgave, tekst: string) => finnOppfolger(o, ordKanon(tekst))
+
+/** Whether a prompt may take sequels at all (see `finnOppfolger`). */
+export const kanHaOppfolgere = (o: Oppgave) => !o.streng && !o.forbokstav && !o.harTittel && VERK.test(o.tekst)
+
+/**
+ * A sequel typed by its number ("Rocky 5", "Rocky V", "Rocky Five", "Rocky Part 5") counts as the answer it
+ * continues, so "Rocky" covers the series on a prompt about Stallone films. Only where that is safe:
+ * - the prompt is about films, series, video games or books (VERK);
+ * - the number is 1–10 (MAKS_OPPFOLGER) without a leading zero ("Sarpsborg 08" is a club);
+ * - the rest is exactly one of this prompt's answers by its own shown name, not an alias ("Avatar 2" is not the
+ *   series that "Avatar" is short for), and that answer has no number in any of its names (Ocean's Eleven is
+ *   numbered itself);
+ * - the prompt lists no numbered member of the series ("Rocky II", "Ocean's 12"): then each number is an answer of
+ *   its own and must match exactly;
+ * - the prompt is not about people, where a number is another person (Olav V is no Olav), nor strict or by letter.
+ * A better match, such as a listed "Rocky II" or "Rocky Balboa", is found before this runs.
+ */
+function finnOppfolger(o: Oppgave, w: string[]): number | undefined {
+  if (w.length < 2 || !kanHaOppfolgere(o)) return undefined
+  const sist = w[w.length - 1]
+  if (!/^[1-9]\d*$/.test(sist) || Number(sist) > MAKS_OPPFOLGER) return undefined
+  let rest = w.slice(0, -1)
+  if (rest.length > 1 && DEL_ORD.has(rest[rest.length - 1])) rest = rest.slice(0, -1)
+  if (rest.some((x) => /^\d+$/.test(x))) return undefined
+  for (const r of rest.length > 1 && ARTIKLER.has(rest[0]) ? [rest, rest.slice(1)] : [rest]) {
+    const k = r.join("").replace(/aa/g, "a")
+    if (k.length < 3 || o.nei.has(k)) continue
+    const i = o.kanonIndeks.get(k) ?? o.indeks.get(k) ?? o.loyseIndeks.get(k)
+    if (i === undefined) continue
+    const a = o.alternativer[i]
+    const vist = ordKanon(vistNavn(o, a))
+    const egne = [vist, vist.length > 1 && ARTIKLER.has(vist[0]) ? vist.slice(1) : vist].map((x) => x.join("").replace(/aa/g, "a"))
+    if (!egne.includes(k)) continue
+    if (a.nokler.some((x) => (o.tall.get(x) ?? "") !== "")) return undefined
+    for (const nokkel of o.kanonIndeks.keys()) {
+      if (egne.some((e) => nokkel.startsWith(e) && DEL_NUMMER.test(nokkel.slice(e.length)))) return undefined
+    }
+    return i
+  }
+  return undefined
+}
+
 /** Match an input that appends/prepends the prompt's category word ("bearnaisesaus" → "bearnaise", "pizza margherita" → "margherita"). */
 function finnKatTreff(o: Oppgave, sok: string, tallene: TekstTall, medFuzzy: boolean): number | undefined {
   const regel = o.katRegel
@@ -1448,8 +1501,10 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   let kt = t
   let tall: string | null = null
   let tallene = ingenTall
+  let ordene: string[] | null = null
   if (maaKanoniseres(tekst, t)) {
     const wKanon = ordKanon(tekst)
+    ordene = wKanon
     kt = wKanon.join("").replace(/aa/g, "a")
     tall = tallAv(wKanon)
     tallene = tekstTall(tekst)
@@ -1514,6 +1569,10 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
     const form = finnEngelskForm(o, tekst)
     if (form !== undefined) return form
   }
+
+  // A sequel by its number ("Rocky V") is the answer it continues, also when another prompt has it as a real word.
+  const oppfolger = ordene ? finnOppfolger(o, ordene) : undefined
+  if (oppfolger !== undefined) return oppfolger
 
   if (erKjent(o.sprak, tekst, t)) return finnBoydKjent(o, tekst, t) ?? null
 

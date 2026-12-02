@@ -188,6 +188,8 @@ export function Stegern({
   const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; tekst: string; liste: string[] }>({ nr: -1, tekst: "", liste: [] })
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
+  // The question (0–4) whose blank submit was just warned about; the next blank submit there goes through.
+  const [tomtVarslet, setTomtVarslet] = useState(-1)
   const [oppsummering, setOppsummering] = useState(false)
   const [na, setNa] = useState(() => Date.now())
   const felt = useRef<HTMLInputElement>(null)
@@ -507,13 +509,27 @@ export function Stegern({
                 className="mt-3 flex gap-2"
                 onSubmit={(e) => {
                   e.preventDefault()
+                  // A blank answer on questions 1–5 takes a second press, so Enter on an empty field never costs a
+                  // question by accident. Time running out sends the field directly, and question 6 may be blank.
+                  if (!tekst.trim() && t.nr < NORMALE && tomtVarslet !== t.nr) {
+                    setTomtVarslet(t.nr)
+                    setMelding(tr("Feltet er tomt. Trykk «Hopp!» igjen for å hoppe over.", "The field is empty. Press “Jump!” again to skip."))
+                    felt.current?.focus({ preventScroll: true })
+                    return
+                  }
                   void send(tekst)
                 }}
               >
                 <input
                   ref={felt}
                   value={tekst}
-                  onChange={(e) => setTekst(e.target.value)}
+                  onChange={(e) => {
+                    setTekst(e.target.value)
+                    if (tomtVarslet !== -1) {
+                      setTomtVarslet(-1)
+                      setMelding(null)
+                    }
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Tab" && forslag.length > 0) {
                       e.preventDefault()

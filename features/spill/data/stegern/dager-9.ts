@@ -5,7 +5,7 @@ export const dager9 = [
   dag(
     sp(
       "Nevn en tesort eller urtete",
-      "grønn te, svart te, kamillete/kamille, peppermyntete/peppermynte | earl grey, rooibos, ingefærte, chai, jasminte, matcha, nypete, fruktte, iste | oolong, english breakfast, darjeeling, assam, sencha, lapsang souchong, hvit te, pu-erh, mate/yerba mate, hibiskuste/hibiskus, brenneslete, salvie, sitronmelisse, fennikelte, lakriste, lindeblomst | genmaicha, gyokuro, hojicha, bancha, kukicha, ceylon, keemun, longjing/dragebrønn, tieguanyin, silver needle, bai mu dan, honeybush, lapacho, guayusa, rød te, chaga | kombucha, bubble tea, masala chai, thai iste, yuzu-te, ringblomst, rosehip",
+      "grønn te, svart te, kamillete/kamille, peppermyntete/peppermynte | earl grey, rooibos, ingefærte, chai, jasminte, matcha, nypete/rosehip/rosehip tea, fruktte, iste | oolong, english breakfast, darjeeling, assam, sencha, lapsang souchong, hvit te, pu-erh, mate/yerba mate, hibiskuste/hibiskus, brenneslete, salvie, sitronmelisse, fennikelte, lakriste, lindeblomst | genmaicha, gyokuro, hojicha, bancha, kukicha, ceylon, keemun, longjing/dragebrønn, tieguanyin, silver needle, bai mu dan, honeybush, lapacho, guayusa, rød te, chaga | kombucha, bubble tea, masala chai, thai iste, yuzu-te, ringblomst",
     ),
     sp("Nevn et land som grenser til Tanzania", "#KE, #UG | #RW, #MZ, #ZM | #CD, #MW | #BI | @naboer:TZ"),
     sp(

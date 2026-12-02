@@ -243,7 +243,7 @@ export const enDager24: EnDag[] = [
     sporsmal: [
       {
         tekst: "Name a Danish dish",
-        alias: {
+        alias: { "hønsekødsuppe": "chicken soup/hønsekødsuppe", "bøf med bløde løg": "beef with soft onions/bøf med bløde løg", "grønlangkål": "creamed kale/grønlangkål", "drømmekage": "dream cake/drømmekage", "dansk æblekage": "Danish apple cake/æblekage/dansk æblekage", "øllebrød": "beer bread porridge/rye bread porridge/øllebrød", "flæskesvær": "pork rinds/pork scratchings/flæskesvær", "hindbærsnitter": "raspberry slices/raspberry slice/hindbærsnitter", "æbleflæsk": "pork with apples/æbleflæsk",
           "smørrebrød": "smørrebrød/open sandwich/open-faced sandwich",
           frikadeller: "Danish meatballs/frikadeller",
           "stegt flæsk": "crispy pork belly/stegt flæsk",

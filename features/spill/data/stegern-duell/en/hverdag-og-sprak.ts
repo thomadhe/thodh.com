@@ -313,7 +313,7 @@ export const enHverdagOgSprak: EnSp[] = [
   },
   {
     tekst: "Name a Norwegian dialect",
-    alias: {
+    alias: { "gauldalsmål": "Gauldal dialect/gauldalsmål", "ryfylkemål": "Ryfylke dialect/ryfylkemål", "vesterålsk": "Vesterålen dialect/vesterålsk", "inntrøndersk": "Inner Trøndelag dialect/inntrøndersk", "stjørdalsk": "Stjørdal dialect/stjørdalsk", "hedmarksmål": "Hedmark dialect/hedmarksmål", "østerdalsmål": "Østerdal dialect/østerdalsmål", "solørmål": "Solør dialect/solørmål", "hadelandsmål": "Hadeland dialect/hadelandsmål", "romeriksmål": "Romerike dialect/romeriksmål", "ringeriksmål": "Ringerike dialect/ringeriksmål", "østfoldmål": "Østfold dialect/østfoldmål/østfoldsk", "vikværsk": "Viken dialect/vikværsk", "oppdalsmål": "Oppdal dialect/oppdalsmål", "rørosmål": "Røros dialect/rørosmål", "fosenmål": "Fosen dialect/fosenmål", "innherredsmål": "Innherred dialect/innherredsmål", "setesdalsmål": "Setesdal dialect/setesdalsmål", "hardangermål": "Hardanger dialect/hardangermål", "vossamål": "Voss dialect/vossamål", "sognemål": "Sogn dialect/sognemål", "østkantmål": "Oslo East End dialect/østkantmål", "vestkantmål": "Oslo West End dialect/vestkantmål", "jærsk": "Jæren dialect/jærsk/jærmål", "totenmål": "Toten dialect/totenmål", "gudbrandsdalsmål": "Gudbrandsdal dialect/gudbrandsdalsmål", "hallingmål": "Hallingdal dialect/hallingmål", "valdresmål": "Valdres dialect/valdresmål", "telemål": "Telemark dialect/telemål/telemarksmål", "nordmørsk": "Nordmøre dialect/nordmørsk", "sunnmørsk": "Sunnmøre dialect/sunnmørsk",
       bergensk: "Bergen dialect/Bergensk",
       trøndersk: "Trøndelag dialect/Trøndersk",
       nordnorsk: "Northern Norwegian/North Norwegian/Nordnorsk",
@@ -341,7 +341,7 @@ export const enHverdagOgSprak: EnSp[] = [
   },
   {
     tekst: "Name an English loanword used in Norwegian",
-    alias: { "T-skjorte": "T-shirt/tee" },
+    alias: { "tøff": "tough/tøff", "T-skjorte": "T-shirt/tee" },
   },
   {
     tekst: "Name a family member or relative",
