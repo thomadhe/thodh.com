@@ -68,6 +68,7 @@ import {
   forslagForOppgave,
   harFinaleBillett,
   harKvittering,
+  kanoniser,
   kanSpillesStegern,
   konflikter,
   kvittering,
@@ -427,7 +428,10 @@ test("6/7-stegern: tall og romertall må stemme nøyaktig", () => {
   assert.equal(treff(rocky, "Rocky 2"), "Rocky II")
   assert.equal(treff("Apollo 11 | | | | ", "Apollo 13"), null)
   assert.equal(treff("Apollo 11 | | | | ", "Apolo 11"), "Apollo 11")
-  assert.equal(treff("Ocean's Eleven | | | | ", "Ocean's 11"), null)
+  // A number written as a word is the same number: "Ocean's 11" is Ocean's Eleven, "Ocean's 12" is not.
+  assert.equal(treff("Ocean's Eleven | | | | ", "Ocean's 11"), "Ocean's Eleven")
+  assert.equal(treff("Ocean's Eleven | | | | ", "Ocean's 12"), null)
+  assert.equal(treff("Ocean's Eleven | | | | ", "Ocean's Twelve"), null)
   assert.equal(treff("zorbiker | | | | ", "zorbik"), "zorbiker")
 
   // Regression checks: drinks, Norwegian royal family/kings, &/og/and, titles, articles, vitamins, phonetic spelling.
@@ -598,6 +602,8 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
         // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
         // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
         if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
+        // So is the same number written another way ("31" or "trettien" for "Thirty-one", "sju" for "Seven").
+        if ((/\d/.test(k) || kanoniser(k) !== kanoniser(k, "ingen")) && o.kanonIndeks.get(kanoniser(k)) === i) continue
         const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
         if (!godkjent.has(linje)) feil.push(linje)
       }

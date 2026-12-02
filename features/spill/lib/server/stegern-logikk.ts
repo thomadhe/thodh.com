@@ -99,6 +99,133 @@ const ORDENSTALL: Record<string, string> = {
   tyvende: "20",
 }
 
+// English ordinals, read like the Norwegian ones after "the" ("Henry the Eighth" = "Henry VIII").
+const ORDENSTALL_EN: Record<string, string> = {
+  first: "1",
+  second: "2",
+  third: "3",
+  fourth: "4",
+  fifth: "5",
+  sixth: "6",
+  seventh: "7",
+  eighth: "8",
+  ninth: "9",
+  tenth: "10",
+  eleventh: "11",
+  twelfth: "12",
+  thirteenth: "13",
+  fourteenth: "14",
+  fifteenth: "15",
+  sixteenth: "16",
+  seventeenth: "17",
+  eighteenth: "18",
+  nineteenth: "19",
+  twentieth: "20",
+}
+
+// Cardinal number words in both languages, as they look after `ord` ("åtte" → "atte", "førti" → "forti"). "en", "ei"
+// and "et" are left out: they are far more often the article than the number.
+const TALLORD: Record<string, number> = {
+  null: 0, zero: 0, ett: 1, one: 1, to: 2, two: 2, tre: 3, three: 3, fire: 4, four: 4, fem: 5, five: 5, seks: 6, six: 6,
+  sju: 7, syv: 7, seven: 7, atte: 8, eight: 8, ni: 9, nine: 9, ti: 10, ten: 10, elleve: 11, eleven: 11, tolv: 12, twelve: 12,
+  tretten: 13, thirteen: 13, fjorten: 14, fourteen: 14, femten: 15, fifteen: 15, seksten: 16, sixteen: 16, sytten: 17,
+  seventeen: 17, atten: 18, eighteen: 18, nitten: 19, nineteen: 19, tjue: 20, tyve: 20, twenty: 20, tretti: 30, thirty: 30,
+  forti: 40, forty: 40, femti: 50, fifty: 50, seksti: 60, sixty: 60, sytti: 70, seventy: 70, atti: 80, eighty: 80, nitti: 90,
+  ninety: 90, hundre: 100, hundred: 100, tusen: 1000, thousand: 1000,
+}
+// Number words that are also everyday words (a tree, fire, "to", nickel, titanium): alone they stay words, so the
+// element "fire" never becomes 4. Next to other words they count as numbers ("De to Sicilier" = "De 2 Sicilier"), but
+// never stop a typo match (see `tallPasser`): "Star Tre" is still a typo of "Star Trek".
+const TVETYDIGE_TALLORD = new Set(["to", "tre", "fire", "ni", "ti"])
+// "to" is mostly the English preposition ("Coming to America" is no "Coming 2 America"), so it is only a number
+// first in a text or after these ("To tårn", "De to Sicilier").
+const FOR_TO = new Set(["de", "dei", "the"])
+// Norwegian and English tens and units written as one word: "tjuefem", "twentyfive" (a hyphen is already a space).
+const SAMMENSATT_TALL =
+  /^(tjue|tyve|tretti|forti|femti|seksti|sytti|atti|nitti|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(en|ett|to|tre|fire|fem|seks|sju|syv|atte|ni|one|two|three|four|five|six|seven|eight|nine)$/
+
+/**
+ * How number words are read: "alle" as numbers; "sikre" leaves the ambiguous ones (TVETYDIGE_TALLORD) as words;
+ * "ingen" leaves every number word as a word, exactly as before number words counted.
+ */
+export type Tallord = "alle" | "sikre" | "ingen"
+
+function tallVerdi(w: string | undefined, alene: boolean, sikre = false): number | undefined {
+  if (w === undefined) return undefined
+  const v = TALLORD[w]
+  if (v !== undefined) return (alene || sikre) && TVETYDIGE_TALLORD.has(w) ? undefined : v
+  const m = SAMMENSATT_TALL.exec(w)
+  return m ? TALLORD[m[1]] + (m[2] === "en" ? 1 : TALLORD[m[2]]) : undefined
+}
+
+/**
+ * Number words read as digits, so "seven high", "sju high" and "7 high" are one text. A run of number words is one
+ * number when it reads as one ("twenty one" = 21, "one hundred and one" = 101, "nineteen hundred" = 1900); two units
+ * in a row stay two numbers.
+ */
+function tallordSomSifre(ord: string[], sikre: boolean): string[] {
+  const alene = ord.length === 1
+  const ut: string[] = []
+  let tusen = 0
+  // The part below a thousand, -1 when nothing is open yet.
+  let gruppe = -1
+  // What the open group may still take: 99 after "hundred", 9 after a ten ("twenty"), 0 when it is complete.
+  let rom = 0
+  let harHundre = false
+  let aktiv = false
+  const avslutt = () => {
+    if (aktiv) ut.push(String(tusen + Math.max(gruppe, 0)))
+    tusen = 0
+    gruppe = -1
+    rom = 0
+    harHundre = false
+    aktiv = false
+  }
+  for (let i = 0; i < ord.length; i++) {
+    const w = ord[i]
+    const v = w === "to" && i > 0 && !FOR_TO.has(ord[i - 1]) ? undefined : tallVerdi(w, alene, sikre)
+    if (v === undefined) {
+      // "one hundred and one", "hundre og fem": the "and" belongs to the number.
+      const neste = tallVerdi(ord[i + 1], alene, sikre)
+      if (aktiv && w === "og" && rom === 99 && neste !== undefined && neste > 0 && neste < 100) continue
+      avslutt()
+      ut.push(w)
+      continue
+    }
+    if (v === 100) {
+      if (aktiv && !harHundre && gruppe >= 1 && gruppe < 100) gruppe *= 100
+      else if (aktiv && gruppe < 0 && tusen > 0) gruppe = 100
+      else {
+        avslutt()
+        aktiv = true
+        gruppe = 100
+      }
+      harHundre = true
+      rom = 99
+    } else if (v === 1000) {
+      if (aktiv && tusen === 0 && gruppe >= 1) tusen = gruppe * 1000
+      else {
+        avslutt()
+        aktiv = true
+        tusen = 1000
+      }
+      gruppe = -1
+      harHundre = false
+      rom = 99
+    } else if (aktiv && v > 0 && v <= rom && !(rom === 9 && v >= 10)) {
+      gruppe = Math.max(gruppe, 0) + v
+      rom = v >= 20 && v % 10 === 0 ? 9 : 0
+    } else {
+      avslutt()
+      aktiv = true
+      gruppe = v
+      rom = v >= 20 && v % 10 === 0 ? 9 : 0
+    }
+  }
+  avslutt()
+  return ut
+}
+
 const ARTIKLER = new Set(["the", "den", "det", "de", "a", "an"])
 const TITLER = new Set([
   "kong",
@@ -159,17 +286,22 @@ const GENERASJON = new Set(["jr", "sr", "junior", "senior", "jun", "sen"])
 const VITAMIN = /^(?:[acdek]|b\d{0,2})$/
 
 /**
- * Words with Roman numerals, Arabic digits, Norwegian ordinals, "&"/"og"/"and" conjunctions, syv/sju, tyve/tjue
- * and "vitamin X"/"X-vitamin" order unified ("Olav den fjerde" → ["olav", "4"], "gin & tonic" = "gin og tonic").
+ * Words with Roman numerals, Arabic digits, Norwegian and English ordinals, number words ("seven" = "sju" = "7", see
+ * `tallordSomSifre`), "&"/"og"/"and" conjunctions and "vitamin X"/"X-vitamin" order unified ("Olav den fjerde" →
+ * ["olav", "4"], "gin & tonic" = "gin og tonic"). `tallord` says which number words count (see `Tallord`); "ingen"
+ * reads a text exactly as before number words counted.
  */
-function ordKanon(s: string) {
+function ordKanon(s: string, tallord: Tallord = "alle") {
   const pre = s
     .toLowerCase()
     .replace(/åttende/g, "aattende")
     .replace(/\s*&\s*/g, " og ")
   const ra = ord(pre).flatMap((w) => {
     const m = /^([a-z]{2,})(\d+)$/.exec(w)
-    return m ? [m[1], m[2]] : [w]
+    if (m) return [m[1], m[2]]
+    // "2nd", "21st", "4th": the digits are the number.
+    const e = tallord === "ingen" ? null : /^(\d+)(?:st|nd|rd|th)$/.exec(w)
+    return e ? [e[1]] : [w]
   })
   const ut: string[] = []
   for (let i = 0; i < ra.length; i++) {
@@ -186,10 +318,11 @@ function ordKanon(s: string) {
       ut.push("tjue")
       continue
     }
-    if (w === "den" && i > 0 && i + 1 < ra.length) {
+    if ((w === "den" || (w === "the" && tallord !== "ingen")) && i > 0 && i + 1 < ra.length) {
       const neste = ra[i + 1]
-      if (ORDENSTALL[neste]) {
-        ut.push(ORDENSTALL[neste])
+      const orden = w === "den" ? ORDENSTALL[neste] : ORDENSTALL_EN[neste]
+      if (orden) {
+        ut.push(orden)
         i++
         continue
       }
@@ -209,8 +342,9 @@ function ordKanon(s: string) {
       ut.push(w)
     }
   }
-  if (ut.length === 2 && ut[0] === "vitamin" && VITAMIN.test(ut[1])) return [ut[1], "vitamin"]
-  return ut
+  const ferdig = tallord === "ingen" ? ut : tallordSomSifre(ut, tallord === "sikre")
+  if (ferdig.length === 2 && ferdig[0] === "vitamin" && VITAMIN.test(ferdig[1])) return [ferdig[1], "vitamin"]
+  return ferdig
 }
 
 /** Phonetic key unifying common Norwegian/English spelling variants (sch/sh/sj, th/t, c/k/ch/ck, ph/f, oe/ø, ae/ä, w/v, z/s). */
@@ -229,20 +363,38 @@ function fonetisk(s: string) {
     .replace(/z/g, "s")
 }
 
-/** Canonical key unifying Roman numerals, Arabic digits, Norwegian ordinals and &/og/and. */
-export function kanoniser(s: string) {
-  return ordKanon(s).join("").replace(/aa/g, "a")
+/** Canonical key unifying Roman numerals, Arabic digits, ordinals, number words and &/og/and. */
+export function kanoniser(s: string, tallord: Tallord = "alle") {
+  return ordKanon(s, tallord).join("").replace(/aa/g, "a")
 }
 
 /**
  * The numbers in a text, Roman numerals and Norwegian ordinals included: "Rocky II" and "Rocky 2" → "2",
  * "Henrik VIII" and "Henrik den åttende" → "8". A lone "i" is the preposition, not 1. Numbers are never typos of each other.
  */
-export function tallIOrd(s: string) {
-  return ordKanon(s)
-    .filter((w) => /^\d+$/.test(w))
-    .map((w) => String(Number(w)))
+export function tallIOrd(s: string, tallord: Tallord = "alle") {
+  return tallAv(ordKanon(s, tallord))
+}
+
+/** The numbers among canonical words, as `tallIOrd` gives them. */
+const tallAv = (w: string[]) =>
+  w
+    .filter((x) => /^\d+$/.test(x))
+    .map((x) => String(Number(x)))
     .join(" ")
+
+/** A text's numbers read three ways (see `Tallord`), for `tallPasser`. */
+type TekstTall = { alle: string; sikre: string; ingen: string }
+const ingenTall: TekstTall = { alle: "", sikre: "", ingen: "" }
+const tekstTall = (tekst: string): TekstTall => ({ alle: tallIOrd(tekst), sikre: tallIOrd(tekst, "sikre"), ingen: tallIOrd(tekst, "ingen") })
+
+/**
+ * Whether a text's numbers allow a typo match with an answer key. Both sides read number words as numbers, so "Rocky
+ * Five" is never a typo of "Rocky". A text whose only number words are ambiguous or misspelt is also compared as
+ * before number words counted, so "Ocean's Elevn" still finds "Ocean's Eleven" and "Star Tre" "Star Trek".
+ */
+function tallPasser(o: Oppgave, k: string, t: TekstTall) {
+  return o.tall.get(k) === t.alle || (t.sikre === t.ingen && o.tallUtenOrd.get(k) === t.ingen)
 }
 
 /** Damerau-Levenshtein distance (optimal string alignment), giving up once it exceeds `maks`. */
@@ -415,8 +567,10 @@ export type Oppgave = {
   boyelige: Map<string, number>
   /** Singular stems of stored plural common nouns ("sokker" → "sokk", "bønner" → "bønne"). */
   boyeligeStammer: Map<string, number>
-  /** The numbers in each key (see `tallIOrd`). */
+  /** The numbers in each key (see `tallIOrd`), number words included. */
   tall: Map<string, string>
+  /** The same without number words, for typos inside one (see `tallPasser`). */
+  tallUtenOrd: Map<string, string>
   kanonTall: Map<string, string>
   /** Whether the prompt is about people/characters/royalty, so a leading title ("Kong ", "Sir ", "Kaptein ") is optional. */
   harTittel: boolean
@@ -424,7 +578,7 @@ export type Oppgave = {
   forbokstav: boolean
   streng: boolean
   nei: Set<string>
-  /** The language answers are matched in: a game accepts only the language it is played in. */
+  /** The language of these answers' names. A game also accepts the other language's (see `finnSvar`). */
   sprak: Sprak
   /** English only: the answers are the twin's own list (word play), not the Norwegian list by English names. */
   egenListe: boolean
@@ -713,6 +867,7 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
   const boyelige = new Map<string, number>()
   const boyeligeStammer = new Map<string, number>()
   const tall = new Map<string, string>()
+  const tallUtenOrd = new Map<string, string>()
   const kanonTall = new Map<string, string>()
   const raaNokler = new Set<string>()
   const raaEgennavn = new Set<string>()
@@ -786,6 +941,7 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
       if (!indeks.has(k)) {
         indeks.set(k, i)
         tall.set(k, tallIOrd(n))
+        tallUtenOrd.set(k, tallIOrd(n, "ingen"))
         leggTilKatStamme(k, i)
         // Norwegian inflection only: English answers are matched with English plurals instead (finnEngelskForm).
         if (sprak === "no" && !a.geo && /^[a-zæøå]/.test(n)) {
@@ -802,10 +958,7 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
       }
       if (!streng) {
         const w = ordKanon(n)
-        const tVal = w
-          .filter((x) => /^\d+$/.test(x))
-          .map((x) => String(Number(x)))
-          .join(" ")
+        const tVal = tallAv(w)
         const kk = w.join("").replace(/aa/g, "a")
         leggTilKanon(kk, tVal, i)
         leggTilFonetisk(kk, tVal, i)
@@ -874,6 +1027,7 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
     boyelige,
     boyeligeStammer,
     tall,
+    tallUtenOrd,
     kanonTall,
     harTittel,
     forbokstav: Boolean(forbokstav),
@@ -920,6 +1074,7 @@ export function engelskFor(s: StegernSporsmal): EnSp | undefined {
 export function brukTvillinger(med: boolean) {
   medTvillinger = med
   engelskKart = null
+  nektetCache = new WeakMap()
   for (const sprak of ["no", "en"] as const) {
     oppgaveCache[sprak] = new WeakMap()
     bygde[sprak].clear()
@@ -929,8 +1084,8 @@ export function brukTvillinger(med: boolean) {
 }
 
 /** The key an English name is also found by: numbers unified and a leading "the", "a" or "an" dropped. */
-function engelskKanon(n: string) {
-  const w = ordKanon(n)
+function engelskKanon(n: string, tallord: Tallord = "alle") {
+  const w = ordKanon(n, tallord)
   return (w.length > 1 && ARTIKLER.has(w[0]) ? w.slice(1) : w).join("").replace(/aa/g, "a")
 }
 
@@ -944,6 +1099,44 @@ export function konflikter(s: StegernSporsmal) {
       const j = sett.get(k)
       if (j !== undefined && j !== i && !(a.geo && o.alternativer[j].geo)) ut.push(k)
       else sett.set(k, i)
+    }
+  })
+  return ut
+}
+
+/**
+ * For tests: what reading number words as numbers breaks in one prompt for players of `sprak`. Two different answers
+ * whose names become one text ("Seven" and "7" as two answers), unless they already were one before number words
+ * counted, and names that no longer find their own answer.
+ */
+export function tallordKonflikter(s: StegernSporsmal, sprak: Sprak): string[] {
+  const norske = norskeAlternativer(s, false).alternativer
+  const liste = sprak === "en" ? engelskeAlternativer(s, norske, engelskFor(s)).alternativer : norske
+  // The open-data extras (tier 5) may repeat a curated answer by another name, which then wins, as it should.
+  const kuratert = (i: number) => !liste[i].ekstra
+  const nokkel = (n: string, tallord: Tallord) => ordKanon(n, tallord).join("").replace(/aa/g, "a")
+  const par = (tallord: Tallord) => {
+    const eier = new Map<string, number>()
+    const ut = new Map<string, string>()
+    liste.forEach((a, i) => {
+      for (const n of a.nokler) {
+        const k = nokkel(n, tallord)
+        const j = eier.get(k)
+        if (j === undefined) eier.set(k, i)
+        else if (j !== i && !(a.geo && liste[j].geo) && kuratert(i) && kuratert(j)) ut.set(`${j}|${i}`, n)
+      }
+    })
+    return ut
+  }
+  const for_ = par("ingen")
+  const ut = [...par("alle")].filter(([p]) => !for_.has(p)).map(([p, n]) => `${sprak}: «${n}» er også ${liste[Number(p.split("|")[0])].vis}`)
+  const o = oppgave(s, sprak)
+  o.alternativer.forEach((a, i) => {
+    if (!kuratert(i)) return
+    for (const n of liste[i]?.nokler ?? []) {
+      if (!/\d/.test(n) && ordKanon(n).every((w) => !/^\d+$/.test(w))) continue
+      const j = finnAlternativ(o, n)
+      if (j !== i && (j === null || normaliser(o.alternativer[j].vis) !== normaliser(a.vis))) ut.push(`${sprak}: «${n}» gir ${j === null ? "ingenting" : o.alternativer[j].vis}`)
     }
   })
   return ut
@@ -1141,7 +1334,7 @@ function finnBoyd(o: Oppgave, t: string): number | undefined {
  * "dataingeniør" an ingeniør, "akustisk gitar" a gitar). The noun needs four letters or more and the first
  * part three or more; the longest such noun wins, and an inflected one counts too ("brannmaurene").
  */
-function finnSammensatt(o: Oppgave, t: string, tVal: string): number | undefined {
+function finnSammensatt(o: Oppgave, t: string, tallene: TekstTall): number | undefined {
   for (let j = 3; j <= t.length - 4; j++) {
     const hode = t.slice(j)
     // "banan eple" is a list of two answers, not a kind of eple.
@@ -1150,13 +1343,13 @@ function finnSammensatt(o: Oppgave, t: string, tVal: string): number | undefined
     const fot = t.slice(0, j)
     if (o.indeks.has(fot) || o.kanonIndeks.has(fot) || ((fot.endsWith("s") || fot.endsWith("e")) && o.indeks.has(fot.slice(0, -1)))) continue
     const i = o.boyelige.get(hode) ?? (hode.length >= 6 ? finnBoyd(o, hode) : undefined)
-    if (i !== undefined && (o.tall.get(o.alternativer[i].nokler[0]) ?? "") === tVal) return i
+    if (i !== undefined && tallPasser(o, o.alternativer[i].nokler[0], tallene)) return i
   }
   return undefined
 }
 
 /** Match an input that appends/prepends the prompt's category word ("bearnaisesaus" → "bearnaise", "pizza margherita" → "margherita"). */
-function finnKatTreff(o: Oppgave, sok: string, tVal: string, medFuzzy: boolean): number | undefined {
+function finnKatTreff(o: Oppgave, sok: string, tallene: TekstTall, medFuzzy: boolean): number | undefined {
   const regel = o.katRegel
   if (!regel) return undefined
   const sokStamme = (st: string): number | undefined => {
@@ -1165,13 +1358,13 @@ function finnKatTreff(o: Oppgave, sok: string, tVal: string, medFuzzy: boolean):
     if (eksakt !== undefined) return eksakt
     if (!medFuzzy || st.length < 4) return undefined
     if (st.length >= 5) {
-      const fon = o.fonetiskIndeks.get(`${fonetisk(st)}|${tVal}`)
+      const fon = o.fonetiskIndeks.get(`${fonetisk(st)}|${tallene.alle}`)
       if (fon !== undefined) return fon
     }
     let best: number | undefined
     let bestD = Infinity
     for (const [k, i] of o.indeks) {
-      if (k[0] !== st[0] || o.tall.get(k) !== tVal) continue
+      if (k[0] !== st[0] || !tallPasser(o, k, tallene)) continue
       const tol = Math.min(1, toleranse(k.length))
       if (tol === 0) continue
       const d = avstand(st, k, tol)
@@ -1218,14 +1411,16 @@ function engelskeFormer(k: string) {
 
 /** English only: an answer typed as an English plural or singular, with or without "the" ("apples", "the cherry"). */
 function finnEngelskForm(o: Oppgave, tekst: string): number | undefined {
-  const kk = engelskKanon(tekst)
-  if (kk.length < 3 || o.nei.has(kk)) return undefined
-  const uten = o.indeks.get(kk) ?? o.kanonIndeks.get(kk)
-  if (uten !== undefined) return uten
-  for (const v of engelskeFormer(kk)) {
-    if (o.nei.has(v)) continue
-    const i = o.indeks.get(v) ?? o.kanonIndeks.get(v)
-    if (i !== undefined) return i
+  // Number words are also tried as words, so "four" still finds "fours".
+  for (const kk of new Set([engelskKanon(tekst), engelskKanon(tekst, "ingen")])) {
+    if (kk.length < 3 || o.nei.has(kk)) continue
+    const uten = o.indeks.get(kk) ?? o.kanonIndeks.get(kk)
+    if (uten !== undefined) return uten
+    for (const v of engelskeFormer(kk)) {
+      if (o.nei.has(v)) continue
+      const i = o.indeks.get(v) ?? o.kanonIndeks.get(v)
+      if (i !== undefined) return i
+    }
   }
   return undefined
 }
@@ -1234,7 +1429,8 @@ function finnEngelskForm(o: Oppgave, tekst: string): number | undefined {
  * Index of the answer a text matches, or null. Exact first, then canonical number/ordinal/conjunction/title/article
  * and category-noun compound forms, then loose article, phonetic spelling, inflected common nouns and small typos.
  * A real word from elsewhere in the bank ("Irak" when only Iran fits) is never loosely matched, inflected or read as a typo.
- * Only the prompt's language counts (`o.sprak`): English has English plurals in place of Norwegian inflection.
+ * Only the prompt's language counts here (`o.sprak`): English has English plurals in place of Norwegian inflection.
+ * `finnSvar` adds the other language's names on top.
  */
 export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const t = normaliser(tekst)
@@ -1251,20 +1447,20 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   // Skip multi-word/digit parsing on plain single-word inputs (keeps hot lookup paths O(1)).
   let kt = t
   let tall: string | null = null
-  if (/[\s\d&.-]/.test(tekst)) {
+  let tallene = ingenTall
+  if (maaKanoniseres(tekst, t)) {
     const wKanon = ordKanon(tekst)
     kt = wKanon.join("").replace(/aa/g, "a")
-    tall = wKanon
-      .filter((x) => /^\d+$/.test(x))
-      .map((x) => String(Number(x)))
-      .join(" ")
+    tall = tallAv(wKanon)
+    tallene = tekstTall(tekst)
     if (kt && kt !== t) {
       const treffKanon = o.kanonIndeks.get(kt) ?? o.tittelIndeks.get(kt)
       if (treffKanon !== undefined) return treffKanon
     }
     if (wKanon.length > 1 && ARTIKLER.has(wKanon[0])) {
       const uten = wKanon.slice(1).join("").replace(/aa/g, "a")
-      if (uten.length >= 4 && !o.nei.has(uten)) {
+      // A bare number is long enough: "the Nine" is "9" once the article is gone.
+      if ((uten.length >= 4 || /^\d+$/.test(uten)) && !o.nei.has(uten)) {
         const treff = o.kanonIndeks.get(uten) ?? o.indeks.get(uten)
         if (treff !== undefined) return treff
       }
@@ -1295,7 +1491,7 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const tVal = tall ?? ""
   // The generic rule (the prompt's own noun) is looser than the hand-written ones, so it waits until the input
   // is known not to be a real word from the bank.
-  const katEksakt = o.katRegel?.generisk ? undefined : (finnKatTreff(o, t, tVal, false) ?? (kt !== t ? finnKatTreff(o, kt, tVal, false) : undefined))
+  const katEksakt = o.katRegel?.generisk ? undefined : (finnKatTreff(o, t, tallene, false) ?? (kt !== t ? finnKatTreff(o, kt, tallene, false) : undefined))
   if (katEksakt !== undefined) return katEksakt
 
   // Another name the bank already knows for one of this prompt's answers ("mayo", "Cyprus", "tsatsiki").
@@ -1325,7 +1521,8 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
     const fraKatStamme = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
     if (fraKatStamme !== undefined) return fraKatStamme
   }
-  const katFuzzy = (o.katRegel?.generisk ? finnKatTreff(o, t, tVal, false) : undefined) ?? finnKatTreff(o, t, tVal, true) ?? (kt !== t ? finnKatTreff(o, kt, tVal, true) : undefined)
+  const katFuzzy =
+    (o.katRegel?.generisk ? finnKatTreff(o, t, tallene, false) : undefined) ?? finnKatTreff(o, t, tallene, true) ?? (kt !== t ? finnKatTreff(o, kt, tallene, true) : undefined)
   if (katFuzzy !== undefined) return katFuzzy
 
   const loyse = o.loyseIndeks.get(kt) ?? (kt !== t ? o.loyseIndeks.get(t) : undefined)
@@ -1344,16 +1541,16 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   if (o.sprak === "no") {
     const boyd = finnBoyd(o, t)
     if (boyd !== undefined) return boyd
-    const sammensatt = finnSammensatt(o, t, tVal)
+    const sammensatt = finnSammensatt(o, t, tallene)
     if (sammensatt !== undefined) return sammensatt
   }
 
   let best: number | null = null
   let bestAvstand = Infinity
-  const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string>, sok: string) => {
+  const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string> | null, sok: string) => {
     const fonStart = fonetisk(sok)[0]
     for (const [k, i] of kart) {
-      if (tallKart.get(k) !== tVal) continue
+      if (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene)) continue
       const sammeStart = k[0] === sok[0]
       // Short words keep the first-letter lock ("Mali" never matches "Bali"); longer non-bank words may slip on letter 1.
       if (!sammeStart && (o.forbokstav || k.length < 6 || sok.length < 6)) continue
@@ -1368,9 +1565,118 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
       }
     }
   }
-  sjekkKart(o.indeks, o.tall, t)
+  sjekkKart(o.indeks, null, t)
   if (kt && kt !== t) sjekkKart(o.kanonIndeks, o.kanonTall, kt)
   return best
+}
+
+/** Whether a text needs the canonical reading: several words, digits, "&", or a number word on its own ("sju"). */
+const maaKanoniseres = (tekst: string, t: string) => /[\s\d&.-]/.test(tekst) || tallVerdi(t, true) !== undefined
+
+// ---- Both languages: an answer in the other language counts, and is shown by the game's own name ----
+
+/**
+ * The answer a text names in a game played in `sprak`, as an index into `oppgave(s, sprak).alternativer`. First the
+ * game's own names exactly, then the other language's names for the same prompt (strictly, see `finnStrengt`), and
+ * last the game's own looser rules and typos (`finnAlternativ`). The game shows the answer by its own name, so "seven high" in a
+ * Norwegian game is the Norwegian answer, and "eple" in an English game is "apple".
+ */
+export function finnSvar(s: StegernSporsmal, tekst: string, sprak: Sprak = "no"): number | null {
+  return finnPaBegge(oppgave(s, sprak), oppgave(s, sprak === "en" ? "no" : "en"), tekst, nektet(s))
+}
+
+/**
+ * `finnSvar` for one prompt built in both languages: `o` in the game's, `annen` in the other. `nei` holds the
+ * hand-written wrong answers of both (by default the Norwegian list's own).
+ */
+export function finnPaBegge(o: Oppgave, annen: Oppgave, tekst: string, nei?: Set<string>): number | null {
+  // The other language's exact name beats the game's own rules for near names: "watermelon" in a Norwegian game is
+  // vannmelon, not a compound of melon; "grapes" is drue, not grape(frukt) with an -s; "Mrs Bastian" is Fru Bastian,
+  // not a title in front of Bastian.
+  return finnEksakt(o, tekst) ?? finnPaAnnetSprak(o, annen, tekst, nei) ?? finnAlternativ(o, tekst)
+}
+
+/** Only an answer's own name, as written or in its canonical form (numbers, "&"/"og"/"and"): the first step of `finnAlternativ`. */
+function finnEksakt(o: Oppgave, tekst: string): number | null {
+  const t = normaliser(tekst)
+  if (!t) return null
+  const direkte = o.indeks.get(t)
+  if (direkte !== undefined) return direkte
+  if (o.nei.has(t) || o.streng) return null
+  const kt = maaKanoniseres(tekst, t) ? kanoniser(tekst) : t
+  return o.kanonIndeks.get(t) ?? o.tittelIndeks.get(t) ?? o.kanonIndeks.get(kt) ?? o.tittelIndeks.get(kt) ?? null
+}
+
+/** A text in the other language than the game's (`o.sprak`): this prompt's own names only, matched by `finnStrengt`. */
+function finnPaAnnetSprak(o: Oppgave, annen: Oppgave, tekst: string, nei = (o.sprak === "no" ? o : annen).nei): number | null {
+  const t = normaliser(tekst)
+  // A wrong answer listed by hand stays wrong in both languages.
+  if (!t || nei.has(t)) return null
+  // English names never have æ, ø or å: "båt" is no "bat".
+  if (annen.sprak === "en" && /[æøå]/i.test(tekst) && !annen.raaNokler.has(raaNokkel(tekst))) return null
+  const j = finnStrengt(annen, tekst)
+  return j === null ? null : sammeSvar(annen, j, o)
+}
+
+let nektetCache = new WeakMap<StegernSporsmal, Set<string>>()
+/** A prompt's hand-written wrong answers in both languages: its `nei` and its English twin's. */
+function nektet(s: StegernSporsmal) {
+  let n = nektetCache.get(s)
+  if (!n) nektetCache.set(s, (n = new Set([s.nei, engelskFor(s)?.nei].flatMap((x) => (x ?? "").split(",")).map(normaliser).filter(Boolean))))
+  return n
+}
+
+/**
+ * Strict matching for a name in the other language: the name itself after normalisation (case, accents, punctuation,
+ * a leading article or title, numbers and number words), with the prompt's category word ("bearnaise sauce"), and
+ * plain plural or inflected forms (English plurals; Norwegian forms listed by Ordbøkene). No typos, sound-alikes,
+ * surnames or names borrowed from other prompts: the guard against real words only knows the game's language, so
+ * loose matching across languages would read real words as typos ("Irak" as Iran) or reuse another prompt's alias
+ * ("genie" for the duck "and", through the spirit "ånd").
+ */
+function finnStrengt(o: Oppgave, tekst: string): number | null {
+  const t = normaliser(tekst)
+  if (!t || o.nei.has(t)) return null
+  const direkte = o.indeks.get(t)
+  if (direkte !== undefined || o.streng) return direkte ?? null
+  const w = ordKanon(tekst)
+  const kt = w.join("").replace(/aa/g, "a")
+  if (o.nei.has(kt)) return null
+  const kanon = o.kanonIndeks.get(kt) ?? o.kanonIndeks.get(t) ?? o.tittelIndeks.get(kt)
+  if (kanon !== undefined) return kanon
+  if (w.length > 1 && (ARTIKLER.has(w[0]) || (o.harTittel && TITLER.has(w[0])))) {
+    const uten = w.slice(1).join("").replace(/aa/g, "a")
+    const i = (uten.length >= 4 || /^\d+$/.test(uten)) && !o.nei.has(uten) ? (o.kanonIndeks.get(uten) ?? o.indeks.get(uten)) : undefined
+    if (i !== undefined) return i
+  }
+  // Only the hand-written category rules: the generic one guesses from the prompt's noun.
+  if (o.katRegel && !o.katRegel.generisk) {
+    const tallene = tekstTall(tekst)
+    const i = finnKatTreff(o, t, tallene, false) ?? (kt !== t ? finnKatTreff(o, kt, tallene, false) : undefined)
+    if (i !== undefined) return i
+  }
+  if (o.sprak === "en") return finnEngelskForm(o, tekst) ?? null
+  // Norwegian: an official inflection of a common noun ("epler"), never a guessed ending or a headword of its own.
+  if (erLemma(t)) return null
+  const fra = ORDBANK_BOYING[t]
+  for (const g of fra === undefined ? [] : typeof fra === "string" ? [fra] : fra) {
+    const i = o.boyelige.get(g)
+    if (i !== undefined) return i
+  }
+  return null
+}
+
+/**
+ * The game's answer for answer `j` of the other language. Both build on the Norwegian list in the same order, so it is
+ * the same place. Word play (a list of its own) only shares what is on both lists: the same country or capital, so
+ * "Jordania" counts for Jordan on "a country that begins with J", while a rhyme or a letter count never carries over.
+ */
+function sammeSvar(fra: Oppgave, j: number, til: Oppgave): number | null {
+  if (!fra.egenListe && !til.egenListe) return fra.alternativer.length === til.alternativer.length ? j : null
+  const sted = fra.alternativer[j].sted
+  if (!sted) return null
+  const i = til.alternativer.findIndex((a) => a.sted?.id === sted.id && a.sted.hovedstad === sted.hovedstad)
+  return i < 0 ? null : i
 }
 
 const FORSLAG_MAKS_TREFF = 3
@@ -1398,13 +1704,12 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
 
   let kt = t
   let tVal = ""
-  if (/[\s\d&.-]/.test(tekst)) {
+  let tallene = ingenTall
+  if (maaKanoniseres(tekst, t)) {
     const wKanon = ordKanon(tekst)
     kt = wKanon.join("").replace(/aa/g, "a")
-    tVal = wKanon
-      .filter((x) => /^\d+$/.test(x))
-      .map((x) => String(Number(x)))
-      .join(" ")
+    tVal = tallAv(wKanon)
+    tallene = tekstTall(tekst)
     if (kt && kt !== t && (o.kanonIndeks.has(kt) || o.tittelIndeks.has(kt))) return []
   }
   if (!kt || kt.length < 4) return []
@@ -1428,7 +1733,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
       const etternavn = o.etternavnIndeks.get(kt) ?? (kt !== t ? o.etternavnIndeks.get(t) : undefined)
       if (etternavn !== undefined) leggTil(etternavn, 0, 0)
     }
-    const kat = finnKatTreff(o, t, tVal, true) ?? (kt !== t ? finnKatTreff(o, kt, tVal, true) : undefined)
+    const kat = finnKatTreff(o, t, tallene, true) ?? (kt !== t ? finnKatTreff(o, kt, tallene, true) : undefined)
     if (kat !== undefined) leggTil(kat, 0, 0)
     if (o.katRegel?.kort && t.length >= 6) {
       const st = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
@@ -1441,10 +1746,10 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   }
 
   // 1. Tight typo and long-prefix matches on answer keys (skip fuzzy typos on known bank words like "Irak").
-  const sokKart = (kart: Map<string, number>, tallKart: Map<string, string>, sok: string) => {
+  const sokKart = (kart: Map<string, number>, tallKart: Map<string, string> | null, sok: string) => {
     const fonStart = fonetisk(sok)[0]
     for (const [k, i] of kart) {
-      if (tallKart.get(k) !== tVal) continue
+      if (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene)) continue
       if (erKjent) continue
       const maxLen = Math.max(sok.length, k.length)
       if (sok.length >= 6 && k.length > sok.length && k.startsWith(sok) && sok.length / k.length >= 0.55) {
@@ -1462,7 +1767,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
       }
     }
   }
-  sokKart(o.indeks, o.tall, t)
+  sokKart(o.indeks, null, t)
   if (kt !== t) sokKart(o.kanonIndeks, o.kanonTall, kt)
 
   // 2. Distinctive last-word / surname matching on multi-word answers (e.g. "dostojevski" -> "Fjodor Dostojevskij").
@@ -1508,14 +1813,14 @@ function avsloring(liste: Alternativ[], navn: (a: Alternativ) => string) {
 }
 
 /**
- * One answer judged in the language it was played in, with the reveal in both languages (the reader may switch).
- * The English reveal shows English names, and for word play the twin's own list.
+ * One answer judged for a game played in `sprak` (either language counts, see `finnSvar`), with the reveal in both
+ * languages (the reader may switch). The English reveal shows English names, and for word play the twin's own list.
  */
 function vurderOppgave(s: StegernSporsmal, tekst: string, sprak: Sprak): Vurdering {
   const no = oppgave(s, "no")
   const en = oppgave(s, "en")
   const o = sprak === "en" ? en : no
-  const i = finnAlternativ(o, tekst)
+  const i = finnSvar(s, tekst, sprak)
   const a = i === null ? null : o.alternativer[i]
   // A Norwegian answer keeps its place in the English answers, unless the twin has its own list.
   const enNavn = i === null || !a ? null : sprak === "en" || en.egenListe ? (a.en ?? a.vis) : (en.alternativer[i]?.en ?? a.vis)
@@ -1596,19 +1901,24 @@ export function sjetteNr(dato: string) {
 /** The language a request or a saved game asks for: "en" for English, Norwegian for anything else. */
 export const lesSprak = (v: unknown): Sprak => (v === "en" ? "en" : "no")
 
-/** nr 0–4 are the normal prompts, 6 is the final. The answer counts only in the language the game is played in. */
+/** nr 0–4 are the normal prompts, 6 is the final. Either language counts; the verdict names the game's answer. */
 export function vurderSvar(dato: string, nr: number, tekst: string, sprak: Sprak = "no"): Vurdering {
   const dag = dagFor(dato)
   const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
   return vurderOppgave(s, tekst, sprak)
 }
 
-/** Live spelling suggestions for question `nr` (0–4 or 6) on `dato`, by the names of the language played. */
+/**
+ * Live spelling suggestions for question `nr` (0–4 or 6) on `dato`, by the names of the language played. None for a
+ * text the other language already accepts, which would otherwise be offered a different answer.
+ */
 export function forslagFor(dato: string, nr: number, tekst: string, sprak: Sprak = "no"): string[] {
   const dag = dagFor(dato)
   const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
   if (!s) return []
-  return forslagForOppgave(oppgave(s, sprak), tekst)
+  const o = oppgave(s, sprak)
+  if (finnEksakt(o, tekst) === null && finnPaAnnetSprak(o, oppgave(s, sprak === "en" ? "no" : "en"), tekst, nektet(s)) !== null) return []
+  return forslagForOppgave(o, tekst)
 }
 
 // What counts as saying "nothing" when the earlier answer was left blank.
@@ -1621,19 +1931,18 @@ const INGENTING: Record<Sprak, Set<string>> = {
 
 /**
  * Question 6: did the player give the same answer as on question `sjetteNr`? The same accepted answer counts
- * in any of its forms ("USA" then "Amerika"); otherwise the text itself must match, with a typo or two.
- * A blank answer back then is repeated by answering blank (or "ingenting") now. Both answers are read in the
- * language the game is played in.
+ * in any of its forms and in either language ("USA" then "Amerika", "apple" then "eple"); otherwise the text itself
+ * must match, with a typo or two. A blank answer back then is repeated by answering blank (or "ingenting"/"nothing")
+ * now. Both answers are read as `vurderSvar` reads them for the game's language.
  */
 export function erGjentatt(dato: string, tidligere: string, svar: string, sprak: Sprak = "no") {
   const s = dagFor(dato).sporsmal[sjetteNr(dato) - 1]
   const a = normaliser(tidligere)
   const b = normaliser(svar)
-  if (!a) return INGENTING[sprak].has(b)
+  if (!a) return INGENTING[sprak].has(b) || INGENTING[sprak === "en" ? "no" : "en"].has(b)
   if (a === b) return true
-  const o = oppgave(s, sprak)
-  const ia = finnAlternativ(o, tidligere)
-  if (ia !== null && ia === finnAlternativ(o, svar)) return true
+  const ia = finnSvar(s, tidligere, sprak)
+  if (ia !== null && ia === finnSvar(s, svar, sprak)) return true
   return b[0] === a[0] && tallIOrd(tidligere) === tallIOrd(svar) && avstand(a, b, toleranse(a.length)) <= toleranse(a.length)
 }
 

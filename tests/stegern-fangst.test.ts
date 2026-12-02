@@ -12,11 +12,15 @@ import {
   engelskFor,
   erGjentatt,
   finnAlternativ,
+  finnPaBegge,
+  finnSvar,
+  forslagFor,
   forslagForOppgave,
   normaliser,
   oppgave,
   sjetteNr,
   stegernDuellDom,
+  tallordKonflikter,
   vurderSvar,
   type Oppgave,
 } from "../features/spill/lib/server/stegern-logikk"
@@ -154,7 +158,7 @@ const medEngelsk = (tekst: string, svar: string, en: EnSp, ekstra: Parameters<ty
   return { no: byggOppgave(s), en: byggOppgave(s, { sprak: "en", en }) }
 }
 
-test("6/7-stegern engelsk: dagens frukt godtar apple og mango, ikke eple, og norsk godtar ikke apple", () => {
+test("6/7-stegern engelsk: dagens frukt godtar begge språk og viser svaret på spillets språk", () => {
   const dato = STEGERN_START
   assert.equal(dagFor(dato).sporsmal[0].tekst, "Nevn en frukt")
   const apple = vurderSvar(dato, 0, "apple", "en")
@@ -167,16 +171,26 @@ test("6/7-stegern engelsk: dagens frukt godtar apple og mango, ikke eple, og nor
   assert.equal(vurderSvar(dato, 0, "Apples", "en").nivaa, 1)
   assert.equal(vurderSvar(dato, 0, "an apple", "en").nivaa, 1)
   assert.equal(vurderSvar(dato, 0, "aple", "en").nivaa, 1)
-  assert.equal(vurderSvar(dato, 0, "eple", "en").nivaa, 0)
-  assert.equal(vurderSvar(dato, 0, "epler", "en").nivaa, 0)
+  // The Norwegian name counts in English too, and is shown by the English one.
+  for (const t of ["eple", "epler"]) {
+    const v = vurderSvar(dato, 0, t, "en")
+    assert.equal(v.nivaa, 1, t)
+    assert.equal(v.treffEn, "apple", t)
+  }
   // No English alias: mango is mango in both languages.
   assert.ok(vurderSvar(dato, 0, "mango", "en").nivaa > 0)
   assert.equal(vurderSvar(dato, 0, "mango", "en").nivaa, vurderSvar(dato, 0, "mango").nivaa)
-  // Norwegian is played in Norwegian.
+  // And the other way: "apple" in a Norwegian game is eple.
   assert.equal(vurderSvar(dato, 0, "eple").nivaa, 1)
-  assert.equal(vurderSvar(dato, 0, "apple").nivaa, 0)
-  assert.equal(vurderSvar(dato, 0, "apple", "no").treffEn, null)
+  for (const t of ["apple", "apples", "an apple"]) {
+    const v = vurderSvar(dato, 0, t)
+    assert.equal(v.nivaa, 1, t)
+    assert.equal(v.treff, "eple", t)
+    assert.equal(v.treffEn, "apple", t)
+  }
   assert.equal(vurderSvar(dato, 0, "eple").treffEn, "apple")
+  // Typos are only forgiven in the game's own language.
+  assert.equal(vurderSvar(dato, 0, "aple").nivaa, 0)
 })
 
 test("6/7-stegern engelsk: et land godtas på spillets språk", () => {
@@ -261,7 +275,7 @@ test("6/7-stegern engelsk: en norsk forbokstav-liste over land leses med de enge
   assert.equal(nivaa(no, "Jemen"), 3)
 })
 
-test("6/7-stegern engelsk: spørsmål 6 godtar samme svar på spillets språk, ikke det andre", () => {
+test("6/7-stegern engelsk: spørsmål 6 godtar samme svar på begge språk", () => {
   let funnet = false
   for (let i = 0; i < 400 && !funnet; i++) {
     const dato = leggTilDager(STEGERN_START, i)
@@ -271,8 +285,8 @@ test("6/7-stegern engelsk: spørsmål 6 godtar samme svar på spillets språk, i
       if (!e2 || normaliser(e1) === normaliser(e2) || e1[0].toLowerCase() === norsk[0].toLowerCase()) continue
       assert.ok(erGjentatt(dato, e1, e2, "en"), `${dato}: ${e1} → ${e2}`)
       assert.ok(erGjentatt(dato, norsk, norsk, "no"), `${dato}: ${norsk}`)
-      assert.ok(!erGjentatt(dato, norsk, e1, "no"), `${dato}: ${norsk} → ${e1} (norsk)`)
-      assert.ok(!erGjentatt(dato, e1, norsk, "en"), `${dato}: ${e1} → ${norsk} (engelsk)`)
+      assert.ok(erGjentatt(dato, norsk, e1, "no"), `${dato}: ${norsk} → ${e1} (norsk)`)
+      assert.ok(erGjentatt(dato, e1, norsk, "en"), `${dato}: ${e1} → ${norsk} (engelsk)`)
       funnet = true
       break
     }
@@ -280,17 +294,144 @@ test("6/7-stegern engelsk: spørsmål 6 godtar samme svar på spillets språk, i
   assert.ok(funnet)
   assert.ok(erGjentatt(STEGERN_START, "", "nothing", "en"))
   assert.ok(erGjentatt(STEGERN_START, "", "ingenting", "no"))
+  assert.ok(erGjentatt(STEGERN_START, "", "nothing", "no"))
+  assert.ok(!erGjentatt(STEGERN_START, "", "eple", "no"))
 })
 
-test("6/7-stegern engelsk: hver spiller i en duell dømmes på sitt eget språk", () => {
+test("6/7-stegern engelsk: en duell godtar begge språk og merker engelske spillere", () => {
   const p = { kode: "BCDF", runde: 0, i: 0, dato: STEGERN_START, nr: 0, id: "a", svar: "apple" }
   const en = stegernDuellDom({ ...p, sprak: "en" })
   assert.equal(en.vurdering.nivaa, 1)
   assert.equal(JSON.parse(en.dom.j).sp, "en")
   assert.equal(JSON.parse(en.dom.j).tr, "eple")
+  assert.equal(JSON.parse(en.dom.j).te, "apple")
   const no = stegernDuellDom(p)
-  assert.equal(no.vurdering.nivaa, 0)
+  assert.equal(no.vurdering.nivaa, 1)
+  assert.equal(JSON.parse(no.dom.j).tr, "eple")
   assert.equal(JSON.parse(no.dom.j).sp, undefined)
   // The same answer in either language has the same `tr`, so Startpistolen sees "apple" after "eple" as said.
   assert.equal(JSON.parse(stegernDuellDom({ ...p, svar: "eple" }).dom.j).tr, "eple")
+})
+
+// ---- Number words: "seven", "sju", "syv" and "7" are one number, in both languages ----
+
+test("6/7-stegern tall: et tall skrevet med ord eller sifre er samme svar", () => {
+  const o = syn("Test", "Seven high, Ocean's Eleven, Rocky II, De to Sicilier, One Hundred and One Dalmatians, Twenty One Pilots, Henrik VIII/Henry VIII, Star Trek | | | | ")
+  for (const t of ["seven high", "7 high", "sju high", "syv high", "Seven-High"]) assert.equal(vis(o, t), "Seven high", t)
+  for (const t of ["Ocean's 11", "oceans elleve", "Ocean's Elevn"]) assert.equal(vis(o, t), "Ocean's Eleven", t)
+  for (const t of ["Ocean's 12", "Ocean's Twelve"]) assert.equal(vis(o, t), null, t)
+  for (const t of ["Rocky 2", "Rocky two"]) assert.equal(vis(o, t), "Rocky II", t)
+  for (const t of ["Rocky Five", "Rocky three", "Rocky 3"]) assert.equal(vis(o, t), null, t)
+  assert.equal(vis(o, "De 2 Sicilier"), "De to Sicilier")
+  for (const t of ["101 Dalmatians", "one hundred one dalmatians"]) assert.equal(vis(o, t), "One Hundred and One Dalmatians", t)
+  for (const t of ["21 Pilots", "twenty-one pilots", "tjueen pilots"]) assert.equal(vis(o, t), "Twenty One Pilots", t)
+  for (const t of ["Henry the Eighth", "Henry 8th", "Henrik den åttende"]) assert.equal(vis(o, t), "Henrik VIII", t)
+  // An ambiguous word cut short is still a typo: "Tre" here is a word, not 3.
+  assert.equal(vis(o, "Star Tre"), "Star Trek")
+})
+
+test("6/7-stegern tall: tvetydige tallord står alene som ord, og «to» midt i en tittel er en preposisjon", () => {
+  const element = syn("Nevn et element", "fire, vann, tre, ni | | | | ")
+  for (const t of ["fire", "tre", "ni"]) assert.equal(vis(element, t), t)
+  for (const t of ["4", "3", "9"]) assert.equal(vis(element, t), null, t)
+  const film = syn("Nevn en film", "Coming to America, Coming 2 America, To tårn | | | | ")
+  assert.equal(vis(film, "Coming to America"), "Coming to America")
+  assert.equal(vis(film, "Coming 2 America"), "Coming 2 America")
+  assert.equal(vis(film, "2 tårn"), "To tårn")
+})
+
+test("6/7-stegern tall: ingen to svar i banken blir like når tallord leses som tall", () => {
+  const feil: string[] = []
+  for (const s of allePrompter) for (const sprak of ["no", "en"] as const) for (const f of tallordKonflikter(s, sprak)) feil.push(`${s.tekst}: ${f}`)
+  assert.deepEqual(feil, [])
+})
+
+// ---- Both languages count; the game shows its own ----
+
+test("6/7-stegern begge språk: svaret godtas på det andre språket og vises på spillets", () => {
+  const { no, en } = medEngelsk("Nevn en pokerhånd", "høyt kort, par, sju høy | to par | | | ", {
+    tekst: "Name a poker hand",
+    alias: { "høyt kort": "high card", "sju høy": "seven high", "to par": "two pair" },
+  })
+  const iNorsk = (t: string) => {
+    const i = finnPaBegge(no, en, t)
+    return i === null ? null : no.alternativer[i].vis
+  }
+  const iEngelsk = (t: string) => {
+    const i = finnPaBegge(en, no, t)
+    return i === null ? null : (en.alternativer[i].en ?? en.alternativer[i].vis)
+  }
+  // Norwegian game: the English name, with digits or number words, is the Norwegian answer.
+  for (const t of ["seven high", "7 high", "Seven High", "sju høy", "syv høy", "7 høy"]) assert.equal(iNorsk(t), "sju høy", t)
+  assert.equal(iNorsk("high card"), "høyt kort")
+  assert.equal(iNorsk("two pair"), "to par")
+  // English game: the Norwegian name is the English answer, and keeps its tier.
+  assert.equal(iEngelsk("høyt kort"), "high card")
+  assert.equal(iEngelsk("7 høy"), "seven high")
+  assert.equal(en.alternativer[finnPaBegge(en, no, "to par")!].nivaa, 2)
+  // Typos only count in the game's own language.
+  assert.equal(iNorsk("hihg card"), null)
+  assert.equal(iEngelsk("høyt kor"), null)
+  assert.equal(iNorsk("høyt kor"), "høyt kort")
+  // English names never have æ, ø or å, so a Norwegian word is not read as one ("ståt" is no "stat").
+  assert.equal(finnPaBegge(no, byggOppgave(sp("Test", "stat | | | | "), { sprak: "en", en: { tekst: "Test" } }), "ståt"), null)
+})
+
+test("6/7-stegern begge språk: dagens spill, duellen og «Mente du» er enige", () => {
+  const dato = STEGERN_START
+  const s = dagFor(dato).sporsmal[0]
+  assert.equal(finnSvar(s, "apple", "no"), finnSvar(s, "eple", "no"))
+  assert.equal(finnSvar(s, "eple", "en"), finnSvar(s, "apple", "en"))
+  // "Mente du" stays quiet on a text the other language already accepts.
+  assert.deepEqual(forslagFor(dato, 0, "apples", "no"), [])
+  const p = { kode: "BCDF", runde: 0, i: 0, dato, nr: 0, id: "a" }
+  assert.equal(JSON.parse(stegernDuellDom({ ...p, svar: "apple" }).dom.j).tr, JSON.parse(stegernDuellDom({ ...p, svar: "eple", sprak: "en" }).dom.j).tr)
+})
+
+test("6/7-stegern begge språk: et navn treffer aldri et annet svar eller et annet spørsmål", () => {
+  // The old bug: the spirit "ånd" is "genie" in English, and "ånd" and the duck "and" are one text once normalised.
+  const fugl = allePrompter.find((x) => x.tekst === "Nevn en fugl som finnes i Norge")
+  assert.ok(fugl)
+  for (const sprak of ["no", "en"] as const) assert.equal(finnSvar(fugl, "genie", sprak), null, sprak)
+  // A real word in one language is not a typo in the other: "Irak" stays wrong where only Iran fits.
+  const iran = byggOppgave(sp("Test", "#IR | | | | "))
+  const iranEn = byggOppgave(sp("Test", "#IR | | | | "), { sprak: "en", en: { tekst: "Test" } })
+  assert.equal(finnPaBegge(iran, iranEn, "Irak"), null)
+  assert.equal(finnPaBegge(iranEn, iran, "Irak"), null)
+  // Every English name finds its own answer in a Norwegian game, and every Norwegian name its own in an English
+  // game, across the bank. (Twins with a list of their own are checked in the next test.)
+  const feil: string[] = []
+  for (const s of allePrompter) {
+    const e = engelskFor(s)
+    if (!e || e.svar) continue
+    const no = oppgave(s, "no")
+    const samme = (j: number | null, i: number) => j === i || (j !== null && (no.alternativer[j].ekstra || normaliser(no.alternativer[j].vis) === normaliser(no.alternativer[i].vis)))
+    for (const [kilde, navn] of Object.entries(e.alias ?? {})) {
+      const i = no.alternativer.findIndex((a) => a.kilde === kilde && !a.ekstra)
+      for (const n of navn.split("/").map((x) => x.trim()).filter(Boolean)) {
+        const j = finnSvar(s, n, "no")
+        if (j !== null && !samme(j, i)) feil.push(`${s.tekst}: «${n}» (${kilde}) gir ${no.alternativer[j].vis} i norsk spill`)
+      }
+    }
+    for (const [i, a] of no.alternativer.entries()) {
+      if (a.ekstra || a.geo || !a.kilde) continue
+      const j = finnSvar(s, a.kilde, "en")
+      if (!samme(j, i)) feil.push(`${s.tekst}: «${a.kilde}» gir ${j === null ? "ingenting" : no.alternativer[j].vis} i engelsk spill`)
+    }
+  }
+  assert.deepEqual(feil.slice(0, 30), [])
+})
+
+test("6/7-stegern begge språk: ordlek bytter bare land som står på begge listene", () => {
+  const { no, en } = medEngelsk("Nevn et land som begynner på S", "#SE, #ES | #SY | | | ", { tekst: "Name a country that begins with S", svar: "#SE, #ES | | #CH | | " })
+  const vist = (o: Oppgave, i: number | null) => (i === null ? null : (o.alternativer[i].en ?? o.alternativer[i].vis))
+  // Sverige is Sweden, which begins with S in both languages.
+  assert.equal(vist(en, finnPaBegge(en, no, "Sverige")), "Sweden")
+  assert.equal(vist(no, finnPaBegge(no, en, "Spain")), "Spania")
+  // Syria is on the Norwegian list only and Switzerland (Sveits) on the English one: neither carries over.
+  assert.equal(finnPaBegge(en, no, "Syria"), null)
+  assert.equal(finnPaBegge(no, en, "Switzerland"), null)
+  const rim = medEngelsk("Nevn et ord som rimer på «sol»", "pol, stol | | | | ", { tekst: "Name a word that rhymes with “sun”", svar: "fun, run | | | | " }, { streng: true })
+  assert.equal(finnPaBegge(rim.no, rim.en, "fun"), null)
+  assert.equal(finnPaBegge(rim.en, rim.no, "stol"), null)
 })

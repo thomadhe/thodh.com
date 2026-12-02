@@ -23,7 +23,8 @@ import { GJENTA_DM, hoppDm, meter, NORMALE } from "@/features/spill/lib/stegern"
 const tekst = z.string().max(80)
 const signatur = z.string().max(100)
 const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-// The language the game is played in: answers count only in it. "en" is English; missing or anything else Norwegian.
+// The language the game is played in, which answers are shown in (both languages count). "en" is English; missing
+// or anything else Norwegian.
 const sprakSkjema = z.unknown().optional()
 
 const foresporsel = z.discriminatedUnion("type", [

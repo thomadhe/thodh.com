@@ -1,7 +1,8 @@
 // English for 6/7-Stegern. Each dager-N.ts has an English twin en/dager-N.ts exporting `enDagerN: EnDag[]` in the same
 // order as `dagerN`; the duel bank's X.ts has stegern-duell/en/X.ts exporting `en<X>: EnSp[]` in the same order as
-// its list. Nothing here changes the Norwegian game, which never reads these files: a game accepts only the language it
-// is played in. Tiers (how rare an answer is) come from the Norwegian list, except in a twin's own `svar` list.
+// its list. A game accepts both languages but shows its own: an English name typed in a Norwegian game counts as the
+// Norwegian answer it belongs to (stegern-logikk.ts `finnSvar`). Norwegian matching by itself never reads these files.
+// Tiers (how rare an answer is) come from the Norwegian list, except in a twin's own `svar` list.
 
 export type EnSp = {
   /** The prompt in English ("Name a fruit"). */

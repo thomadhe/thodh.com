@@ -44,8 +44,8 @@ type Tilstand = {
   finaleSvar: Svar | null
   resultat: Resultat
   /**
-   * The language the game is played in, locked when it starts: answers count only in it. Only stored for English
-   * games, so Norwegian saves look exactly as before.
+   * The language the game is played in, locked when it starts: answers in either language count, but are shown in
+   * this one. Only stored for English games, so Norwegian saves look exactly as before.
    */
   sprak?: "en"
 }
@@ -185,7 +185,7 @@ export function Stegern({
   const spillSprak: Sprak = t.sprak ?? (t.startet ? "no" : sprak)
   const sporsmal = sporsmalNo.map((s, i) => (spillSprak === "en" ? (sporsmalEn?.[i] ?? s) : s))
   const [tekst, setTekst] = useState("")
-  const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; liste: string[] }>({ nr: -1, liste: [] })
+  const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; tekst: string; liste: string[] }>({ nr: -1, tekst: "", liste: [] })
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
   const [oppsummering, setOppsummering] = useState(false)
@@ -199,7 +199,8 @@ export function Stegern({
   // Live anti-fishing spelling suggestions ("Mente du …?") on normal prompts and the unlocked final.
   const sokTekst = tekst.trim().slice(0, 80)
   const kanForesla = t.apen && !ferdig && !opptatt && t.nr !== 5 && sokTekst.length >= 4
-  const forslag = kanForesla && forslagTilstand.nr === t.nr ? forslagTilstand.liste : []
+  // Only suggestions for the text as it is now: an older list would let Tab complete what was typed before.
+  const forslag = kanForesla && forslagTilstand.nr === t.nr && forslagTilstand.tekst === sokTekst ? forslagTilstand.liste : []
   useEffect(() => {
     if (!kanForesla) return
     const nr = t.nr
@@ -214,7 +215,7 @@ export function Stegern({
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { forslag?: string[] } | null) => {
-          if (!kontroller.signal.aborted && Array.isArray(d?.forslag)) setForslagTilstand({ nr, liste: d.forslag })
+          if (!kontroller.signal.aborted && Array.isArray(d?.forslag)) setForslagTilstand({ nr, tekst: sokTekst, liste: d.forslag })
         })
         .catch(() => {})
     }, 160)
@@ -238,7 +239,7 @@ export function Stegern({
   const send = async (verdi: string) => {
     if (opptatt || !t.apen || ferdig) return
     const svarTekst = verdi.trim().slice(0, 80)
-    setForslagTilstand({ nr: -1, liste: [] })
+    setForslagTilstand({ nr: -1, tekst: "", liste: [] })
     setOpptatt(true)
     setMelding(null)
     lyder.velg()
@@ -424,7 +425,10 @@ export function Stegern({
 
       {t.startet && spillSprak !== sprak ? (
         <p className="text-center text-[12px] text-[#a5b4e8]">
-          {tr("Dagens løp ble startet på engelsk, så svarene sjekkes på engelsk.", "You started today's run in Norwegian, so answers are checked in Norwegian.")}
+          {tr(
+            "Dagens løp ble startet på engelsk, så svarene vises på engelsk. Du kan svare på begge språk.",
+            "You started today's run in Norwegian, so answers are shown in Norwegian. You can answer in either language.",
+          )}
         </p>
       ) : null}
 
@@ -514,7 +518,7 @@ export function Stegern({
                     if (e.key === "Tab" && forslag.length > 0) {
                       e.preventDefault()
                       setTekst(forslag[0])
-                      setForslagTilstand({ nr: -1, liste: [] })
+                      setForslagTilstand({ nr: -1, tekst: "", liste: [] })
                     }
                   }}
                   maxLength={80}
@@ -539,7 +543,7 @@ export function Stegern({
                       type="button"
                       disabled={opptatt}
                       onClick={() => {
-                        setForslagTilstand({ nr: -1, liste: [] })
+                        setForslagTilstand({ nr: -1, tekst: "", liste: [] })
                         setTekst(f)
                         void send(f)
                       }}
