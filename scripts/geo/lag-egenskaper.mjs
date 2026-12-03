@@ -33,7 +33,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const DATA = path.join(ROOT, "features/spill/data/geografi");
 const DL = path.join(tmpdir(), "geo-egenskaper", "dl");
 mkdirSync(DL, { recursive: true });
-const UA = "thodh.com-geo/1.0 (https://thodh.com; thodhel@gmail.com)";
+const UA = "thodh.com-geo/1.0 (https://thodh.com; contact@thodh.com)";
 const log = (...a) => console.log(...a);
 const warn = (...a) => console.log("  !", ...a);
 const set = (s) => new Set(s.trim().split(/\s+/));

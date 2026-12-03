@@ -4,7 +4,7 @@ import { bildeFor } from "@/features/spill/lib/server/tilkoblinger"
 // Pictures for Tilkoblinger tiles (flag, outline or photo of a famous sight). Served by tile id so the URL
 // doesn't name the country. Flags: flagcdn.com (flag-icons, MIT). Photos: Wikimedia Commons (credited
 // in the game when the group is found).
-const UA = "thodh.com-spill/1.0 (thodhel@gmail.com)"
+const UA = "thodh.com-spill/1.0 (contact@thodh.com)"
 const BUFFER = "public, max-age=86400, s-maxage=604800"
 
 export async function GET(request: Request) {

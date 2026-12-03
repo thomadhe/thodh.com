@@ -28,7 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const DATA_DIR = path.join(ROOT, "features/spill/data/mer-eller-mindre")
 const OUT_FILE = path.join(DATA_DIR, "bilder.json")
 const CACHE_DIR = process.env.MEL_BILDER_CACHE || path.join(os.tmpdir(), "mel-bilder-cache")
-const UA = "thodh.com-spill/1.0 (thodhel@gmail.com)"
+const UA = "thodh.com-spill/1.0 (contact@thodh.com)"
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(`--${name}`)

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const UT = path.join(ROOT, "features/spill/data/geografi/telefon.json")
-const UA = "thodh.com-spill/1.0 (thodhel@gmail.com)"
+const UA = "thodh.com-spill/1.0 (contact@thodh.com)"
 
 // Where Wikidata lists several codes (or a stray one), the one people actually dial.
 const VALGT = { DO: "+1809", TR: "+90", VA: "+39" }

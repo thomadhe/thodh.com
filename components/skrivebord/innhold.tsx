@@ -1,6 +1,6 @@
 "use client"
 
-import { CONTACT_EMAIL, shippedProjects } from "@/lib/projects"
+import { CONTACT_EMAIL } from "@/lib/projects"
 import { useT } from "@/lib/sprak"
 import { Ikon } from "./ikoner"
 
@@ -40,10 +40,13 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
           </p>
         </div>
       </div>
-      <div className="os-inn space-y-1 p-2.5 text-neutral-700">
-        <p>{t("Installerte programmer", "Installed programs")}: {shippedProjects.length}</p>
-        <p>{t("Lisensiert til: deg, gratis, for alltid.", "Licensed to: you, free, forever.")}</p>
-        <p>{t("Lær → Bygg → Del", "Learn → Build → Share")}</p>
+      <div className="os-inn p-2.5 text-neutral-700">
+        <p>
+          {t("Vil du ta kontakt? Send en mail til", "Want to get in touch? Send an email to")}{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="break-all text-[#000080] underline">
+            {CONTACT_EMAIL}
+          </a>
+        </p>
       </div>
       <div className="mt-auto flex justify-end gap-2">
         <OsKnapp href={`mailto:${CONTACT_EMAIL}`}>{t("Kontakt…", "Contact…")}</OsKnapp>

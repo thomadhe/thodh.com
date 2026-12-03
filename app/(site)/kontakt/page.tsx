@@ -6,7 +6,7 @@ import { Tekst } from "@/components/sprak-knapp"
 
 export const metadata: Metadata = {
   title: "Kontakt",
-  description: "Send en e-post til Thomas på thodhel@gmail.com.",
+  description: "Send en e-post til Thomas på contact@thodh.com.",
 }
 
 export default function KontaktPage() {

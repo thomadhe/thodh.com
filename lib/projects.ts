@@ -91,4 +91,4 @@ export const bounceApps: BounceApp[] = [
   },
 ]
 
-export const CONTACT_EMAIL = "thodhel@gmail.com"
+export const CONTACT_EMAIL = "contact@thodh.com"

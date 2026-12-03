@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const UT = path.join(ROOT, "features/spill/data/emovi/plakater.json")
-const UA = "thodh.com-spill/1.0 (thodhel@gmail.com)"
+const UA = "thodh.com-spill/1.0 (contact@thodh.com)"
 const sov = (ms) => new Promise((r) => setTimeout(r, ms))
 
 async function lastFilmer() {

@@ -20,7 +20,7 @@ const OUT = path.join(ROOT, "features/spill/data/geografi/attraksjoner.json");
 const LAND = JSON.parse(readFileSync(path.join(ROOT, "features/spill/data/geografi/land.json"), "utf8"));
 const CACHE = path.join(tmpdir(), "attraksjoner");
 mkdirSync(CACHE, { recursive: true });
-const UA = "thodh.com-geo/1.0 (https://thodh.com; thodhel@gmail.com) node-fetch";
+const UA = "thodh.com-geo/1.0 (https://thodh.com; contact@thodh.com) node-fetch";
 const log = (...a) => console.log(...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
