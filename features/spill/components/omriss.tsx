@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
-import { hovedstadNavn, landNavn, type Omrade as Land } from "../lib/geografi"
+import { landNavn, type Omrade as Land } from "../lib/geografi"
 import { landEtterId } from "../lib/geografi-svar"
 import { useDagligTilstand, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
@@ -158,10 +158,12 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
             {verdi.resultat.status === "vunnet" ? t("Riktig!", "Correct!") : t("Det var", "It was")}
           </p>
           <p className="mt-1 text-3xl font-semibold tracking-tight text-neutral-950">{landNavn(fasit, sprak)}</p>
-          <p className="mt-1 text-sm text-neutral-500">
-            {t("Hovedstad", "Capital")}: {hovedstadNavn(fasit, sprak)}
-            {tilhorerNavn(fasit, sprak) ? ` · ${t("tilhører", "part of")} ${tilhorerNavn(fasit, sprak)}` : ""}
-          </p>
+          {/* No capital here: the first bonus round asks for it, and the answer shows there once it's played. */}
+          {tilhorerNavn(fasit, sprak) ? (
+            <p className="mt-1 text-sm text-neutral-500">
+              {t("Tilhører", "Part of")} {tilhorerNavn(fasit, sprak)}
+            </p>
+          ) : null}
           <div className="mt-5 flex justify-center">
             <DelKnapp tekst={delTekst} />
           </div>
