@@ -15,6 +15,8 @@ import { aggregerLedertavle, aggregerSeierherre, type RaTavleRad } from "@/featu
 import { harFastResultatNokkel } from "@/features/spill/lib/server/resultat-signatur"
 import { DB_IKKE_KLAR, erDatabaseMangel, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export async function GET(request: Request) {
   const innlogget = await hentBruker()
   if (!innlogget) return jsonPrivat(melding("Logg inn for å se ledertavlen.", "Sign in to see the leaderboard."), 401)
@@ -57,22 +59,23 @@ export async function GET(request: Request) {
     til = grenser.til
   }
 
-  const omfang: TavleOmfang = url.searchParams.get("omfang") === "venner" ? "venner" : "global"
+  const omfangParam = url.searchParams.get("omfang")
+  const ligaId = url.searchParams.get("liga")
+  const omfang: TavleOmfang = omfangParam === "venner" ? "venner" : omfangParam === "liga" ? "liga" : "global"
+  if (omfang === "liga" && !(ligaId && UUID.test(ligaId))) {
+    return jsonPrivat(melding("Ugyldig liga.", "Invalid league."), 400)
+  }
   const krevSignatur = harFastResultatNokkel()
+  // A league reads only its members' rows (empty unless you're in it); global and friends use the shared function.
+  const hentRader = (id: ServerSpillId) =>
+    omfang === "liga"
+      ? innlogget.supabase.rpc("spill_liga_ledertavle_rader", { p_spill_id: id, p_fra: fra, p_til: til, p_liga: ligaId })
+      : innlogget.supabase.rpc("spill_ledertavle_rader", { p_spill_id: id, p_fra: fra, p_til: til, p_omfang: omfang })
 
   if (erTotalt) {
     const [spillSvar, { data: profil }] = await Promise.all([
       Promise.all(
-        TAVLE_SPILL.map((id) =>
-          innlogget.supabase
-            .rpc("spill_ledertavle_rader", {
-              p_spill_id: id,
-              p_fra: fra,
-              p_til: til,
-              p_omfang: omfang,
-            })
-            .then((svar) => ({ id, svar })),
-        ),
+        TAVLE_SPILL.map((id) => hentRader(id).then((svar) => ({ id, svar }))),
       ),
       innlogget.supabase.from("spill_profiler").select("visningsnavn").eq("user_id", innlogget.user.id).maybeSingle(),
     ])
@@ -129,12 +132,7 @@ export async function GET(request: Request) {
     metrikkParam && (tillatte as readonly string[]).includes(metrikkParam) ? metrikkParam : standard
 
   const [{ data: rader, error: tavleFeil }, { data: profil }] = await Promise.all([
-    innlogget.supabase.rpc("spill_ledertavle_rader", {
-      p_spill_id: spillParam,
-      p_fra: fra,
-      p_til: til,
-      p_omfang: omfang,
-    }),
+    hentRader(spillParam),
     innlogget.supabase.from("spill_profiler").select("visningsnavn").eq("user_id", innlogget.user.id).maybeSingle(),
   ])
 

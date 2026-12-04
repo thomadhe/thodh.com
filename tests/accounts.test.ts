@@ -39,6 +39,7 @@ test("safeNext godtar alle spill, duellrom og pokerbord", () => {
     "/spill/gjettelos/duell/ABC123",
     "/spill/67-stegern/duell/ABC123",
     "/spill/moggern/BCDF",
+    "/spill/ledertavle?liga=XQ489K",
   ]) {
     assert.equal(safeNext(sti), sti);
   }
@@ -50,6 +51,8 @@ test("safeNext godtar alle spill, duellrom og pokerbord", () => {
     "/spill/poker/K7P3?x=1",
     "/spill/moggern/BCDF/ekstra",
     "/konto?x=1",
+    "/spill/ledertavle?liga=xq489k",
+    "/spill/ledertavle?liga=XQ489K&x=1",
   ]) {
     assert.equal(safeNext(sti), "/", sti);
   }

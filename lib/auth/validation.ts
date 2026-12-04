@@ -27,6 +27,7 @@ const spillSti = /^\/spill\/([a-z0-9-]{1,40})((?:\/[A-Za-z0-9-]{1,40}){0,2})$/;
 // Moggern rooms keep their stricter shape: exactly four consonants and nothing after them.
 const moggernRom = /^\/[BCDFGHJKLMNPQRSTVWXZ]{4}$/;
 const venneInvitasjon = /^\?kode=[BCDFGHJKLMNPQRSTVWXZ23456789]{6}$/;
+const ligaInvitasjon = /^\?liga=[BCDFGHJKLMNPQRSTVWXZ23456789]{6}$/;
 const datoValg = /^\?dato=\d{4}-\d{2}-\d{2}$/;
 // Sjakk for 2 and Sjakk for 1 with their sections (/sjakk/apninger is the old address, still in links; it redirects).
 const sjakkSti = /^\/sjakk(?:-for-1)?(?:\/[a-z0-9-]{1,40}){0,2}$/;
@@ -38,6 +39,7 @@ function gyldigSpillSti(sti: string, sok: string): boolean {
   if (id === "moggern" && rest && !moggernRom.test(rest)) return false;
   if (!sok) return true;
   if (id === "venner" && !rest) return venneInvitasjon.test(sok);
+  if (id === "ledertavle" && !rest) return ligaInvitasjon.test(sok);
   return dagligeSpill.has(id) && !rest && datoValg.test(sok);
 }
 

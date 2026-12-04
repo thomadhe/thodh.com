@@ -224,7 +224,7 @@ export function erServerSpill(id: string): id is ServerSpillId {
 }
 
 export type TavleMetrikk = "lost" | "tid" | "hint" | "forsok" | "feil" | "poeng"
-export type TavleOmfang = "global" | "venner"
+export type TavleOmfang = "global" | "venner" | "liga"
 export type TavlePeriode = "dag" | "maned"
 export type TavleValg = "totalt" | TavleSpillId
 
@@ -460,6 +460,12 @@ export type ProfilInfo = {
   visningsnavn: string | null
   vennekode: string | null
 }
+
+/** A league: a fixed group that all see the same leaderboard. Codes use the friend-code alphabet. */
+export type LigaMedlem = { brukerId: string; visningsnavn: string; erEier: boolean; erMeg: boolean }
+export type Liga = { id: string; navn: string; kode: string; erEier: boolean; medlemmer: LigaMedlem[] }
+export const LIGA_NAVN_MIN = 2
+export const LIGA_NAVN_MAKS = 32
 
 export type VennOppforing = {
   vennskapId: string

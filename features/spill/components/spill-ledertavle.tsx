@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronLeft, ChevronRight, CircleHelp, Crown, Globe, Info, Users } from "lucide-react"
+import { ChevronLeft, ChevronRight, CircleHelp, Crown, Globe, Info, Plus, Trophy, Users } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { useSprak, useT } from "@/lib/sprak"
@@ -21,6 +21,7 @@ import {
   spillNavn,
   TAVLE_META,
   TAVLE_SPILL,
+  type Liga,
   type ProfilInfo,
   type SpillVinnerKort,
   type TavleMetrikk,
@@ -30,7 +31,10 @@ import {
   type TavleValg,
   type TotaltOppforing,
 } from "../lib/sosial"
+import { LigaInfo, LigaInvitasjon, LigaNy } from "./spill-liga-panel"
 import { LoggInnKort, VisningsnavnSkjema } from "./spill-sosial-ramme"
+
+const OMFANG_NOKKEL = "spill:ledertavle-omfang"
 
 const MEDALJE = ["🥇", "🥈", "🥉"]
 const PLASS_POENG: Record<number, number> = { 1: 4, 2: 2, 3: 1 }
@@ -116,7 +120,8 @@ function PoengsystemSlide() {
             </p>
             <p className="mt-2 text-neutral-400">
               <span className="font-medium text-neutral-200">Global</span> ranks you among all players, while{" "}
-              <span className="font-medium text-neutral-200">Friends</span> ranks you only among you and your friends.
+              <span className="font-medium text-neutral-200">Friends</span> ranks you only among you and your friends. A{" "}
+              <span className="font-medium text-neutral-200">league</span> is a fixed group where everyone sees exactly the same board.
             </p>
           </>
         ) : (
@@ -128,7 +133,8 @@ function PoengsystemSlide() {
             </p>
             <p className="mt-2 text-neutral-400">
               <span className="font-medium text-neutral-200">Global</span> regner plassering blant alle spillere, mens{" "}
-              <span className="font-medium text-neutral-200">Venner</span> regner plassering bare blant deg og vennene dine.
+              <span className="font-medium text-neutral-200">Venner</span> regner plassering bare blant deg og vennene dine. En{" "}
+              <span className="font-medium text-neutral-200">liga</span> er en fast gjeng der alle ser nøyaktig samme tavle.
             </p>
           </>
         )}
@@ -151,7 +157,7 @@ function PoengsystemSlide() {
   )
 }
 
-export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
+export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boolean; startLigaKode?: string }) {
   const t = useT()
   const sprak = useSprak()
   const iDag = iDagOslo()
@@ -159,6 +165,12 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
   const [valg, setValg] = useState<VisningValg>("totalt")
   const [periode, setPeriode] = useState<TavlePeriode>("dag")
   const [omfang, setOmfang] = useState<TavleOmfang>("global")
+  const [ligaId, setLigaId] = useState<string | null>(null)
+  const [ligaer, setLigaer] = useState<Liga[]>([])
+  const [ligaerLastet, setLigaerLastet] = useState(false)
+  const [ligaNokkel, setLigaNokkel] = useState(0)
+  const [visNyLiga, setVisNyLiga] = useState(false)
+  const [invitasjon, setInvitasjon] = useState<string | null>(startLigaKode ?? null)
   const [dato, setDato] = useState<string>(iDag)
   const [maned, setManed] = useState<string>(denneManeden)
   const [metrikk, setMetrikk] = useState<TavleMetrikk>(TAVLE_META.anelseslos.dagStandard)
@@ -196,13 +208,78 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
 
   const hent = useCallback(() => setOppdaterNokkel((n) => n + 1), [])
 
+  // The chosen scope (global, friends or a league) is remembered on this device.
+  const velgOmfang = (ny: TavleOmfang, nyLiga: string | null = null) => {
+    setOmfang(ny)
+    setLigaId(ny === "liga" ? nyLiga : null)
+    if (ny !== "liga") setVisNyLiga(false)
+    try {
+      localStorage.setItem(OMFANG_NOKKEL, ny === "liga" ? `liga:${nyLiga}` : ny)
+    } catch {}
+  }
+
+  useEffect(() => {
+    if (!innlogget) return
+    let aktiv = true
+    void fetch("/spill/api/ligaer", { cache: "no-store" })
+      .then(async (svar) => {
+        const d = (await svar.json().catch(() => ({}))) as { ligaer?: Liga[] }
+        if (aktiv && svar.ok) setLigaer(d.ligaer ?? [])
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (aktiv) setLigaerLastet(true)
+      })
+    return () => {
+      aktiv = false
+    }
+  }, [innlogget, ligaNokkel])
+
+  // Restore the remembered scope once the leagues are known (a league you've left falls back to global).
+  const [omfangGjenopprettet, setOmfangGjenopprettet] = useState(false)
+  if (ligaerLastet && !omfangGjenopprettet) {
+    setOmfangGjenopprettet(true)
+    let lagret: string | null = null
+    try {
+      lagret = localStorage.getItem(OMFANG_NOKKEL)
+    } catch {}
+    if (omfang !== "global" || ligaId) {
+      // The player already picked a scope while the leagues loaded.
+    } else if (lagret === "venner") setOmfang("venner")
+    else if (lagret?.startsWith("liga:") && ligaer.some((l) => l.id === lagret.slice(5))) {
+      setOmfang("liga")
+      setLigaId(lagret.slice(5))
+    }
+  }
+
+  // A league that disappears (left, or removed by its owner) sends the board back to global.
+  if (ligaerLastet && omfang === "liga" && ligaId && !ligaer.some((l) => l.id === ligaId)) {
+    setOmfang("global")
+    setLigaId(null)
+  }
+
+  const valgtLiga = omfang === "liga" ? (ligaer.find((l) => l.id === ligaId) ?? null) : null
+
+  const visLiga = (id: string) => {
+    setVisNyLiga(false)
+    setInvitasjon(null)
+    try {
+      window.history.replaceState(null, "", "/spill/ledertavle")
+    } catch {}
+    velgOmfang("liga", id)
+    setLigaerLastet(false)
+    setLigaNokkel((n) => n + 1)
+  }
+
   useEffect(() => {
     if (!innlogget || valg === "poengsystem") return
+    if (omfang === "liga" && !ligaId) return
     let aktiv = true
     const qs = new URLSearchParams({
       spill: valg,
       periode,
       omfang,
+      ...(omfang === "liga" && ligaId ? { liga: ligaId } : {}),
       ...(periode === "dag" ? { dato } : { maned }),
       ...(valg !== "totalt" ? { metrikk } : {}),
     })
@@ -245,12 +322,12 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
     return () => {
       aktiv = false
     }
-  }, [innlogget, valg, periode, dato, maned, omfang, metrikk, oppdaterNokkel, sprak, t])
+  }, [innlogget, valg, periode, dato, maned, omfang, ligaId, metrikk, oppdaterNokkel, sprak, t])
 
   if (!innlogget) {
     return (
       <LoggInnKort
-        neste="/spill/ledertavle"
+        neste={startLigaKode ? `/spill/ledertavle?liga=${startLigaKode}` : "/spill/ledertavle"}
         tittel="Logg inn for å se ledertavlen"
         tittelEn="Sign in to see the leaderboard"
         tekst="Se dagens seierherre og sammenlign resultater med venner eller alle spillere – både per dag og per måned. E-postadressen din vises aldri."
@@ -322,6 +399,19 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
         </section>
       ) : null}
 
+      {invitasjon ? (
+        <LigaInvitasjon
+          kode={invitasjon}
+          onBlittMed={visLiga}
+          onLukk={() => {
+            setInvitasjon(null)
+            try {
+              window.history.replaceState(null, "", "/spill/ledertavle")
+            } catch {}
+          }}
+        />
+      ) : null}
+
       {/* Overall + Game selector + Poengsystem tab */}
       <section className="flex flex-wrap items-center gap-1.5" aria-label={t("Velg visning", "Choose view")}>
         <button
@@ -379,10 +469,10 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
           <section className="flex flex-col gap-3 rounded-[28px] border border-white/[0.07] bg-[#26282c] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-full border border-white/10 bg-[#18191b] p-1">
+                <div className="inline-flex max-w-full flex-wrap rounded-[18px] border border-white/10 bg-[#18191b] p-1">
                   <button
                     type="button"
-                    onClick={() => setOmfang("global")}
+                    onClick={() => velgOmfang("global")}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       omfang === "global" ? "bg-neutral-100 text-[#18191b]" : "text-neutral-300 hover:text-white"
                     }`}
@@ -392,13 +482,40 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setOmfang("venner")}
+                    onClick={() => velgOmfang("venner")}
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       omfang === "venner" ? "bg-neutral-100 text-[#18191b]" : "text-neutral-300 hover:text-white"
                     }`}
                   >
                     <Users className="h-3.5 w-3.5" />
                     {t("Venner", "Friends")}
+                  </button>
+                  {ligaer.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => velgOmfang("liga", l.id)}
+                      title={l.navn}
+                      className={`inline-flex max-w-[11rem] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                        omfang === "liga" && ligaId === l.id ? "bg-neutral-100 text-[#18191b]" : "text-neutral-300 hover:text-white"
+                      }`}
+                    >
+                      <Trophy className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{l.navn}</span>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setVisNyLiga((v) => !v)}
+                    aria-expanded={visNyLiga}
+                    aria-label={t("Ny liga", "New league")}
+                    title={t("Opprett eller bli med i en liga", "Create or join a league")}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition ${
+                      visNyLiga ? "bg-white/15 text-white" : "text-neutral-400 hover:text-white"
+                    }`}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {ligaer.length === 0 ? t("Liga", "League") : null}
                   </button>
                 </div>
 
@@ -494,6 +611,19 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
             ) : null}
           </section>
 
+          {visNyLiga ? <LigaNy onFerdig={visLiga} onAvbryt={() => setVisNyLiga(false)} /> : null}
+          {valgtLiga && !visNyLiga ? (
+            <LigaInfo
+              liga={valgtLiga}
+              onEndret={(forlatt) => {
+                if (forlatt) velgOmfang("global")
+                setLigaerLastet(false)
+                setLigaNokkel((n) => n + 1)
+                hent()
+              }}
+            />
+          ) : null}
+
           {feil ? (
             <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">{feil}</p>
           ) : null}
@@ -579,7 +709,12 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                       : `Ingen verifiserte resultater i ${formaterManed(maned).toLowerCase()} ennå.`}
                 </p>
                 <p className="mt-1 text-xs text-neutral-400">
-                  {omfang === "venner"
+                  {omfang === "liga"
+                    ? t(
+                        "Ingen i ligaen har spilt ennå. Spill dagens runde eller inviter flere med lenken over.",
+                        "No one in the league has played yet. Play today's round or invite more people with the link above.",
+                      )
+                    : omfang === "venner"
                     ? t(
                         "Spill dagens runde eller legg til flere venner for å kjempe om seierherre-tittelen.",
                         "Play today's round or add more friends to fight for the champion title.",
