@@ -71,6 +71,8 @@ export function aggregerLedertavle(
   megId: string | null,
   metrikk: TavleMetrikk,
   krevSignatur: boolean,
+  /** Day view: list players who played but didn't solve it at the bottom, as "Ikke løst", without placement points. */
+  visIkkeLost = false,
 ): TavleOppforing[] {
   const meta = TAVLE_META[spillId]
   const valgtMetrikk: TavleMetrikk = meta.metrikker.includes(metrikk) ? metrikk : meta.standard
@@ -90,6 +92,7 @@ export function aggregerLedertavle(
     feilAntall: number
     poengSum: number
     poengAntall: number
+    tapt: number
   }
 
   const perBruker = new Map<string, Samler>()
@@ -121,6 +124,7 @@ export function aggregerLedertavle(
         feilAntall: 0,
         poengSum: 0,
         poengAntall: 0,
+        tapt: 0,
       }
       perBruker.set(r.bruker_id, s)
     }
@@ -130,6 +134,7 @@ export function aggregerLedertavle(
 
     if (erFullfort) s.fullfort++
     if (erLost) s.lost++
+    if (r.status === "tapt") s.tapt++
 
     if (erFullfort && r.tid_sek !== null && r.tid_sek > 0) {
       s.tidSum += r.tid_sek
@@ -158,12 +163,32 @@ export function aggregerLedertavle(
   type Kandidat = Omit<TavleOppforing, "plass"> & { sortVerdi: number }
 
   const kandidater: Kandidat[] = []
+  const ikkeLoste: Omit<TavleOppforing, "plass">[] = []
   for (const s of perBruker.values()) {
     const snittTidSek = s.tidAntall > 0 ? avrund(s.tidSum / s.tidAntall, 1) : null
     const snittHint = s.hintAntall > 0 ? avrund(s.hintSum / s.hintAntall, 2) : null
     const snittForsok = s.forsokAntall > 0 ? avrund(s.forsokSum / s.forsokAntall, 1) : null
     const snittFeil = s.feilAntall > 0 ? avrund(s.feilSum / s.feilAntall, 2) : null
     const snittPoeng = s.poengAntall > 0 ? avrund(s.poengSum / s.poengAntall, 1) : null
+
+    const leggTilIkkeLost = () => {
+      if (!visIkkeLost || s.tapt === 0 || valgtMetrikk === "lost") return
+      ikkeLoste.push({
+        brukerId: s.brukerId,
+        visningsnavn: s.visningsnavn,
+        erMeg: megId !== null && s.brukerId === megId,
+        lost: s.lost,
+        fullfort: s.fullfort,
+        snittTidSek: null,
+        snittHint: null,
+        snittForsok: null,
+        snittFeil: null,
+        snittPoeng: null,
+        verdiTekst: "Ikke løst",
+        verdiTekstEn: "Not solved",
+        ikkeLost: true,
+      })
+    }
 
     let sortVerdi: number | null = null
     let verdiTekst = ""
@@ -178,19 +203,28 @@ export function aggregerLedertavle(
         verdiTekstEn = meta.lostRegel === "vunnet" ? `${s.lost} solved` : `${s.lost} ${flertall(s.lost, "day", "days")}`
         break
       case "tid":
-        if (snittTidSek === null) continue
+        if (snittTidSek === null) {
+          leggTilIkkeLost()
+          continue
+        }
         sortVerdi = snittTidSek
         verdiTekst = formaterTidSek(snittTidSek)
         verdiTekstEn = formaterTidSek(snittTidSek, "en")
         break
       case "hint":
-        if (snittHint === null) continue
+        if (snittHint === null) {
+          leggTilIkkeLost()
+          continue
+        }
         sortVerdi = snittHint
         verdiTekst = `${formaterDesimal(snittHint, 2)} hint`
         verdiTekstEn = `${formaterDesimalEn(snittHint, 2)} ${flertall(snittHint, "hint", "hints")}`
         break
       case "forsok":
-        if (snittForsok === null) continue
+        if (snittForsok === null) {
+          leggTilIkkeLost()
+          continue
+        }
         sortVerdi = snittForsok
         verdiTekst = `${formaterDesimal(snittForsok, 1)} ${spillId === "anelseslos" ? "gjett" : "forsøk"}`
         verdiTekstEn = `${formaterDesimalEn(snittForsok, 1)} ${
@@ -198,13 +232,19 @@ export function aggregerLedertavle(
         }`
         break
       case "feil":
-        if (snittFeil === null) continue
+        if (snittFeil === null) {
+          leggTilIkkeLost()
+          continue
+        }
         sortVerdi = snittFeil
         verdiTekst = `${formaterDesimal(snittFeil, 2)} feil`
         verdiTekstEn = `${formaterDesimalEn(snittFeil, 2)} ${flertall(snittFeil, "mistake", "mistakes")}`
         break
       case "poeng":
-        if (snittPoeng === null) continue
+        if (snittPoeng === null) {
+          leggTilIkkeLost()
+          continue
+        }
         sortVerdi = snittPoeng
         {
           const enhet = meta.poengEnhet ? (meta.poengEnhet.startsWith("/") ? meta.poengEnhet : ` ${meta.poengEnhet}`) : ""
@@ -245,12 +285,15 @@ export function aggregerLedertavle(
     return a.visningsnavn.localeCompare(b.visningsnavn, "nb")
   })
 
-  return kandidater.map((k, i) => {
+  const rangert: TavleOppforing[] = kandidater.map((k, i) => {
     const forste = kandidater.findIndex((x) => x.sortVerdi === k.sortVerdi)
     const { sortVerdi: _, ...rest } = k
     void _
     return { ...rest, plass: forste >= 0 ? forste + 1 : i + 1 }
   })
+  // Unsolved runs share the place after everyone who solved it, and never count as a placement.
+  ikkeLoste.sort((a, b) => a.visningsnavn.localeCompare(b.visningsnavn, "nb"))
+  return [...rangert, ...ikkeLoste.map((r) => ({ ...r, plass: kandidater.length + 1 }))]
 }
 
 const PLASS_POENG: Record<number, number> = { 1: 4, 2: 2, 3: 1 }

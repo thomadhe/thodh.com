@@ -434,3 +434,35 @@ test("utfordringsvarsler filtrerer ut utløpte, skjulte og nåværende rom", () 
   assert.equal(res.synlige[1].type, "godtatt")
   assert.equal(res.synlige[1].utfordring.id, "godtatt-live")
 })
+
+test("day leaderboard lists unsolved Omriss runs at the bottom, without placement points", () => {
+  const rad = (bruker: string, status: "vunnet" | "tapt", forsok: number, tid: number): RaTavleRad => ({
+    bruker_id: bruker,
+    visningsnavn: bruker,
+    dato: "2026-12-04",
+    status,
+    poeng: status === "vunnet" ? 1 : 0,
+    forsok,
+    hint_antall: 0,
+    tid_sek: tid,
+    signatur: null,
+  })
+  const rader = [rad("Kompis", "tapt", 6, 90), rad("Thomas", "vunnet", 3, 40)]
+
+  const dag = aggregerLedertavle("omriss", rader, null, "forsok", false, true)
+  assert.deepEqual(
+    dag.map((r) => [r.visningsnavn, r.plass, r.verdiTekst, r.ikkeLost ?? false]),
+    [
+      ["Thomas", 1, "3 forsøk", false],
+      ["Kompis", 2, "Ikke løst", true],
+    ],
+  )
+  assert.equal(dag[1].verdiTekstEn, "Not solved")
+  assert.equal(aggregerLedertavle("omriss", rader, null, "tid", false, true)[1].ikkeLost, true)
+
+  // Only the day view shows them, and they never earn overall points.
+  assert.equal(aggregerLedertavle("omriss", rader, null, "forsok", false).length, 1)
+  const alleTapt = aggregerSeierherre({ omriss: [rad("Kompis", "tapt", 6, 90)] }, null, false, "2026-12-04")
+  assert.equal(alleTapt.rader.length, 0)
+  assert.equal(alleTapt.spillVinnere.length, 0)
+})

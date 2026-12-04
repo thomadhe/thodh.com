@@ -430,6 +430,8 @@ export type TavleOppforing = {
   verdiTekst: string
   /** English twin of `verdiTekst` ("3.5 guesses"). */
   verdiTekstEn?: string
+  /** Played that day but didn't solve it: shown at the bottom of the day view, never ranked or given points. */
+  ikkeLost?: true
 }
 
 export type TotaltOppforing = {

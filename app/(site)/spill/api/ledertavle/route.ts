@@ -157,7 +157,7 @@ export async function GET(request: Request) {
     return jsonPrivat(melding("Klarte ikke å hente ledertavlen.", "Couldn't load the leaderboard."), 500)
   }
 
-  const liste = aggregerLedertavle(spillParam, (rader ?? []) as RaTavleRad[], innlogget.user.id, metrikk, krevSignatur)
+  const liste = aggregerLedertavle(spillParam, (rader ?? []) as RaTavleRad[], innlogget.user.id, metrikk, krevSignatur, periode === "dag")
 
   return jsonPrivat({
     modus: "spill",

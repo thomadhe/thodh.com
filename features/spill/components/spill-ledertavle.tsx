@@ -54,8 +54,8 @@ function PoengsystemSlide() {
     },
     {
       id: "omriss",
-      tekst: "Færrest forsøk på å finne dagens land (raskest tid skiller ved likt antall forsøk).",
-      tekstEn: "Fewest tries to find the day's country (fastest time breaks ties).",
+      tekst: "Færrest forsøk på å finne dagens land (raskest tid skiller ved likt antall forsøk). Bommer du på alle seks, står du nederst som «Ikke løst».",
+      tekstEn: "Fewest tries to find the day's country (fastest time breaks ties). Miss all six and you're listed at the bottom as “Not solved”.",
     },
     { id: "mer-eller-mindre", tekst: "Flest riktige av 25 runder.", tekstEn: "Most correct out of 25 rounds." },
   ]
@@ -268,7 +268,7 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
   const visDagPoeng = !erTotalt && !erPoengsystem && erDag && meta !== null && metrikk === meta.dagStandard
 
   const vinnereTotalt = totaltRader.filter((r) => r.plass === 1)
-  const vinnereSpill = spillRader.filter((r) => r.plass === 1)
+  const vinnereSpill = spillRader.filter((r) => r.plass === 1 && !r.ikkeLost)
   const harVinner = erTotalt ? vinnereTotalt.length > 0 : !erPoengsystem && vinnereSpill.length > 0
   const erDeltSeier = erTotalt ? vinnereTotalt.length > 1 : vinnereSpill.length > 1
 
@@ -669,11 +669,11 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                 </thead>
                 <tbody className="divide-y divide-white/[0.06]">
                   {spillRader.map((r) => {
-                    const p = PLASS_POENG[r.plass] ?? 0
+                    const p = r.ikkeLost ? 0 : (PLASS_POENG[r.plass] ?? 0)
                     return (
                       <tr key={r.brukerId} className={r.erMeg ? "bg-emerald-500/[0.09]" : "hover:bg-white/[0.03]"}>
                         <td className="px-2.5 py-3 sm:px-4 font-mono text-xs tabular-nums text-neutral-300">
-                          {r.plass <= 3 ? MEDALJE[r.plass - 1] : `${r.plass}.`}
+                          {r.ikkeLost ? <span className="text-neutral-500">–</span> : r.plass <= 3 ? MEDALJE[r.plass - 1] : `${r.plass}.`}
                         </td>
                         <td className="px-2.5 py-3 font-medium [overflow-wrap:anywhere] text-neutral-100 sm:px-4">
                           {r.visningsnavn}
@@ -688,7 +688,11 @@ export function SpillLedertavle({ innlogget }: { innlogget: boolean }) {
                             {r.snittForsok !== null ? antallForsok(r.snittForsok) : "–"}
                           </td>
                         ) : null}
-                        <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-sm font-semibold tabular-nums text-neutral-50">
+                        <td
+                          className={`whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono tabular-nums ${
+                            r.ikkeLost ? "text-xs text-rose-300/80" : "text-sm font-semibold text-neutral-50"
+                          }`}
+                        >
                           {verdi(r)}
                         </td>
                         {erDag && metrikk !== "tid" && (valg === "anelseslos" || valg === "omriss") ? (
