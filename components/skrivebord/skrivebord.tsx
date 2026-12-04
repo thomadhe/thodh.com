@@ -14,7 +14,7 @@ import type { SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { Ikon, type IkonNavn } from "./ikoner"
-import { OmThodh, Papirkurv, YouTubeHilsen } from "./innhold"
+import { OmThodh, Papirkurv, YOUTUBE_KANAL, YouTubeHilsen } from "./innhold"
 import { AppTips, InstallerApp } from "./installer"
 
 // thodh 98: the front page is a small desktop where games and apps are programs you open.
@@ -48,6 +48,7 @@ const spillProgrammer: Program[] = [
   { id: "sjakk-1", navn: "Sjakk for 1", navnEn: "Chess for 1", mal: "/sjakk-for-1", ikon: "sjakk1" },
   { id: "sjakk", navn: "Sjakk for 2", navnEn: "Chess for 2", mal: "/sjakk", logo: "/sjakk/favicon.svg" },
   { id: "flere-spill", navn: "Flere spill", navnEn: "More games", mal: "flere-spill", ikon: "spillmappe", b: 500, h: 370 },
+  { id: "yt-videoer", navn: "YT-videoer", navnEn: "YT videos", mal: "yt-videoer", ikon: "ytmappe", b: 460, h: 300 },
 ]
 
 const flereSpillProgrammer: Program[] = [
@@ -62,6 +63,11 @@ const flereSpillProgrammer: Program[] = [
   { id: "heksagonal-jakt", navn: "Heksagonal Jakt", navnEn: "Hex Hunt", mal: "/spill/heksagonal-jakt", ikon: "sekskant", spill: "heksagonal-jakt" },
   { id: "land", navn: "Verdens Land", navnEn: "World Countries", mal: "/spill/verdens-land", ikon: "jord" },
   { id: "hovedsteder", navn: "Hovedsteder", navnEn: "Capitals", mal: "/spill/hovedsteder", ikon: "stjerne" },
+]
+
+/** Games that go with the videos on thodh's YouTube channel. Add new ones here (poker and a quiz are planned). */
+const ytVideoProgrammer: Program[] = [
+  { id: "blinkern", navn: "Blinkern", navnEn: "Blinker", mal: "/spill/blinkern", ikon: "blinkern" },
 ]
 
 const sosialProgrammer: Program[] = [
@@ -83,7 +89,7 @@ const systemProgrammer: Program[] = [
   { id: "installer", navn: "Installer som app", navnEn: "Install as app", mal: "installer", logo: "/app/ikon-192.png", b: 420, h: 380 },
 ]
 
-const alleProgrammer = [...dagligeProgrammer, ...spillProgrammer, ...flereSpillProgrammer, ...sosialProgrammer, ...appProgrammer, ...systemProgrammer]
+const alleProgrammer = [...dagligeProgrammer, ...spillProgrammer, ...flereSpillProgrammer, ...ytVideoProgrammer, ...sosialProgrammer, ...appProgrammer, ...systemProgrammer]
 
 function programNavn(p: Program, sprak: Sprak) {
   return sprak === "en" ? (p.navnEn ?? p.navn) : p.navn
@@ -274,6 +280,48 @@ function SkrivebordIkon({
       </span>
       <span className="os-ikon-tekst px-0.5 text-[12px] leading-tight text-white">{programNavn(p, sprak)}</span>
     </button>
+  )
+}
+
+/** A folder window: a grid of programs and a status line at the bottom. */
+function Mappe({
+  programmer,
+  sprak,
+  apne,
+  forvarsel,
+  children,
+}: {
+  programmer: Program[]
+  sprak: Sprak
+  apne: (mal: string) => void
+  forvarsel: (mal: string) => void
+  /** Left side of the status line. */
+  children: React.ReactNode
+}) {
+  const t = useT()
+  return (
+    <div className="flex h-full flex-col bg-[var(--os-flate)] p-1.5 text-[12px] text-black">
+      <div className="os-inn min-h-0 flex-1 overflow-y-auto p-3">
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {programmer.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => apne(p.mal)}
+              onPointerEnter={() => forvarsel(p.mal)}
+              className="group flex flex-col items-center gap-1.5 rounded-[2px] p-2 text-center hover:bg-[var(--os-tittel)] hover:text-white focus:bg-[var(--os-tittel)] focus:text-white focus:outline-none"
+            >
+              <ProgramIkon p={p} storrelse={36} />
+              <span className="text-[11px] leading-tight">{programNavn(p, sprak)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[11px] text-neutral-700">
+        <span className="min-w-0">{children}</span>
+        <span className="shrink-0">{t("Klikk for å spille", "Click to play")}</span>
+      </div>
+    </div>
   )
 }
 
@@ -577,30 +625,19 @@ export function Skrivebord() {
     if (v.mal === "youtube") return <YouTubeHilsen lukk={() => lukk(v.mal)} />
     if (v.mal === "flere-spill") {
       return (
-        <div className="flex h-full flex-col bg-[var(--os-flate)] p-1.5 text-[12px] text-black">
-          <div className="os-inn min-h-0 flex-1 overflow-y-auto p-3">
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-              {flereSpillProgrammer.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => apne(p.mal)}
-                  onPointerEnter={() => forvarsel(p.mal)}
-                  className="group flex flex-col items-center gap-1.5 rounded-[2px] p-2 text-center hover:bg-[var(--os-tittel)] hover:text-white focus:bg-[var(--os-tittel)] focus:text-white focus:outline-none"
-                >
-                  <ProgramIkon p={p} storrelse={36} />
-                  <span className="text-[11px] leading-tight">{programNavn(p, sprak)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="mt-1.5 flex items-center justify-between px-1 text-[11px] text-neutral-700">
-            <span>
-              {flereSpillProgrammer.length} {t("spill i arkivet", "archived games")}
-            </span>
-            <span>{t("Klikk for å spille", "Click to play")}</span>
-          </div>
-        </div>
+        <Mappe programmer={flereSpillProgrammer} sprak={sprak} apne={apne} forvarsel={forvarsel}>
+          {flereSpillProgrammer.length} {t("spill i arkivet", "archived games")}
+        </Mappe>
+      )
+    }
+    if (v.mal === "yt-videoer") {
+      return (
+        <Mappe programmer={ytVideoProgrammer} sprak={sprak} apne={apne} forvarsel={forvarsel}>
+          {t("Spill fra videoene på ", "Games from the videos on ")}
+          <a href={YOUTUBE_KANAL} target="_blank" rel="noopener" className="text-[#000080] underline">
+            {t("thodh på YouTube", "thodh on YouTube")}
+          </a>
+        </Mappe>
       )
     }
     return <Papirkurv apneFlereSpill={() => apne("flere-spill")} />

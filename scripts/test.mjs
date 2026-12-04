@@ -32,6 +32,7 @@ try {
   const geografiEngelsk = path.join(temporary, "geografi-engelsk.test.mjs");
   const gjettelosEn = path.join(temporary, "gjettelos-en.test.mjs");
   const engelskInnhold = path.join(temporary, "spill-engelsk-innhold.test.mjs");
+  const blinkern = path.join(temporary, "blinkern.test.mjs");
   for (const [entry, outfile] of [
     ["tests/accounts.test.ts", accounts],
     ["tests/chess-relay.test.ts", chessRelay],
@@ -59,10 +60,11 @@ try {
     ["tests/geografi-engelsk.test.ts", geografiEngelsk],
     ["tests/gjettelos-en.test.ts", gjettelosEn],
     ["tests/spill-engelsk-innhold.test.ts", engelskInnhold],
+    ["tests/blinkern.test.ts", blinkern],
   ]) {
     await build({ entryPoints: [entry], outfile, bundle: true, platform: "node", format: "esm" });
   }
-  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, manedsvinner, appInstallasjon, pokerEngelsk, geografiEn, melEngelsk, sosialEngelsk, geografiEngelsk, gjettelosEn, engelskInnhold, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs", "tests/sjakk-engelsk.test.mjs"], { stdio: "inherit" });
+  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, manedsvinner, appInstallasjon, pokerEngelsk, geografiEn, melEngelsk, sosialEngelsk, geografiEngelsk, gjettelosEn, engelskInnhold, blinkern, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs", "tests/sjakk-engelsk.test.mjs"], { stdio: "inherit" });
   process.exitCode = result.status ?? 1;
 } finally {
   // Only remove the dedicated directory created for this test run.

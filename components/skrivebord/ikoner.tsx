@@ -6,6 +6,8 @@ export type IkonNavn =
   | "datamaskin"
   | "mappe"
   | "spillmappe"
+  | "ytmappe"
+  | "blinkern"
   | "sjakk"
   | "sjakk1"
   | "brev"
@@ -63,6 +65,28 @@ const tegninger: Record<IkonNavn, React.ReactNode> = {
       <path d="M3 13h26v14H3Z" fill="#f7d96b" stroke={omriss} />
       <path d="M11 15l4 4h-2.5v4h-3v-4H7Z" fill="#16a34a" />
       <path d="M21 25l-4-4h2.5v-4h3v4H25Z" fill="#e11d48" />
+    </>
+  ),
+  ytmappe: (
+    <>
+      <path d="M3 9h10l2 2h14v16H3Z" fill="#e9c043" stroke={omriss} />
+      <path d="M3 13h26v14H3Z" fill="#f7d96b" stroke={omriss} />
+      <rect x="10" y="15" width="12" height="9" rx="2.5" fill="#e11d48" stroke={omriss} />
+      <path d="M14.5 17.5v4l3.5-2Z" fill="#fff" />
+    </>
+  ),
+  blinkern: (
+    <>
+      <rect x="3" y="3" width="26" height="26" rx="3" fill="#26282c" stroke={omriss} />
+      <rect x="5" y="5" width="6" height="6" fill="#3c3e43" />
+      <rect x="13" y="5" width="6" height="6" fill="#fcd34d" />
+      <rect x="21" y="5" width="6" height="6" fill="#3c3e43" />
+      <rect x="21" y="13" width="6" height="6" fill="#f472b6" stroke="#fff" />
+      <rect x="21" y="21" width="6" height="6" fill="#3c3e43" />
+      <rect x="13" y="21" width="6" height="6" fill="#2a1418" />
+      <rect x="5" y="21" width="6" height="6" fill="#3c3e43" />
+      <rect x="5" y="13" width="6" height="6" fill="#2dd4bf" />
+      <circle cx="16" cy="24" r="2" fill="none" stroke="#fda4af" />
     </>
   ),
   sjakk: (

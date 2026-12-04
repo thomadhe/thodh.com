@@ -17,6 +17,10 @@ export function erHovedSpill(id: SpillId): boolean {
 export type QuizId = "verdens-land" | "hovedsteder"
 /** Standalone multiplayer duels without a daily puzzle. */
 export type DuellSpillId = "moggern" | "poker"
+/** Free-play games tied to the YouTube videos: no daily puzzle, no leaderboard, only a personal record on the device. */
+export type VideoSpillId = "blinkern"
+/** Every game with its own page under /spill. */
+export type AlleSpillId = SpillId | QuizId | DuellSpillId | VideoSpillId
 
 export type Spill<Id extends string = SpillId> = {
   id: Id
@@ -302,10 +306,27 @@ export const duellSpill: Spill<DuellSpillId>[] = [
   },
 ]
 
-export function finnSpill(id: SpillId | QuizId | DuellSpillId): Spill<SpillId | QuizId | DuellSpillId> {
-  return [...spill, ...quizer, ...duellSpill].find((s) => s.id === id)!
+export const videoSpill: Spill<VideoSpillId>[] = [
+  {
+    id: "blinkern",
+    navn: "Blinkern",
+    href: "/spill/blinkern",
+    kort: "Stopp lyset. Ta potten, eller press lykken.",
+    regel: "Trykk Stopp når lyset står på en god rute. Du har tre snurr, og noen ruter gir flere. Konk tømmer potten, og tre konk er slutt. Etter hvert snurr velger du: snurr igjen eller ta med deg potten.",
+    en: {
+      navn: "Blinker",
+      kort: "Stop the light. Take the pot, or push your luck.",
+      regel: "Press Stop while the light is on a good tile. You get three spins, and some tiles give more. Bust empties the pot, and three busts end the game. After each spin you choose: spin again or walk away with the pot.",
+    },
+    ikon: "✦",
+    farge: "bg-pink-400 text-blekk",
+  },
+]
+
+export function finnSpill(id: AlleSpillId): Spill<AlleSpillId> {
+  return [...spill, ...quizer, ...duellSpill, ...videoSpill].find((s) => s.id === id)!
 }
 
-export function spillTekst(s: Spill<SpillId | QuizId | DuellSpillId>, sprak: "no" | "en") {
+export function spillTekst(s: Spill<AlleSpillId>, sprak: "no" | "en") {
   return sprak === "en" ? s.en : { navn: s.navn, kort: s.kort, regel: s.regel }
 }

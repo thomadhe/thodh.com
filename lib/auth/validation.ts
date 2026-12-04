@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { duellSpill, quizer, spill } from "@/features/spill/lib/spill";
+import { duellSpill, quizer, spill, videoSpill } from "@/features/spill/lib/spill";
 
 export const authInput = z.object({
   action: z.enum(["login", "signup", "magic"]),
@@ -11,11 +11,12 @@ export const authInput = z.object({
 /** Where a visitor lands after signing in when no (valid) destination was asked for. */
 export const STANDARD_NESTE = "/";
 
-// The game pages under /spill/<id>: every daily game, quiz and duel game, plus the social pages.
+// The game pages under /spill/<id>: every daily game, quiz, duel game and video game, plus the social pages.
 const spillSider = new Set<string>([
   ...spill.map((s) => s.id),
   ...quizer.map((s) => s.id),
   ...duellSpill.map((s) => s.id),
+  ...videoSpill.map((s) => s.id),
   "historikk",
   "ledertavle",
   "venner",
