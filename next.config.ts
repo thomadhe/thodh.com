@@ -28,7 +28,14 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(self)" }],
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self)" },
+          // Only thodh.com may frame its pages (clickjacking); the site's own iframes keep working.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
       },
     ];
   },

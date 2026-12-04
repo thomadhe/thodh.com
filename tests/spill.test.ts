@@ -377,6 +377,11 @@ test("6/7-stegern: normalisering av svar", () => {
   assert.equal(normaliser("Bosnia-Hercegovina"), normaliser("bosnia hercegovina"))
   assert.notEqual(normaliser("C#"), normaliser("C"))
   assert.notEqual(normaliser("C++"), normaliser("C"))
+  // Plain ASCII takes a shortcut past the accent folding; it must read the same as text that needs it.
+  assert.equal(normaliser("EN Banan!"), "banan")
+  assert.equal(normaliser("C#"), "csharp")
+  assert.equal(normaliser("Crème Brûlée"), normaliser("creme brulee"))
+  assert.equal(normaliser("Søt Æble"), "sotaeble")
   assert.equal(avstand("tyskland", "tysklnad"), 1)
   assert.equal(avstand("abc", "xyz", 1), 2)
 })

@@ -20,9 +20,21 @@ type EkstraSvar = Record<string, { alias?: Record<string, string[]>; ekstra?: st
 const EKSTRA_SVAR = ekstraSvarData as EkstraSvar
 const ORDBANK_BOYING = ordbankBoyingData as Record<string, string | string[]>
 
+// Text with nothing for `ord` to fold (no accents or other non-ASCII, no "#" or "+"), which only needs lowercase.
+const ENKEL_ASCII = /^[^#+\u0080-\uffff]*$/
+
 /** The words of a text in lowercase letters and digits, with the leading article dropped ("en banan" → ["banan"]). */
 function ord(s: string) {
-  const t = s
+  const t = (ENKEL_ASCII.test(s) ? s.toLowerCase() : foldet(s))
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^(?:en|ei|et) (?=\S)/, "")
+  return t ? t.split(" ") : []
+}
+
+/** Lowercase with accents dropped and æ, ø, ß, "#" and "+" written out, for `ord`. */
+function foldet(s: string) {
+  return s
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
@@ -32,20 +44,12 @@ function ord(s: string) {
     // Keep "C#" and "C++" apart from "C".
     .replace(/#/g, " sharp")
     .replace(/\+/g, " pluss")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/^(?:en|ei|et) (?=\S)/, "")
-  return t ? t.split(" ") : []
 }
 
 /** Like `normaliser`, but æ, ø and å are kept, so "løver" and the song "Lover" stay apart. */
 export function raaNokkel(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/å/g, "\u0001")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\u0001/g, "å")
+  // Printable ASCII has no accents to drop.
+  return (/^[\x20-\x7e]*$/.test(s) ? s.toLowerCase() : s.toLowerCase().replace(/å/g, "\u0001").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0001/g, "å"))
     .replace(/[^a-z0-9æøå]+/g, " ")
     .trim()
     .replace(/^(?:en|ei|et) (?=\S)/, "")
@@ -614,8 +618,14 @@ const NORSKE_STEDSNAVN = new Set(
   ].map(normaliser),
 )
 
+const norskeStedsnavn = new Map<string, boolean>()
 function erNorskStedsnavn(n: string) {
-  return /[æøå]/i.test(n) || ord(n).some((w) => NORSKE_STEDSORD.has(w)) || NORSKE_STEDSNAVN.has(normaliser(n))
+  let norsk = norskeStedsnavn.get(n)
+  if (norsk === undefined) {
+    norsk = /[æøå]/i.test(n) || ord(n).some((w) => NORSKE_STEDSORD.has(w)) || NORSKE_STEDSNAVN.has(normaliser(n))
+    norskeStedsnavn.set(n, norsk)
+  }
+  return norsk
 }
 
 /** A country's or capital's names for English players: the English name first, then the extra names that are not Norwegian. */
@@ -641,25 +651,46 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean; s
     const hurtig = oppgaveCache[sprak].get(s)
     if (hurtig) return hurtig
   }
-  const { alternativer, forbokstav } = norskeAlternativer(s, Boolean(valg?.utenEkstra))
-  const nei = new Set((s.nei ?? "").split(",").map(normaliser).filter(Boolean))
-  let oppgave: Oppgave
-  if (sprak === "no") {
-    oppgave = byggIndekser(s, alternativer, forbokstav, nei, "no", false)
-  } else {
-    const tvilling = valg?.en === undefined ? engelskFor(s) : (valg.en ?? undefined)
-    const en = engelskeAlternativer(s, alternativer, tvilling)
-    for (const k of (tvilling?.nei ?? "").split(",").map(normaliser)) if (k) nei.add(k)
-    // A Norwegian name the English answers do not share is wrong in English, also as a near miss ("eple", "Kroatia").
-    const engelske = new Set(en.alternativer.flatMap((a) => a.nokler.map(normaliser)))
-    for (const n of en.norske) {
-      const k = normaliser(n)
-      if (k && !engelske.has(k)) nei.add(k)
-    }
-    oppgave = byggIndekser(s, en.alternativer, en.forbokstav, nei, "en", en.egenListe)
-  }
+  const oppgave = byggIndekser(s, medCache ? grunnFor(s, sprak) : byggGrunn(s, sprak, valg))
   if (medCache) oppgaveCache[sprak].set(s, oppgave)
   return oppgave
+}
+
+/**
+ * The cheap part of a prompt's answers: their keys, the exact lookup, the common nouns and the keys that keep æ, ø
+ * and å. It is all the bank-wide word lists need (`hentKjente`, `aliaser`), so a cold server builds those from every
+ * prompt in the bank without the costly looser lookups, which `byggIndekser` adds for the prompts actually played.
+ */
+type Grunn = Pick<Oppgave, "alternativer" | "indeks" | "boyelige" | "boyeligeStammer" | "raaNokler" | "raaEgennavn" | "nei" | "sprak" | "egenListe"> & {
+  /** Each answer's names as written, one for each of its keys in `nokler`. */
+  navn: string[][]
+  forbokstav: string | null
+}
+
+const grunnCache: Record<Sprak, WeakMap<StegernSporsmal, Grunn>> = { no: new WeakMap(), en: new WeakMap() }
+
+/** `byggGrunn` for a prompt in the bank, built once. */
+function grunnFor(s: StegernSporsmal, sprak: Sprak) {
+  let g = grunnCache[sprak].get(s)
+  if (!g) grunnCache[sprak].set(s, (g = byggGrunn(s, sprak)))
+  return g
+}
+
+/** A prompt's answers for players of `sprak` with their keys (see `Grunn`); `valg` as for `byggOppgave`. */
+function byggGrunn(s: StegernSporsmal, sprak: Sprak, valg?: { utenEkstra?: boolean; en?: EnSp | null }): Grunn {
+  const { alternativer, forbokstav } = norskeAlternativer(s, Boolean(valg?.utenEkstra))
+  const nei = new Set((s.nei ?? "").split(",").map(normaliser).filter(Boolean))
+  if (sprak === "no") return grunnNokler(alternativer, forbokstav, nei, "no", false)
+  const tvilling = valg?.en === undefined ? engelskFor(s) : (valg.en ?? undefined)
+  const en = engelskeAlternativer(s, alternativer, tvilling)
+  for (const k of (tvilling?.nei ?? "").split(",").map(normaliser)) if (k) nei.add(k)
+  // A Norwegian name the English answers do not share is wrong in English, also as a near miss ("eple", "Kroatia").
+  const engelske = new Set(en.alternativer.flatMap((a) => a.nokler.map(bankNokkel)))
+  for (const n of en.norske) {
+    const k = bankNokkel(n)
+    if (k && !engelske.has(k)) nei.add(k)
+  }
+  return grunnNokler(en.alternativer, en.forbokstav, nei, "en", en.egenListe)
 }
 
 /** The Norwegian answer list with tiers (names not yet normalised) and its starting letter, if any. */
@@ -737,7 +768,7 @@ function norskeAlternativer(s: StegernSporsmal, utenEkstra: boolean) {
   const ekstra = utenEkstra ? undefined : EKSTRA_SVAR[s.tekst]
   if (ekstra?.alias) {
     for (const a of alternativer) {
-      const k = normaliser(a.vis)
+      const k = bankNokkel(a.vis)
       const syn = ekstra.alias[k]
       if (syn?.length) a.nokler = [...a.nokler, ...syn]
     }
@@ -852,9 +883,70 @@ function engelskKatRegel(tekst: string): KatRegel | null {
   return suff.length || pref?.length ? { re: r.re, suff, pref, kort: r.kort } : null
 }
 
-/** The lookups for one language's answers (see Oppgave). Norwegian builds exactly as before English came. */
-function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav: string | null, nei: Set<string>, sprak: Sprak, egenListe: boolean): Oppgave {
+// Keys of the bank's own names, remembered: the same country and capital names come back in hundreds of prompts.
+// Only names from the bank go in, never players' texts, so they stay the size of the bank.
+const bankNokler = new Map<string, string>()
+const bankRaaNokler = new Map<string, string>()
+function bankNokkel(n: string) {
+  let k = bankNokler.get(n)
+  if (k === undefined) bankNokler.set(n, (k = normaliser(n)))
+  return k
+}
+function bankRaaNokkel(n: string) {
+  let k = bankRaaNokler.get(n)
+  if (k === undefined) bankRaaNokler.set(n, (k = raaNokkel(n)))
+  return k
+}
+
+/**
+ * The keys of one language's answers (see `Grunn`): each answer's names normalised, without repeats or names off the
+ * starting letter. The first answer to claim a text keeps it ("Kongo" stays with whichever Congo came first).
+ */
+function grunnNokler(alternativer: Alternativ[], forbokstav: string | null, nei: Set<string>, sprak: Sprak, egenListe: boolean): Grunn {
   const indeks = new Map<string, number>()
+  const boyelige = new Map<string, number>()
+  const boyeligeStammer = new Map<string, number>()
+  const raaNokler = new Set<string>()
+  const raaEgennavn = new Set<string>()
+  const navn: string[][] = []
+  alternativer.forEach((a, i) => {
+    // On a starting-letter list, an answer is shown by a name with that letter.
+    if (forbokstav && sprak === "no" && !normaliser(a.vis).startsWith(forbokstav)) a.vis = a.nokler.find((n) => normaliser(n).startsWith(forbokstav)) ?? a.vis
+    if (forbokstav && sprak === "en" && a.en && !normaliser(a.en).startsWith(forbokstav)) a.en = a.nokler.find((n) => normaliser(n).startsWith(forbokstav)) ?? a.en
+    const nokler: string[] = []
+    const egne: string[] = []
+    for (const n of a.nokler) {
+      const k = bankNokkel(n)
+      if (!k || (forbokstav && !k.startsWith(forbokstav)) || nokler.includes(k)) continue
+      nokler.push(k)
+      egne.push(n)
+      const raa = bankRaaNokkel(n)
+      raaNokler.add(raa)
+      if (a.geo || !/^[a-zæøå]/.test(n)) raaEgennavn.add(raa)
+      if (indeks.has(k)) continue
+      indeks.set(k, i)
+      // Norwegian inflection only: English answers are matched with English plurals instead (finnEngelskForm).
+      if (sprak === "no" && !a.geo && /^[a-zæøå]/.test(n)) {
+        boyelige.set(k, i)
+        for (const e of FLERTALL_ENDELSER) {
+          if (!k.endsWith(e) || k.length - e.length < (e.length === 1 ? 5 : 4)) continue
+          const stamme = k.slice(0, -e.length)
+          if (!boyeligeStammer.has(stamme)) boyeligeStammer.set(stamme, i)
+          if (e === "er" && stamme.length >= 4 && !stamme.endsWith("e") && !boyeligeStammer.has(stamme + "e")) {
+            boyeligeStammer.set(stamme + "e", i)
+          }
+        }
+      }
+    }
+    a.nokler = nokler
+    navn.push(egne)
+  })
+  return { alternativer, navn, forbokstav, nei, sprak, egenListe, indeks, boyelige, boyeligeStammer, raaNokler, raaEgennavn }
+}
+
+/** The lookups for one language's answers (see Oppgave). Norwegian builds exactly as before English came. */
+function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
+  const { alternativer, forbokstav, nei, sprak, indeks } = g
   const kanonIndeks = new Map<string, number>()
   const tittelIndeks = new Map<string, number>()
   const loyseIndeks = new Map<string, number>()
@@ -864,13 +956,9 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
   const settSiste = new Set<string>()
   const fonetiskIndeks = new Map<string, number>()
   const katStammer = new Map<string, number>()
-  const boyelige = new Map<string, number>()
-  const boyeligeStammer = new Map<string, number>()
   const tall = new Map<string, string>()
   const tallUtenOrd = new Map<string, string>()
   const kanonTall = new Map<string, string>()
-  const raaNokler = new Set<string>()
-  const raaEgennavn = new Set<string>()
   const streng = s.streng ?? false
   const harTittel =
     /\b(konge|dronning|kongefamilien|keiser|farao|person|figur|nordmann|skurk|helt|pirat|president|statsminister|vitenskapsperson|forfatter|komponist|skuespiller|artist|utøver|spiller|oppdagelsesreisende|nobelprisvinner|viking|bibelen|apostel|gud|gudinne|heks|trollmann|robot|bjørn|hund|katt)\b/i.test(
@@ -925,36 +1013,15 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
   }
 
   alternativer.forEach((a, i) => {
-    // On a starting-letter list, an answer is shown by a name with that letter.
-    if (forbokstav && sprak === "no" && !normaliser(a.vis).startsWith(forbokstav)) a.vis = a.nokler.find((n) => normaliser(n).startsWith(forbokstav)) ?? a.vis
-    if (forbokstav && sprak === "en" && a.en && !normaliser(a.en).startsWith(forbokstav)) a.en = a.nokler.find((n) => normaliser(n).startsWith(forbokstav)) ?? a.en
-    const nokler: string[] = []
-    let nokkelNr = 0
-    for (const n of a.nokler) {
-      const k = normaliser(n)
-      if (!k || (forbokstav && !k.startsWith(forbokstav)) || nokler.includes(k)) continue
-      nokler.push(k)
-      raaNokler.add(raaNokkel(n))
-      if (a.geo || !/^[a-zæøå]/.test(n)) raaEgennavn.add(raaNokkel(n))
-      nokkelNr++
-      // The first answer to claim a text keeps it ("Kongo" stays with whichever Congo came first).
-      if (!indeks.has(k)) {
-        indeks.set(k, i)
+    for (let j = 0; j < a.nokler.length; j++) {
+      const n = g.navn[i][j]
+      const k = a.nokler[j]
+      const nokkelNr = j + 1
+      // The answer that claimed the key (see `grunnNokler`) also gets its numbers and category stem.
+      if (indeks.get(k) === i) {
         tall.set(k, tallIOrd(n))
         tallUtenOrd.set(k, tallIOrd(n, "ingen"))
         leggTilKatStamme(k, i)
-        // Norwegian inflection only: English answers are matched with English plurals instead (finnEngelskForm).
-        if (sprak === "no" && !a.geo && /^[a-zæøå]/.test(n)) {
-          boyelige.set(k, i)
-          for (const e of FLERTALL_ENDELSER) {
-            if (!k.endsWith(e) || k.length - e.length < (e.length === 1 ? 5 : 4)) continue
-            const stamme = k.slice(0, -e.length)
-            if (!boyeligeStammer.has(stamme)) boyeligeStammer.set(stamme, i)
-            if (e === "er" && stamme.length >= 4 && !stamme.endsWith("e") && !boyeligeStammer.has(stamme + "e")) {
-              boyeligeStammer.set(stamme + "e", i)
-            }
-          }
-        }
       }
       if (!streng) {
         const w = ordKanon(n)
@@ -1003,7 +1070,6 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
         }
       }
     }
-    a.nokler = nokler
   })
   const etternavnIndeks = new Map<string, number>()
   for (const [k, i] of etternavnTreff) {
@@ -1018,14 +1084,14 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
     loyseIndeks,
     etternavnIndeks,
     personNavn,
-    raaNokler,
-    raaEgennavn,
+    raaNokler: g.raaNokler,
+    raaEgennavn: g.raaEgennavn,
     sisteOrd,
     fonetiskIndeks,
     katRegel,
     katStammer,
-    boyelige,
-    boyeligeStammer,
+    boyelige: g.boyelige,
+    boyeligeStammer: g.boyeligeStammer,
     tall,
     tallUtenOrd,
     kanonTall,
@@ -1034,7 +1100,7 @@ function byggIndekser(s: StegernSporsmal, alternativer: Alternativ[], forbokstav
     streng,
     nei,
     sprak,
-    egenListe,
+    egenListe: g.egenListe,
   }
 }
 
@@ -1077,6 +1143,7 @@ export function brukTvillinger(med: boolean) {
   nektetCache = new WeakMap()
   for (const sprak of ["no", "en"] as const) {
     oppgaveCache[sprak] = new WeakMap()
+    grunnCache[sprak] = new WeakMap()
     bygde[sprak].clear()
     kjenteSett[sprak] = null
     aliasOrd[sprak] = null
@@ -1168,7 +1235,7 @@ function hentKjente(sprak: Sprak): Kjente {
   const raa = new Set<string>()
   const raaEgen = new Set<string>()
   for (const s of allePrompter()) {
-    const o = oppgave(s, sprak)
+    const o = grunnFor(s, sprak)
     o.raaNokler.forEach((k) => raa.add(k))
     o.raaEgennavn.forEach((k) => raaEgen.add(k))
     o.indeks.forEach((_, k) => {
@@ -1219,7 +1286,7 @@ function aliaser(sprak: Sprak) {
     return x
   }
   for (const s of allePrompter()) {
-    const o = oppgave(s, sprak)
+    const o = grunnFor(s, sprak)
     for (const a of o.alternativer) {
       if (a.ekstra) continue
       const vanlig = o.boyelige.has(a.nokler[0])
@@ -1773,7 +1840,20 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   }
   if (!kt || kt.length < 4) return []
 
-  const erKjent = kjente(o.sprak).has(t)
+  // A known bank word only ever gets some of the matches an unknown word gets, so until the bank-wide word list is
+  // built (costly on a cold server) it is only needed when there are matches at all.
+  const bygd = kjenteSett[o.sprak]?.ord
+  let treff = forslagTreff(o, t, kt, tVal, tallene, bygd ? bygd.has(t) : false)
+  if (!bygd && treff.size > 0 && kjente(o.sprak).has(t)) treff = forslagTreff(o, t, kt, tVal, tallene, true)
+  if (treff.size === 0 || treff.size > FORSLAG_MAKS_TREFF) return []
+  return [...treff.entries()]
+    .sort(([, a], [, b]) => a.prio - b.prio || a.dist - b.dist || a.nivaa - b.nivaa)
+    .slice(0, FORSLAG_MAKS_UT)
+    .map(([i]) => vistNavn(o, o.alternativer[i]))
+}
+
+/** The answers `forslagForOppgave` may suggest for text `t` (canonical `kt`), with `erKjent` telling whether `t` is a bank word. */
+function forslagTreff(o: Oppgave, t: string, kt: string, tVal: string, tallene: TekstTall, erKjent: boolean) {
   type Kandidat = { prio: number; dist: number; nivaa: number }
   const treff = new Map<number, Kandidat>()
   const leggTil = (i: number, prio: number, dist: number) => {
@@ -1852,12 +1932,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
       }
     }
   }
-
-  if (treff.size === 0 || treff.size > FORSLAG_MAKS_TREFF) return []
-  return [...treff.entries()]
-    .sort(([, a], [, b]) => a.prio - b.prio || a.dist - b.dist || a.nivaa - b.nivaa)
-    .slice(0, FORSLAG_MAKS_UT)
-    .map(([i]) => vistNavn(o, o.alternativer[i]))
+  return treff
 }
 
 /** The reveal: up to four of the most common answers and four of the rarest, shown by `navn`. */

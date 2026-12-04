@@ -17,6 +17,13 @@ import { Avsloring, DelKnapp, DuellInngang, Klokke, NivaaMerke } from "./stegern
 // final, worth 1.7 times as much, opens.
 
 /**
+ * The most letters a text can have once the server normalises it for suggestions: letters and digits, with æ and ß
+ * counted twice ("ae", "ss") and "#" and "+" as the words they become ("sharp", "pluss"). Below 4 there are no suggestions.
+ */
+const forslagLengde = (tekst: string) =>
+  (tekst.match(/[\p{L}\p{N}]/gu)?.length ?? 0) + (tekst.match(/[æÆßẞ]/g)?.length ?? 0) + 5 * (tekst.match(/[#+]/g)?.length ?? 0)
+
+/**
  * One answer: the text, its tier, the answer it matched, the top and rarest answers for the reveal and the
  * server's receipt, which question 6 shows to prove what was answered. `te`, `ve`, `se` and `ae` are the same for
  * English players (missing on answers saved before English came).
@@ -185,7 +192,8 @@ export function Stegern({
   const spillSprak: Sprak = t.sprak ?? (t.startet ? "no" : sprak)
   const sporsmal = sporsmalNo.map((s, i) => (spillSprak === "en" ? (sporsmalEn?.[i] ?? s) : s))
   const [tekst, setTekst] = useState("")
-  const [forslagTilstand, setForslagTilstand] = useState<{ nr: number; tekst: string; liste: string[] }>({ nr: -1, tekst: "", liste: [] })
+  // Suggestions already fetched, by `forslagNokkel`, so going back to a text never asks the server again.
+  const [forslagMinne, setForslagMinne] = useState<Map<string, string[]>>(() => new Map())
   const [opptatt, setOpptatt] = useState(false)
   const [melding, setMelding] = useState<string | null>(null)
   // The question (0–4) whose blank submit was just warned about; the next blank submit there goes through.
@@ -200,13 +208,16 @@ export function Stegern({
 
   // Live anti-fishing spelling suggestions ("Mente du …?") on normal prompts and the unlocked final.
   const sokTekst = tekst.trim().slice(0, 80)
-  const kanForesla = t.apen && !ferdig && !opptatt && t.nr !== 5 && sokTekst.length >= 4
+  // The server never suggests for fewer than four letters or digits once the text is normalised (see `forslagLengde`).
+  const kanForesla = t.apen && !ferdig && !opptatt && t.nr !== 5 && forslagLengde(sokTekst) >= 4
+  const billett = t.nr === 6 ? t.billett : undefined
+  const forslagNokkel = `${dato}|${t.nr}|${spillSprak}|${billett ? 1 : 0}|${sokTekst}`
+  const harForslag = forslagMinne.has(forslagNokkel)
   // Only suggestions for the text as it is now: an older list would let Tab complete what was typed before.
-  const forslag = kanForesla && forslagTilstand.nr === t.nr && forslagTilstand.tekst === sokTekst ? forslagTilstand.liste : []
+  const forslag = kanForesla ? (forslagMinne.get(forslagNokkel) ?? []) : []
   useEffect(() => {
-    if (!kanForesla) return
+    if (!kanForesla || harForslag) return
     const nr = t.nr
-    const billett = nr === 6 ? t.billett : undefined
     const kontroller = new AbortController()
     const timer = window.setTimeout(() => {
       void fetch("/spill/api/67-stegern", {
@@ -217,15 +228,18 @@ export function Stegern({
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: { forslag?: string[] } | null) => {
-          if (!kontroller.signal.aborted && Array.isArray(d?.forslag)) setForslagTilstand({ nr, tekst: sokTekst, liste: d.forslag })
+          const liste = d?.forslag
+          if (kontroller.signal.aborted || !Array.isArray(liste)) return
+          // A long session starts the memory over rather than let it grow.
+          setForslagMinne((m) => new Map(m.size >= 300 ? [] : m).set(forslagNokkel, liste))
         })
         .catch(() => {})
-    }, 160)
+    }, 350)
     return () => {
       window.clearTimeout(timer)
       kontroller.abort()
     }
-  }, [kanForesla, dato, t.nr, t.billett, sokTekst, spillSprak])
+  }, [kanForesla, harForslag, forslagNokkel, dato, t.nr, billett, sokTekst, spillSprak])
 
   // A game that was already over when the page loaded opens on the summary.
   const [lastetFerdig, setLastetFerdig] = useState<boolean | null>(null)
@@ -241,7 +255,6 @@ export function Stegern({
   const send = async (verdi: string) => {
     if (opptatt || !t.apen || ferdig) return
     const svarTekst = verdi.trim().slice(0, 80)
-    setForslagTilstand({ nr: -1, tekst: "", liste: [] })
     setOpptatt(true)
     setMelding(null)
     lyder.velg()
@@ -534,7 +547,6 @@ export function Stegern({
                     if (e.key === "Tab" && forslag.length > 0) {
                       e.preventDefault()
                       setTekst(forslag[0])
-                      setForslagTilstand({ nr: -1, tekst: "", liste: [] })
                     }
                   }}
                   maxLength={80}
@@ -559,7 +571,6 @@ export function Stegern({
                       type="button"
                       disabled={opptatt}
                       onClick={() => {
-                        setForslagTilstand({ nr: -1, tekst: "", liste: [] })
                         setTekst(f)
                         void send(f)
                       }}
