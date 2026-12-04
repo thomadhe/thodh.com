@@ -9,6 +9,8 @@ export const RADER = 5
 export const RUTER = 2 * KOLONNER + 2 * RADER - 4
 export const START_SNURR = 3
 export const MAKS_KONK = 3
+/** The show runs out of airtime after this many spins, so a cracked pattern can't run forever. */
+export const MAKS_SNURR = 40
 /** Time between two hops of the light. */
 export const HOPP_MS = 300
 /** The light rests on its first tile for a moment before it starts hopping, so the route can be read. */
@@ -106,7 +108,7 @@ export function lysPa(rute: number, hopp: number) {
   return vei[hopp % vei.length]
 }
 
-export type Slutt = "tatt" | "ute" | "tom"
+export type Slutt = "tatt" | "ute" | "tom" | "tak"
 
 export type Stand = {
   pott: number
@@ -135,7 +137,13 @@ export function land(stand: Stand, felt: Felt, rute: number): Stand {
     if (erGull(rute)) neste.gull += 1
   }
   if (neste.snurr <= 0) neste.slutt = "tom"
+  else if (neste.brukt >= MAKS_SNURR) neste.slutt = "tak"
   return neste
+}
+
+/** Spins the player can still take: the ones earned, but never past the airtime cap. */
+export function snurrIgjen(stand: Stand) {
+  return Math.max(0, Math.min(stand.snurr, MAKS_SNURR - stand.brukt))
 }
 
 /** Stop and keep the pot. */

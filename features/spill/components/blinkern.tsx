@@ -18,6 +18,8 @@ import {
   plass,
   RUTER,
   RUTER_LYS,
+  MAKS_SNURR,
+  snurrIgjen,
   START_SNURR,
   STARTPAUSE_MS,
   taPotten,
@@ -284,7 +286,7 @@ export function Blinkern() {
             <span className="inline-flex items-center gap-1" title={t("Snurr igjen", "Spins left")}>
               <RotateCw className="h-3 w-3" aria-hidden="true" />
               <span className="sr-only">{t("Snurr igjen:", "Spins left:")}</span>
-              {stand.snurr}
+              {snurrIgjen(stand)}
             </span>
             <span className="inline-flex items-center gap-0.5" aria-label={t(`${stand.konk} av ${MAKS_KONK} konk`, `${stand.konk} of ${MAKS_KONK} busts`)}>
               {Array.from({ length: MAKS_KONK }, (_, i) => (
@@ -325,6 +327,8 @@ export function Blinkern() {
               ? t("Tre konk, og potten gikk tapt.", "Three busts, and the pot is gone.")
               : stand.slutt === "tom"
                 ? t("Snurrene er brukt opp. Potten er din.", "Out of spins. The pot is yours.")
+                : stand.slutt === "tak"
+                  ? t(`Sendetiden er ute etter ${MAKS_SNURR} snurr. Potten er din.`, `The show is out of airtime after ${MAKS_SNURR} spins. The pot is yours.`)
                 : t("Du tok potten og gikk.", "You took the pot and walked.")}
             {stand.gull > 0 ? <> {t(`Gullruter: ${stand.gull}.`, `Gold tiles: ${stand.gull}.`)}</> : null}
           </p>
@@ -359,7 +363,7 @@ export function Blinkern() {
         <div key="valg" className="grid grid-cols-2 gap-2">
           <Knapp onClick={snurr} className="h-14 text-base">
             <RotateCw className="h-4 w-4" aria-hidden="true" />
-            {t(`Snurr igjen (${stand.snurr})`, `Spin again (${stand.snurr})`)}
+            {t(`Snurr igjen (${snurrIgjen(stand)})`, `Spin again (${snurrIgjen(stand)})`)}
           </Knapp>
           <Knapp variant="sekundar" onClick={ta} disabled={stand.pott === 0} className="h-14 px-3 text-base">
             {t("Ta potten", "Take the pot")}

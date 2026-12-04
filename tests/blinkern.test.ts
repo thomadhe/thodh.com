@@ -10,11 +10,13 @@ import {
   land,
   lysPa,
   MAKS_KONK,
+  MAKS_SNURR,
   nyStand,
   plass,
   RADER,
   RUTER,
   RUTER_LYS,
+  snurrIgjen,
   START_SNURR,
   taPotten,
 } from "../features/spill/lib/blinkern"
@@ -108,4 +110,12 @@ test("blinkern: out of spins keeps the pot, too many busts loses it", () => {
   for (let i = 0; i < MAKS_KONK; i++) u = land(u, { type: "konk" }, 0)
   assert.equal(u.slutt, "ute")
   assert.equal(gevinst(u), 0)
+
+  // A cracked pattern earns a spin every time, but the airtime cap still ends the game with the pot kept.
+  let g = nyStand()
+  while (!g.slutt) g = land(g, { type: "kr+snurr", kr: 5000 }, 2)
+  assert.equal(g.slutt, "tak")
+  assert.equal(g.brukt, MAKS_SNURR)
+  assert.equal(gevinst(g), MAKS_SNURR * 5000)
+  assert.equal(snurrIgjen({ ...nyStand(), snurr: 9, brukt: MAKS_SNURR - 2 }), 2)
 })

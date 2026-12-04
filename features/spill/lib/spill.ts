@@ -312,11 +312,11 @@ export const videoSpill: Spill<VideoSpillId>[] = [
     navn: "Blinkern",
     href: "/spill/blinkern",
     kort: "Stopp lyset. Ta potten, eller press lykken.",
-    regel: "Trykk Stopp når lyset står på en god rute. Du har tre snurr, og noen ruter gir flere. Konk tømmer potten, og tre konk er slutt. Etter hvert snurr velger du: snurr igjen eller ta med deg potten.",
+    regel: "Trykk Stopp når lyset står på en god rute. Du har tre snurr, og noen ruter gir flere. Konk tømmer potten, og tre konk er slutt. Etter 40 snurr er sendetiden ute. Etter hvert snurr velger du: snurr igjen eller ta med deg potten.",
     en: {
       navn: "Blinker",
       kort: "Stop the light. Take the pot, or push your luck.",
-      regel: "Press Stop while the light is on a good tile. You get three spins, and some tiles give more. Bust empties the pot, and three busts end the game. After each spin you choose: spin again or walk away with the pot.",
+      regel: "Press Stop while the light is on a good tile. You get three spins, and some tiles give more. Bust empties the pot, and three busts end the game. After 40 spins the show is out of airtime. After each spin you choose: spin again or walk away with the pot.",
     },
     ikon: "✦",
     farge: "bg-pink-400 text-blekk",
