@@ -30,8 +30,8 @@ export default async function AccountPage() {
           <p className="font-bold break-all">{user.email}</p>
           <p className="mt-1.5 leading-snug text-[#444]">
             <Tekst
-              no="Samme e-post og passord fungerer på thodh og i Karrierepiloten. Spillresultatene dine her tilhører bare deg. Jobbsøknader og CV blir værende i Karrierepiloten."
-              en="The same email and password work on thodh and Karrierepiloten. Your game results here belong only to you. Job applications and CVs stay in Karrierepiloten."
+              no="Spillresultatene dine her tilhører bare deg. Innloggingen deles med Karrierepiloten, så samme e-post og passord virker der."
+              en="Your game results here belong only to you. Sign-in is shared with Karrierepiloten, so the same email and password work there."
             />
           </p>
           <KontoSpillProfil />
@@ -39,9 +39,6 @@ export default async function AccountPage() {
             <Link href="/" className="os-knapp inline-flex h-[30px] items-center px-3 font-bold text-black">
               <Tekst no="Til dagens spill" en="To today's games" />
             </Link>
-            <a href="https://karrierepiloten.com" className="os-knapp inline-flex h-[30px] items-center px-3 text-black">
-              Karrierepiloten ↗
-            </a>
           </div>
           <div className="mt-3 flex justify-end border-t border-[#808080] pt-3 shadow-[inset_0_1px_#fff]">
             <AccountActions />

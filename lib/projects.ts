@@ -22,18 +22,6 @@ export type BounceApp = {
 
 export const shippedProjects: Project[] = [
   {
-    id: "karrierepiloten",
-    name: "Karrierepiloten.com",
-    href: "https://karrierepiloten.com",
-    description:
-      "En AI-jobbsøker som finner jobber og skriver søknaden for deg.",
-    category: "Web app · AI",
-    status: "shipped",
-    startedAt: "2026-08-25T09:30:00+02:00",
-    progress: 100,
-    index: "1",
-  },
-  {
     id: "sjakk",
     name: "Sjakk for 2;)",
     href: "/sjakk",
@@ -42,7 +30,7 @@ export const shippedProjects: Project[] = [
     status: "shipped",
     startedAt: "2026-09-16T18:18:33+02:00",
     progress: 100,
-    index: "2",
+    index: "1",
   },
   {
     id: "sjakk-1",
@@ -53,7 +41,7 @@ export const shippedProjects: Project[] = [
     status: "shipped",
     startedAt: "2026-11-06T12:00:00+01:00",
     progress: 100,
-    index: "3",
+    index: "2",
   },
   {
     id: "spill",
@@ -64,18 +52,11 @@ export const shippedProjects: Project[] = [
     status: "shipped",
     startedAt: "2026-10-28T13:00:00+01:00",
     progress: 100,
-    index: "4",
+    index: "3",
   },
 ]
 
 export const bounceApps: BounceApp[] = [
-  {
-    id: "karrierepiloten",
-    label: "Karrierepiloten",
-    letter: "K",
-    className: "bg-[#f3efe6] text-neutral-900",
-    logo: "/logos/karrierepiloten.jpg",
-  },
   {
     id: "sjakk",
     label: "Sjakk for 2;)",

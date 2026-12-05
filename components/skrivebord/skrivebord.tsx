@@ -78,7 +78,6 @@ const sosialProgrammer: Program[] = [
 ]
 
 const appProgrammer: Program[] = [
-  { id: "karriere", navn: "Karrierepiloten", mal: "https://karrierepiloten.com", logo: "/logos/karrierepiloten.jpg" },
   { id: "youtube", navn: "thodh på YouTube", navnEn: "thodh on YouTube", mal: "youtube", ikon: "tv", b: 420, h: 250 },
 ]
 

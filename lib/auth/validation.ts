@@ -87,7 +87,7 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
 export function authError(code?: string): string {
   if (code === "invalid_credentials") return "Feil e-post eller passord.";
   if (code === "email_not_confirmed") return "Bekreft e-posten din først. Sjekk innboksen og søppelpost.";
-  if (code === "user_already_exists") return "Har du allerede konto i Karrierepiloten? Bruk samme innlogging her.";
+  if (code === "user_already_exists") return "Det finnes allerede en konto med denne e-posten. Logg inn med den i stedet.";
   if (code?.includes("rate_limit")) return "For mange forsøk akkurat nå. Vent litt og prøv igjen.";
   if (code === "weak_password") return "Velg et sterkere passord med minst 8 tegn.";
   return "Kunne ikke fullføre innloggingen. Prøv igjen, eller be om en innloggingslenke.";

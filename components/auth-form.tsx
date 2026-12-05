@@ -62,8 +62,8 @@ export function AuthForm({ signup = false, next, linkError = false }: { signup?:
           <img src="/app/ikon-192.png" alt="" width={36} height={36} className="mt-0.5 h-9 w-9 shrink-0 rounded-[7px]" />
           <p className="leading-snug text-[#333]">
             {t(
-              "Én konto for thodh og Karrierepiloten. Har du konto der, bruker du samme e-post og passord her. Spillresultatene dine er private og følger kontoen.",
-              "One account for thodh and Karrierepiloten. If you have an account there, use the same email and password. Your game results stay private and follow your account.",
+              "Én konto for alle spillene på thodh. Spillresultatene dine er private og følger kontoen.",
+              "One account for every game on thodh. Your game results stay private and follow your account.",
             )}
           </p>
         </div>
@@ -75,7 +75,7 @@ export function AuthForm({ signup = false, next, linkError = false }: { signup?:
               <input className={inputClass} name="password" type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={signup ? 8 : 1} maxLength={1024} />
               {signup && (
                 <span className="mt-1 block text-[11px] text-[#555]">
-                  {t("Minst 8 tegn. Kontoen kan også brukes i Karrierepiloten.", "At least 8 characters. This account also works on Karrierepiloten.")}
+                  {t("Minst 8 tegn.", "At least 8 characters.")}
                 </span>
               )}
             </label>
