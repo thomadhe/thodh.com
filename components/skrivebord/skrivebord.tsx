@@ -813,9 +813,12 @@ export function Skrivebord() {
             )
           })}
         </div>
-        {/* The tray doubles as the site footer: language toggle, contact, and the clock, always reachable. */}
+        {/* The tray doubles as the site footer: language toggle, links, contact, and the clock, always reachable. */}
         <SprakKnapp variant="os" className="shrink-0" />
         <div className="os-inn flex h-[30px] shrink-0 items-center gap-3 px-2.5 text-[11px]" style={{ background: "transparent" }}>
+          <a href="/links" className="text-neutral-800 hover:underline">
+            Links
+          </a>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             className="flex items-center gap-1 text-neutral-800 hover:underline"

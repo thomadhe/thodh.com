@@ -8,6 +8,7 @@ Personlig skrivebord med daglige spill, dueller og Sjakk for 2;) på samme domen
 | --- | --- |
 | `/` | Skrivebordet (thodh.com 98) med alle spillene |
 | `/kontakt` | Kontakt |
+| `/links` | Kortadresse som sender videre til Linktree (https://linktr.ee/thodhyt) |
 | `/konto` | Felles konto for thodh.com og Karrierepiloten |
 | `/logg-inn`, `/registrer` | Innlogging, e-postlenke og registrering |
 | `/sjakk` | Sjakk for to på samme skjerm eller med invitasjonslenke på nett |

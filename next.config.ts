@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       // Otsjoba (the language app) is gone; old links and bookmarks land on the desktop.
       { source: "/otsjoba", destination: "/", permanent: true },
       { source: "/otsjoba/:path*", destination: "/", permanent: true },
+      // Short address for Thomas's Linktree.
+      { source: "/links", destination: "https://linktr.ee/thodhyt", permanent: true },
     ];
   },
   async rewrites() {
