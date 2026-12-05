@@ -1,4 +1,4 @@
-// Public project coordinates. This is the same identity provider as Karrierepiloten.
+// Public project coordinates for the Supabase project behind thodh.com.
 // A publishable key never bypasses Row Level Security.
 export function supabaseConfig() {
   return {

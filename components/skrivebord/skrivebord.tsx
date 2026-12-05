@@ -83,7 +83,7 @@ const appProgrammer: Program[] = [
 
 const systemProgrammer: Program[] = [
   { id: "papirkurv", navn: "Papirkurv", navnEn: "Recycle Bin", mal: "papirkurv", ikon: "papirkurv", b: 340, h: 170 },
-  { id: "om", navn: "Om thodh.com", navnEn: "About thodh.com", mal: "om", ikon: "datamaskin", b: 420, h: 330 },
+  { id: "om", navn: "Om thodh.com", navnEn: "About thodh.com", mal: "om", ikon: "datamaskin", b: 420, h: 360 },
   { id: "konto", navn: "Konto", navnEn: "Account", mal: "/konto", ikon: "person" },
   { id: "installer", navn: "Installer som app", navnEn: "Install as app", mal: "installer", logo: "/app/ikon-192.png", b: 420, h: 380 },
 ]

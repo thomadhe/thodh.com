@@ -8,13 +8,12 @@ Personlig skrivebord med daglige spill, dueller og Sjakk for 2;) på samme domen
 | --- | --- |
 | `/` | Skrivebordet (thodh.com 98) med alle spillene |
 | `/kontakt` | Kontakt |
-| `/konto` | Felles konto for thodh.com og Karrierepiloten |
+| `/konto` | Kontoen din og spillprofilen |
 | `/logg-inn`, `/registrer` | Innlogging, e-postlenke og registrering |
 | `/sjakk` | Sjakk for to på samme skjerm eller med invitasjonslenke på nett |
 | `/spill/<spill>` | Daglige spill, quizer og dueller |
 | `/sjakk-for-1` | Sjakk for én: dagens økt, dagens oppgave og veien inn til åpningene (`/sjakk-for-1/apninger`) og oppgavene (`/sjakk-for-1/oppgaver`) |
 
-Karrierepiloten åpnes via en ekstern lenke til https://karrierepiloten.com.
 
 ## Utvikling og kontroll
 
@@ -50,12 +49,12 @@ Gjetteløs (`/spill/gjettelos`) har fem tallspørsmål om dagen. Siden får bare
 
 Språkappen Otsjoba er tatt ut av nettstedet. Gamle `/otsjoba`-adresser sender permanent videre til `/`. Tabellen `public.otsjoba_progress` og migrasjonen `supabase/migrations/20260924214443_otsjoba_account_progress.sql` er bevisst beholdt, så dataene ligger urørt i Supabase; ingen kode leser eller skriver dem lenger.
 
-## Felles innlogging
+## Innlogging
 
-Supabase-prosjektet `beikvwnttqnebwuticgv` er det samme som Karrierepiloten bruker. Eksisterende e-post og passord fungerer på begge nettsteder, og nye kontoer får også Karrierepilotens eksisterende profil via prosjektets brukertrigger. Nettstedene har separate økter; dette er felles identitet, ikke automatisk innlogging på tvers av domenene. Utlogging fra thodh.com avslutter bare den lokale økten.
+Supabase-prosjektet `beikvwnttqnebwuticgv` brukes bare av thodh.com. Det ble tidligere delt med Karrierepiloten, som ble lagt ned 5.12.2026; tabellene, funksjonene og brukertriggeren derfra er fjernet. Utlogging fra thodh.com avslutter bare den lokale økten.
 
 `lib/supabase/config.ts` inneholder offentlig prosjektadresse og publiserbar nøkkel. `SUPABASE_URL` og `SUPABASE_PUBLISHABLE_KEY` kan overstyre disse for et separat testmiljø. Ingen administrativ nøkkel brukes av appen. Økten ligger i HttpOnly-informasjonskapsler, med Secure på Vercel. Personlige svar har `Cache-Control: private, no-store`.
 
-E-postlenker bruker PKCE og må åpnes i nettleseren der lenken ble bestilt. Supabase må tillate `https://thodh.com/auth/callback**` og `https://www.thodh.com/auth/callback**`; behold Karrierepilotens eksisterende adresser og Site URL. Standard lokal utvikling på `localhost:3000` er allerede tillatt.
+E-postlenker bruker PKCE og må åpnes i nettleseren der lenken ble bestilt. Supabase må tillate `https://thodh.com/auth/callback**` og `https://www.thodh.com/auth/callback**`. Site URL er `https://thodh.com`. Standard lokal utvikling på `localhost:3000` er allerede tillatt.
 
 Etter innlogging sendes man til `/`, eller til siden i `neste` når den er en kjent side på nettstedet (`/konto`, `/spill` og alle spill med undersider som duellrom og pokerbord, og `/sjakk*`). Regelen ligger i `safeNext` i `lib/auth/validation.ts`.

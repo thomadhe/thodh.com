@@ -47,6 +47,12 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
             {CONTACT_EMAIL}
           </a>
         </p>
+        <p className="mt-1.5">
+          {t("Alle lenkene mine (YouTube, Instagram, X og mer):", "All my links (YouTube, Instagram, X and more):")}{" "}
+          <a href={LINKTREE} target="_blank" rel="noopener" className="break-all text-[#000080] underline">
+            linktr.ee/thodhyt
+          </a>
+        </p>
       </div>
       <div className="mt-auto flex justify-end gap-2">
         <OsKnapp href={`mailto:${CONTACT_EMAIL}`}>{t("Kontakt…", "Contact…")}</OsKnapp>
@@ -57,6 +63,8 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
 }
 
 export const YOUTUBE_KANAL = "https://www.youtube.com/@thodhyt"
+/** Thomas' link page with every channel and profile. */
+export const LINKTREE = "https://linktr.ee/thodhyt"
 
 /** The YouTube channel: a short hello from Thomas and a subscribe button (opens YouTube's subscribe prompt). */
 export function YouTubeHilsen({ lukk }: { lukk: () => void }) {
@@ -80,6 +88,14 @@ export function YouTubeHilsen({ lukk }: { lukk: () => void }) {
         </div>
       </div>
       <div className="mt-auto flex justify-end gap-2">
+        <a
+          href={LINKTREE}
+          target="_blank"
+          rel="noopener"
+          className="os-knapp inline-flex min-h-[26px] min-w-[76px] items-center justify-center gap-2 px-3 text-[12px] text-black"
+        >
+          {t("Alle lenker…", "All links…")}
+        </a>
         <a
           href={`${YOUTUBE_KANAL}?sub_confirmation=1`}
           target="_blank"

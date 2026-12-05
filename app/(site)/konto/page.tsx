@@ -30,8 +30,8 @@ export default async function AccountPage() {
           <p className="font-bold break-all">{user.email}</p>
           <p className="mt-1.5 leading-snug text-[#444]">
             <Tekst
-              no="Spillresultatene dine her tilhører bare deg. Innloggingen deles med Karrierepiloten, så samme e-post og passord virker der."
-              en="Your game results here belong only to you. Sign-in is shared with Karrierepiloten, so the same email and password work there."
+              no="Spillresultatene dine tilhører bare deg og følger kontoen."
+              en="Your game results belong only to you and follow your account."
             />
           </p>
           <KontoSpillProfil />
