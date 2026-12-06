@@ -16,7 +16,7 @@ import {
   type SignertPakke,
 } from "./resultat-signatur"
 
-export type Innlogget = { supabase: SupabaseClient; user: User }
+export type Innlogget = { supabase: SupabaseClient; user: Pick<User, "id" | "email" | "user_metadata"> }
 
 /** Zero-cost check: skip Supabase Auth roundtrip on public game API calls when no auth cookie is sent. */
 export function harAuthCookie(request: Request): boolean {
@@ -28,12 +28,13 @@ export async function hentInnlogget(request: Request): Promise<Innlogget | null>
   if (!harAuthCookie(request)) return null
   try {
     const supabase = await createClient()
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser()
-    if (error || !user) return null
-    return { supabase, user }
+    // getClaims checks the token's signature locally against the project's public key (cached), so a logged-in move
+    // no longer waits on a separate round trip to Supabase Auth. Postgres checks the same token on every query.
+    const { data, error } = await supabase.auth.getClaims()
+    const claims = data?.claims
+    const id = claims?.sub
+    if (error || !claims || !id) return null
+    return { supabase, user: { id, email: claims.email, user_metadata: claims.user_metadata ?? {} } }
   } catch {
     return null
   }

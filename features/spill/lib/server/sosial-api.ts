@@ -11,17 +11,17 @@ export function jsonPrivat(data: unknown, status = 200) {
   return Response.json(data, { status, headers: PRIVATE_HEADERS })
 }
 
-export async function hentBruker(): Promise<{ supabase: SupabaseClient; user: User } | null> {
+export async function hentBruker(): Promise<{ supabase: SupabaseClient; user: Pick<User, "id" | "email" | "user_metadata"> } | null> {
   try {
     const store = await cookies()
     if (!hasAuthCookie(store.getAll())) return null
     const supabase = await createClient()
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser()
-    if (error || !user) return null
-    return { supabase, user }
+    // Local signature check (see hentInnlogget in okt-lagring.ts): no extra round trip to Supabase Auth.
+    const { data, error } = await supabase.auth.getClaims()
+    const claims = data?.claims
+    const id = claims?.sub
+    if (error || !claims || !id) return null
+    return { supabase, user: { id, email: claims.email, user_metadata: claims.user_metadata ?? {} } }
   } catch {
     return null
   }

@@ -32,7 +32,8 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await supabase.auth.getUser();
+    // Refreshes an expired session and checks the signature locally, without a round trip to Supabase Auth.
+    await supabase.auth.getClaims();
   }
   // Authentication is checked again at each data access, never just in Proxy.
   response.headers.set("Cache-Control", "private, no-store");
