@@ -510,3 +510,13 @@ test("6/7-stegern oppfølgere: et nummer etter et svar treffer aldri et annet sv
   assert.ok(dekket > 50, `bare ${dekket} spørsmål om verk`)
   assert.deepEqual(feil.slice(0, 40), [])
 })
+
+test("6/7-stegern: en skrivefeil oppå en lydlik skrivemåte godtas («Sakhyntos» er Zakynthos)", () => {
+  const o = byggOppgave(sp("Nevn en øy i Middelhavet", "Kreta, Rhodos | Zakynthos | Kefalonia | Naxos | Mykonos"))
+  const zakynthos = o.alternativer.findIndex((a) => a.vis === "Zakynthos")
+  assert.equal(finnAlternativ(o, "Sakhyntos"), zakynthos)
+  assert.equal(finnAlternativ(o, "Zakhyntos"), zakynthos)
+  // Different islands stay different.
+  assert.equal(finnAlternativ(o, "Paros"), null)
+  assert.equal(finnAlternativ(o, "Mallorca"), null)
+})

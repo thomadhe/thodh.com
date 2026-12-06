@@ -1693,6 +1693,29 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   }
   sjekkKart(o.indeks, null, t)
   if (kt && kt !== t) sjekkKart(o.kanonIndeks, o.kanonTall, kt)
+  if (best !== null) return best
+
+  // Typos on top of a sound-alike spelling: "Sakhyntos" is Zakynthos (z/s and th/t, then one stray h). The phonetic
+  // keys get the same typo allowance as plain spelling, and must start with the same sound.
+  if (kt.length >= 5) {
+    const fonSok = fonetisk(kt)
+    const hale = `|${tVal}`
+    let bestFon: number | null = null
+    let bestFonAvstand = Infinity
+    for (const [fk, i] of o.fonetiskIndeks) {
+      if (!fk.endsWith(hale)) continue
+      const k = fk.slice(0, -hale.length)
+      if (k[0] !== fonSok[0]) continue
+      const tol = Math.min(toleranse(k.length), toleranse(fonSok.length))
+      if (tol === 0) continue
+      const d = avstand(fonSok, k, tol)
+      if (d <= tol && (d < bestFonAvstand || (d === bestFonAvstand && bestFon !== null && o.alternativer[i].nivaa < o.alternativer[bestFon].nivaa))) {
+        bestFon = i
+        bestFonAvstand = d
+      }
+    }
+    return bestFon
+  }
   return best
 }
 
