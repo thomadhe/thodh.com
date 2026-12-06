@@ -24,6 +24,7 @@ import {
   lagVennekode,
   manedGrenser,
   normaliserVennekode,
+  SEIERHERRE_SPILL,
   SERVER_SPILL,
   TAVLE_META,
   TAVLE_SPILL,
@@ -87,7 +88,7 @@ test("månedsfunksjoner og duell-lenker", () => {
   assert.equal(duellRomLenke("moggern", "KPMG", "pistol"), "/spill/moggern/KPMG")
 })
 
-test("alle 14 daglige spill er klassifisert som enten server- eller klientsjekket uten overlapp", () => {
+test("alle daglige spill er klassifisert som enten server- eller klientsjekket uten overlapp", () => {
   const serverSett = new Set<string>(SERVER_SPILL)
   const klientSett = new Set<string>(KLIENT_SPILL)
   for (const id of SERVER_SPILL) {
@@ -97,7 +98,9 @@ test("alle 14 daglige spill er klassifisert som enten server- eller klientsjekke
   for (const s of spill) {
     assert.ok(serverSett.has(s.id) || klientSett.has(s.id), `${s.id} mangler i SERVER_SPILL/KLIENT_SPILL`)
   }
-  assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre"])
+  assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre", "millionaern"])
+  // Seierherre (overall, daily and monthly champion) still counts the five main games only.
+  assert.deepEqual([...SEIERHERRE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre"])
 })
 
 test("Ed25519 økt-, bevis- og radsignaturer oppdager manipulering", () => {

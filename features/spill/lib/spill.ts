@@ -1,5 +1,5 @@
 /** Daily games: one puzzle per day, with calendar and stored results. */
-export type SpillId = "mer-eller-mindre" | "anelseslos" | "stavebien" | "sanglos" | "omriss" | "canvas" | "soket" | "emovi" | "rusle" | "tilkoblinger" | "havet" | "heksagonal-jakt" | "67-stegern" | "gjettelos"
+export type SpillId = "mer-eller-mindre" | "anelseslos" | "stavebien" | "sanglos" | "omriss" | "canvas" | "soket" | "emovi" | "rusle" | "tilkoblinger" | "havet" | "heksagonal-jakt" | "67-stegern" | "gjettelos" | "millionaern"
 /** Core daily games featured on the front page and top of /spill; the rest live in the "Flere spill" folder. */
 export const HOVED_SPILL_IDER = [
   "mer-eller-mindre",
@@ -241,6 +241,21 @@ export const spill: Spill[] = [
     ikon: "≈",
     farge: "bg-indigo-400 text-blekk",
     start: "2026-11-16",
+  },
+  {
+    id: "millionaern",
+    navn: "Millionærn",
+    href: "/spill/millionaern",
+    kort: "Femten spørsmål opp til millionen.",
+    regel: "Femten spørsmål, fra lett til svært vanskelig, med fire svar å velge mellom. Ett feil svar, og runden er over. Den som kommer lengst, vinner dagen.",
+    en: {
+      navn: "Millionaire",
+      kort: "Fifteen questions up to the million.",
+      regel: "Fifteen questions, from easy to very hard, with four answers to pick from. One wrong answer and the run is over. Whoever climbs furthest wins the day.",
+    },
+    ikon: "kr",
+    farge: "bg-amber-300 text-blekk",
+    start: "2026-12-06",
   },
 ]
 

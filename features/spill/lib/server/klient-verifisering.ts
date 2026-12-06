@@ -6,6 +6,7 @@ import { ANTALL as GJ_ANTALL, formaterPoeng, MAKS_SUM, summer } from "../gjettel
 import { MAKS_POENG, rundePoeng } from "../heksagon"
 import { nivaaFor } from "../heksagon-celler"
 import { dagensMerEllerMindre } from "../mer-eller-mindre"
+import { etikettFor, statusFor } from "../millionaern"
 import { forsteDag } from "../ruting"
 import { erLost, mellomland } from "../rusle"
 import { SANG_KATEGORIER, TRINN } from "../sanglos"
@@ -21,6 +22,7 @@ import { dagensFilm, enkelTittel } from "./emovi"
 import { kanSpillesGjettelos, vurder as vurderGjettelos } from "./gjettelos"
 import { dagensHavet } from "./havet"
 import { STEDER_PER_DAG, vurderGjetning as vurderHeks } from "./heksagonal-jakt"
+import { kanSpillesMillionaern, oppsummer as oppsummerMillionaern } from "./millionaern"
 import { dagensOmriss } from "./omriss"
 import { lesBevis } from "./resultat-signatur"
 import { dagensTur } from "./rusle"
@@ -475,6 +477,28 @@ export function verifiserKlientResultat(
         tidSek: null,
         verifisert: false,
         detaljer: {},
+      }
+    }
+
+    case "millionaern": {
+      if (!kanSpillesMillionaern(dato)) return null
+      // The page keeps each answered step as { valg, fasit }; only the chosen options count, judged again here.
+      const svar = tilstand.svar
+      if (!Array.isArray(svar)) return null
+      const valg = svar.map((s) => (erObj(s) && typeof s.valg === "number" ? s.valg : null))
+      const run = oppsummerMillionaern(dato, valg)
+      if (!run) return null
+      return {
+        spillId,
+        dato,
+        status: statusFor(run.riktige),
+        etikett: etikettFor(run.riktige),
+        poeng: run.riktige,
+        forsok: run.forsok,
+        hintAntall: 0,
+        tidSek: null,
+        verifisert: false,
+        detaljer: { trinn: run.riktige },
       }
     }
   }

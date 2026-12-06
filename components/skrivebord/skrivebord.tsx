@@ -65,9 +65,10 @@ const flereSpillProgrammer: Program[] = [
   { id: "hovedsteder", navn: "Hovedsteder", navnEn: "Capitals", mal: "/spill/hovedsteder", ikon: "stjerne" },
 ]
 
-/** Games that go with the videos on thodh's YouTube channel. Add new ones here (poker and a quiz are planned). */
+/** Games that go with the videos on thodh's YouTube channel. Add new ones here (poker is planned). */
 const ytVideoProgrammer: Program[] = [
   { id: "blinkern", navn: "Blinkern", navnEn: "Blinker", mal: "/spill/blinkern", ikon: "blinkern" },
+  { id: "millionaern", navn: "Millionærn", navnEn: "Millionaire", mal: "/spill/millionaern", ikon: "millionaern", spill: "millionaern" },
 ]
 
 const sosialProgrammer: Program[] = [

@@ -1,6 +1,6 @@
 import { iDagOslo } from "@/features/spill/lib/dag"
 import { lesFigur } from "@/features/spill/lib/duell/figur"
-import { erGyldigManed, gjeldendeManed, manedGrenser, TAVLE_SPILL, type ServerSpillId } from "@/features/spill/lib/sosial"
+import { erGyldigManed, gjeldendeManed, manedGrenser, SEIERHERRE_SPILL, type ServerSpillId } from "@/features/spill/lib/sosial"
 import { aggregerSeierherre, type RaTavleRad } from "@/features/spill/lib/server/ledertavle-logikk"
 import { forrigeManed } from "@/features/spill/lib/manedsvinner"
 import { harFastResultatNokkel } from "@/features/spill/lib/server/resultat-signatur"
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const supabase = innlogget?.supabase ?? (await createClient())
   const { fra, til } = manedGrenser(maned)
   const svar = await Promise.all(
-    TAVLE_SPILL.map((id) =>
+    SEIERHERRE_SPILL.map((id) =>
       (ferdig
         ? supabase.rpc("spill_manedsvinner_rader", { p_spill_id: id, p_maned: maned })
         : supabase.rpc("spill_ledertavle_rader", { p_spill_id: id, p_fra: fra, p_til: til, p_omfang: "global" })

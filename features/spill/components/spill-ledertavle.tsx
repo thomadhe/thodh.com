@@ -17,6 +17,7 @@ import {
   formaterTall,
   gjeldendeManed,
   metrikkEtikett,
+  SEIERHERRE_SPILL,
   spillEtterId,
   spillNavn,
   TAVLE_META,
@@ -44,7 +45,7 @@ type VisningValg = TavleValg | "poengsystem"
 function PoengsystemSlide() {
   const t = useT()
   const sprak = useSprak()
-  const spillRegler: { id: (typeof TAVLE_SPILL)[number]; tekst: string; tekstEn: string }[] = [
+  const spillRegler: { id: (typeof SEIERHERRE_SPILL)[number]; tekst: string; tekstEn: string }[] = [
     {
       id: "anelseslos",
       tekst: "Raskest tid avgjør (antall gjett vises ved siden av). Bruk av hint disker deg fra dagens ledertavle.",
@@ -152,6 +153,12 @@ function PoengsystemSlide() {
             </li>
           ))}
         </ul>
+        <p className="mt-2.5 text-xs leading-5 text-neutral-500">
+          {t(
+            `${spillNavn("millionaern")} har egen tavle (flest trinn på stigen, likt antall deler plassen), men teller ikke i seierherre.`,
+            `${spillNavn("millionaern", "en")} has its own board (most steps on the ladder, equal steps share the place), but doesn't count towards the champion.`,
+          )}
+        </p>
       </div>
     </section>
   )
@@ -660,7 +667,7 @@ export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boole
                     </span>
                     <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-neutral-300 tabular-nums">
                       {erDag
-                        ? `${vinnereTotalt[0].spilt}/${TAVLE_SPILL.length} ${t("spill", "games")}`
+                        ? `${vinnereTotalt[0].spilt}/${SEIERHERRE_SPILL.length} ${t("spill", "games")}`
                         : `${vinnereTotalt[0].dagsseiere} ${
                             vinnereTotalt[0].dagsseiere === 1 ? t("dagsseier", "daily win") : t("dagsseiere", "daily wins")
                           }`}
@@ -775,7 +782,7 @@ export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boole
                         {r.seiere}
                       </td>
                       <td className="hidden whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-xs tabular-nums text-neutral-400 sm:table-cell">
-                        {erDag ? `${r.spilt}/${TAVLE_SPILL.length}` : r.spilt}
+                        {erDag ? `${r.spilt}/${SEIERHERRE_SPILL.length}` : r.spilt}
                       </td>
                       <td className="whitespace-nowrap px-2.5 py-3 sm:px-4 text-right font-mono text-sm font-semibold tabular-nums text-neutral-50">
                         {r.poeng} p
@@ -874,11 +881,11 @@ export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boole
                   {dato === iDag ? t("Leder per spill i dag", "Today's leader in each game") : t("Vinnere per spill", "Winners by game")}
                 </h2>
                 <span className="font-mono text-[11px] text-neutral-500">
-                  {spillVinnere.length}/{TAVLE_SPILL.length} {t("spilt", "played")}
+                  {spillVinnere.length}/{SEIERHERRE_SPILL.length} {t("spilt", "played")}
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {TAVLE_SPILL.map((id) => {
+                {SEIERHERRE_SPILL.map((id) => {
                   const info = spillEtterId(id)
                   const v = spillVinnerKart.get(id)
                   if (!v) {

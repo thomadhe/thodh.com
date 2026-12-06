@@ -8,6 +8,7 @@ export type IkonNavn =
   | "spillmappe"
   | "ytmappe"
   | "blinkern"
+  | "millionaern"
   | "sjakk"
   | "sjakk1"
   | "brev"
@@ -87,6 +88,20 @@ const tegninger: Record<IkonNavn, React.ReactNode> = {
       <rect x="5" y="21" width="6" height="6" fill="#3c3e43" />
       <rect x="5" y="13" width="6" height="6" fill="#2dd4bf" />
       <circle cx="16" cy="24" r="2" fill="none" stroke="#fda4af" />
+    </>
+  ),
+  millionaern: (
+    <>
+      <rect x="3" y="3" width="26" height="26" rx="3" fill="#26282c" stroke={omriss} />
+      <rect x="10" y="6" width="2" height="21" fill="#8c8c94" />
+      <rect x="20" y="6" width="2" height="21" fill="#8c8c94" />
+      <rect x="12" y="23" width="8" height="2" fill="#4ade80" />
+      <rect x="12" y="19" width="8" height="2" fill="#4ade80" />
+      <rect x="11" y="14" width="10" height="3" fill="#fcd34d" stroke="#fff" strokeWidth=".75" />
+      <rect x="12" y="10.5" width="8" height="2" fill="#4f5056" />
+      <rect x="12" y="7" width="8" height="2" fill="#4f5056" />
+      <path d="M5 13.5l3.5 2-3.5 2Z" fill="#fcd34d" />
+      <circle cx="25" cy="7.5" r="2.5" fill="#fbbf24" stroke={omriss} />
     </>
   ),
   sjakk: (

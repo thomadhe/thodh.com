@@ -4,8 +4,8 @@ import {
   erTavleSpill,
   gjeldendeManed,
   manedGrenser,
+  SEIERHERRE_SPILL,
   TAVLE_META,
-  TAVLE_SPILL,
   type ServerSpillId,
   type TavleMetrikk,
   type TavleOmfang,
@@ -75,7 +75,7 @@ export async function GET(request: Request) {
   if (erTotalt) {
     const [spillSvar, { data: profil }] = await Promise.all([
       Promise.all(
-        TAVLE_SPILL.map((id) => hentRader(id).then((svar) => ({ id, svar }))),
+        SEIERHERRE_SPILL.map((id) => hentRader(id).then((svar) => ({ id, svar }))),
       ),
       innlogget.supabase.from("spill_profiler").select("visningsnavn").eq("user_id", innlogget.user.id).maybeSingle(),
     ])

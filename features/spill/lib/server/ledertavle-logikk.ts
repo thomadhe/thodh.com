@@ -4,8 +4,8 @@
 import {
   formaterTall,
   formaterTidSek,
+  SEIERHERRE_SPILL,
   TAVLE_META,
-  TAVLE_SPILL,
   type ServerSpillId,
   type SpillVinnerKort,
   type TavleMetrikk,
@@ -333,7 +333,7 @@ export function aggregerSeierherre(
     return s
   }
 
-  for (const spillId of TAVLE_SPILL) {
+  for (const spillId of SEIERHERRE_SPILL) {
     const rader = perSpill[spillId]
     if (!rader?.length) continue
 

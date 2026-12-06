@@ -197,19 +197,34 @@ export const SERVER_SPILL = [
   "tilkoblinger",
   "sanglos",
   "heksagonal-jakt",
+  "millionaern",
 ] as const
 
 export type ServerSpillId = (typeof SERVER_SPILL)[number]
 
-/** Active flagship server-verified games featured on leaderboards and counted in Seierherre. */
+/** Server-verified games with their own leaderboard tab. */
 export const TAVLE_SPILL = [
   "anelseslos",
   "67-stegern",
   "gjettelos",
   "omriss",
   "mer-eller-mindre",
+  "millionaern",
 ] as const satisfies readonly ServerSpillId[]
 export type TavleSpillId = (typeof TAVLE_SPILL)[number]
+
+/**
+ * The five main games whose daily placements add up to Seierherre (overall, daily and monthly champion).
+ * Millionærn has its own leaderboard tab but does not count here (yet), so the month it arrived in is scored alike.
+ */
+export const SEIERHERRE_SPILL = [
+  "anelseslos",
+  "67-stegern",
+  "gjettelos",
+  "omriss",
+  "mer-eller-mindre",
+] as const satisfies readonly TavleSpillId[]
+export type SeierherreSpillId = (typeof SEIERHERRE_SPILL)[number]
 
 export function erTavleSpill(id: string): id is TavleSpillId {
   return (TAVLE_SPILL as readonly string[]).includes(id)
@@ -347,6 +362,18 @@ export const TAVLE_META: Record<ServerSpillId, TavleSpillMeta> = {
     lostEtikettEn: "Most days",
     poengEnhet: "p",
   },
+  // Points are the steps climbed (0–15); the kroner are flavour, shown in the result label.
+  millionaern: {
+    id: "millionaern",
+    metrikker: ["lost", "poeng"],
+    standard: "lost",
+    dagMetrikker: ["poeng"],
+    dagStandard: "poeng",
+    lostRegel: "fullfort",
+    lostEtikett: "Flest dager",
+    lostEtikettEn: "Most days",
+    poengEnhet: "/15",
+  },
 }
 
 export function metrikkEtikett(
@@ -368,6 +395,7 @@ export function metrikkEtikett(
     case "feil":
       return "Færrest feil"
     case "poeng":
+      if (spillId === "millionaern") return periode === "dag" ? "Trinn" : "Snitt trinn"
       if (periode === "dag") {
         return spillId === "67-stegern"
           ? "Lengde (m)"
@@ -397,6 +425,7 @@ function metrikkEtikettEn(spillId: ServerSpillId, m: TavleMetrikk, periode: Tavl
     case "feil":
       return "Fewest mistakes"
     case "poeng":
+      if (spillId === "millionaern") return periode === "dag" ? "Steps" : "Avg. steps"
       if (periode === "dag") return spillId === "67-stegern" ? "Distance (m)" : riktige ? "Correct" : "Points"
       return spillId === "67-stegern" ? "Best average (m)" : riktige ? "Avg. correct" : "Best average"
   }
