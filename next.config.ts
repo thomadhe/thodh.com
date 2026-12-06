@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       // Otsjoba (the language app) is gone; old links and bookmarks land on the desktop.
       { source: "/otsjoba", destination: "/", permanent: true },
       { source: "/otsjoba/:path*", destination: "/", permanent: true },
+      // Stigen was called Millionærn on its launch day.
+      { source: "/spill/millionaern", destination: "/spill/stigen", permanent: true },
+      { source: "/spill/millionaern/:path*", destination: "/spill/stigen", permanent: true },
     ];
   },
   async rewrites() {

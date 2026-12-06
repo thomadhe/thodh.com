@@ -1,21 +1,21 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import { millionaernBank, perNiva } from "../features/spill/data/millionaern"
-import type { Niva } from "../features/spill/data/millionaern/typer"
+import { stigenBank, perNiva } from "../features/spill/data/stigen"
+import type { Niva } from "../features/spill/data/stigen/typer"
 import { leggTilDager } from "../features/spill/lib/dag"
 import {
   belopFor,
   delTekst,
   erFerdig,
   etikettFor,
-  MILLIONAERN_START,
-  MILLIONAERN_VIDEO,
+  STIGEN_START,
+  STIGEN_VIDEO,
   riktigeAv,
   STEG,
   STIGE,
   statusFor,
-} from "../features/spill/lib/millionaern"
+} from "../features/spill/lib/stigen"
 import { forhandsbygdeDager, rutSpill } from "../features/spill/lib/ruting"
 import { aggregerLedertavle, aggregerSeierherre, type RaTavleRad } from "../features/spill/lib/server/ledertavle-logikk"
 import {
@@ -23,7 +23,7 @@ import {
   erRepris,
   fasitFor,
   harSporsmal,
-  kanSpillesMillionaern,
+  kanSpillesStigen,
   lesValg,
   oppsummer,
   plukk,
@@ -34,11 +34,11 @@ import {
   tilstandFor,
   unikeDager,
   visning,
-} from "../features/spill/lib/server/millionaern-logikk"
+} from "../features/spill/lib/server/stigen-logikk"
 import { metrikkEtikett, SEIERHERRE_SPILL, SERVER_SPILL, TAVLE_META, TAVLE_SPILL } from "../features/spill/lib/sosial"
 import { erHovedSpill, spill } from "../features/spill/lib/spill"
 
-const START = MILLIONAERN_START
+const START = STIGEN_START
 const dag = (n: number) => leggTilDager(START, n - 1)
 const steg = Array.from({ length: STEG }, (_, i) => i)
 
@@ -49,7 +49,7 @@ const feilValg = (dato: string, i: number) => (fasitFor(dato, i) + 1) % 4
 
 // ---- The bank (filled by other hands; passes once every step has its 60 questions) ----
 
-test("millionaern: the bank has 15 steps with at least 60 well-formed questions each", () => {
+test("stigen: the bank has 15 steps with at least 60 well-formed questions each", () => {
   // Every problem is collected, so one run lists all that the bank still needs.
   const feil: string[] = []
   const sjekk = (ok: unknown, melding: string) => {
@@ -81,11 +81,11 @@ test("millionaern: the bank has 15 steps with at least 60 well-formed questions 
       settEn.set(kEn, n)
     }
   }
-  sjekk(millionaernBank.length === steg.reduce((sum, i) => sum + perNiva[(i + 1) as Niva].length, 0), "a question has a niva outside 1–15")
+  sjekk(stigenBank.length === steg.reduce((sum, i) => sum + perNiva[(i + 1) as Niva].length, 0), "a question has a niva outside 1–15")
   assert.deepEqual(feil, [])
 })
 
-test("millionaern: reports the last day with unique questions", (t) => {
+test("stigen: reports the last day with unique questions", (t) => {
   const siste = sisteUnikeDag()
   t.diagnostic(`unique days: ${unikeDager()}, last unique day: ${siste ?? "none (a step has no questions)"}`)
   assert.ok(siste, "every step needs questions")
@@ -96,7 +96,7 @@ test("millionaern: reports the last day with unique questions", (t) => {
 
 // ---- Daily selection ----
 
-test("millionaern: day N uses the N-th question of each step, the same for everyone", () => {
+test("stigen: day N uses the N-th question of each step, the same for everyone", () => {
   assert.equal(dagIndeks(START), 0)
   for (const n of [1, 2, 17, Math.min(60, unikeDager())]) {
     for (const i of steg) assert.equal(sporsmalFor(dag(n), i), perNiva[(i + 1) as Niva][n - 1], `day ${n}, step ${i + 1}`)
@@ -108,7 +108,7 @@ test("millionaern: day N uses the N-th question of each step, the same for every
   assert.equal(sporsmalFor(START, STEG), undefined)
 })
 
-test("millionaern: when a step's list runs out, it starts over in a new order and uses every question once per round", () => {
+test("stigen: when a step's list runs out, it starts over in a new order and uses every question once per round", () => {
   const liste = Array.from({ length: 7 }, (_, i) => `q${i}`)
   assert.deepEqual(liste.map((_, n) => plukk(liste, n, 3)), liste, "first round in list order")
   for (const runde of [1, 2, 5]) {
@@ -124,16 +124,16 @@ test("millionaern: when a step's list runs out, it starts over in a new order an
   assert.equal(tilstandFor(etter, []).sporsmal.length, 1)
 })
 
-test("millionaern: only days from the start up to today can be played", () => {
-  assert.equal(kanSpillesMillionaern(START, START), true)
-  assert.equal(kanSpillesMillionaern(leggTilDager(START, -1), START), false)
-  assert.equal(kanSpillesMillionaern(leggTilDager(START, 1), START), false)
-  assert.equal(kanSpillesMillionaern("tull", START), false)
+test("stigen: only days from the start up to today can be played", () => {
+  assert.equal(kanSpillesStigen(START, START), true)
+  assert.equal(kanSpillesStigen(leggTilDager(START, -1), START), false)
+  assert.equal(kanSpillesStigen(leggTilDager(START, 1), START), false)
+  assert.equal(kanSpillesStigen("tull", START), false)
 })
 
 // ---- The secret option order ----
 
-test("millionaern: the day's option order is a fixed permutation per day and step, and differs between days", () => {
+test("stigen: the day's option order is a fixed permutation per day and step, and differs between days", () => {
   for (const i of steg) {
     const r = rekkefolge(START, i)
     assert.deepEqual([...r].sort(), [0, 1, 2, 3])
@@ -154,7 +154,7 @@ test("millionaern: the day's option order is a fixed permutation per day and ste
   assert.ok(like < STEG / 2, "two days rarely share an order")
 })
 
-test("millionaern: what the page gets never says which option is right", () => {
+test("stigen: what the page gets never says which option is right", () => {
   for (const n of [1, 2, 9]) {
     const dato = dag(n)
     for (const i of steg) {
@@ -178,7 +178,7 @@ test("millionaern: what the page gets never says which option is right", () => {
   assert.ok(forst < 30, `right answer shown first ${forst} of 60 days`)
 })
 
-test("millionaern: answered steps carry the right option, the current one does not", () => {
+test("stigen: answered steps carry the right option, the current one does not", () => {
   const dato = dag(4)
   const valg = riktigeValg(dato, 3)
   const ts = tilstandFor(dato, valg)
@@ -198,7 +198,7 @@ test("millionaern: answered steps carry the right option, the current one does n
 
 // ---- Judging and the order of a run ----
 
-test("millionaern: a run goes one step at a time, once per step, and ends at the first miss", () => {
+test("stigen: a run goes one step at a time, once per step, and ends at the first miss", () => {
   const dato = dag(5)
   // Skipping ahead or answering a step again changes nothing.
   assert.deepEqual(svarPa(dato, [], 1, 0), { type: "utakt" })
@@ -234,7 +234,7 @@ test("millionaern: a run goes one step at a time, once per step, and ends at the
   if (topp.type === "svar") assert.deepEqual(svarPa(dato, topp.valg, STEG - 1, 0), { type: "utakt" })
 })
 
-test("millionaern: stored choices are read strictly", () => {
+test("stigen: stored choices are read strictly", () => {
   const dato = dag(6)
   const tre = riktigeValg(dato, 3)
   assert.deepEqual(lesValg(dato, tre), tre)
@@ -250,7 +250,7 @@ test("millionaern: stored choices are read strictly", () => {
 
 // ---- Scoring ----
 
-test("millionaern: the score is how far you got, the kroner are the ladder's", () => {
+test("stigen: the score is how far you got, the kroner are the ladder's", () => {
   assert.equal(STIGE.length, STEG)
   assert.deepEqual([...STIGE], [100, 200, 300, 500, 1_000, 2_000, 4_000, 8_000, 16_000, 32_000, 64_000, 125_000, 250_000, 500_000, 1_000_000])
   assert.equal(belopFor(0), 0)
@@ -277,11 +277,11 @@ test("millionaern: the score is how far you got, the kroner are the ladder's", (
   assert.equal(oppsummer(dato, [...riktigeValg(dato, 2), 9]), null)
 
   const del = delTekst(svar([...riktigeValg(dato, 3), feilValg(dato, 3)]), "no", "6. des.")
-  assert.match(del, /^Millionærn · 6\. des\. · 300\skr\n🟩🟩🟩🟥\n3\/15 trinn\nthodh\.com\/spill\/millionaern$/)
-  assert.match(delTekst(svar(riktigeValg(dato, STEG)), "en", "6 Dec"), /^Millionaire · 6 Dec · 1,000,000 kr\n🟩{15} 🏆\n15\/15 steps/u)
+  assert.match(del, /^Stigen · 6\. des\. · 300\skr\n🟩🟩🟩🟥\n3\/15 trinn\nthodh\.com\/spill\/stigen$/)
+  assert.match(delTekst(svar(riktigeValg(dato, STEG)), "en", "6 Dec"), /^The Ladder · 6 Dec · 1,000,000 kr\n🟩{15} 🏆\n15\/15 steps/u)
 })
 
-test("millionaern: equal steps share the place on the day's board, and it stays out of Seierherre", () => {
+test("stigen: equal steps share the place on the day's board, and it stays out of Seierherre", () => {
   const rad = (bruker: string, trinn: number): RaTavleRad => ({
     bruker_id: bruker,
     visningsnavn: bruker,
@@ -293,7 +293,7 @@ test("millionaern: equal steps share the place on the day's board, and it stays 
     tid_sek: null,
     signatur: null,
   })
-  const tavle = aggregerLedertavle("millionaern", [rad("a", 7), rad("b", 12), rad("c", 7), rad("d", 0)], null, "poeng", false, true)
+  const tavle = aggregerLedertavle("stigen", [rad("a", 7), rad("b", 12), rad("c", 7), rad("d", 0)], null, "poeng", false, true)
   assert.deepEqual(
     tavle.map((r) => [r.brukerId, r.plass, r.verdiTekst]),
     [
@@ -303,51 +303,53 @@ test("millionaern: equal steps share the place on the day's board, and it stays 
       ["d", 4, "0/15"],
     ],
   )
-  const { rader } = aggregerSeierherre({ millionaern: [rad("a", 15)] }, null, false, START)
+  const { rader } = aggregerSeierherre({ stigen: [rad("a", 15)] }, null, false, START)
   assert.deepEqual(rader, [])
 })
 
 // ---- Registered everywhere a daily game is ----
 
-test("millionaern: registered as a daily, server-judged game with its own leaderboard", () => {
-  const info = spill.find((s) => s.id === "millionaern")
+test("stigen: registered as a daily, server-judged game with its own leaderboard", () => {
+  const info = spill.find((s) => s.id === "stigen")
   assert.ok(info)
   assert.equal(info.start, START)
-  assert.equal(info.href, "/spill/millionaern")
-  assert.equal(info.en.navn, "Millionaire")
-  assert.equal(erHovedSpill("millionaern"), false)
-  assert.ok((SERVER_SPILL as readonly string[]).includes("millionaern"))
-  assert.ok((TAVLE_SPILL as readonly string[]).includes("millionaern"))
-  assert.ok(!(SEIERHERRE_SPILL as readonly string[]).includes("millionaern"))
-  assert.equal(TAVLE_META.millionaern.dagStandard, "poeng")
-  assert.equal(metrikkEtikett("millionaern", "poeng", "dag", "en"), "Steps")
+  assert.equal(info.href, "/spill/stigen")
+  assert.equal(info.en.navn, "The Ladder")
+  assert.equal(erHovedSpill("stigen"), true)
+  assert.ok((SERVER_SPILL as readonly string[]).includes("stigen"))
+  assert.ok((TAVLE_SPILL as readonly string[]).includes("stigen"))
+  assert.ok(!(SEIERHERRE_SPILL as readonly string[]).includes("stigen"))
+  assert.equal(TAVLE_META.stigen.dagStandard, "poeng")
+  assert.equal(metrikkEtikett("stigen", "poeng", "dag", "en"), "Steps")
 
   // Days before the start send players to today's ladder; the start day itself is a page.
-  assert.deepEqual(rutSpill("/spill/millionaern", "2026-12-01", "2026-12-08"), { type: "redirect", sti: "/spill/millionaern" })
-  assert.deepEqual(rutSpill("/spill/millionaern", START, "2026-12-08"), { type: "rewrite", sti: `/spill/millionaern/${START}` })
-  assert.deepEqual(forhandsbygdeDager("millionaern", START), [{ dag: `i-dag-${START}` }])
+  assert.deepEqual(rutSpill("/spill/stigen", "2026-12-01", "2026-12-08"), { type: "redirect", sti: "/spill/stigen" })
+  assert.deepEqual(rutSpill("/spill/stigen", START, "2026-12-08"), { type: "rewrite", sti: `/spill/stigen/${START}` })
+  assert.deepEqual(forhandsbygdeDager("stigen", START), [{ dag: `i-dag-${START}` }])
 
   // Never the show's look or wording, and the video link is the owner's own.
-  assert.equal(MILLIONAERN_VIDEO, "https://youtu.be/-2k3QGCFMe0")
+  assert.equal(STIGEN_VIDEO, "https://youtu.be/-2k3QGCFMe0")
   const kilde = [
-    readFileSync("features/spill/components/millionaern.tsx", "utf8"),
-    readFileSync("app/(site)/spill/millionaern/[dag]/page.tsx", "utf8"),
-    readFileSync("features/spill/lib/millionaern.ts", "utf8"),
+    readFileSync("features/spill/components/stigen.tsx", "utf8"),
+    readFileSync("app/(site)/spill/stigen/[dag]/page.tsx", "utf8"),
+    readFileSync("features/spill/lib/stigen.ts", "utf8"),
   ].join("\n")
   assert.doesNotMatch(kilde, /Who Wants|final answer|Phone a Friend|Ask the Audience|50:50|Ring en venn|Spør publikum/i)
-  assert.match(kilde, /MILLIONAERN_VIDEO/)
+  assert.match(kilde, /STIGEN_VIDEO/)
 
-  // The page, the API route, the proxy matcher and the desktop (YT folder, own icon).
-  readFileSync("app/(site)/spill/api/millionaern/route.ts", "utf8")
-  assert.match(readFileSync("proxy.ts", "utf8"), /\|millionaern\)\/:dag\?/)
+  // The page, the API route, the proxy matcher and the desktop (the Daily folder, own icon).
+  readFileSync("app/(site)/spill/api/stigen/route.ts", "utf8")
+  assert.match(readFileSync("proxy.ts", "utf8"), /\|stigen\)\/:dag\?/)
   const skrivebord = readFileSync("components/skrivebord/skrivebord.tsx", "utf8")
-  const yt = skrivebord.slice(skrivebord.indexOf("const ytVideoProgrammer"), skrivebord.indexOf("const sosialProgrammer"))
-  assert.match(yt, /mal: "\/spill\/millionaern", ikon: "millionaern"/)
-  assert.match(readFileSync("components/skrivebord/ikoner.tsx", "utf8"), /\n {2}millionaern: \(/)
+  const daglig = skrivebord.slice(skrivebord.indexOf("const dagligeProgrammer"), skrivebord.indexOf("const spillProgrammer"))
+  assert.match(daglig, /mal: "\/spill\/stigen", ikon: "stigen"/)
+  // Old links from launch day land on the new name.
+  assert.match(readFileSync("next.config.ts", "utf8"), /source: "\/spill\/millionaern", destination: "\/spill\/stigen"/)
+  assert.match(readFileSync("components/skrivebord/ikoner.tsx", "utf8"), /\n {2}stigen: \(/)
   // A result played logged out can be saved to the account later.
-  assert.match(readFileSync("features/spill/lib/server/klient-verifisering.ts", "utf8"), /case "millionaern"/)
+  assert.match(readFileSync("features/spill/lib/server/klient-verifisering.ts", "utf8"), /case "stigen"/)
   // The page never gets the bank: no question data is imported by the page or the component.
-  for (const fil of ["features/spill/components/millionaern.tsx", "app/(site)/spill/millionaern/[dag]/page.tsx"]) {
-    assert.doesNotMatch(readFileSync(fil, "utf8"), /data\/millionaern|millionaern-logikk/, fil)
+  for (const fil of ["features/spill/components/stigen.tsx", "app/(site)/spill/stigen/[dag]/page.tsx"]) {
+    assert.doesNotMatch(readFileSync(fil, "utf8"), /data\/stigen|stigen-logikk/, fil)
   }
 })

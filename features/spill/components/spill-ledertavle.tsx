@@ -155,8 +155,8 @@ function PoengsystemSlide() {
         </ul>
         <p className="mt-2.5 text-xs leading-5 text-neutral-500">
           {t(
-            `${spillNavn("millionaern")} har egen tavle (flest trinn på stigen, likt antall deler plassen), men teller ikke i seierherre.`,
-            `${spillNavn("millionaern", "en")} has its own board (most steps on the ladder, equal steps share the place), but doesn't count towards the champion.`,
+            `${spillNavn("stigen")} har egen tavle (flest trinn på stigen, likt antall deler plassen), men teller ikke i seierherre.`,
+            `${spillNavn("stigen", "en")} has its own board (most steps on the ladder, equal steps share the place), but doesn't count towards the champion.`,
           )}
         </p>
       </div>

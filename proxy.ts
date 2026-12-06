@@ -61,6 +61,6 @@ export const config = {
     "/spill/api/venner",
     "/spill/api/utfordringer",
     // The daily games (features/spill/lib/spill.ts; a test keeps the two lists in step), with or without a date segment.
-    "/spill/:spill(mer-eller-mindre|anelseslos|stavebien|sanglos|omriss|canvas|soket|emovi|rusle|tilkoblinger|havet|heksagonal-jakt|67-stegern|gjettelos|millionaern)/:dag?",
+    "/spill/:spill(mer-eller-mindre|anelseslos|stavebien|sanglos|omriss|canvas|soket|emovi|rusle|tilkoblinger|havet|heksagonal-jakt|67-stegern|gjettelos|stigen)/:dag?",
   ],
 };

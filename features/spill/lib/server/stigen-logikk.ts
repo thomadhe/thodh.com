@@ -1,15 +1,15 @@
-// Millionærn on the server: the day's questions, the secret option order and the judging of a run. Kept free of
-// "server-only" so the tests can import it; only server code (./millionaern.ts) uses it.
+// Stigen on the server: the day's questions, the secret option order and the judging of a run. Kept free of
+// "server-only" so the tests can import it; only server code (./stigen.ts) uses it.
 //
 // The question bank is public (the right answer is always first in it), so the page never gets the bank's order.
 // Each day shuffles the four options of each step with an HMAC keyed by the server secret, so the order the page
 // sees cannot be worked out from the repo. Which option is right is only sent back once that step is answered.
 
 import { createHmac, randomBytes } from "node:crypto"
-import { perNiva } from "../../data/millionaern"
-import type { MSporsmal, Niva } from "../../data/millionaern/typer"
+import { perNiva } from "../../data/stigen"
+import type { MSporsmal, Niva } from "../../data/stigen/typer"
 import { dagNummer, erGyldigDato, iDagOslo, leggTilDager, stokk } from "../dag"
-import { erFerdig, MILLIONAERN_START, riktigeAv, STEG, type MSvar, type MTilstand, type MVisning } from "../millionaern"
+import { erFerdig, STIGEN_START, riktigeAv, STEG, type MSvar, type MTilstand, type MVisning } from "../stigen"
 
 let nokkel: Buffer | null = null
 
@@ -20,15 +20,16 @@ let nokkel: Buffer | null = null
 function hentNokkel() {
   if (nokkel) return nokkel
   const kilde = process.env.STEGERN_HEMMELIGHET || process.env.SJAKK_GATEWAY_KEY
+  // The seeds here and in the reshuffle below keep the game's first name (Millionærn), so no day's order changes.
   return (nokkel = kilde ? createHmac("sha256", kilde).update("millionaern:rekkefolge:v1").digest() : randomBytes(32))
 }
 
-export function kanSpillesMillionaern(dato: string, iDag = iDagOslo()) {
-  return erGyldigDato(dato) && dato >= MILLIONAERN_START && dato <= iDag
+export function kanSpillesStigen(dato: string, iDag = iDagOslo()) {
+  return erGyldigDato(dato) && dato >= STIGEN_START && dato <= iDag
 }
 
 /** 0 on the first day. */
-export const dagIndeks = (dato: string) => dagNummer(dato) - dagNummer(MILLIONAERN_START)
+export const dagIndeks = (dato: string) => dagNummer(dato) - dagNummer(STIGEN_START)
 
 const listeFor = (steg: number): MSporsmal[] => perNiva[(steg + 1) as Niva] ?? []
 
@@ -40,7 +41,7 @@ export function unikeDager() {
 /** The last day before any step repeats a question, or null while the bank has a step without questions. */
 export function sisteUnikeDag() {
   const n = unikeDager()
-  return n > 0 ? leggTilDager(MILLIONAERN_START, n - 1) : null
+  return n > 0 ? leggTilDager(STIGEN_START, n - 1) : null
 }
 
 /** Whether the day replays questions from an earlier round of the bank. */
@@ -87,7 +88,7 @@ export const fasitFor = (dato: string, steg: number) => rekkefolge(dato, steg).i
 /** What the page may see of a question: its words and options in the day's order, never which one is right. */
 export function visning(dato: string, steg: number): MVisning {
   const q = sporsmalFor(dato, steg)
-  if (!q) throw new Error(`Millionærn: ingen spørsmål for trinn ${steg + 1}`)
+  if (!q) throw new Error(`Stigen: ingen spørsmål for trinn ${steg + 1}`)
   const r = rekkefolge(dato, steg)
   const ordne = (a: readonly string[]) => r.map((i) => a[i]) as unknown as MVisning["a"]
   return { steg, s: q.s, a: ordne(q.a), en: { s: q.en.s, a: ordne(q.en.a) } }

@@ -98,7 +98,7 @@ test("alle daglige spill er klassifisert som enten server- eller klientsjekket u
   for (const s of spill) {
     assert.ok(serverSett.has(s.id) || klientSett.has(s.id), `${s.id} mangler i SERVER_SPILL/KLIENT_SPILL`)
   }
-  assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre", "millionaern"])
+  assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre", "stigen"])
   // Seierherre (overall, daily and monthly champion) still counts the five main games only.
   assert.deepEqual([...SEIERHERRE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre"])
 })

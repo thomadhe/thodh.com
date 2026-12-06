@@ -8,7 +8,7 @@ export type IkonNavn =
   | "spillmappe"
   | "ytmappe"
   | "blinkern"
-  | "millionaern"
+  | "stigen"
   | "sjakk"
   | "sjakk1"
   | "brev"
@@ -90,7 +90,7 @@ const tegninger: Record<IkonNavn, React.ReactNode> = {
       <circle cx="16" cy="24" r="2" fill="none" stroke="#fda4af" />
     </>
   ),
-  millionaern: (
+  stigen: (
     <>
       <rect x="3" y="3" width="26" height="26" rx="3" fill="#26282c" stroke={omriss} />
       <rect x="10" y="6" width="2" height="21" fill="#8c8c94" />

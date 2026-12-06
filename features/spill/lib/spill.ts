@@ -1,5 +1,5 @@
 /** Daily games: one puzzle per day, with calendar and stored results. */
-export type SpillId = "mer-eller-mindre" | "anelseslos" | "stavebien" | "sanglos" | "omriss" | "canvas" | "soket" | "emovi" | "rusle" | "tilkoblinger" | "havet" | "heksagonal-jakt" | "67-stegern" | "gjettelos" | "millionaern"
+export type SpillId = "mer-eller-mindre" | "anelseslos" | "stavebien" | "sanglos" | "omriss" | "canvas" | "soket" | "emovi" | "rusle" | "tilkoblinger" | "havet" | "heksagonal-jakt" | "67-stegern" | "gjettelos" | "stigen"
 /** Core daily games featured on the front page and top of /spill; the rest live in the "Flere spill" folder. */
 export const HOVED_SPILL_IDER = [
   "mer-eller-mindre",
@@ -7,6 +7,7 @@ export const HOVED_SPILL_IDER = [
   "omriss",
   "67-stegern",
   "gjettelos",
+  "stigen",
 ] as const satisfies readonly SpillId[]
 
 export function erHovedSpill(id: SpillId): boolean {
@@ -243,13 +244,13 @@ export const spill: Spill[] = [
     start: "2026-11-16",
   },
   {
-    id: "millionaern",
-    navn: "Millionærn",
-    href: "/spill/millionaern",
+    id: "stigen",
+    navn: "Stigen",
+    href: "/spill/stigen",
     kort: "Femten spørsmål opp til millionen.",
     regel: "Femten spørsmål, fra lett til svært vanskelig, med fire svar å velge mellom. Ett feil svar, og runden er over. Den som kommer lengst, vinner dagen.",
     en: {
-      navn: "Millionaire",
+      navn: "The Ladder",
       kort: "Fifteen questions up to the million.",
       regel: "Fifteen questions, from easy to very hard, with four answers to pick from. One wrong answer and the run is over. Whoever climbs furthest wins the day.",
     },

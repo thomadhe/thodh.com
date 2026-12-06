@@ -1,4 +1,4 @@
--- Millionærn (spill_id 'millionaern'): a new server-judged daily game. Both sessions (spill_okter) and saved results
+-- Stigen (spill_id 'stigen'): a new server-judged daily game. Both sessions (spill_okter) and saved results
 -- (spill_resultater) check spill_id against a list; without this migration the database rejects the rows, and the
 -- game only works logged out (signed token) with no history or leaderboard.
 -- Points are stored as steps climbed (0–15), so the poeng column's limit (<= 100000) needs no change.
@@ -31,7 +31,7 @@ alter table public.spill_okter
   add constraint spill_okter_spill_id_check check (spill_id in (
     'anelseslos', '67-stegern', 'gjettelos', 'omriss', 'mer-eller-mindre',
     'soket', 'emovi', 'tilkoblinger', 'sanglos', 'heksagonal-jakt',
-    'millionaern'
+    'stigen'
   ));
 
 alter table public.spill_resultater
@@ -39,5 +39,5 @@ alter table public.spill_resultater
     'mer-eller-mindre', 'anelseslos', 'stavebien', 'sanglos', 'omriss',
     'canvas', 'soket', 'emovi', 'rusle', 'tilkoblinger', 'havet',
     'heksagonal-jakt', '67-stegern', 'gjettelos',
-    'millionaern'
+    'stigen'
   ));

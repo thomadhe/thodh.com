@@ -1,6 +1,6 @@
 import { z } from "zod"
-import { etikettFor, STEG, statusFor } from "@/features/spill/lib/millionaern"
-import { harSporsmal, kanSpillesMillionaern, lesValg, svarPa, tilstandFor } from "@/features/spill/lib/server/millionaern"
+import { etikettFor, STEG, statusFor } from "@/features/spill/lib/stigen"
+import { harSporsmal, kanSpillesStigen, lesValg, svarPa, tilstandFor } from "@/features/spill/lib/server/stigen"
 import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
 
 const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
@@ -25,14 +25,14 @@ const ugyldig = () => Response.json({ melding: "Ugyldig forespørsel.", meldingE
 // current question without it. The page keeps that, so a reload or a second device simply picks up the same run.
 export async function POST(request: Request) {
   const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpillesMillionaern(tolket.data.dato)) return ugyldig()
+  if (!tolket.success || !kanSpillesStigen(tolket.data.dato)) return ugyldig()
   const data = tolket.data
   const { dato } = data
   if (!harSporsmal(dato)) {
     return Response.json({ melding: "Dagens spørsmål er ikke klare ennå.", meldingEn: "Today's questions aren't ready yet." }, { status: 503 })
   }
 
-  const okt = await lastOkt(request, "millionaern", dato, data.okt)
+  const okt = await lastOkt(request, "stigen", dato, data.okt)
   const tidligere = lesValg(dato, okt.data.v)
   if (data.type === "start") return Response.json({ tilstand: tilstandFor(dato, tidligere) })
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   // run as it stands and shows that instead.
   if (utfall.type === "utakt") return Response.json({ tilstand: tilstandFor(dato, tidligere), utakt: true })
 
-  const nyOkt = await lagreOktTilstand(okt, "millionaern", dato, {
+  const nyOkt = await lagreOktTilstand(okt, "stigen", dato, {
     forsok: utfall.valg.length,
     hint: 0,
     data: { v: utfall.valg, ...(utfall.ferdig ? { ferdig: true } : {}) },
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     // Score games (Gjetteløs, 6/7-Stegern, Mer eller mindre) rank on points alone, with no clock: equal steps share
     // the place. The whole ladder counts as a win.
     const { bevis } = await fullforServerSpill(okt, {
-      spillId: "millionaern",
+      spillId: "stigen",
       dato,
       status: statusFor(utfall.riktige),
       etikett: etikettFor(utfall.riktige),

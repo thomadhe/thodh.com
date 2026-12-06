@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, Check, Lock, Play, RotateCw, X } from "lucide-react"
+import { ArrowRight, Check, Coins, Lock, Play, RotateCw, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
@@ -14,8 +14,8 @@ import {
   etikettFor,
   formaterKr,
   kortKr,
-  MILLIONAERN_START,
-  MILLIONAERN_VIDEO,
+  STIGEN_START,
+  STIGEN_VIDEO,
   riktigeAv,
   STEG,
   STIGE,
@@ -23,12 +23,12 @@ import {
   type MSvar,
   type MTilstand,
   type MVisning,
-} from "../lib/millionaern"
+} from "../lib/stigen"
 import { spillSpor } from "../lib/resultat-klient"
 import { DelKnapp } from "./spill-ramme"
 import { spillskrift } from "./skrift"
 
-// Millionærn: fifteen questions up a money ladder, one wrong answer ends the run. The page holds no questions;
+// Stigen: fifteen questions up a money ladder, one wrong answer ends the run. The page holds no questions;
 // the server sends the current one (options in the day's secret order) and, once a step is answered, which option
 // was right. Everything it sends is the whole run (`MTilstand`), which the page keeps as it is.
 
@@ -44,14 +44,19 @@ type Tilstand = {
 const tom = (): Tilstand => ({ v: 1, sporsmal: [], svar: [], videre: 0, resultat: { status: "pagar" } })
 
 type Svar = { tilstand: MTilstand; utakt?: boolean }
-const spor = (body: Record<string, unknown>) => spillSpor<Svar>("millionaern", "/spill/api/millionaern", body)
+const spor = (body: Record<string, unknown>) => spillSpor<Svar>("stigen", "/spill/api/stigen", body)
 
 const FLATE = "rounded-[28px] border border-white/[0.07] bg-[var(--spill-flate)]"
-const GULL = "#fcd34d"
+// The same calm look as Gjetteløs: grey surfaces, white for what is active, colour only for how an answer went.
 const GRONN = "#34d399"
+const GUL = "#facc15"
+const ORANSJE = "#fb923c"
 const ROD = "#f43f5e"
-const HOVEDKNAPP =
-  "inline-flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl text-base font-semibold shadow-[0_10px_30px_-12px_rgb(0_0_0/0.8)] transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+const STOR_KNAPP =
+  "inline-flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-neutral-950 text-base font-semibold text-[#18191b] shadow-[0_1px_0_rgb(255_255_255/0.4)_inset] transition hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+
+/** A finished run's colour, on Gjetteløs's scale from green to red. */
+const fargeFor = (riktige: number) => (riktige >= 12 ? GRONN : riktige >= 7 ? GUL : riktige >= 1 ? ORANSJE : ROD)
 
 /** The pause between locking an answer and the reveal. It grows up the ladder; the server answers well within it. */
 const spenning = (steg: number) => 650 + steg * 75
@@ -78,8 +83,8 @@ const kr = (n: number, sprak: Sprak) => formaterKr(n, sprak)
 const stigeKr = (n: number, sprak: Sprak) => (n >= 1_000_000 ? kortKr(n, sprak) : new Intl.NumberFormat(sprak === "en" ? "en-GB" : "nb-NO").format(n))
 
 /**
- * The ladder, compact: five amounts around the current step (the past one, this one, the next three) and a thin
- * bar with all fifteen steps under it. `utfall` colours the current step once its answer is known.
+ * The ladder around the current step (the one before, this one, the next three) beside how many steps are climbed,
+ * laid out like Gjetteløs's row of categories. `utfall` colours the current step once its answer is known.
  */
 function Stige({ aktiv, riktige, utfall }: { aktiv: number; riktige: number; utfall?: "riktig" | "feil" }) {
   const sprak = useSprak()
@@ -87,48 +92,37 @@ function Stige({ aktiv, riktige, utfall }: { aktiv: number; riktige: number; utf
   const fra = Math.max(0, Math.min(aktiv - 1, STEG - 5))
   const vindu = STIGE.slice(fra, fra + 5).map((belop, i) => ({ belop, i: fra + i }))
   return (
-    <div role="group" className="flex flex-col gap-2" aria-label={t(`Trinn ${aktiv + 1} av ${STEG}`, `Step ${aktiv + 1} of ${STEG}`)}>
-      <ol className="grid grid-cols-5 gap-1">
+    <div className="flex items-stretch gap-2">
+      <ol
+        className="flex min-w-0 flex-1 gap-1 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-1"
+        aria-label={t(`Trinn ${aktiv + 1} av ${STEG}`, `Step ${aktiv + 1} of ${STEG}`)}
+      >
         {vindu.map(({ belop, i }) => {
           const na = i === aktiv
           const klart = i < riktige
-          const farge = na ? (utfall === "feil" ? ROD : utfall === "riktig" ? GRONN : GULL) : undefined
+          const utfallFarge = na && utfall ? (utfall === "feil" ? ROD : GRONN) : undefined
           return (
             <li
               key={i}
               aria-current={na ? "step" : undefined}
-              className={`flex h-11 min-w-0 flex-col items-center justify-center rounded-xl border leading-none transition-colors duration-300 ${
-                na ? "border-transparent text-blekk" : klart ? "border-white/[0.06] bg-white/[0.03] text-[#6ee7b7]" : "border-white/[0.06] bg-white/[0.02] text-neutral-500"
+              className={`relative flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl leading-none transition-colors duration-300 ${
+                utfallFarge ? "text-blekk shadow-sm" : na ? "bg-neutral-950 text-[#18191b] shadow-sm" : klart ? "" : "text-neutral-400"
               }`}
-              style={na ? { background: farge } : undefined}
+              style={utfallFarge ? { background: utfallFarge } : klart && !na ? { color: GRONN } : undefined}
             >
-              <span className={`text-[9px] font-semibold tracking-[0.12em] uppercase ${na ? "opacity-70" : "opacity-60"}`}>{i + 1}</span>
-              <span className={`mt-1 max-w-full truncate px-0.5 text-[12px] tabular-nums sm:text-[13px] ${na ? "font-bold" : "font-medium"}`}>{stigeKr(belop, sprak)}</span>
+              <span className={`max-w-full truncate px-0.5 text-[12px] tabular-nums sm:text-[13px] ${na ? "font-bold" : "font-semibold"}`}>
+                {stigeKr(belop, sprak)}
+              </span>
+              {klart && !na ? <span className="absolute bottom-1 h-1 w-1 rounded-full" style={{ background: GRONN }} /> : null}
             </li>
           )
         })}
       </ol>
-      <div className="flex gap-[3px]" aria-hidden="true">
-        {STIGE.map((_, i) => (
-          <span
-            key={i}
-            className="h-1 flex-1 rounded-full transition-colors duration-300"
-            style={{
-              background:
-                i === aktiv
-                  ? utfall === "feil"
-                    ? ROD
-                    : utfall === "riktig"
-                      ? GRONN
-                      : GULL
-                  : i < riktige
-                    ? GRONN
-                    : i === STEG - 1
-                      ? "rgb(252 211 77 / 0.28)"
-                      : "rgb(255 255 255 / 0.09)",
-            }}
-          />
-        ))}
+      <div className="flex w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.03] leading-none">
+        <span className="text-[17px] font-semibold tabular-nums text-neutral-950">{riktige}</span>
+        <span className="mt-1 text-[10px] font-medium tracking-[0.12em] text-neutral-400 uppercase">
+          {t("av", "of")} {STEG}
+        </span>
       </div>
     </div>
   )
@@ -151,17 +145,17 @@ function Alternativ({
   deaktivert: boolean
 }) {
   const ramme: Record<Tilstandsnavn, string> = {
-    ledig: "border-white/10 bg-[rgb(0_0_0/0.22)] text-neutral-900 hover:border-white/25 hover:bg-[rgb(0_0_0/0.3)]",
-    valgt: "border-[#fcd34d] bg-[rgb(252_211_77/0.1)] text-neutral-950 shadow-[0_0_0_1px_#fcd34d]",
-    laast: "border-[#fcd34d] bg-[rgb(252_211_77/0.18)] text-neutral-950 shadow-[0_0_0_1px_#fcd34d,0_0_24px_-6px_#fcd34d]",
+    ledig: "border-white/10 bg-[rgb(0_0_0/0.24)] text-neutral-900 hover:border-white/25 hover:bg-[rgb(0_0_0/0.3)]",
+    valgt: "border-white/45 bg-[rgb(0_0_0/0.34)] text-neutral-950 shadow-[0_0_0_1px_rgb(255_255_255/0.45)]",
+    laast: "border-white/45 bg-[rgb(0_0_0/0.34)] text-neutral-950 shadow-[0_0_0_1px_rgb(255_255_255/0.45)]",
     riktig: "border-[#34d399] bg-[rgb(52_211_153/0.16)] text-neutral-950 shadow-[0_0_0_1px_#34d399]",
     feilvalgt: "border-[#f43f5e] bg-[rgb(244_63_94/0.16)] text-neutral-950 shadow-[0_0_0_1px_#f43f5e]",
     annen: "border-white/[0.05] bg-[rgb(0_0_0/0.12)] text-neutral-500",
   }
   const merke: Record<Tilstandsnavn, string> = {
     ledig: "bg-white/[0.07] text-neutral-700",
-    valgt: "bg-[#fcd34d] text-blekk",
-    laast: "bg-[#fcd34d] text-blekk motion-safe:animate-pulse",
+    valgt: "bg-neutral-950 text-[#18191b]",
+    laast: "bg-neutral-950 text-[#18191b] motion-safe:animate-pulse",
     riktig: "bg-[#34d399] text-blekk",
     feilvalgt: "bg-[#f43f5e] text-white",
     annen: "bg-white/[0.04] text-neutral-500",
@@ -191,15 +185,15 @@ function Alternativ({
 function VideoLenke({ className = "" }: { className?: string }) {
   const t = useT()
   return (
-    <a href={MILLIONAERN_VIDEO} target="_blank" rel="noopener" className={`inline-flex items-center gap-1.5 font-medium text-neutral-800 hover:underline ${className}`}>
+    <a href={STIGEN_VIDEO} target="_blank" rel="noopener" className={`inline-flex items-center gap-1.5 font-medium text-neutral-800 hover:underline ${className}`}>
       <Play className="h-3.5 w-3.5 fill-current text-rose-500" aria-hidden="true" />
       {t("Se historien bak", "See the story behind it")}
     </a>
   )
 }
 
-export function Millionaern({ dato, repris = false }: { dato: string; repris?: boolean }) {
-  const { verdi: t, lastet, oppdater } = useDagligTilstand<Tilstand>("millionaern", dato, tom)
+export function Stigen({ dato, repris = false }: { dato: string; repris?: boolean }) {
+  const { verdi: t, lastet, oppdater } = useDagligTilstand<Tilstand>("stigen", dato, tom)
   const sprak = useSprak()
   const tr = useT()
   // The first question before anything is answered stays in memory only, so opening the game marks no day as begun.
@@ -322,6 +316,15 @@ export function Millionaern({ dato, repris = false }: { dato: string; repris?: b
     return () => window.removeEventListener("keydown", ved)
   }, [])
 
+  // Straight to the first question, as in Gjetteløs. It stays in memory until answered, so opening the game
+  // marks no day as begun; a failed fetch waits for the player to try again.
+  const autostart = useRef(false)
+  useEffect(() => {
+    if (!lastet || begynt || ferdig || autostart.current) return
+    autostart.current = true
+    void hent()
+  })
+
   // While an answer is shown, the button that goes on takes focus (for keyboards and screen readers).
   useEffect(() => {
     if (visNr !== null) handling.current?.querySelector("button")?.focus({ preventScroll: true })
@@ -331,18 +334,18 @@ export function Millionaern({ dato, repris = false }: { dato: string; repris?: b
 
   if (ferdig && visNr === null) return <Oppsummering dato={dato} sporsmal={t.sporsmal} svar={t.svar} />
 
-  if (!begynt) return <Intro henter={henter} feil={feil} start={() => void hent()} />
-
-  // A run saved on this device without its current question (an old or damaged copy): the server has it.
+  // Before the first question is here, or a run saved on this device without its current question (an old or
+  // damaged copy): the server has it.
   if (!q) {
+    if (!feil && (henter || !begynt)) return <div key="henter" className={`${spillskrift.className} h-[30rem] animate-pulse rounded-[28px] bg-white/5`} />
     return (
       <div className={`${spillskrift.className} flex flex-col gap-3`}>
         <div className={`${FLATE} flex h-64 items-center justify-center p-6 text-center text-sm text-neutral-500`}>
           {feil ? <span className="text-rose-300">{feil}</span> : tr("Runden din venter på serveren.", "Your run is waiting on the server.")}
         </div>
-        <button type="button" onClick={() => void hent()} disabled={henter} className={`${HOVEDKNAPP} bg-neutral-950 text-[#18191b]`}>
+        <button type="button" onClick={() => void hent()} disabled={henter} className={STOR_KNAPP}>
           <RotateCw className="h-4 w-4" aria-hidden="true" />
-          {henter ? tr("Henter …", "Fetching …") : tr("Fortsett", "Continue")}
+          {henter ? tr("Henter …", "Fetching …") : begynt ? tr("Fortsett", "Continue") : tr("Prøv igjen", "Try again")}
         </button>
       </div>
     )
@@ -383,24 +386,22 @@ export function Millionaern({ dato, repris = false }: { dato: string; repris?: b
 
       <section
         key={`${nr}-${vist ? "svar" : "sporsmal"}`}
-        className={`${FLATE} ${animer ? "" : "mel-inn"} relative overflow-hidden p-4 sm:p-6`}
-        style={
-          vist
-            ? { backgroundImage: `radial-gradient(130% 80% at 0% 0%, ${vistRiktig ? GRONN : ROD}26, transparent 70%)` }
-            : { backgroundImage: `radial-gradient(120% 70% at 100% 0%, ${GULL}14, transparent 70%)` }
-        }
+        className={`${FLATE} ${animer ? "" : "mel-inn"} relative overflow-hidden p-5 sm:p-6`}
+        style={vist ? { backgroundImage: `radial-gradient(130% 85% at 0% 0%, ${vistRiktig ? GRONN : ROD}45, transparent 72%)` } : undefined}
       >
-        <div className="flex items-center justify-between gap-3 text-[13px] text-neutral-500">
-          <span className="font-medium">
-            {tr("Spørsmål", "Question")} {nr + 1}
-            <span className="text-neutral-400">/{STEG}</span>
-            {repris ? <span className="text-neutral-400"> · {tr("repris", "rerun")}</span> : null}
+        <div className="flex items-center gap-3 text-[13px] text-neutral-500">
+          <span className="flex min-w-0 flex-1 items-center gap-1.5">
+            <Coins className="h-4 w-4 shrink-0 text-neutral-700" aria-hidden="true" />
+            <span className="truncate tabular-nums">
+              {tr("For", "For")} {kr(belop, sprak)}
+            </span>
           </span>
-          <span className="shrink-0 font-semibold tabular-nums" style={{ color: vist ? (vistRiktig ? GRONN : ROD) : GULL }}>
-            {kr(belop, sprak)}
+          <span className="shrink-0 text-right font-semibold tabular-nums text-neutral-800">
+            {repris ? <span className="font-normal text-neutral-400">{tr("repris · ", "rerun · ")}</span> : null}
+            {nr + 1}/{STEG}
           </span>
         </div>
-        <h2 className="mt-4 text-[clamp(1.15rem,5.1vw,1.45rem)] leading-[1.28] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] text-neutral-950">
+        <h2 className="mt-6 text-[clamp(1.3rem,5.6vw,1.65rem)] leading-[1.22] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere] text-neutral-950">
           {tekst.s}
         </h2>
         {vist ? (
@@ -435,7 +436,7 @@ export function Millionaern({ dato, repris = false }: { dato: string; repris?: b
 
       <div ref={handling} className="sticky bottom-3 z-10 pt-1">
         {vist ? (
-          <button type="button" onClick={videre} className={`${HOVEDKNAPP} bg-neutral-950 text-[#18191b] hover:bg-white`}>
+          <button type="button" onClick={videre} className={STOR_KNAPP}>
             {vistRiktig && nr < STEG - 1 ? (
               <>
                 {tr("Neste spørsmål", "Next question")}
@@ -451,9 +452,9 @@ export function Millionaern({ dato, repris = false }: { dato: string; repris?: b
             type="button"
             onClick={() => valgt !== null && void las(valgt)}
             disabled={valgt === null || laast !== null}
-            className={`${HOVEDKNAPP} ${valgt !== null || laast !== null ? "bg-[#fcd34d] text-blekk hover:bg-[#fde68a]" : "bg-[#2c2e33] text-neutral-500"}`}
+            className={STOR_KNAPP}
           >
-            <Lock className="h-4 w-4" aria-hidden="true" />
+            {valgt !== null || laast !== null ? <Lock className="h-4 w-4" aria-hidden="true" /> : null}
             {laast !== null
               ? tr(`Låst: ${BOKSTAVER[laast]} …`, `Locked in: ${BOKSTAVER[laast]} …`)
               : valgt !== null
@@ -466,59 +467,10 @@ export function Millionaern({ dato, repris = false }: { dato: string; repris?: b
   )
 }
 
-/** Before the first question: the whole ladder, the rules in short and the start button. */
-function Intro({ henter, feil, start }: { henter: boolean; feil: string | null; start: () => void }) {
-  const sprak = useSprak()
-  const t = useT()
-  return (
-    <div className={`${spillskrift.className} mel-inn flex flex-col gap-3`}>
-      <section className={`${FLATE} p-5 sm:p-6`} style={{ backgroundImage: `radial-gradient(120% 60% at 50% 0%, ${GULL}1f, transparent 70%)` }}>
-        <p className="text-[13px] font-medium text-neutral-500">{t("Dagens stige", "Today's ladder")}</p>
-        <h2 className="mt-1 text-[clamp(1.4rem,6vw,1.75rem)] leading-tight font-semibold tracking-[-0.015em] text-neutral-950">
-          {t("Femten spørsmål. Ett feil, og det er over.", "Fifteen questions. One wrong, and it's over.")}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-neutral-600">
-          {t(
-            "Alle får de samme spørsmålene i dag. Velg et svar og lås det. Kommer du lengre enn de andre, vinner du dagen.",
-            "Everyone gets the same questions today. Pick an answer and lock it in. Climb further than the rest and you win the day.",
-          )}
-        </p>
-        <ol className="mt-5 flex flex-col-reverse gap-1" aria-label={t("Pengestigen", "The money ladder")}>
-          {STIGE.map((belop, i) => (
-            <li
-              key={i}
-              className={`flex h-7 items-center justify-between rounded-lg px-3 text-[13px] tabular-nums ${
-                i === STEG - 1 ? "bg-[rgb(252_211_77/0.14)] font-semibold text-[#fde68a]" : i % 5 === 4 ? "bg-white/[0.04] text-neutral-800" : "text-neutral-600"
-              }`}
-            >
-              <span className="text-neutral-400">{i + 1}</span>
-              <span>{kr(belop, sprak)}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-      {feil ? (
-        <p className="text-center text-[13px] text-rose-300" role="alert">
-          {feil}
-        </p>
-      ) : null}
-      <div className="sticky bottom-3 z-10 pt-1">
-        <button type="button" onClick={start} disabled={henter} className={`${HOVEDKNAPP} bg-[#fcd34d] text-blekk hover:bg-[#fde68a]`}>
-          {henter ? t("Henter første spørsmål …", "Fetching the first question …") : feil ? t("Prøv igjen", "Try again") : t("Start", "Start")}
-          {henter ? null : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-        </button>
-      </div>
-      <p className="text-center text-xs text-neutral-500">
-        {t("Kronene er på liksom.", "The kroner are pretend.")} <VideoLenke className="ml-2" />
-      </p>
-    </div>
-  )
-}
-
 function streak(resultater: Record<string, Resultat>, iDag: string) {
   let n = 0
   const iDagFerdig = resultater[iDag] && resultater[iDag].status !== "pagar"
-  for (let d = iDagFerdig ? iDag : leggTilDager(iDag, -1); d >= MILLIONAERN_START; d = leggTilDager(d, -1)) {
+  for (let d = iDagFerdig ? iDag : leggTilDager(iDag, -1); d >= STIGEN_START; d = leggTilDager(d, -1)) {
     const r = resultater[d]
     if (!r || r.status === "pagar") break
     n++
@@ -529,7 +481,7 @@ function streak(resultater: Record<string, Resultat>, iDag: string) {
 function Statistikk() {
   const sprak = useSprak()
   const t = useT()
-  const resultater = useResultater("millionaern")
+  const resultater = useResultater("stigen")
   const ferdige = Object.values(resultater).filter((r) => r.status !== "pagar" && typeof r.poeng === "number")
   const snitt = ferdige.length ? ferdige.reduce((s, r) => s + (r.poeng ?? 0), 0) / ferdige.length : 0
   const beste = Math.max(0, ...ferdige.map((r) => r.poeng ?? 0))
@@ -567,14 +519,14 @@ function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: MVisni
   const riktige = riktigeAv(svar)
   const belop = belopFor(riktige)
   const toppen = riktige >= STEG
-  const farge = toppen ? GULL : riktige >= 8 ? GRONN : riktige >= 1 ? "#e9e9eb" : ROD
+  const farge = fargeFor(riktige)
   const del = delTekst(svar, sprak, formaterDato(dato, "kort", sprak))
 
   return (
     <div className={`${spillskrift.className} mel-inn flex flex-col gap-3`}>
       <section
         className={`${FLATE} px-5 pt-5 pb-6 text-center`}
-        style={{ backgroundImage: `radial-gradient(120% 90% at 50% 0%, ${toppen ? GULL : GRONN}${toppen ? "40" : "1f"}, transparent 72%)` }}
+        style={{ backgroundImage: `radial-gradient(120% 90% at 50% 0%, ${farge}40, transparent 72%)` }}
       >
         <p className="text-[13px] font-medium text-neutral-500">
           {t("Dagens resultat", "Today's result")} · {formaterDato(dato, "kort", sprak)}

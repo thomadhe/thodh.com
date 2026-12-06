@@ -1,15 +1,15 @@
-// Millionærn: a 15-step money ladder, one wrong answer ends the run. Shared rules and formatting only; the
-// questions, the daily option order and the judging live on the server (lib/server/millionaern*).
+// Stigen: a 15-step money ladder, one wrong answer ends the run. Shared rules and formatting only; the
+// questions, the daily option order and the judging live on the server (lib/server/stigen*).
 
 import type { Sprak } from "../../../lib/sprak"
 
 /** The first day with a ladder. */
-export const MILLIONAERN_START = "2026-12-06"
+export const STIGEN_START = "2026-12-06"
 export const STEG = 15
 /** What each step is worth in kroner, from the first (easiest) to the fifteenth. Flavour only. */
 export const STIGE = [100, 200, 300, 500, 1_000, 2_000, 4_000, 8_000, 16_000, 32_000, 64_000, 125_000, 250_000, 500_000, 1_000_000] as const
 /** The thodh video about the 2001 quiz-show scandal that the game comes from. */
-export const MILLIONAERN_VIDEO = "https://youtu.be/-2k3QGCFMe0"
+export const STIGEN_VIDEO = "https://youtu.be/-2k3QGCFMe0"
 export const BOKSTAVER = ["A", "B", "C", "D"] as const
 
 /** A question as the page sees it: the words and the day's option order, never which option is right. */
@@ -79,11 +79,11 @@ export function emojiRad(svar: readonly MSvar[]) {
 /** The text the share button copies; `datoTekst` is the day as the page shows it. */
 export function delTekst(svar: readonly MSvar[], sprak: Sprak, datoTekst: string) {
   const riktige = riktigeAv(svar)
-  const navn = sprak === "en" ? "Millionaire" : "Millionærn"
+  const navn = sprak === "en" ? "The Ladder" : "Stigen"
   return [
     `${navn} · ${datoTekst} · ${formaterKr(belopFor(riktige), sprak)}`,
     `${emojiRad(svar)}${riktige >= STEG ? " 🏆" : ""}`,
     sprak === "en" ? `${riktige}/${STEG} steps` : `${riktige}/${STEG} trinn`,
-    "thodh.com/spill/millionaern",
+    "thodh.com/spill/stigen",
   ].join("\n")
 }
