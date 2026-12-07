@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, Check, Coins, Lock, Play, RotateCw, X } from "lucide-react"
+import { ArrowRight, Check, Coins, Lock, Play, Redo2, RotateCw, Split, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
@@ -9,6 +9,7 @@ import { lyder } from "../lib/lyd"
 import {
   belopFor,
   BOKSTAVER,
+  brukteHjelpemidler,
   delTekst,
   emojiRad,
   etikettFor,
@@ -20,6 +21,8 @@ import {
   STEG,
   STIGE,
   statusFor,
+  type Hjelpemiddel,
+  type MHjelp,
   type MSvar,
   type MTilstand,
   type MVisning,
@@ -39,9 +42,11 @@ type Tilstand = {
   /** How many answers the player has moved on from. One less than `svar.length` while an answer is shown. */
   videre: number
   resultat: Resultat
+  /** The lifelines used (missing in runs saved before they came). */
+  hjelp?: MHjelp
 }
 
-const tom = (): Tilstand => ({ v: 1, sporsmal: [], svar: [], videre: 0, resultat: { status: "pagar" } })
+const tom = (): Tilstand => ({ v: 1, sporsmal: [], svar: [], videre: 0, resultat: { status: "pagar" }, hjelp: {} })
 
 type Svar = { tilstand: MTilstand; utakt?: boolean }
 const spor = (body: Record<string, unknown>) => spillSpor<Svar>("stigen", "/spill/api/stigen", body)
@@ -74,7 +79,14 @@ function resultatFor(ts: MTilstand): Resultat {
 
 /** The local state after the server's view of the run; `videre` decides which answer (if any) is still shown. */
 function anvend(ts: MTilstand, videre: number): Tilstand {
-  return { v: 1, sporsmal: ts.sporsmal, svar: ts.svar, videre: Math.max(0, Math.min(videre, ts.svar.length)), resultat: resultatFor(ts) }
+  return {
+    v: 1,
+    sporsmal: ts.sporsmal,
+    svar: ts.svar,
+    videre: Math.max(0, Math.min(videre, ts.svar.length)),
+    resultat: resultatFor(ts),
+    hjelp: ts.hjelp ?? {},
+  }
 }
 
 const tekstFor = (q: MVisning, sprak: Sprak) => (sprak === "en" ? q.en : q)
@@ -128,7 +140,7 @@ function Stige({ aktiv, riktige, utfall }: { aktiv: number; riktige: number; utf
   )
 }
 
-type Tilstandsnavn = "ledig" | "valgt" | "laast" | "riktig" | "feilvalgt" | "annen"
+type Tilstandsnavn = "ledig" | "valgt" | "laast" | "riktig" | "feilvalgt" | "annen" | "fjernet"
 
 /** One of the four options. Big, labelled A–D, and wrapping long text instead of cutting it. */
 function Alternativ({
@@ -151,6 +163,7 @@ function Alternativ({
     riktig: "border-[#34d399] bg-[rgb(52_211_153/0.16)] text-neutral-950 shadow-[0_0_0_1px_#34d399]",
     feilvalgt: "border-[#f43f5e] bg-[rgb(244_63_94/0.16)] text-neutral-950 shadow-[0_0_0_1px_#f43f5e]",
     annen: "border-white/[0.05] bg-[rgb(0_0_0/0.12)] text-neutral-500",
+    fjernet: "border-dashed border-white/[0.06] bg-transparent text-neutral-400 opacity-50",
   }
   const merke: Record<Tilstandsnavn, string> = {
     ledig: "bg-white/[0.07] text-neutral-700",
@@ -159,6 +172,7 @@ function Alternativ({
     riktig: "bg-[#34d399] text-blekk",
     feilvalgt: "bg-[#f43f5e] text-white",
     annen: "bg-white/[0.04] text-neutral-500",
+    fjernet: "bg-transparent text-neutral-400",
   }
   return (
     <button
@@ -177,8 +191,71 @@ function Alternativ({
         {tilstand === "riktig" ? <Check className="h-4 w-4" strokeWidth={3} /> : tilstand === "feilvalgt" ? <X className="h-4 w-4" strokeWidth={3} /> : bokstav}
       </span>
       <span className="sr-only">{bokstav}: </span>
-      <span className="min-w-0 flex-1 text-[15px] leading-snug font-medium [overflow-wrap:anywhere]">{tekst}</span>
+      <span className="min-w-0 flex-1 text-[15px] leading-snug font-medium [overflow-wrap:anywhere]">
+        {tilstand === "fjernet" ? <span className="sr-only">{tekst}</span> : tekst}
+      </span>
     </button>
+  )
+}
+
+/** The two lifelines, each once a run: spent ones stay in the row, struck through. */
+function Hjelperad({
+  hjelp,
+  steg,
+  aktiv,
+  bruk,
+}: {
+  hjelp: MHjelp
+  steg: number
+  aktiv: boolean
+  bruk: (h: Hjelpemiddel) => void
+}) {
+  const t = useT()
+  const sjanseNa = hjelp.sjanse === steg && hjelp.bom === undefined
+  const knapper: { id: Hjelpemiddel; ikon: typeof Split; navn: string; hjelpTekst: string; brukt: boolean; pa: boolean }[] = [
+    {
+      id: "femti",
+      ikon: Split,
+      navn: "50/50",
+      hjelpTekst: t("Tar bort to feil svar", "Removes two wrong answers"),
+      brukt: hjelp.femti !== undefined,
+      pa: hjelp.femti === steg,
+    },
+    {
+      id: "sjanse",
+      ikon: Redo2,
+      navn: t("Ny sjanse", "Second chance"),
+      hjelpTekst: t("Bommer du, får du prøve en gang til", "Miss, and you get one more try"),
+      brukt: hjelp.sjanse !== undefined && !sjanseNa,
+      pa: sjanseNa,
+    },
+  ]
+  return (
+    <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Hjelpemidler, én gang hver", "Lifelines, once each")}>
+      {knapper.map((k) => {
+        const Ikon = k.ikon
+        return (
+          <button
+            key={k.id}
+            type="button"
+            onClick={() => bruk(k.id)}
+            disabled={!aktiv || k.brukt || k.pa}
+            title={k.hjelpTekst}
+            aria-label={`${k.navn}: ${k.hjelpTekst}${k.pa ? t(" (i bruk)", " (in use)") : k.brukt ? t(" (brukt)", " (used)") : ""}`}
+            className={`flex h-11 touch-manipulation items-center justify-center gap-2 rounded-2xl border px-3 text-[14px] font-semibold transition select-none ${
+              k.pa
+                ? "border-white/45 bg-[rgb(0_0_0/0.34)] text-neutral-950 shadow-[0_0_0_1px_rgb(255_255_255/0.45)]"
+                : k.brukt
+                  ? "border-white/[0.05] bg-transparent text-neutral-400 line-through"
+                  : "border-white/10 bg-white/[0.03] text-neutral-800 hover:border-white/25 hover:bg-white/[0.06] disabled:opacity-50"
+            }`}
+          >
+            <Ikon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {k.navn}
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -221,6 +298,10 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
   const nr = visNr ?? t.svar.length
   const q = sporsmal[nr] as MVisning | undefined
   const begynt = t.svar.length > 0 || forste !== null
+  const hjelp = t.hjelp ?? {}
+  // The first try a second chance spent on the current step (shown red, can't be picked again).
+  const bom = hjelp.sjanse === t.svar.length && visNr === null ? hjelp.bom : undefined
+  const ute = (i: number) => (q?.fjernet?.includes(i) ?? false) || i === bom
 
   const hent = async () => {
     if (henter) return
@@ -250,7 +331,11 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
       const svar = await minst(spor({ type: "svar", dato, steg, valg }), spenning(steg))
       if (!montert.current) return
       const ts = svar.tilstand
-      if (svar.utakt) {
+      if (!svar.utakt && ts.svar.length === steg && ts.hjelp?.sjanse === steg && ts.hjelp.bom === valg) {
+        // Wrong, but the second chance catches it: the step stays open without that option.
+        oppdater(() => anvend(ts, steg))
+        lyder.feil()
+      } else if (svar.utakt) {
         // The server has this run further along (another tab or device): show it as it stands.
         oppdater(() => anvend(ts, ts.svar.length))
       } else {
@@ -273,8 +358,30 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
     }
   }
 
+  const brukHjelp = async (hvilken: Hjelpemiddel) => {
+    if (iGang.current || laast !== null || henter || visNr !== null || ferdig || !q) return
+    iGang.current = true
+    setHenter(true)
+    setFeil(null)
+    try {
+      const svar = await spor({ type: "hjelp", dato, steg: t.svar.length, hjelp: hvilken })
+      if (!montert.current) return
+      const ts = svar.tilstand
+      oppdater(() => anvend(ts, ts.svar.length))
+      setForste(null)
+      // An option 50/50 took away can't stay chosen.
+      setValgt((v) => (v !== null && ts.sporsmal[ts.svar.length]?.fjernet?.includes(v) ? null : v))
+      lyder.velg()
+    } catch (e) {
+      if (montert.current) setFeil((e as Error).message)
+    } finally {
+      iGang.current = false
+      if (montert.current) setHenter(false)
+    }
+  }
+
   const velg = (i: number) => {
-    if (laast !== null || visNr !== null) return
+    if (laast !== null || visNr !== null || ute(i)) return
     // A second tap on the chosen answer locks it in, like the button.
     if (valgt === i) {
       void las(i)
@@ -300,7 +407,7 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
       const tast = e.key.toLowerCase()
       const tall = ["1", "2", "3", "4"].indexOf(tast)
       const i = tall >= 0 ? tall : ["a", "b", "c", "d"].indexOf(tast)
-      if (i >= 0 && visNr === null && laast === null) {
+      if (i >= 0 && visNr === null && laast === null && !ute(i)) {
         e.preventDefault()
         setValgt(i)
         lyder.tikk(0.3)
@@ -332,7 +439,7 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
 
   if (!lastet) return <div key="laster" className={`${spillskrift.className} h-[30rem] animate-pulse rounded-[28px] bg-white/5`} />
 
-  if (ferdig && visNr === null) return <Oppsummering dato={dato} sporsmal={t.sporsmal} svar={t.svar} />
+  if (ferdig && visNr === null) return <Oppsummering dato={dato} sporsmal={t.sporsmal} svar={t.svar} hjelp={hjelp} />
 
   // Before the first question is here, or a run saved on this device without its current question (an old or
   // damaged copy): the server has it.
@@ -361,7 +468,9 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
   const animer = vist !== null && fersk === visNr
 
   const tilstandFor = (i: number): Tilstandsnavn => {
-    if (vist) return i === vist.fasit ? "riktig" : i === vist.valg ? "feilvalgt" : "annen"
+    if (vist) return i === vist.fasit ? "riktig" : i === vist.valg || i === vist.bom ? "feilvalgt" : q.fjernet?.includes(i) ? "fjernet" : "annen"
+    if (q.fjernet?.includes(i)) return "fjernet"
+    if (i === bom) return "feilvalgt"
     if (laast === i) return "laast"
     if (laast !== null) return "annen"
     return valgt === i ? "valgt" : "ledig"
@@ -404,6 +513,11 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
         <h2 className="mt-6 text-[clamp(1.3rem,5.6vw,1.65rem)] leading-[1.22] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere] text-neutral-950">
           {tekst.s}
         </h2>
+        {!vist && bom !== undefined ? (
+          <p className="mel-pop mt-3 text-[15px] font-semibold" style={{ color: ORANSJE }}>
+            {tr("Feil, men du har én sjanse til.", "Wrong, but you have one more try.")}
+          </p>
+        ) : null}
         {vist ? (
           <p className={`mt-3 text-[15px] font-semibold ${animer ? "mel-pop" : ""}`} style={{ color: vistRiktig ? GRONN : ROD }}>
             {vistRiktig
@@ -423,10 +537,12 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
             tekst={a}
             tilstand={tilstandFor(i)}
             onClick={() => velg(i)}
-            deaktivert={vist !== null || laast !== null}
+            deaktivert={vist !== null || laast !== null || ute(i)}
           />
         ))}
       </div>
+
+      <Hjelperad hjelp={hjelp} steg={nr} aktiv={!vist && laast === null && !henter} bruk={(h) => void brukHjelp(h)} />
 
       {feil ? (
         <p className="text-center text-[13px] text-rose-300" role="alert">
@@ -513,14 +629,15 @@ function omtale(riktige: number, sprak: Sprak) {
   return en ? "The first step was a slippery one." : "Første trinn var glatt i dag."
 }
 
-function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: MVisning[]; svar: MSvar[] }) {
+function Oppsummering({ dato, sporsmal, svar, hjelp }: { dato: string; sporsmal: MVisning[]; svar: MSvar[]; hjelp: MHjelp }) {
   const sprak = useSprak()
   const t = useT()
   const riktige = riktigeAv(svar)
   const belop = belopFor(riktige)
   const toppen = riktige >= STEG
   const farge = fargeFor(riktige)
-  const del = delTekst(svar, sprak, formaterDato(dato, "kort", sprak))
+  const del = delTekst(svar, sprak, formaterDato(dato, "kort", sprak), hjelp)
+  const brukt = brukteHjelpemidler(hjelp, sprak)
 
   return (
     <div className={`${spillskrift.className} mel-inn flex flex-col gap-3`}>
@@ -538,6 +655,11 @@ function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: MVisni
           {t(`${riktige} av ${STEG} trinn`, `${riktige} of ${STEG} steps`)}
         </p>
         <p className="mt-3 text-[15px] text-neutral-700">{omtale(riktige, sprak)}</p>
+        <p className="mt-1 text-[13px] text-neutral-500">
+          {brukt.length
+            ? t(`Hjelp brukt: ${brukt.join(" og ")}`, `Lifelines used: ${brukt.join(" and ")}`)
+            : t("Uten hjelpemidler", "No lifelines used")}
+        </p>
         <p className="mt-3 text-base tracking-[0.12em] break-all" aria-hidden="true">
           {emojiRad(svar)}
           {toppen ? " 🏆" : ""}
@@ -573,6 +695,14 @@ function Oppsummering({ dato, sporsmal, svar }: { dato: string; sporsmal: MVisni
                 </p>
                 <p className="mt-0.5 text-sm leading-snug font-medium [overflow-wrap:anywhere] text-neutral-900">{tekst.s}</p>
                 <p className="mt-1.5 text-[13px] leading-snug [overflow-wrap:anywhere] text-neutral-500">
+                  {s.bom !== undefined ? (
+                    <span className="block">
+                      {t("Første forsøk", "First try")}:{" "}
+                      <span className="text-[#fdba74]">
+                        {BOKSTAVER[s.bom]} · {tekst.a[s.bom]}
+                      </span>
+                    </span>
+                  ) : null}
                   {ok ? null : (
                     <span className="block">
                       {t("Ditt svar", "Your answer")}:{" "}

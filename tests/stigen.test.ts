@@ -7,6 +7,7 @@ import { leggTilDager } from "../features/spill/lib/dag"
 import {
   belopFor,
   delTekst,
+  emojiRad,
   erFerdig,
   etikettFor,
   STIGEN_START,
@@ -19,11 +20,14 @@ import {
 import { forhandsbygdeDager, rutSpill } from "../features/spill/lib/ruting"
 import { aggregerLedertavle, aggregerSeierherre, type RaTavleRad } from "../features/spill/lib/server/ledertavle-logikk"
 import {
+  brukHjelp,
   dagIndeks,
   erRepris,
   fasitFor,
+  femtiFor,
   harSporsmal,
   kanSpillesStigen,
+  lesHjelp,
   lesValg,
   oppsummer,
   plukk,
@@ -352,4 +356,82 @@ test("stigen: registered as a daily, server-judged game with its own leaderboard
   for (const fil of ["features/spill/components/stigen.tsx", "app/(site)/spill/stigen/[dag]/page.tsx"]) {
     assert.doesNotMatch(readFileSync(fil, "utf8"), /data\/stigen|stigen-logikk/, fil)
   }
+})
+
+// ---- Lifelines: 50/50 and a second chance, once each a run ----
+
+test("stigen: 50/50 takes away two wrong options, the same two every time, and the page sees them", () => {
+  for (let d = 1; d <= 20; d++) {
+    const dato = dag(d)
+    for (const i of steg) {
+      const [a, b] = femtiFor(dato, i)
+      assert.notEqual(a, b)
+      assert.ok(![a, b].includes(fasitFor(dato, i)), "50/50 never takes the right answer")
+      assert.deepEqual(femtiFor(dato, i), [a, b])
+    }
+  }
+  const dato = dag(1)
+  const hjelp = brukHjelp(dato, [], {}, 0, "femti")
+  assert.deepEqual(hjelp, { femti: 0 })
+  const ts = tilstandFor(dato, [], hjelp!)
+  assert.deepEqual(ts.sporsmal[0].fjernet, femtiFor(dato, 0))
+  // A later step does not inherit it, and an option it took away can't be chosen.
+  assert.equal(tilstandFor(dato, riktigeValg(dato, 1), hjelp!).sporsmal[1].fjernet, undefined)
+  assert.deepEqual(svarPa(dato, [], 0, femtiFor(dato, 0)[0], hjelp!), { type: "utakt" })
+})
+
+test("stigen: a lifeline only on the step the run is on, and only once", () => {
+  const dato = dag(2)
+  const to = riktigeValg(dato, 2)
+  assert.equal(brukHjelp(dato, to, {}, 1, "femti"), null, "not on an answered step")
+  assert.equal(brukHjelp(dato, to, {}, 3, "sjanse"), null, "not ahead")
+  assert.deepEqual(brukHjelp(dato, to, {}, 2, "sjanse"), { sjanse: 2 })
+  assert.equal(brukHjelp(dato, to, { sjanse: 0 }, 2, "sjanse"), null, "once a run")
+  assert.deepEqual(brukHjelp(dato, to, { sjanse: 0 }, 2, "femti"), { sjanse: 0, femti: 2 })
+  assert.equal(brukHjelp(dato, [feilValg(dato, 0)], {}, 1, "femti"), null, "not after the run is over")
+})
+
+test("stigen: a second chance catches one miss, then the step is answered as usual", () => {
+  const dato = dag(3)
+  const hjelp = { sjanse: 0 }
+  const feil = feilValg(dato, 0)
+  const bom = svarPa(dato, [], 0, feil, hjelp)
+  assert.deepEqual(bom, { type: "bom", hjelp: { sjanse: 0, bom: feil } })
+  const etter = (bom as { hjelp: { sjanse: number; bom: number } }).hjelp
+  // The missed option can't be tried again; the right one counts as usual.
+  assert.deepEqual(svarPa(dato, [], 0, feil, etter), { type: "utakt" })
+  const riktig = svarPa(dato, [], 0, fasitFor(dato, 0), etter)
+  assert.equal(riktig.type === "svar" && riktig.riktig, true)
+  const ts = tilstandFor(dato, [fasitFor(dato, 0)], etter)
+  assert.equal(ts.svar[0].bom, feil)
+  assert.equal(ts.riktige, 1)
+  assert.equal(emojiRad(ts.svar), "🟨")
+  // A second miss ends the run.
+  const annenFeil = [0, 1, 2, 3].find((v) => v !== feil && v !== fasitFor(dato, 0))!
+  const slutt = svarPa(dato, [], 0, annenFeil, etter)
+  assert.equal(slutt.type === "svar" && slutt.ferdig, true)
+  // A right first try just spends it.
+  const rett = svarPa(dato, [], 0, fasitFor(dato, 0), hjelp)
+  assert.equal(rett.type, "svar")
+})
+
+test("stigen: stored lifelines are read strictly", () => {
+  const dato = dag(4)
+  const to = riktigeValg(dato, 2)
+  assert.deepEqual(lesHjelp(dato, to, null), {})
+  assert.deepEqual(lesHjelp(dato, to, { femti: 2, sjanse: 1 }), { femti: 2, sjanse: 1 })
+  assert.deepEqual(lesHjelp(dato, to, { femti: 3 }), {}, "not past the current step")
+  assert.deepEqual(lesHjelp(dato, to, { femti: 1.5, sjanse: "1" }), {})
+  // A "miss" that is the right answer, or one 50/50 took away, is no miss.
+  assert.deepEqual(lesHjelp(dato, to, { sjanse: 2, bom: fasitFor(dato, 2) }), { sjanse: 2 })
+  assert.deepEqual(lesHjelp(dato, to, { femti: 2, sjanse: 2, bom: femtiFor(dato, 2)[1] }), { femti: 2, sjanse: 2 })
+  assert.deepEqual(lesHjelp(dato, to, { sjanse: 2, bom: feilValg(dato, 2) }), { sjanse: 2, bom: feilValg(dato, 2) })
+})
+
+test("stigen: the share text names the lifelines used", () => {
+  const dato = dag(5)
+  const svar = riktigeValg(dato, 3).map((v, i) => ({ valg: v, fasit: fasitFor(dato, i) }))
+  assert.match(delTekst(svar, "no", "10. des.", { femti: 1, sjanse: 2 }), /\n3\/15 trinn · hjelp: 50\/50, ny sjanse\n/)
+  assert.match(delTekst(svar, "en", "10 Dec", { femti: 1 }), /\n3\/15 steps · lifelines: 50\/50\n/)
+  assert.match(delTekst(svar, "no", "10. des."), /\n3\/15 trinn\nthodh/)
 })

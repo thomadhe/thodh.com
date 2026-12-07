@@ -36,8 +36,14 @@ export default async function Page({ params }: PageProps<"/spill/stigen/[dag]">)
           </p>
           <p>
             <T
-              no="Ingen hjelpemidler og ingen sikre trinn. På ledertavlen teller hvor mange trinn du klarte, og likt antall deler plassen. Kronene er på liksom."
-              en="No lifelines and no safe steps. The leaderboard counts how many steps you climbed, and equal steps share the place. The kroner are pretend."
+              no="Du har to hjelpemidler, én gang hver per runde: 50/50 tar bort to feil svar, og Ny sjanse lar deg prøve en gang til hvis du bommer på det spørsmålet. Spar dem til det blir vanskelig."
+              en="You have two lifelines, once each a run: 50/50 removes two wrong answers, and Second chance lets you try again if you miss that question. Save them for when it gets hard."
+            />
+          </p>
+          <p>
+            <T
+              no="Ingen sikre trinn. På ledertavlen teller hvor mange trinn du klarte, og likt antall deler plassen. Kronene er på liksom."
+              en="No safe steps. The leaderboard counts how many steps you climbed, and equal steps share the place. The kroner are pretend."
             />
           </p>
           <p>

@@ -19,10 +19,25 @@ export type MVisning = {
   s: string
   a: readonly [string, string, string, string]
   en: { s: string; a: readonly [string, string, string, string] }
+  /** The two wrong options 50/50 took away, when it was used on this step. */
+  fjernet?: readonly [number, number]
 }
 
-/** One answered step: what the player chose and which option was right (in the day's order). */
-export type MSvar = { valg: number; fasit: number }
+/**
+ * One answered step: what the player chose and which option was right (in the day's order). `bom` is the wrong
+ * first try a second chance used up on this step.
+ */
+export type MSvar = { valg: number; fasit: number; bom?: number }
+
+/** The lifelines, each once a run. */
+export const HJELPEMIDLER = ["femti", "sjanse"] as const
+export type Hjelpemiddel = (typeof HJELPEMIDLER)[number]
+
+/**
+ * Which step (0-based) each lifeline was used on, if any. `bom` is the wrong first try under a second chance,
+ * known as soon as it is made, while the step is still open.
+ */
+export type MHjelp = { femti?: number; sjanse?: number; bom?: number }
 
 /** The server's view of a run. `sporsmal` holds every answered question plus the current one while it runs. */
 export type MTilstand = {
@@ -31,6 +46,7 @@ export type MTilstand = {
   ferdig: boolean
   /** Steps answered right in a row from the bottom (the score). */
   riktige: number
+  hjelp: MHjelp
 }
 
 /** The kroner on the last step answered right; 0 before the first. */
@@ -73,17 +89,28 @@ export const statusFor = (riktige: number): "vunnet" | "ferdig" => (riktige >= S
 
 /** The emoji row in the share text: one square per step reached, red for the miss. */
 export function emojiRad(svar: readonly MSvar[]) {
-  return svar.map((s) => (s.valg === s.fasit ? "🟩" : "🟥")).join("")
+  // Yellow: right on the second try.
+  return svar.map((s) => (s.valg !== s.fasit ? "🟥" : s.bom !== undefined ? "🟨" : "🟩")).join("")
+}
+
+/** The lifelines a run used, by name, for the share text and the result card. */
+export function brukteHjelpemidler(hjelp: MHjelp, sprak: Sprak) {
+  const ut: string[] = []
+  if (hjelp.femti !== undefined) ut.push("50/50")
+  if (hjelp.sjanse !== undefined) ut.push(sprak === "en" ? "second chance" : "ny sjanse")
+  return ut
 }
 
 /** The text the share button copies; `datoTekst` is the day as the page shows it. */
-export function delTekst(svar: readonly MSvar[], sprak: Sprak, datoTekst: string) {
+export function delTekst(svar: readonly MSvar[], sprak: Sprak, datoTekst: string, hjelp: MHjelp = {}) {
   const riktige = riktigeAv(svar)
   const navn = sprak === "en" ? "The Ladder" : "Stigen"
+  const brukt = brukteHjelpemidler(hjelp, sprak)
+  const trinn = sprak === "en" ? `${riktige}/${STEG} steps` : `${riktige}/${STEG} trinn`
   return [
     `${navn} · ${datoTekst} · ${formaterKr(belopFor(riktige), sprak)}`,
     `${emojiRad(svar)}${riktige >= STEG ? " 🏆" : ""}`,
-    sprak === "en" ? `${riktige}/${STEG} steps` : `${riktige}/${STEG} trinn`,
+    brukt.length ? `${trinn} · ${sprak === "en" ? "lifelines" : "hjelp"}: ${brukt.join(", ")}` : trinn,
     "thodh.com/spill/stigen",
   ].join("\n")
 }

@@ -9,7 +9,7 @@ import { createHmac, randomBytes } from "node:crypto"
 import { perNiva } from "../../data/stigen"
 import type { MSporsmal, Niva } from "../../data/stigen/typer"
 import { dagNummer, erGyldigDato, iDagOslo, leggTilDager, stokk } from "../dag"
-import { erFerdig, STIGEN_START, riktigeAv, STEG, type MSvar, type MTilstand, type MVisning } from "../stigen"
+import { erFerdig, STIGEN_START, riktigeAv, STEG, type Hjelpemiddel, type MHjelp, type MSvar, type MTilstand, type MVisning } from "../stigen"
 
 let nokkel: Buffer | null = null
 
@@ -85,13 +85,26 @@ export function rekkefolge(dato: string, steg: number): number[] {
 /** The right option, in the day's order, for a step. Only ever sent once that step has been answered. */
 export const fasitFor = (dato: string, steg: number) => rekkefolge(dato, steg).indexOf(0)
 
+/**
+ * The two wrong options 50/50 takes away on a step, in the day's order. Fixed per day and step (keyed like the
+ * order), so asking again never shows a different pair.
+ */
+export function femtiFor(dato: string, steg: number): [number, number] {
+  const r = rekkefolge(dato, steg)
+  const tilfeldig = createHmac("sha256", hentNokkel()).update(`${dato}|${steg}|femti`).digest()
+  // Bank options 1–3 are wrong; one of them stays.
+  const blir = 1 + (tilfeldig.readUInt32BE(0) % 3)
+  const ut = [1, 2, 3].filter((b) => b !== blir).map((b) => r.indexOf(b))
+  return [Math.min(ut[0], ut[1]), Math.max(ut[0], ut[1])]
+}
+
 /** What the page may see of a question: its words and options in the day's order, never which one is right. */
-export function visning(dato: string, steg: number): MVisning {
+export function visning(dato: string, steg: number, hjelp: MHjelp = {}): MVisning {
   const q = sporsmalFor(dato, steg)
   if (!q) throw new Error(`Stigen: ingen spørsmål for trinn ${steg + 1}`)
   const r = rekkefolge(dato, steg)
   const ordne = (a: readonly string[]) => r.map((i) => a[i]) as unknown as MVisning["a"]
-  return { steg, s: q.s, a: ordne(q.a), en: { s: q.en.s, a: ordne(q.en.a) } }
+  return { steg, s: q.s, a: ordne(q.a), en: { s: q.en.s, a: ordne(q.en.a) }, ...(hjelp.femti === steg ? { fjernet: femtiFor(dato, steg) } : {}) }
 }
 
 /**
@@ -109,23 +122,60 @@ export function lesValg(dato: string, x: unknown): number[] {
   return ut
 }
 
-export const svarFor = (dato: string, valg: readonly number[]): MSvar[] => valg.map((v, i) => ({ valg: v, fasit: fasitFor(dato, i) }))
+export const svarFor = (dato: string, valg: readonly number[], hjelp: MHjelp = {}): MSvar[] =>
+  valg.map((v, i) => ({ valg: v, fasit: fasitFor(dato, i), ...(hjelp.sjanse === i && hjelp.bom !== undefined ? { bom: hjelp.bom } : {}) }))
+
+/**
+ * The lifelines from stored session data, checked against the run: each on a step the run has reached, a second
+ * chance's wrong first try really wrong, and never an option 50/50 took away.
+ */
+export function lesHjelp(dato: string, valg: readonly number[], x: unknown): MHjelp {
+  if (!x || typeof x !== "object") return {}
+  const h = x as Record<string, unknown>
+  const steg = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= Math.min(valg.length, STEG - 1) ? v : undefined)
+  const ut: MHjelp = {}
+  const femti = steg(h.femti)
+  if (femti !== undefined) ut.femti = femti
+  const sjanse = steg(h.sjanse)
+  if (sjanse !== undefined) {
+    ut.sjanse = sjanse
+    const bom = h.bom
+    const fjernet: number[] = ut.femti === sjanse ? femtiFor(dato, sjanse) : []
+    if (typeof bom === "number" && Number.isInteger(bom) && bom >= 0 && bom <= 3 && bom !== fasitFor(dato, sjanse) && !fjernet.includes(bom)) {
+      ut.bom = bom
+    }
+  }
+  return ut
+}
 
 /** The run as the page gets it: every answered step with its answer, and the current question while it runs. */
-export function tilstandFor(dato: string, valg: readonly number[]): MTilstand {
-  const svar = svarFor(dato, valg)
+export function tilstandFor(dato: string, valg: readonly number[], hjelp: MHjelp = {}): MTilstand {
+  const svar = svarFor(dato, valg, hjelp)
   const ferdig = erFerdig(svar)
   const antall = ferdig ? svar.length : svar.length + 1
   return {
-    sporsmal: Array.from({ length: antall }, (_, i) => visning(dato, i)),
+    sporsmal: Array.from({ length: antall }, (_, i) => visning(dato, i, hjelp)),
     svar,
     ferdig,
     riktige: riktigeAv(svar),
+    hjelp,
   }
+}
+
+/**
+ * Uses a lifeline on step `steg`. Only on the step the run is on, once each a run, and a second chance only
+ * before that step has been tried. Anything else changes nothing (null).
+ */
+export function brukHjelp(dato: string, valg: readonly number[], hjelp: MHjelp, steg: number, hvilken: Hjelpemiddel): MHjelp | null {
+  if (erFerdig(svarFor(dato, valg)) || steg !== valg.length || steg >= STEG) return null
+  if (hvilken === "femti") return hjelp.femti === undefined ? { ...hjelp, femti: steg } : null
+  return hjelp.sjanse === undefined ? { ...hjelp, sjanse: steg } : null
 }
 
 export type Utfall =
   | { type: "svar"; valg: number[]; riktig: boolean; ferdig: boolean; riktige: number }
+  /** A wrong first try under a second chance: the step stays open, with that option ruled out. */
+  | { type: "bom"; hjelp: MHjelp }
   /** Not the step the run is on (skipped ahead, answered twice) or the run is already over: nothing changes. */
   | { type: "utakt" }
 
@@ -133,9 +183,13 @@ export type Utfall =
  * Answers step `steg` with option `valg`. Only the next unanswered step of a run that is still going counts:
  * a step can't be skipped or answered twice, and a lost or won run can't go on.
  */
-export function svarPa(dato: string, tidligere: readonly number[], steg: number, valg: number): Utfall {
+export function svarPa(dato: string, tidligere: readonly number[], steg: number, valg: number, hjelp: MHjelp = {}): Utfall {
   const svar = svarFor(dato, tidligere)
   if (erFerdig(svar) || steg !== tidligere.length || !Number.isInteger(valg) || valg < 0 || valg > 3) return { type: "utakt" }
+  // An option 50/50 took away, or the one a second chance already ruled out, can't be chosen.
+  if (hjelp.femti === steg && femtiFor(dato, steg).includes(valg)) return { type: "utakt" }
+  if (hjelp.sjanse === steg && hjelp.bom === valg) return { type: "utakt" }
+  if (hjelp.sjanse === steg && hjelp.bom === undefined && valg !== fasitFor(dato, steg)) return { type: "bom", hjelp: { ...hjelp, bom: valg } }
   const ny = [...tidligere, valg]
   const nySvar = svarFor(dato, ny)
   return { type: "svar", valg: ny, riktig: valg === nySvar[steg].fasit, ferdig: erFerdig(nySvar), riktige: riktigeAv(nySvar) }
