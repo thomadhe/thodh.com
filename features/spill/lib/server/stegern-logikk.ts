@@ -1659,7 +1659,7 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const oppfolger = ordene ? finnOppfolger(o, ordene) : undefined
   if (oppfolger !== undefined) return oppfolger
 
-  if (erKjent(o.sprak, tekst, t)) return finnBoydKjent(o, tekst, t) ?? naerKjentOrd(o, t)
+  if (erKjent(o.sprak, tekst, t)) return finnBoydKjent(o, tekst, t) ?? null
 
   if (o.katRegel?.kort && t.length >= 6) {
     const fraKatStamme = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
@@ -1675,6 +1675,8 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   if (o.harTittel) {
     const etternavn = o.etternavnIndeks.get(kt) ?? (kt !== t ? o.etternavnIndeks.get(t) : undefined)
     if (etternavn !== undefined) return etternavn
+    // A first name only one answer here has: players name characters by it ("Samwel" for Samwell Tarly). Only
+    // after the known-word stop, so "Store" or "Lille" from another prompt never becomes Store Stygge Ulv.
     const fornavn = o.fornavnIndeks.get(kt) ?? (kt !== t ? o.fornavnIndeks.get(t) : undefined)
     if (fornavn !== undefined) return fornavn
   }
@@ -1707,7 +1709,7 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
       if (tol === 0) continue
       const d = avstand(sok, k, tol)
       if (d > tol) continue
-      // On a tie the answer that shares the longer start wins ("Bron" is Bronn rather than Bran), then the commoner one.
+      // On a tie the answer that shares the longer start wins ("Tormud" is Tormund rather than Tormod), then the commoner one.
       const prefiks = felles(sok, k)
       if (d < bestAvstand || (d === bestAvstand && best !== null && (prefiks > bestPrefiks || (prefiks === bestPrefiks && o.alternativer[i].nivaa < o.alternativer[best].nivaa)))) {
         best = i
@@ -1754,47 +1756,6 @@ function felles(a: string, b: string) {
   let n = 0
   while (n < a.length && n < b.length && a[n] === b[n]) n++
   return n
-}
-
-let stedsnavn: Set<string> | undefined
-/** Countries, regions and capitals by every name the geography knows: these are exact, never typos of each other. */
-function erStedsnavn(t: string) {
-  if (!stedsnavn) {
-    stedsnavn = new Set()
-    for (const o of omrader) {
-      for (const n of [o.navn, o.en, ...o.svar, o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar]) if (n) stedsnavn.add(normaliser(n))
-    }
-  }
-  return stedsnavn.has(t)
-}
-
-/**
- * A real word from elsewhere in the bank that is one letter off an answer here is most likely a slip: "Bron" (a TV
- * series) in a Game of Thrones prompt is Bronn. The game would rather be too kind than turn a right answer away, so
- * this allows one edit with the same first letter. Place names stay exact ("Irak" is never Iran).
- */
-function naerKjentOrd(o: Oppgave, t: string): number | null {
-  // Numbers are never a slip: "Avatar 2" is not Avatar, and "Apollo 8" not Apollo.
-  if (t.length < 4 || /\d/.test(t) || o.streng || o.forbokstav || erStedsnavn(t)) return null
-  let best: number | null = null
-  let bestPrefiks = -1
-  const sjekk = (kart: Map<string, number>) => {
-    for (const [k, i] of kart) {
-      if (k[0] !== t[0] || k.length < 4 || /\d/.test(k) || Math.abs(k.length - t.length) > 1 || o.alternativer[i]?.geo) continue
-      if (avstand(t, k, 1) > 1) continue
-      const p = felles(t, k)
-      if (p > bestPrefiks || (p === bestPrefiks && best !== null && o.alternativer[i].nivaa < o.alternativer[best].nivaa)) {
-        best = i
-        bestPrefiks = p
-      }
-    }
-  }
-  sjekk(o.indeks)
-  if (o.harTittel) {
-    sjekk(o.etternavnIndeks)
-    sjekk(o.fornavnIndeks)
-  }
-  return best
 }
 
 /** Whether a text needs the canonical reading: several words, digits, "&", or a number word on its own ("sju"). */
