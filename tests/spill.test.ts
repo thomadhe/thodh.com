@@ -650,6 +650,7 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "189.3: onsoy → Ons",
     "199.4: sandoy → Sandøya",
     "199.4: langoy → Langøya",
+    "38.1: agurkesalat → agurksalat",
   ])
   // Days are checked in blocks of 120 (each block's prompts against that block's keys): every prompt against every
   // key in the whole bank grows quadratically and would take many minutes.
