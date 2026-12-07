@@ -553,6 +553,8 @@ export type Oppgave = {
   loyseIndeks: Map<string, number>
   /** Unique surnames (>= 5 chars) on people/character prompts, checked only when input is not in kjente(). */
   etternavnIndeks: Map<string, number>
+  /** People's and characters' first names that only one answer has ("Samwell" is Samwell Tarly). */
+  fornavnIndeks: Map<string, number>
   /** Keys that keep æ, ø and å ("løver" stays apart from "Lover"), see `raaNokkel`. */
   raaNokler: Set<string>
   /** The same for names and places, see `egennavn`. */
@@ -951,6 +953,7 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   const tittelIndeks = new Map<string, number>()
   const loyseIndeks = new Map<string, number>()
   const etternavnTreff = new Map<string, number>()
+  const fornavnTreff = new Map<string, number>()
   const personNavn = new Map<string, { i: number; f: string }[]>()
   const sisteOrd: { ord: string; i: number }[] = []
   const settSiste = new Set<string>()
@@ -1055,6 +1058,16 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
               }
             }
           }
+          // A first name only one answer has: players often name a character by it alone ("Samwell", "Sandor").
+          if (harTittel && nokkelNr <= 4) {
+            const navn = w.filter((x) => !TITLER.has(x) && !ARTIKLER.has(x))
+            const forst = navn.length >= 2 ? navn[0].replace(/aa/g, "a") : ""
+            if (forst.length >= 4 && !/^\d+$/.test(forst) && !nei.has(forst)) {
+              const forrige = fornavnTreff.get(forst)
+              if (forrige === undefined) fornavnTreff.set(forst, i)
+              else if (forrige !== i) fornavnTreff.set(forst, -1)
+            }
+          }
           // First initial and last name of people's names, so "Leo Messi" finds "Lionel Messi" (but "Hillary
           // Clinton" never finds "Bill Clinton").
           if (harTittel) {
@@ -1075,6 +1088,10 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   for (const [k, i] of etternavnTreff) {
     if (i >= 0 && !indeks.has(k) && !kanonIndeks.has(k)) etternavnIndeks.set(k, i)
   }
+  const fornavnIndeks = new Map<string, number>()
+  for (const [k, i] of fornavnTreff) {
+    if (i >= 0 && !indeks.has(k) && !kanonIndeks.has(k) && !etternavnTreff.has(k)) fornavnIndeks.set(k, i)
+  }
   return {
     tekst: s.tekst,
     alternativer,
@@ -1083,6 +1100,7 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
     tittelIndeks,
     loyseIndeks,
     etternavnIndeks,
+    fornavnIndeks,
     personNavn,
     raaNokler: g.raaNokler,
     raaEgennavn: g.raaEgennavn,
@@ -1641,7 +1659,7 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const oppfolger = ordene ? finnOppfolger(o, ordene) : undefined
   if (oppfolger !== undefined) return oppfolger
 
-  if (erKjent(o.sprak, tekst, t)) return finnBoydKjent(o, tekst, t) ?? null
+  if (erKjent(o.sprak, tekst, t)) return finnBoydKjent(o, tekst, t) ?? naerKjentOrd(o, t)
 
   if (o.katRegel?.kort && t.length >= 6) {
     const fraKatStamme = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
@@ -1657,6 +1675,8 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   if (o.harTittel) {
     const etternavn = o.etternavnIndeks.get(kt) ?? (kt !== t ? o.etternavnIndeks.get(t) : undefined)
     if (etternavn !== undefined) return etternavn
+    const fornavn = o.fornavnIndeks.get(kt) ?? (kt !== t ? o.fornavnIndeks.get(t) : undefined)
+    if (fornavn !== undefined) return fornavn
   }
 
   if (kt.length >= 5) {
@@ -1673,10 +1693,12 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
 
   let best: number | null = null
   let bestAvstand = Infinity
-  const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string> | null, sok: string) => {
+  // `tallKart` false: name parts, which carry no numbers, so only an input without numbers is tried.
+  const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string> | null | false, sok: string) => {
+    if (tallKart === false && tVal) return
     const fonStart = fonetisk(sok)[0]
     for (const [k, i] of kart) {
-      if (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene)) continue
+      if (tallKart !== false && (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene))) continue
       const sammeStart = k[0] === sok[0]
       // Short words keep the first-letter lock ("Mali" never matches "Bali"); longer non-bank words may slip on letter 1.
       if (!sammeStart && (o.forbokstav || k.length < 6 || sok.length < 6)) continue
@@ -1685,14 +1707,22 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
       if (tol === 0) continue
       const d = avstand(sok, k, tol)
       if (d > tol) continue
-      if (d < bestAvstand || (d === bestAvstand && best !== null && o.alternativer[i].nivaa < o.alternativer[best].nivaa)) {
+      // On a tie the answer that shares the longer start wins ("Bron" is Bronn rather than Bran), then the commoner one.
+      const prefiks = felles(sok, k)
+      if (d < bestAvstand || (d === bestAvstand && best !== null && (prefiks > bestPrefiks || (prefiks === bestPrefiks && o.alternativer[i].nivaa < o.alternativer[best].nivaa)))) {
         best = i
         bestAvstand = d
+        bestPrefiks = prefiks
       }
     }
   }
+  let bestPrefiks = -1
   sjekkKart(o.indeks, null, t)
   if (kt && kt !== t) sjekkKart(o.kanonIndeks, o.kanonTall, kt)
+  if (o.harTittel) {
+    sjekkKart(o.etternavnIndeks, false, kt || t)
+    sjekkKart(o.fornavnIndeks, false, kt || t)
+  }
   if (best !== null) return best
 
   // Typos on top of a sound-alike spelling: "Sakhyntos" is Zakynthos (z/s and th/t, then one stray h). The phonetic
@@ -1715,6 +1745,54 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
       }
     }
     return bestFon
+  }
+  return best
+}
+
+/** How many letters two keys share from the start. */
+function felles(a: string, b: string) {
+  let n = 0
+  while (n < a.length && n < b.length && a[n] === b[n]) n++
+  return n
+}
+
+let stedsnavn: Set<string> | undefined
+/** Countries, regions and capitals by every name the geography knows: these are exact, never typos of each other. */
+function erStedsnavn(t: string) {
+  if (!stedsnavn) {
+    stedsnavn = new Set()
+    for (const o of omrader) {
+      for (const n of [o.navn, o.en, ...o.svar, o.hovedstad, o.hovedstadEn, ...o.hovedstadSvar]) if (n) stedsnavn.add(normaliser(n))
+    }
+  }
+  return stedsnavn.has(t)
+}
+
+/**
+ * A real word from elsewhere in the bank that is one letter off an answer here is most likely a slip: "Bron" (a TV
+ * series) in a Game of Thrones prompt is Bronn. The game would rather be too kind than turn a right answer away, so
+ * this allows one edit with the same first letter. Place names stay exact ("Irak" is never Iran).
+ */
+function naerKjentOrd(o: Oppgave, t: string): number | null {
+  // Numbers are never a slip: "Avatar 2" is not Avatar, and "Apollo 8" not Apollo.
+  if (t.length < 4 || /\d/.test(t) || o.streng || o.forbokstav || erStedsnavn(t)) return null
+  let best: number | null = null
+  let bestPrefiks = -1
+  const sjekk = (kart: Map<string, number>) => {
+    for (const [k, i] of kart) {
+      if (k[0] !== t[0] || k.length < 4 || /\d/.test(k) || Math.abs(k.length - t.length) > 1 || o.alternativer[i]?.geo) continue
+      if (avstand(t, k, 1) > 1) continue
+      const p = felles(t, k)
+      if (p > bestPrefiks || (p === bestPrefiks && best !== null && o.alternativer[i].nivaa < o.alternativer[best].nivaa)) {
+        best = i
+        bestPrefiks = p
+      }
+    }
+  }
+  sjekk(o.indeks)
+  if (o.harTittel) {
+    sjekk(o.etternavnIndeks)
+    sjekk(o.fornavnIndeks)
   }
   return best
 }

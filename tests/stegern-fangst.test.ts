@@ -520,3 +520,17 @@ test("6/7-stegern: en skrivefeil oppå en lydlik skrivemåte godtas («Sakhyntos
   assert.equal(finnAlternativ(o, "Paros"), null)
   assert.equal(finnAlternativ(o, "Mallorca"), null)
 })
+
+test("6/7-stegern fangst: heller for snill enn for streng med navn og skrivefeil", () => {
+  const got = syn("Nevn en figur fra Game of Thrones", "Jon Snow, Bran Stark/Bran | Bronn, Samwell Tarly/Sam, Sandor Clegane/The Hound | | | ")
+  // "Bron" is a real word elsewhere in the bank (a TV series), but one letter off Bronn, and the shared start wins over Bran.
+  assert.equal(vis(got, "Bron"), "Bronn")
+  assert.equal(vis(got, "Brann"), "Bran Stark")
+  // A character by first name only, also with a typo.
+  assert.equal(vis(got, "Samwell"), "Samwell Tarly")
+  assert.equal(vis(got, "Samwel"), "Samwell Tarly")
+  assert.equal(vis(got, "Sandr"), "Sandor Clegane")
+  assert.equal(vis(got, "Frodo"), null)
+  // Place names stay exact: Irak is not Iran.
+  assert.equal(vis(syn("Nevn et land som grenser til Afghanistan", "Iran, Pakistan | | | | "), "Irak"), null)
+})
