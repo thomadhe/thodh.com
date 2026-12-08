@@ -24,22 +24,39 @@ export function NivaaMerke({ n, finale = false, kort = false }: { n: Nivaa; fina
   )
 }
 
+/** The answer reveal: the most common and the rarest accepted answers. */
 /** The reveal as the server sent it, in both languages; the English lists are missing on answers saved before. */
 export type AvsloringData = { vanligste: string[]; sjeldneste: string[]; antall: number; vanligsteEn?: string[]; sjeldnesteEn?: string[]; antallEn?: number }
 
 /**
- * After an answer: only how many answers count, in the reader's language or in `sprak`, the language the game is
- * played in, when that is locked. The answers themselves stay secret, also on rounds saved while they were shown.
+ * The answer reveal: the most common and the rarest accepted answers, in the reader's language or in `sprak`, the
+ * language the game is played in, when that is locked.
  */
 export function Avsloring({ finale = false, sprak, ...d }: AvsloringData & { finale?: boolean; sprak?: Sprak }) {
   const t = useT()
   const leser = useSprak()
-  const en = (sprak ?? leser) === "en" && d.antallEn !== undefined
+  const en = (sprak ?? leser) === "en" && d.vanligsteEn !== undefined
+  const vanligste = en ? (d.vanligsteEn ?? []) : d.vanligste
+  const sjeldneste = en ? (d.sjeldnesteEn ?? []) : d.sjeldneste
   const antall = en ? (d.antallEn ?? d.antall) : d.antall
   return (
-    <p className="text-[12px] text-[#a5b4e8]">
-      {t(`${antall} godkjente svar${finale ? " · finalen teller 1,7×" : ""}`, `${antall} accepted answers${finale ? " · the final counts 1.7×" : ""}`)}
-    </p>
+    <dl className="space-y-1.5 text-[14px] leading-5">
+      {vanligste.length ? (
+        <div className="flex gap-2">
+          <dt className="w-[78px] shrink-0 font-semibold text-[#7dd3fc]">{t("Vanligst", "Most said")}</dt>
+          <dd className="min-w-0 text-[#d7defa]">{vanligste.join(", ")}</dd>
+        </div>
+      ) : null}
+      {sjeldneste.length ? (
+        <div className="flex gap-2">
+          <dt className="w-[78px] shrink-0 font-semibold text-[#f0abfc]">{t("Sjeldnest", "Rarest")}</dt>
+          <dd className="min-w-0 text-[#d7defa]">{sjeldneste.join(", ")}</dd>
+        </div>
+      ) : null}
+      <p className="text-[12px] text-[#a5b4e8]">
+        {t(`${antall} godkjente svar${finale ? " · finalen teller 1,7×" : ""}`, `${antall} accepted answers${finale ? " · the final counts 1.7×" : ""}`)}
+      </p>
+    </dl>
   )
 }
 

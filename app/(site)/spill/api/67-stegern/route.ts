@@ -81,9 +81,6 @@ function lesDmKart(v: unknown): Record<string, number> {
 // Error messages go out in both languages; the client shows `meldingEn` to English players.
 const feil = (melding: string, meldingEn: string, status: number) => Response.json({ melding, meldingEn }, { status })
 
-/** The answer lists are kept secret: a judged answer only says how many answers count, never which. */
-const skjulListene = <T extends object>(v: T) => ({ ...v, vanligste: [], sjeldneste: [], vanligsteEn: [], sjeldnesteEn: [] })
-
 // Answers are judged here so the page never carries the lists. Question 6 names its earlier question only
 // when it comes up, and the final's prompt is only told once it is unlocked.
 export async function POST(request: Request) {
@@ -100,7 +97,12 @@ export async function POST(request: Request) {
     const { dom, vurdering: v } = stegernDuellDom({ ...data, sprak: lesSprak(data.sprak) })
     return Response.json({
       dom,
-      ...skjulListene({ antall: v.antall, antallEn: v.antallEn }),
+      vanligste: v.vanligste,
+      sjeldneste: v.sjeldneste,
+      antall: v.antall,
+      vanligsteEn: v.vanligsteEn,
+      sjeldnesteEn: v.sjeldnesteEn,
+      antallEn: v.antallEn,
       na: Date.now(),
     })
   }
@@ -138,9 +140,9 @@ export async function POST(request: Request) {
           hint: 0,
           medTid: false,
         })
-        return Response.json({ ...skjulListene(res), okt: nyOkt, ...(bevis ? { bevis } : {}) })
+        return Response.json({ ...res, okt: nyOkt, ...(bevis ? { bevis } : {}) })
       }
-      return Response.json({ ...skjulListene(res), okt: nyOkt })
+      return Response.json({ ...res, okt: nyOkt })
     }
     const res = vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
     if (dm[String(data.nr)] === undefined) dm[String(data.nr)] = hoppDm(res.nivaa)
@@ -149,7 +151,7 @@ export async function POST(request: Request) {
       hint: 0,
       data: { ...okt.data, dm },
     })
-    return Response.json({ ...skjulListene(res), kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt })
+    return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt })
   }
 
   if (data.type === "sjette") return Response.json({ n: sjetteNr(data.dato) })
