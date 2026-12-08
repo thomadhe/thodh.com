@@ -63,6 +63,11 @@ function PoengsystemSlide() {
       tekstEn: "Fewest tries to find the day's country (fastest time breaks ties). Miss all six and you're listed at the bottom as “Not solved”.",
     },
     { id: "mer-eller-mindre", tekst: "Flest riktige av 25 runder.", tekstEn: "Most correct out of 25 rounds." },
+    {
+      id: "stigen",
+      tekst: "Flest trinn på stigen. Likt antall trinn deler plassen.",
+      tekstEn: "Most steps up the ladder. Equal steps share the place.",
+    },
   ]
 
   return (
@@ -74,13 +79,13 @@ function PoengsystemSlide() {
         </h2>
         {sprak === "en" ? (
           <p className="mt-2 text-sm leading-6 text-neutral-300">
-            Every day, each of the five main games gives placement points to the top 3. The points add up to{" "}
+            Every day, each of the six main games gives placement points to the top 3. The points add up to{" "}
             <span className="font-medium text-neutral-100">Overall</span> for the day — and every day of the calendar month
             adds up to <span className="font-medium text-neutral-100">Champion of the month</span>.
           </p>
         ) : (
           <p className="mt-2 text-sm leading-6 text-neutral-300">
-            Hver dag gir hvert av de fem hovedspillene plasseringspoeng til topp 3. Poengene legges sammen til{" "}
+            Hver dag gir hvert av de seks hovedspillene plasseringspoeng til topp 3. Poengene legges sammen til{" "}
             <span className="font-medium text-neutral-100">Totalt</span> for dagen – og alle dagene i kalendermåneden summeres til{" "}
             <span className="font-medium text-neutral-100">Månedens seierherre</span>.
           </p>
@@ -153,12 +158,6 @@ function PoengsystemSlide() {
             </li>
           ))}
         </ul>
-        <p className="mt-2.5 text-xs leading-5 text-neutral-500">
-          {t(
-            `${spillNavn("stigen")} har egen tavle (flest trinn på stigen, likt antall deler plassen), men teller ikke i seierherre.`,
-            `${spillNavn("stigen", "en")} has its own board (most steps on the ladder, equal steps share the place), but doesn't count towards the champion.`,
-          )}
-        </p>
       </div>
     </section>
   )

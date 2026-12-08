@@ -285,7 +285,7 @@ test("stigen: the score is how far you got, the kroner are the ladder's", () => 
   assert.match(delTekst(svar(riktigeValg(dato, STEG)), "en", "6 Dec"), /^The Ladder · 6 Dec · 1,000,000 kr\n🟩{15} 🏆\n15\/15 steps/u)
 })
 
-test("stigen: equal steps share the place on the day's board, and it stays out of Seierherre", () => {
+test("stigen: equal steps share the place on the day's board, and the day's best scores in Seierherre", () => {
   const rad = (bruker: string, trinn: number): RaTavleRad => ({
     bruker_id: bruker,
     visningsnavn: bruker,
@@ -307,8 +307,16 @@ test("stigen: equal steps share the place on the day's board, and it stays out o
       ["d", 4, "0/15"],
     ],
   )
-  const { rader } = aggregerSeierherre({ stigen: [rad("a", 15)] }, null, false, START)
-  assert.deepEqual(rader, [])
+  // Stigen counts towards Seierherre since 2026-12-08: equal steps share first place, and both get its 4 points.
+  const { rader } = aggregerSeierherre({ stigen: [rad("a", 15), rad("b", 15), rad("c", 3)] }, null, false, START)
+  assert.deepEqual(
+    rader.map((r) => [r.brukerId, r.plass, r.poeng]),
+    [
+      ["a", 1, 4],
+      ["b", 1, 4],
+      ["c", 3, 1],
+    ],
+  )
 })
 
 // ---- Registered everywhere a daily game is ----
@@ -322,7 +330,7 @@ test("stigen: registered as a daily, server-judged game with its own leaderboard
   assert.equal(erHovedSpill("stigen"), true)
   assert.ok((SERVER_SPILL as readonly string[]).includes("stigen"))
   assert.ok((TAVLE_SPILL as readonly string[]).includes("stigen"))
-  assert.ok(!(SEIERHERRE_SPILL as readonly string[]).includes("stigen"))
+  assert.ok((SEIERHERRE_SPILL as readonly string[]).includes("stigen"))
   assert.equal(TAVLE_META.stigen.dagStandard, "poeng")
   assert.equal(metrikkEtikett("stigen", "poeng", "dag", "en"), "Steps")
 

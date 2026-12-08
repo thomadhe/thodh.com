@@ -99,8 +99,8 @@ test("alle daglige spill er klassifisert som enten server- eller klientsjekket u
     assert.ok(serverSett.has(s.id) || klientSett.has(s.id), `${s.id} mangler i SERVER_SPILL/KLIENT_SPILL`)
   }
   assert.deepEqual([...TAVLE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre", "stigen"])
-  // Seierherre (overall, daily and monthly champion) still counts the five main games only.
-  assert.deepEqual([...SEIERHERRE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre"])
+  // Seierherre (overall, daily and monthly champion) counts the six main games, Stigen included since 2026-12-08.
+  assert.deepEqual([...SEIERHERRE_SPILL], ["anelseslos", "67-stegern", "gjettelos", "omriss", "mer-eller-mindre", "stigen"])
 })
 
 test("Ed25519 økt-, bevis- og radsignaturer oppdager manipulering", () => {

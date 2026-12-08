@@ -214,8 +214,8 @@ export const TAVLE_SPILL = [
 export type TavleSpillId = (typeof TAVLE_SPILL)[number]
 
 /**
- * The five main games whose daily placements add up to Seierherre (overall, daily and monthly champion).
- * Stigen has its own leaderboard tab but does not count here (yet), so the month it arrived in is scored alike.
+ * The six main games whose daily placements add up to Seierherre (overall, daily and monthly champion).
+ * Stigen joined on 2026-12-08 at the owner's request; the tally is recomputed, so its days from 6 December count too.
  */
 export const SEIERHERRE_SPILL = [
   "anelseslos",
@@ -223,6 +223,7 @@ export const SEIERHERRE_SPILL = [
   "gjettelos",
   "omriss",
   "mer-eller-mindre",
+  "stigen",
 ] as const satisfies readonly TavleSpillId[]
 export type SeierherreSpillId = (typeof SEIERHERRE_SPILL)[number]
 
