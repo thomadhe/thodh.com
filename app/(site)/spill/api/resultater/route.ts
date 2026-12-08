@@ -26,6 +26,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url)
   const spillParam = url.searchParams.get("spill")
   const manedParam = url.searchParams.get("maned")
+  const datoParam = url.searchParams.get("dato")
 
   let sporring = innlogget.supabase
     .from("spill_resultater")
@@ -37,6 +38,10 @@ export async function GET(request: Request) {
 
   if (spillParam && spillEtterId(spillParam)) {
     sporring = sporring.eq("spill_id", spillParam)
+  }
+  // One game and day: the check a game page makes for a result saved on another device.
+  if (datoParam && /^\d{4}-\d{2}-\d{2}$/.test(datoParam)) {
+    sporring = sporring.eq("dato", datoParam)
   }
   if (manedParam && erGyldigManed(manedParam)) {
     const { fra, til } = manedGrenser(manedParam)

@@ -1,6 +1,12 @@
 "use client";
 
 export function announceAccountChange() {
+  // The game pages remember "not signed in" for a few minutes to skip a request; a sign-in or out clears it.
+  try {
+    sessionStorage.removeItem("spill-gjest");
+  } catch {
+    // Storage unavailable: nothing was remembered.
+  }
   if (typeof BroadcastChannel !== "undefined") {
     const channel = new BroadcastChannel("thodh-account");
     channel.postMessage("changed");

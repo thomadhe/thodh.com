@@ -8,7 +8,9 @@ import { SprakKnapp } from "@/components/sprak-knapp"
 import { useSprak, useT } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager, START_DATO } from "../lib/dag"
 import { settLyd, useLydPa } from "../lib/lyd"
+import { spillEtterId } from "../lib/sosial"
 import { finnSpill, spillTekst, type AlleSpillId, type SpillId } from "../lib/spill"
+import { AlleredeSpilt } from "./allerede-spilt"
 import { Kalender } from "./kalender"
 import { visningsskrift } from "./skrift"
 import { StegernLogo } from "./stegern-logo"
@@ -179,7 +181,16 @@ export function SpillRamme({
           </div>
         ) : null}
 
-        <main className={`flex min-w-0 flex-1 flex-col ${fullbredde ? "py-2" : "py-6"}`}>{children}</main>
+        <main className={`flex min-w-0 flex-1 flex-col ${fullbredde ? "py-2" : "py-6"}`}>
+          {/* A day's game with a result: the account may already have one from another device. */}
+          {dato && spillEtterId(spillId) ? (
+            <AlleredeSpilt spillId={spillId as SpillId} dato={dato}>
+              {children}
+            </AlleredeSpilt>
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
   )
