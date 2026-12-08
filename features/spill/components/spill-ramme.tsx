@@ -20,6 +20,14 @@ const ingenEndring = () => () => {}
 /** Games with a drawn logo in the header tile instead of the `ikon` glyph. */
 const logoer: Partial<Record<AlleSpillId, ReactNode>> = {
   "67-stegern": <StegernLogo className="h-7 w-7" />,
+  // Three ladder rungs; drawn rather than the "≡" glyph, which renders thin and uneven across fonts.
+  stigen: (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor">
+      <rect x="3" y="3" width="10" height="2" rx="1" />
+      <rect x="3" y="7" width="10" height="2" rx="1" />
+      <rect x="3" y="11" width="10" height="2" rx="1" />
+    </svg>
+  ),
 }
 
 // 32 px on phones, so the title keeps room at 360 px next to the day arrows, calendar, sound and help.

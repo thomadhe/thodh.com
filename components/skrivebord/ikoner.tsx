@@ -92,16 +92,13 @@ const tegninger: Record<IkonNavn, React.ReactNode> = {
   ),
   stigen: (
     <>
-      <rect x="3" y="3" width="26" height="26" rx="3" fill="#26282c" stroke={omriss} />
-      <rect x="10" y="6" width="2" height="21" fill="#8c8c94" />
-      <rect x="20" y="6" width="2" height="21" fill="#8c8c94" />
-      <rect x="12" y="23" width="8" height="2" fill="#4ade80" />
-      <rect x="12" y="19" width="8" height="2" fill="#4ade80" />
-      <rect x="11" y="14" width="10" height="3" fill="#fcd34d" stroke="#fff" strokeWidth=".75" />
-      <rect x="12" y="10.5" width="8" height="2" fill="#4f5056" />
-      <rect x="12" y="7" width="8" height="2" fill="#4f5056" />
-      <path d="M5 13.5l3.5 2-3.5 2Z" fill="#fcd34d" />
-      <circle cx="25" cy="7.5" r="2.5" fill="#fbbf24" stroke={omriss} />
+      <rect x="3" y="3" width="26" height="26" rx="3" fill="#2b2d31" stroke={omriss} />
+      <rect x="10" y="6" width="2" height="21" fill="#a1a1aa" />
+      <rect x="20" y="6" width="2" height="21" fill="#a1a1aa" />
+      <rect x="12" y="22" width="8" height="2" fill="#4ade80" />
+      <rect x="12" y="17" width="8" height="2" fill="#4ade80" />
+      <rect x="12" y="12" width="8" height="2" fill="#4ade80" />
+      <rect x="12" y="7" width="8" height="2" fill="#f0c64a" />
     </>
   ),
   sjakk: (

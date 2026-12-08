@@ -254,8 +254,8 @@ export const spill: Spill[] = [
       kort: "Fifteen questions up to the million.",
       regel: "Fifteen questions, from easy to very hard, with four answers to pick from. One wrong answer and the run is over. Whoever climbs furthest wins the day.",
     },
-    ikon: "kr",
-    farge: "bg-amber-300 text-blekk",
+    ikon: "≡",
+    farge: "bg-[#f0c64a] text-blekk",
     start: "2026-12-06",
   },
 ]
