@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, Check, Coins, Lock, Play, Redo2, RotateCw, Split, X } from "lucide-react"
+import { ArrowRight, Check, CircleHelp, Coins, Lock, Play, Redo2, RotateCw, Split, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
@@ -211,6 +211,7 @@ function Hjelperad({
   bruk: (h: Hjelpemiddel) => void
 }) {
   const t = useT()
+  const [forklar, setForklar] = useState(false)
   const sjanseNa = hjelp.sjanse === steg && hjelp.bom === undefined
   const knapper: { id: Hjelpemiddel; ikon: typeof Split; navn: string; hjelpTekst: string; brukt: boolean; pa: boolean }[] = [
     {
@@ -231,30 +232,68 @@ function Hjelperad({
     },
   ]
   return (
-    <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Hjelpemidler, én gang hver", "Lifelines, once each")}>
-      {knapper.map((k) => {
-        const Ikon = k.ikon
-        return (
-          <button
-            key={k.id}
-            type="button"
-            onClick={() => bruk(k.id)}
-            disabled={!aktiv || k.brukt || k.pa}
-            title={k.hjelpTekst}
-            aria-label={`${k.navn}: ${k.hjelpTekst}${k.pa ? t(" (i bruk)", " (in use)") : k.brukt ? t(" (brukt)", " (used)") : ""}`}
-            className={`flex h-11 touch-manipulation items-center justify-center gap-2 rounded-2xl border px-3 text-[14px] font-semibold transition select-none ${
-              k.pa
-                ? "border-white/45 bg-[rgb(0_0_0/0.34)] text-neutral-950 shadow-[0_0_0_1px_rgb(255_255_255/0.45)]"
-                : k.brukt
-                  ? "border-white/[0.05] bg-transparent text-neutral-400 line-through"
-                  : "border-white/10 bg-white/[0.03] text-neutral-800 hover:border-white/25 hover:bg-white/[0.06] disabled:opacity-50"
-            }`}
-          >
-            <Ikon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {k.navn}
-          </button>
-        )
-      })}
+    <div>
+      <div className="grid grid-cols-[1fr_1fr_auto] gap-2" role="group" aria-label={t("Hjelpemidler, én gang hver", "Lifelines, once each")}>
+        {knapper.map((k) => {
+          const Ikon = k.ikon
+          return (
+            <button
+              key={k.id}
+              type="button"
+              onClick={() => bruk(k.id)}
+              disabled={!aktiv || k.brukt || k.pa}
+              title={k.hjelpTekst}
+              aria-label={`${k.navn}: ${k.hjelpTekst}${k.pa ? t(" (i bruk)", " (in use)") : k.brukt ? t(" (brukt)", " (used)") : ""}`}
+              className={`flex h-11 touch-manipulation items-center justify-center gap-2 rounded-2xl border px-3 text-[14px] font-semibold transition select-none ${
+                k.pa
+                  ? "border-white/45 bg-[rgb(0_0_0/0.34)] text-neutral-950 shadow-[0_0_0_1px_rgb(255_255_255/0.45)]"
+                  : k.brukt
+                    ? "border-white/[0.05] bg-transparent text-neutral-400 line-through"
+                    : "border-white/10 bg-white/[0.03] text-neutral-800 hover:border-white/25 hover:bg-white/[0.06] disabled:opacity-50"
+              }`}
+            >
+              <Ikon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {k.navn}
+            </button>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setForklar((v) => !v)}
+          aria-expanded={forklar}
+          aria-controls="stigen-hjelp-forklaring"
+          aria-label={t("Hva gjør hjelpemidlene?", "What do the lifelines do?")}
+          title={t("Hva gjør hjelpemidlene?", "What do the lifelines do?")}
+          className={`flex h-11 w-11 touch-manipulation items-center justify-center rounded-2xl border transition select-none ${
+            forklar
+              ? "border-white/45 bg-[rgb(0_0_0/0.34)] text-neutral-950"
+              : "border-white/10 bg-white/[0.03] text-neutral-500 hover:border-white/25 hover:text-neutral-800"
+          }`}
+        >
+          <CircleHelp className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+      {forklar ? (
+        <div
+          id="stigen-hjelp-forklaring"
+          className="mel-pop mt-2 space-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 text-[13.5px] leading-snug text-neutral-700"
+        >
+          <p>
+            <span className="font-semibold text-neutral-900">50/50</span>{" "}
+            {t("tar bort to feil svar på spørsmålet du står på.", "removes two wrong answers from the question you're on.")}
+          </p>
+          <p>
+            <span className="font-semibold text-neutral-900">{t("Ny sjanse", "Second chance")}</span>{" "}
+            {t(
+              "slår du på før du svarer. Bommer du, strykes det feile svaret og du får prøve en gang til. Svarer du riktig med en gang, er den likevel brukt.",
+              "is turned on before you answer. If you miss, that answer is struck out and you get one more try. If you're right first time, it's still used up.",
+            )}
+          </p>
+          <p className="text-neutral-500">
+            {t("Begge kan brukes én gang per runde, også på samme spørsmål.", "Each can be used once a run, even on the same question.")}
+          </p>
+        </div>
+      ) : null}
     </div>
   )
 }
