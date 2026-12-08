@@ -120,7 +120,7 @@ export const dager16 = [
       "kimchi, bibimbap, bulgogi, koreansk BBQ/korean BBQ/K-BBQ | tteokbokki, kimbap/gimbap, japchae, samgyeopsal, koreansk fried chicken/korean fried chicken, ramyeon/ramyun, kimchi jjigae, sundubu jjigae/sundubu, galbi/kalbi, dakgalbi, bossam, naengmyeon, jajangmyeon, mandu, pajeon/haemul pajeon, hotteok, bingsu/patbingsu, samgyetang, yangnyeom chicken/yangnyeom | budae jjigae, doenjang jjigae, seolleongtang, galbitang, gamjatang, haejangguk, jeon, gyeran-jjim, banchan, kalguksu, kimchi bokkeumbap/kimchi fried rice | bungeoppang, tteokguk, sundae, eomuk/odeng, jokbal | sannakji, dosirak, kongguksu",
       { nei: "sushi, pad thai, ramen, dim sum" },
     ),
-    sp("Nevn et land som begynner på D", "#DK | #DO, #AE | #CD, #DJ | #CF, #DM | @start:D", { nei: "Tyskland, Deutschland, Dubai" }),
+    sp("Nevn et land som var en del av Sovjetunionen", "#RU, #UA | #BY, #EE, #LV, #LT, #GE, #KZ | #AM, #AZ, #MD, #UZ | #TM, #KG, #TJ |"),
     sp(
       "Nevn en naturkatastrofe",
       "jordskjelv, tsunami/flodbølge, vulkanutbrudd/vulkan, orkan/hurricane, flom | snøskred/lavine, jordskred/jordras, kvikkleireskred/leirskred, steinras/steinsprang, tornado/virvelstorm, tyfon, syklon, skogbrann, tørke, storm/uvær, hetebølge, sandstorm, haglstorm/hagl, isstorm, snøstorm, lynnedslag/lyn, ekstremvær, kuldebølge | meteornedslag/asteroide/meteoritt, fjellskred, stormflo, skybrudd/styrtregn/ekstremnedbør | sørpeskred, monsun, gresshoppesverm, epidemi/pandemi, hungersnød, solstorm | ørkenspredning, erosjon, istid",

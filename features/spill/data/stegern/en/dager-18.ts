@@ -284,11 +284,7 @@ export const enDager18: EnDag[] = [
           "akvarium": "aquarium/fish tank",
         },
       },
-      {
-        tekst: "Name a country that starts with F",
-        svar: "#FR, #FI | #FJ | | | @start:F",
-        nei: "Faroe Islands, French Guiana, French Polynesia",
-      },
+      { tekst: "Name a country with an animal on its flag" },
       {
         tekst: "Name an archipelago or island group",
         alias: {

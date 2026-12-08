@@ -257,7 +257,10 @@ export const enDager13: EnDag[] = [
           "eplescones": "apple scones",
         },
       },
-      { tekst: "Name a country that starts with U", svar: "#UA, #US, #GB | #UY, #AE | #UG, #UZ | | @start:U" },
+      {
+        tekst: "Name a country that ends in \"-ia\"",
+        svar: "#IN, #AU, #RU, #AT, #CO | #HR, #BG, #RO, #LV, #LT, #EE, #SK, #SI, #RS, #AL, #ID, #NG, #TN, #SA, #CZ, #BO, #DZ, #KH | #MY, #MN, #GE, #AM, #ET, #SO, #SY, #TZ, #NA, #ZM, #MK | #GM, #LR, #MR, #LC, #FM | ",
+      },
       {
         tekst: "Name something you'd find at an airport",
         alias: {

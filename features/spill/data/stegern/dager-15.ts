@@ -33,7 +33,7 @@ export const dager15 = [
       "Nevn noe du trenger når du skal fiske",
       "fiskestang/stang, snelle, krok/fiskekrok, sluk, agn | snøre/fiskesnøre, mark/meitemark/makk, dupp, søkke/lodd, fiskekort, kniv/fiskekniv, håv, pilk, wobbler, flue/fiskeflue, båt, redningsvest, bøtte, isbor, termos, matpakke, tålmodighet, spinner, kunstagn, fluestang | tang/fisketang, slukboks/agnboks, garn, ruse, teine, line, pilkestang, kjølebag/kjøleboks, polaroidbriller/solbriller, myggolje/myggspray, fiskevest, fortom, svivel, ekkolodd/fiskeradar, jigg, vadere/vadebukse, støvler, sitteunderlag, reker | isskje, krokløser, fiskevekt/vekt, målebånd, gummifisk/softbait, klepp/gaff, sild | boilies",
     ),
-    sp("Nevn et land som begynner på C", "#CA, #CL, #CU | #CO, #CR | #CI, #CV | | @start:C", { nei: "Kina, Kypros, Kroatia, Tsjekkia, Kamerun" }),
+    sp("Nevn et land som har bare rødt og hvitt i flagget", "#DK, #CH, #JP, #CA, #PL, #AT | #TR, #ID, #MC, #SG, #TN, #LV, #PE | #BH, #QA, #GE, #TO, #MT, England | #GL, Hongkong |"),
     sp(
       "Nevn et dyr som lever i Antarktis eller Sørishavet",
       "keiserpingvin, pingvin, sel, hval, krill | adeliepingvin, kongepingvin, eselpingvin/gentoopingvin, ringpingvin, leopardsel, weddellsel, krabbeetersel, elefantsel/sørlig elefantsel, spekkhogger/orka, blåhval, knølhval, vågehval, albatross/vandrealbatross | rosssel, pelssel, finnhval, seihval, kaskelott/spermhval, kjempepetrell, snøpetrell, storjo/skua, tannfisk/patagonsk tannfisk, isfisk, kolossblekksprut/kolossalblekksprut | makaronipingvin, klippehopper, sørkaper, havsvale | nebbhval, spretthaler, midd",

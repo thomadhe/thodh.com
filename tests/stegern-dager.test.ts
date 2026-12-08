@@ -70,7 +70,7 @@ const FORSTE_60 = [
   ["Nevn en kyllingrett", "Nevn et land som grenser til Mosambik", "Nevn en kjent statue eller et monument", "Nevn et skolefag", "Nevn en type bil eller kjøretøy", "Nevn en norsk nobelprisvinner"],
   ["Nevn noe du har i fredagstacoen", "Nevn et land som grenser til Zambia", "Nevn en hundekommando", "Nevn en litteratur- eller filmsjanger", "Nevn et dyr som begynner på K", "Nevn en kjent idrettsarena eller stadion"],
   ["Nevn en nudelrett eller type nudler", "Nevn et land som grenser til Belgia", "Nevn et land som har deltatt i Eurovision", "Nevn en ting som er gul", "Nevn et spill der man bruker terninger", "Nevn noe det finnes nøyaktig sju av"],
-  ["Nevn noe man kan lage av epler", "Nevn et land som begynner på U", "Nevn en ting du finner på en flyplass", "Nevn et ord som rimer på «sju»", "Nevn noe du har med på skitur", "Nevn et land"],
+  ["Nevn noe man kan lage av epler", "Nevn et land som slutter på «-ia»", "Nevn en ting du finner på en flyplass", "Nevn et ord som rimer på «sju»", "Nevn noe du har med på skitur", "Nevn et land"],
 ]
 
 const tekster = (i: number) => [...stegernDager[i].sporsmal, stegernDager[i].finale].map((s) => s.tekst)

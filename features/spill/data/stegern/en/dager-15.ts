@@ -79,7 +79,7 @@ export const enDager15: EnDag[] = [
           "sild": "herring",
         },
       },
-      { tekst: "Name a country that starts with C", svar: "#CA, #CN, #CL, #CU | #CO, #CR, #HR, #CY, #CZ | #CM, #KH, #TD, #CI, #CV | #KM, #CD, #CG, #CF | @start:C" },
+      { tekst: "Name a country whose flag is only red and white", alias: { Hongkong: "Hong Kong" } },
       {
         tekst: "Name an animal that lives in Antarctica or the Southern Ocean",
         alias: {

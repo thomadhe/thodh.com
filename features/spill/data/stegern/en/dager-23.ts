@@ -151,7 +151,7 @@ export const enDager23: EnDag[] = [
           "wasabinøtter": "wasabi peas/wasabi nuts",
         },
       },
-      { tekst: "Name a country that starts with J" },
+      { tekst: "Name a country with a sun on its flag" },
       {
         tekst: "Name something you find in the forest",
         alias: {
@@ -587,7 +587,7 @@ export const enDager23: EnDag[] = [
         },
         nei: "pork belly, roast pork",
       },
-      { tekst: "Name a country that starts with V" },
+      { tekst: "Name a country in Eastern Europe" },
       {
         tekst: "Name something on a farm that isn't an animal",
         alias: {

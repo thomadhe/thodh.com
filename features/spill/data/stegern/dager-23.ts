@@ -33,7 +33,7 @@ export const dager23 = [
       "Nevn en type snacks",
       "potetgull/chips, popcorn, nøtter, ostepop | nachos/tortillachips, salte pinner/saltstenger, peanøtter/saltede peanøtter, Cheez Doodles, Smash, Bugles, Pringles, Doritos, kringle/saltkringler/pretzel | cashewnøtt, mandler, pistasjnøtter, Cheetos, Lay's, Kims, Maarud, Sørlandschips, Taffel, rislapper/riskaker, maischips, linsechips, grønnsakschips/rotfruktchips, kjeks/salte kjeks/crackers, ostekjeks, dipp | Polly, Ritz, TUC, rekechips/krupuk, solsikkekjerner, gresskarkjerner, edamame, oliven, kikertsnacks, tangsnacks/nori-snacks | biltong, beef jerky/tørket kjøtt, svor/svinesvor/fleskesvor, papadum/papadam, wasabinøtter/wasabierter, popchips",
     ),
-    sp("Nevn et land som begynner på J", "#JP, #JM | #JO | #YE | | @start:J"),
+    sp("Nevn et land med en sol i flagget", "#AR, #UY, #JP | #KZ, #KG, #NP, #MK, #PH, #TW | #MW, #RW, #NA, #BD, #MN | #AG, #KI, #NE | #EC, #BO, #GL, Kurdistan"),
     sp(
       "Nevn noe du finner i skogen",
       "tre/trær, mose, kongler, sopp, stein/steiner | blåbær, tyttebær, gran, furu, bjørk, maurtue, maur, elg, rådyr, ekorn, rev, fugl/fugler, stubbe/trestubbe, lyng, bregne, sti/skogsti, bekk, gress, løv/blader, kvister/pinner, røtter, kantarell, fluesopp, barnåler/nåler, hare | grevling, bjørn, ulv, gaupe, hjort, villsvin, hakkespett/spett, ugle, tiur/storfugl, orrfugl, jerpe, kråke, skogsmus/mus, flått, mygg, edderkopp/edderkopper, snegle/snegler, meitemark/mark, sommerfugl, frosk, hoggorm, padde, bringebær, markjordbær/jordbær, einer, rogn, osp, eik, lav, kvae, bark, gapahuk, bålplass, tømmerstokker/tømmer, hogstfelt, myr, tjern, skogsvei, lysløype, skiløype | bjørnebær, hasselnøtter, eikenøtter, ved/vedkubbe, vindfall, dyrespor/spor, hytte/skogshytte, orienteringspost/o-post, varde, maurtuer | troll, huldra",
@@ -87,7 +87,7 @@ export const dager23 = [
       "fårikål, pinnekjøtt, lammestek, lammelår | lammekoteletter/lammekotelett, smalahove, lammeskank, lammecurry, moussaka, lammekarré/lammerack, rogan josh, lammegryte, lammeburger, fenalår/spekelår, shepherd's pie | lapskaus, kebab/döner, lammefrikassé, kofta, tagine/lammetagine, kleftiko, irsk lammegryte/Irish stew, sodd, lammerull/sauerull, lammekebab/shish kebab | lammepølse, biryani, merguez, haggis, plov, mansaf, lammeribbe, lammesadel, vossakorv | lammetunge, navarin, lammenyrer",
       { nei: "ribbe, svinestek, biff" },
     ),
-    sp("Nevn et land som begynner på V", "#VN, #VE | #VA | #VU | | @start:V"),
+    sp("Nevn et land i Øst-Europa", "#PL, #RU, #UA | #RO, #BG, #HU, #CZ, #BY, #SK | #EE, #LV, #LT, #MD, #RS, #HR, #SI | #BA, #AL, #MK, #ME, #XK | #GE, #AM, #AZ"),
     sp(
       "Nevn noe du finner på en bondegård som ikke er et dyr",
       "traktor, låve, fjøs, høy | silo, stall, møkk/gjødsel, rundball/høyball, plog, harv, skurtresker/treskeverk, slåmaskin, åker/kornåker, eng, gjerde, melkerobot/melkemaskin, våningshus/hovedhus, stabbur, bonde/bonden, korn, gummistøvler/støvler | tun/gårdsplass, hønsehus, tilhenger/henger, høygaffel/greip, potetåker, gjødselspreder, såmaskin, ballepresse, fôr/kraftfôr, halm, melkespann, melketank, fugleskremsel, beite/beitemark, høyloft, egg, melk | frontlaster, potetopptaker, bøtte, frukthage, drivhus, vedskjul, steingjerde, gårdsbutikk, låvebro, kjerre, hesje, ljå, rive, ull, epletrær | grøft, potetkjeller, smie, separator, smørkjerne",

@@ -256,7 +256,7 @@ export const enDager16: EnDag[] = [
         alias: { "koreansk BBQ": "Korean BBQ/Korean barbecue", "koreansk fried chicken": "Korean fried chicken" },
         nei: "sushi, pad thai, ramen, dim sum",
       },
-      { tekst: "Name a country that starts with D", svar: "#DK | #DO | #CD, #DJ | #DM | @start:D", nei: "Germany, Deutschland, Dubai" },
+      { tekst: "Name a country that was part of the Soviet Union" },
       {
         tekst: "Name a natural disaster",
         alias: {
