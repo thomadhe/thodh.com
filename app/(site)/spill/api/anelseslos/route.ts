@@ -23,11 +23,15 @@ export async function POST(request: Request) {
   const data = tolket.data
   if (!kanSpilles(data.dato)) return Response.json({ melding: "Den dagen kan ikke spilles ennå." }, { status: 400 })
 
+  // A guess is judged before the session is loaded: a typo or unknown word costs no database round trip.
+  const vurdert = data.type === "gjett" ? gjett(data.dato, data.ord) : null
+  if (vurdert && !vurdert.ok) return Response.json(vurdert)
+
   const okt = await lastOkt(request, "anelseslos", data.dato, data.okt)
 
   switch (data.type) {
     case "gjett": {
-      const res = gjett(data.dato, data.ord)
+      const res = vurdert!
       if (!res.ok) return Response.json(res)
       const forsok = okt.forsok + 1
       const vunnet = res.avstand === 1
@@ -48,7 +52,8 @@ export async function POST(request: Request) {
           medTid: true,
           diskvalifisert: okt.hint > 0,
         })
-        return Response.json({ ...res, okt: nyOkt, ...(bevis ? { bevis } : {}) })
+        // The answer and its closest words go with the win, so the page needs no second request to show them.
+        return Response.json({ ...res, fasit: fasit(data.dato), okt: nyOkt, ...(bevis ? { bevis } : {}) })
       }
       return Response.json({ ...res, okt: nyOkt })
     }

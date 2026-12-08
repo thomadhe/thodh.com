@@ -76,6 +76,20 @@ function Rad({ g, antall, fremhevet, nr }: { g: Gjetning; antall: number; fremhe
   )
 }
 
+/** A word on its way to the server: shown at once, with a pulsing bar where its rank will come. */
+function Venter({ ord }: { ord: string }) {
+  const t = useT()
+  return (
+    <li className="relative flex h-11 items-center overflow-hidden rounded-xl bg-neutral-100 px-3.5 ring-2 ring-neutral-900/40">
+      <span className="absolute inset-y-0 left-0 w-[10%] bg-neutral-300 motion-safe:animate-pulse" />
+      <span className="relative flex-1 truncate text-[15px] font-medium text-neutral-950">{ord}</span>
+      <span className="relative font-mono text-sm text-neutral-500 motion-safe:animate-pulse" aria-label={t("venter på svar", "waiting for the answer")}>
+        …
+      </span>
+    </li>
+  )
+}
+
 /**
  * The way there, like Clueless after a game: every guess in order as a dot (higher = closer, log scale)
  * and a line for the best so far.
@@ -124,9 +138,19 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
   const [melding, setMelding] = useState<string | null>(null)
   const [siste, setSiste] = useState<string | null>(null)
   const [opptatt, setOpptatt] = useState(false)
+  // Words sent but not yet answered. They show at once as waiting rows and go to the server one at a time, in order,
+  // so the session token chains correctly; the player can keep typing meanwhile.
+  const [ko, setKo] = useState<string[]>([])
+  const koRef = useRef<string[]>([])
+  const sender = useRef(false)
   const [bekreftGiOpp, setBekreftGiOpp] = useState(false)
   const [visVei, setVisVei] = useState(false)
   const felt = useRef<HTMLInputElement>(null)
+  // The latest saved state, for checks made after an await (the render's `verdi` may be a guess or two behind).
+  const verdiRef = useRef(verdi)
+  useEffect(() => {
+    verdiRef.current = verdi
+  }, [verdi])
 
   const ferdig = verdi.resultat.status !== "pagar"
   const sortert = [...verdi.gjetninger].sort((a, b) => a.avstand - b.avstand)
@@ -150,64 +174,93 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
     }
   }, [trengerFasit, dato, oppdater])
 
-  const leggTil = (g: Gjetning) => {
+  const leggTil = (g: Gjetning, fasit?: Tilstand["fasit"]) => {
     if (g.avstand === 1) lyder.seier()
     else lyder.naer(andelFor(g.avstand, antall))
-    // A winning guess and the win itself are stored in the same update.
+    // A winning guess and the win itself (with the answer, when the server sent it along) are stored in the same update.
     oppdater((t) => {
       if (t.gjetninger.some((x) => x.ord === g.ord)) return t
       const gjetninger = [...t.gjetninger, g]
       if (g.avstand !== 1) return { ...t, gjetninger }
       const n = gjetninger.filter((x) => !x.hint).length
-      return { ...t, gjetninger, resultat: { status: "vunnet", etikett: `${n} gjetninger`, poeng: n } }
+      return { ...t, gjetninger, ...(fasit ? { fasit } : {}), resultat: { status: "vunnet", etikett: `${n} gjetninger`, poeng: n } }
     })
     setSiste(g.ord)
   }
 
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const ord = tekst.trim().toLowerCase()
-    if (!ord || opptatt || ferdig) return
-    setMelding(null)
-    if (verdi.gjetninger.some((g) => g.ord === ord)) {
-      setSiste(ord)
-      setMelding(t(`Du har allerede prøvd «${ord}».`, `You already tried “${ord}”.`))
-      setTekst("")
-      return
-    }
+  const settKo = (neste: string[]) => {
+    koRef.current = neste
+    setKo(neste)
+  }
+
+  /** A word that could not be judged goes back in the field, unless the player has already typed something new. */
+  const tilbakeIFeltet = (ord: string) => setTekst((naa) => (naa.trim() ? naa : ord))
+
+  type GjettSvar =
+    | { ok: true; ord: string; avstand: number; fasit?: Tilstand["fasit"] }
+    | { ok: false; feil?: "ugyldig" | "ukjent"; melding: string }
+
+  const behandleKo = async () => {
+    if (sender.current) return
+    sender.current = true
     setOpptatt(true)
     try {
-      const svar = await spor<{ ok: true; ord: string; avstand: number } | { ok: false; feil?: "ugyldig" | "ukjent"; melding: string }>({
-        type: "gjett",
-        dato,
-        ord,
-      })
-      if (!svar.ok) {
-        setMelding(
-          sprak !== "en"
-            ? svar.melding
-            : svar.feil === "ugyldig"
-              ? "Type one English word, letters a–z only."
-              : svar.feil === "ukjent"
-                ? `Don't know “${ord}”. Try another word.`
-                : svar.melding,
-        )
-        return
+      while (koRef.current.length) {
+        const ord = koRef.current[0]
+        try {
+          const svar = await spor<GjettSvar>({ type: "gjett", dato, ord })
+          if (!svar.ok) {
+            setMelding(
+              sprak !== "en"
+                ? svar.melding
+                : svar.feil === "ugyldig"
+                  ? "Type one English word, letters a–z only."
+                  : svar.feil === "ukjent"
+                    ? `Don't know “${ord}”. Try another word.`
+                    : svar.melding,
+            )
+            tilbakeIFeltet(ord)
+          } else if (verdiRef.current.gjetninger.some((g) => g.ord === svar.ord)) {
+            setSiste(svar.ord)
+            setMelding(t(`Du har allerede prøvd «${svar.ord}».`, `You already tried “${svar.ord}”.`))
+          } else {
+            if (svar.ord !== ord) setMelding(t(`Tolket som «${svar.ord}».`, `Read as “${svar.ord}”.`))
+            leggTil({ ord: svar.ord, avstand: svar.avstand }, svar.fasit)
+            if (svar.avstand === 1) {
+              settKo([])
+              break
+            }
+          }
+        } catch (err) {
+          // Network trouble: the words still waiting are dropped, and the first goes back in the field to send again.
+          setMelding(oversett((err as Error).message, sprak))
+          tilbakeIFeltet(ord)
+          settKo([])
+          break
+        }
+        settKo(koRef.current.slice(1))
       }
-      setTekst("")
-      if (svar.ord !== ord) setMelding(t(`Tolket som «${svar.ord}».`, `Read as “${svar.ord}”.`))
-      if (verdi.gjetninger.some((g) => g.ord === svar.ord)) {
-        setSiste(svar.ord)
-        setMelding(t(`Du har allerede prøvd «${svar.ord}».`, `You already tried “${svar.ord}”.`))
-        return
-      }
-      leggTil({ ord: svar.ord, avstand: svar.avstand })
-    } catch (err) {
-      setMelding(oversett((err as Error).message, sprak))
     } finally {
+      sender.current = false
       setOpptatt(false)
-      felt.current?.focus()
     }
+  }
+
+  const send = (e: React.FormEvent) => {
+    e.preventDefault()
+    const ord = tekst.trim().toLowerCase()
+    if (!ord || ferdig) return
+    setMelding(null)
+    setTekst("")
+    felt.current?.focus()
+    if (verdi.gjetninger.some((g) => g.ord === ord) || koRef.current.includes(ord)) {
+      if (!koRef.current.includes(ord)) setSiste(ord)
+      setMelding(t(`Du har allerede prøvd «${ord}».`, `You already tried “${ord}”.`))
+      return
+    }
+    lyder.tikk(0.2)
+    settKo([...koRef.current, ord])
+    void behandleKo()
   }
 
   const hentHint = async () => {
@@ -290,7 +343,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
             aria-label={t("Gjett et engelsk ord", "Guess an English word")}
             className="h-12 min-w-0 flex-1 rounded-2xl border border-black/10 bg-[var(--spill-flate)] px-4 text-base text-neutral-950 shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-neutral-900"
           />
-          <Knapp type="submit" disabled={opptatt || !tekst.trim()} className="h-12 rounded-2xl">
+          <Knapp type="submit" disabled={!tekst.trim()} className="h-12 rounded-2xl">
             {t("Gjett", "Guess")}
           </Knapp>
         </form>
@@ -336,7 +389,13 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
         ) : null}
       </div>
 
-      {sisteGjetning && !ferdig ? (
+      {ko.length && !ferdig ? (
+        <ul className="flex flex-col gap-1.5" aria-live="polite">
+          {ko.map((ord) => (
+            <Venter key={ord} ord={ord} />
+          ))}
+        </ul>
+      ) : sisteGjetning && !ferdig ? (
         <ul>
           <Rad g={sisteGjetning} antall={antall} fremhevet />
         </ul>

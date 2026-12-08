@@ -289,6 +289,14 @@ export function StegernDuell({
   const sporsmal = status.sporsmal[status.nr]
   const fristNa = status.fase === "sporsmal" ? (status.frister[status.nr] ?? null) : null
   const igjen = fristNa ? Math.max(0, Math.ceil((fristNa - na) / 1000)) : null
+  // A new question (or the pistol round) starts with an empty field: letters typed when the time ran out would
+  // otherwise stay behind and have to be deleted first.
+  const feltNokkel = `${status.runde}:${status.nr}:${status.fase === "pistol"}`
+  const [tekstNokkel, setTekstNokkel] = useState(feltNokkel)
+  if (tekstNokkel !== feltNokkel) {
+    setTekstNokkel(feltNokkel)
+    setTekst("")
+  }
 
   const svarPa = async (verdi: string) => {
     if (opptatt || !erDeltaker || status.fase !== "sporsmal" || mittRaa || !sporsmal || !meg) return

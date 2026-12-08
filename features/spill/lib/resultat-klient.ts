@@ -11,7 +11,9 @@ export type KlientSignertPakke = { j: string; s: string }
 
 const OKT_PREFIX = "spill-okt"
 const BEVIS_PREFIX = "spill-bevis"
-const SYNK_CACHE = "spill-synket-v1"
+// v2 (8.12.2026): before Stigen's migration ran, its uploads were refused yet marked as synced for the session.
+// A new key makes every browser try its local results once more.
+const SYNK_CACHE = "spill-synket-v2"
 
 function lesJson<T>(key: string): T | null {
   try {
@@ -52,6 +54,27 @@ export function lagreKlientBevis(spillId: ServerSpillId, dato: string, bevis: un
   }
 }
 
+/** How long a move may wait for the server before the player is told to try again. */
+const TIDSGRENSE_MS = 10_000
+
+async function postJson(url: string, payload: unknown): Promise<Response> {
+  const avbryt = new AbortController()
+  const tid = setTimeout(() => avbryt.abort(), TIDSGRENSE_MS)
+  try {
+    return await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: avbryt.signal,
+    })
+  } finally {
+    clearTimeout(tid)
+  }
+}
+
+const nettFeil = () =>
+  new Error(lesSprak() === "en" ? "Slow or unstable connection. Try again." : "Tregt eller ustabilt nett. Prøv igjen.")
+
 /**
  * Shared fetch wrapper for the 8 server-judged daily games.
  * Transparently attaches the stored signed `okt` token (if present) and persists
@@ -61,11 +84,19 @@ export async function spillSpor<T>(spillId: ServerSpillId, url: string, body: Re
   const dato = typeof body.dato === "string" ? body.dato : null
   const okt = dato ? lesKlientOkt(spillId, dato) : null
   const payload = okt ? { ...body, okt } : body
-  const svar = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  })
+  let svar: Response
+  try {
+    svar = await postJson(url, payload)
+  } catch (err) {
+    // A connection that failed outright (not one that timed out) usually never reached the server, so one more try
+    // is safe; a timeout may have been judged already and goes back to the player instead.
+    if ((err as Error)?.name === "AbortError") throw nettFeil()
+    try {
+      svar = await postJson(url, payload)
+    } catch {
+      throw nettFeil()
+    }
+  }
   const data = (await svar.json().catch(() => ({}))) as Record<string, unknown>
   if (!svar.ok) {
     // Routes may send `meldingEn` next to `melding`; the thrown message follows the reader's language.
