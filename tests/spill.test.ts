@@ -539,6 +539,24 @@ test("6/7-stegern: tall og romertall må stemme nøyaktig", () => {
   }
 })
 
+test("6/7-stegern: hvert alias i ekstra-svar.json er ett navn, ikke flere slått sammen med skråstrek", () => {
+  // The game reads every alias as one name, so "Harry Potter 7/Deathly Hallows Part 2" never matched anything
+  // (fixed 8.12.2026). A merge must split such names; only fractions like "9 3/4" may keep their slash.
+  const data = JSON.parse(readFileSync("features/spill/data/stegern/ekstra-svar.json", "utf8")) as Record<string, { alias?: Record<string, string[]> }>
+  const feil: string[] = []
+  for (const [tekst, e] of Object.entries(data))
+    for (const navn of Object.values(e.alias ?? {})) for (const n of navn) if (/(?<!\d)\/|\/(?!\d)|(?<=\d)\/(?=\d+\.)/.test(n)) feil.push(`${tekst}: ${n}`)
+  assert.deepEqual(feil, [])
+})
+
+test("6/7-stegern: Deathly Hallows del 2 og Harry Potter 7 godtas i Harry Potter-spørsmålet", () => {
+  const dato = leggTilDager(STEGERN_START, 36)
+  const nr = dagFor(dato).sporsmal.findIndex((s) => s.tekst === "Nevn en Harry Potter-bok eller -film")
+  assert.ok(nr >= 0)
+  for (const sprak of ["no", "en"] as const)
+    for (const svar of ["Deathly Hallows Part 2", "Dødstalismanene del 2", "Harry Potter 7", "Prisoner of Azkaban"]) assert.ok(vurderSvar(dato, nr, svar, sprak).treff, `${sprak}: ${svar}`)
+})
+
 test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell", () => {
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
@@ -594,6 +612,8 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "84.7: jordanelven → Jordan",
     "106.3: lakselv → Lakselva",
     "110.1: epleterte → eplepai",
+    // Split aliases of 8.12.2026: vanilla powder is vanilla in the spice prompt.
+    "106.1: vaniljepulver → vanilje",
     // From the widened lists of 7.12.2026 (ekstra-svar.json): compounds and other spellings of the same thing.
     "2.3: krakefugl → kråke",
     "3.1: ridderost → ridder",
