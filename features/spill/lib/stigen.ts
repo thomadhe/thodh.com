@@ -29,6 +29,12 @@ export type MVisning = {
  */
 export type MSvar = { valg: number; fasit: number; bom?: number }
 
+/**
+ * A question in the practice round after a lost run, with the right option (in the day's order). The run is over,
+ * so the page may know it; nothing answered here is stored or counted.
+ */
+export type MOvelse = MVisning & { fasit: number }
+
 /** The lifelines, each once a run. */
 export const HJELPEMIDLER = ["femti", "sjanse"] as const
 export type Hjelpemiddel = (typeof HJELPEMIDLER)[number]

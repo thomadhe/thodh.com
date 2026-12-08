@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { etikettFor, HJELPEMIDLER, STEG, statusFor } from "@/features/spill/lib/stigen"
-import { brukHjelp, harSporsmal, kanSpillesStigen, lesHjelp, lesValg, svarPa, tilstandFor } from "@/features/spill/lib/server/stigen"
+import { brukHjelp, harSporsmal, kanSpillesStigen, lesHjelp, lesValg, ovelseFor, svarPa, tilstandFor } from "@/features/spill/lib/server/stigen"
 import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
 
 const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
@@ -24,6 +24,8 @@ const foresporsel = z.discriminatedUnion("type", [
     hjelp: z.enum(HJELPEMIDLER),
     okt: oktSkjema,
   }),
+  // The practice round after a lost run: the rest of the ladder with its answers, for fun. Nothing is stored.
+  z.object({ type: z.literal("ovelse"), dato: z.string(), okt: oktSkjema }),
 ])
 
 // Errors carry `meldingEn` next to `melding`, for the reader's language.
@@ -45,6 +47,19 @@ export async function POST(request: Request) {
   const hjelp = lesHjelp(dato, tidligere, okt.data.h)
   const brukt = Object.keys(hjelp).filter((k) => k !== "bom").length
   if (data.type === "start") return Response.json({ tilstand: tilstandFor(dato, tidligere, hjelp) })
+
+  if (data.type === "ovelse") {
+    // Only once this player's run is lost: the result is already saved, and no new session is signed, so nothing
+    // answered in practice can reach it or the leaderboard.
+    const ovelse = ovelseFor(dato, tidligere)
+    if (!ovelse) {
+      return Response.json(
+        { melding: "Du kan spille videre når runden din er over.", meldingEn: "You can play on once your run is over." },
+        { status: 409 },
+      )
+    }
+    return Response.json({ ovelse })
+  }
 
   if (data.type === "hjelp") {
     const ny = brukHjelp(dato, tidligere, hjelp, data.steg, data.hjelp)

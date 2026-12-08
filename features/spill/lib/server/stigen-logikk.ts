@@ -9,7 +9,7 @@ import { createHmac, randomBytes } from "node:crypto"
 import { perNiva } from "../../data/stigen"
 import type { MSporsmal, Niva } from "../../data/stigen/typer"
 import { dagNummer, erGyldigDato, iDagOslo, leggTilDager, stokk } from "../dag"
-import { erFerdig, STIGEN_START, riktigeAv, STEG, type Hjelpemiddel, type MHjelp, type MSvar, type MTilstand, type MVisning } from "../stigen"
+import { erFerdig, STIGEN_START, riktigeAv, STEG, type Hjelpemiddel, type MHjelp, type MOvelse, type MSvar, type MTilstand, type MVisning } from "../stigen"
 
 let nokkel: Buffer | null = null
 
@@ -193,6 +193,19 @@ export function svarPa(dato: string, tidligere: readonly number[], steg: number,
   const ny = [...tidligere, valg]
   const nySvar = svarFor(dato, ny)
   return { type: "svar", valg: ny, riktig: valg === nySvar[steg].fasit, ferdig: erFerdig(nySvar), riktige: riktigeAv(nySvar) }
+}
+
+/**
+ * The practice round after a lost run: the steps above the miss, each with its right option. Null while the run is
+ * still going or after the whole ladder (nothing left to practise). Never stored or counted anywhere.
+ */
+export function ovelseFor(dato: string, valg: readonly number[]): MOvelse[] | null {
+  const svar = svarFor(dato, valg)
+  if (!erFerdig(svar) || riktigeAv(svar) >= STEG) return null
+  return Array.from({ length: STEG - valg.length }, (_, i) => {
+    const steg = valg.length + i
+    return { ...visning(dato, steg), fasit: fasitFor(dato, steg) }
+  })
 }
 
 /** A finished run recomputed from the chosen options (for saving a local result later), or null if it isn't one. */

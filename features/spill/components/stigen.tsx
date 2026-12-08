@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowRight, Check, CircleHelp, Coins, Lock, Play, Redo2, RotateCw, Split, X } from "lucide-react"
+import { ArrowRight, Check, CircleHelp, Coins, Dumbbell, Lock, Play, Redo2, RotateCw, Split, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
@@ -23,6 +23,7 @@ import {
   statusFor,
   type Hjelpemiddel,
   type MHjelp,
+  type MOvelse,
   type MSvar,
   type MTilstand,
   type MVisning,
@@ -50,6 +51,32 @@ const tom = (): Tilstand => ({ v: 1, sporsmal: [], svar: [], videre: 0, resultat
 
 type Svar = { tilstand: MTilstand; utakt?: boolean }
 const spor = (body: Record<string, unknown>) => spillSpor<Svar>("stigen", "/spill/api/stigen", body)
+
+/**
+ * Playing on after a lost run, for fun: the rest of the ladder with its answers and what was chosen. It lives only
+ * in this browser under its own key, never in the day's result, so nothing here reaches history or a leaderboard.
+ */
+type Ovelse = { sporsmal: MOvelse[]; valg: number[]; aktiv: boolean }
+const ovelseNokkel = (dato: string) => `thodh:stigen-ovelse:${dato}`
+
+function lesOvelse(dato: string): Ovelse | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(ovelseNokkel(dato)) ?? "null") as Ovelse | null
+    return x && Array.isArray(x.sporsmal) && Array.isArray(x.valg) ? x : null
+  } catch {
+    return null
+  }
+}
+
+function lagreOvelse(dato: string, o: Ovelse) {
+  try {
+    localStorage.setItem(ovelseNokkel(dato), JSON.stringify(o))
+  } catch {
+    // Practice is only a nicety; without storage it simply starts over on a reload.
+  }
+}
+
+const ovelseRiktige = (o: Ovelse) => o.valg.filter((v, i) => v === o.sporsmal[i]?.fasit).length
 
 const FLATE = "rounded-[28px] border border-white/[0.07] bg-[var(--spill-flate)]"
 // The same calm look as Gjetteløs: grey surfaces, white for what is active, colour only for how an answer went.
@@ -323,6 +350,15 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
   // Guards against a second lock-in from the same tap burst, before the state above has re-rendered.
   const iGang = useRef(false)
   const handling = useRef<HTMLDivElement>(null)
+  // Playing on, read once per day from this browser so a round begun earlier picks up where it was.
+  const [ovelseLest, setOvelseLest] = useState<{ dato: string; o: Ovelse | null } | null>(null)
+  if (lastet && ovelseLest?.dato !== dato) setOvelseLest({ dato, o: lesOvelse(dato) })
+  const ovelse = ovelseLest?.dato === dato ? ovelseLest.o : null
+  const [henterOvelse, setHenterOvelse] = useState(false)
+  const setOvelse = (o: Ovelse) => {
+    setOvelseLest({ dato, o })
+    lagreOvelse(dato, o)
+  }
 
   useEffect(() => {
     montert.current = true
@@ -430,6 +466,24 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
     lyder.tikk(0.3)
   }
 
+  const spillVidere = async () => {
+    if (ovelse) {
+      setOvelse({ ...ovelse, aktiv: true })
+      return
+    }
+    if (henterOvelse) return
+    setHenterOvelse(true)
+    setFeil(null)
+    try {
+      const svar = await spillSpor<{ ovelse: MOvelse[] }>("stigen", "/spill/api/stigen", { type: "ovelse", dato })
+      if (montert.current) setOvelse({ sporsmal: svar.ovelse, valg: [], aktiv: true })
+    } catch (e) {
+      if (montert.current) setFeil((e as Error).message)
+    } finally {
+      if (montert.current) setHenterOvelse(false)
+    }
+  }
+
   const videre = () => {
     oppdater((x) => (x.videre < x.svar.length ? { ...x, videre: x.videre + 1 } : x))
     // The next question starts at the ladder; on a phone the player has often scrolled down to the options.
@@ -478,7 +532,23 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
 
   if (!lastet) return <div key="laster" className={`${spillskrift.className} h-[30rem] animate-pulse rounded-[28px] bg-white/5`} />
 
-  if (ferdig && visNr === null) return <Oppsummering dato={dato} sporsmal={t.sporsmal} svar={t.svar} hjelp={hjelp} />
+  if (ferdig && visNr === null) {
+    if (ovelse?.aktiv) {
+      return <OvelseRunde ovelse={ovelse} riktige={riktigeAv(t.svar)} endre={setOvelse} tilbake={() => setOvelse({ ...ovelse, aktiv: false })} />
+    }
+    return (
+      <Oppsummering
+        dato={dato}
+        sporsmal={t.sporsmal}
+        svar={t.svar}
+        hjelp={hjelp}
+        ovelse={ovelse}
+        spillVidere={() => void spillVidere()}
+        henterOvelse={henterOvelse}
+        feil={feil}
+      />
+    )
+  }
 
   // Before the first question is here, or a run saved on this device without its current question (an old or
   // damaged copy): the server has it.
@@ -622,6 +692,183 @@ export function Stigen({ dato, repris = false }: { dato: string; repris?: boolea
   )
 }
 
+/**
+ * Playing on after a miss: the rest of the ladder, one question at a time, with the answer shown after each. A wrong
+ * answer doesn't stop it, there are no lifelines, and nothing is saved beyond this browser or counted anywhere.
+ */
+function OvelseRunde({ ovelse, riktige, endre, tilbake }: { ovelse: Ovelse; riktige: number; endre: (o: Ovelse) => void; tilbake: () => void }) {
+  const sprak = useSprak()
+  const tr = useT()
+  const [valgt, setValgt] = useState<number | null>(null)
+  // The answer just given, shown until the player moves on.
+  const [vistNr, setVistNr] = useState<number | null>(null)
+  const nr = vistNr ?? ovelse.valg.length
+  const q = ovelse.sporsmal[nr] as MOvelse | undefined
+  const handling = useRef<HTMLDivElement>(null)
+
+  const svar = (i: number) => {
+    if (vistNr !== null || !q) return
+    const n = ovelse.valg.length
+    endre({ ...ovelse, valg: [...ovelse.valg, i] })
+    setVistNr(n)
+    setValgt(null)
+    if (i === q.fasit) lyder.riktig()
+    else lyder.feil()
+  }
+  const velg = (i: number) => {
+    if (vistNr !== null || q?.fjernet?.includes(i)) return
+    if (valgt === i) svar(i)
+    else {
+      setValgt(i)
+      lyder.tikk(0.3)
+    }
+  }
+  const neste = () => {
+    setVistNr(null)
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+  }
+
+  const tasteRef = useRef<(e: KeyboardEvent) => void>(() => {})
+  useEffect(() => {
+    tasteRef.current = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !q) return
+      const mal = e.target as HTMLElement | null
+      if (mal && (mal.tagName === "INPUT" || mal.tagName === "TEXTAREA" || mal.isContentEditable)) return
+      const tast = e.key.toLowerCase()
+      const tall = ["1", "2", "3", "4"].indexOf(tast)
+      const i = tall >= 0 ? tall : ["a", "b", "c", "d"].indexOf(tast)
+      if (i >= 0 && vistNr === null) {
+        e.preventDefault()
+        setValgt(i)
+        lyder.tikk(0.3)
+      } else if (tast === "enter" && mal?.tagName !== "BUTTON" && mal?.tagName !== "A") {
+        if (vistNr !== null) neste()
+        else if (valgt !== null) svar(valgt)
+      }
+    }
+  })
+  useEffect(() => {
+    const ved = (e: KeyboardEvent) => tasteRef.current(e)
+    window.addEventListener("keydown", ved)
+    return () => window.removeEventListener("keydown", ved)
+  }, [])
+  useEffect(() => {
+    if (vistNr !== null) handling.current?.querySelector("button")?.focus({ preventScroll: true })
+  }, [vistNr])
+
+  const merke = (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[12px] font-medium text-neutral-600">
+      <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
+      {tr("Spiller videre · teller ikke", "Playing on · doesn't count")}
+    </span>
+  )
+
+  if (!q) {
+    const fikk = ovelseRiktige(ovelse)
+    return (
+      <div className={`${spillskrift.className} mel-inn flex flex-col gap-3`}>
+        <section className={`${FLATE} px-5 pt-5 pb-6 text-center`}>
+          <div className="flex justify-center">{merke}</div>
+          <p className="mt-4 text-[clamp(2.2rem,11vw,3.2rem)] leading-none font-bold tracking-[-0.03em] tabular-nums text-neutral-950">
+            {fikk}/{ovelse.sporsmal.length}
+          </p>
+          <p className="mt-2 text-[15px] text-neutral-700">
+            {tr(
+              `riktige på resten av stigen. Dagens resultat står fortsatt på ${kr(belopFor(riktige), "no")}.`,
+              `right on the rest of the ladder. Today's result still stands at ${kr(belopFor(riktige), "en")}.`,
+            )}
+          </p>
+        </section>
+        <button type="button" onClick={tilbake} className={STOR_KNAPP}>
+          {tr("Tilbake til resultatet", "Back to your result")}
+        </button>
+      </div>
+    )
+  }
+
+  const tekst = tekstFor(q, sprak)
+  const vist = vistNr !== null ? ovelse.valg[vistNr] : null
+  const vistRiktig = vist !== null && vist === q.fasit
+  const tilstandFor = (i: number): Tilstandsnavn => {
+    if (vist !== null) return i === q.fasit ? "riktig" : i === vist ? "feilvalgt" : "annen"
+    return valgt === i ? "valgt" : "ledig"
+  }
+  const siste = nr === STEG - 1
+
+  return (
+    <div className={`${spillskrift.className} flex flex-col gap-3`}>
+      <p role="status" aria-live="polite" className="sr-only">
+        {vist !== null
+          ? vistRiktig
+            ? tr("Riktig.", "Correct.")
+            : tr(`Feil. Riktig svar var ${BOKSTAVER[q.fasit]}: ${q.a[q.fasit]}.`, `Wrong. The answer was ${BOKSTAVER[q.fasit]}: ${q.en.a[q.fasit]}.`)
+          : ""}
+      </p>
+
+      <Stige aktiv={q.steg} riktige={riktige} utfall={vist !== null ? (vistRiktig ? "riktig" : "feil") : undefined} />
+
+      <section
+        key={`${nr}-${vist !== null ? "svar" : "sporsmal"}`}
+        className={`${FLATE} mel-inn relative overflow-hidden p-5 sm:p-6`}
+        style={vist !== null ? { backgroundImage: `radial-gradient(130% 85% at 0% 0%, ${vistRiktig ? GRONN : ROD}45, transparent 72%)` } : undefined}
+      >
+        <div className="flex items-center gap-3 text-[13px] text-neutral-500">
+          <span className="min-w-0 flex-1">{merke}</span>
+          <span className="shrink-0 text-right font-semibold tabular-nums text-neutral-800">
+            {q.steg + 1}/{STEG}
+          </span>
+        </div>
+        <h2 className="mt-6 text-[clamp(1.3rem,5.6vw,1.65rem)] leading-[1.22] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere] text-neutral-950">
+          {tekst.s}
+        </h2>
+        {vist !== null ? (
+          <p className="mel-pop mt-3 text-[15px] font-semibold" style={{ color: vistRiktig ? GRONN : ROD }}>
+            {vistRiktig
+              ? tr(`Riktig! Det hadde vært ${kr(STIGE[q.steg], "no")}.`, `Correct! That would have been ${kr(STIGE[q.steg], "en")}.`)
+              : tr("Feil, men du kan spille videre.", "Wrong, but you can play on.")}
+          </p>
+        ) : null}
+      </section>
+
+      <div className="flex flex-col gap-2" role="group" aria-label={tr("Svaralternativer", "Answer options")}>
+        {tekst.a.map((a, i) => (
+          <Alternativ
+            key={`${nr}-${i}`}
+            bokstav={BOKSTAVER[i]}
+            tekst={a}
+            tilstand={tilstandFor(i)}
+            onClick={() => velg(i)}
+            deaktivert={vist !== null}
+          />
+        ))}
+      </div>
+
+      <div ref={handling} className="sticky bottom-3 z-10 pt-1">
+        {vist !== null ? (
+          <button type="button" onClick={neste} className={STOR_KNAPP}>
+            {siste ? (
+              tr("Se hvordan det gikk", "See how it went")
+            ) : (
+              <>
+                {tr("Neste spørsmål", "Next question")}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
+          </button>
+        ) : (
+          <button type="button" onClick={() => valgt !== null && svar(valgt)} disabled={valgt === null} className={STOR_KNAPP}>
+            {valgt !== null ? <Lock className="h-4 w-4" aria-hidden="true" /> : null}
+            {valgt !== null ? tr(`Lås svar ${BOKSTAVER[valgt]}`, `Lock in ${BOKSTAVER[valgt]}`) : tr("Velg et svar", "Pick an answer")}
+          </button>
+        )}
+        <button type="button" onClick={tilbake} className="mt-2 w-full py-1.5 text-center text-[13px] font-medium text-neutral-500 hover:text-neutral-800">
+          {tr("Tilbake til resultatet", "Back to your result")}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function streak(resultater: Record<string, Resultat>, iDag: string) {
   let n = 0
   const iDagFerdig = resultater[iDag] && resultater[iDag].status !== "pagar"
@@ -668,7 +915,67 @@ function omtale(riktige: number, sprak: Sprak) {
   return en ? "The first step was a slippery one." : "Første trinn var glatt i dag."
 }
 
-function Oppsummering({ dato, sporsmal, svar, hjelp }: { dato: string; sporsmal: MVisning[]; svar: MSvar[]; hjelp: MHjelp }) {
+/** The way into playing on after a miss, or how it went once the rest of the ladder is done. */
+function SpillVidere({ ovelse, spillVidere, henter, feil }: { ovelse: Ovelse | null; spillVidere: () => void; henter: boolean; feil: string | null }) {
+  const t = useT()
+  const ferdig = ovelse !== null && ovelse.valg.length >= ovelse.sporsmal.length
+  if (ferdig) {
+    return (
+      <p className="flex items-center justify-center gap-1.5 text-center text-[13px] text-neutral-500">
+        <Dumbbell className="h-3.5 w-3.5" aria-hidden="true" />
+        {t(
+          `Du spilte videre: ${ovelseRiktige(ovelse)} av ${ovelse.sporsmal.length} riktige (teller ikke)`,
+          `You played on: ${ovelseRiktige(ovelse)} of ${ovelse.sporsmal.length} right (doesn't count)`,
+        )}
+      </p>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <button
+        type="button"
+        onClick={spillVidere}
+        disabled={henter}
+        className="inline-flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] text-[15px] font-semibold text-neutral-900 transition hover:border-white/25 hover:bg-white/[0.06] active:scale-[0.99] disabled:opacity-50"
+      >
+        <Dumbbell className="h-4 w-4" aria-hidden="true" />
+        {henter
+          ? t("Henter …", "Fetching …")
+          : ovelse
+            ? t(`Fortsett å spille videre (${ovelse.valg.length}/${ovelse.sporsmal.length})`, `Keep playing on (${ovelse.valg.length}/${ovelse.sporsmal.length})`)
+            : t("Spill videre", "Play on")}
+      </button>
+      <p className="text-center text-[12.5px] text-neutral-500">
+        {t("Svar på resten av stigen for moro skyld. Teller ikke på resultatet eller ledertavla.", "Answer the rest of the ladder for fun. It doesn't count towards your result or the leaderboard.")}
+      </p>
+      {feil ? (
+        <p className="text-center text-[13px] text-rose-300" role="alert">
+          {feil}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function Oppsummering({
+  dato,
+  sporsmal,
+  svar,
+  hjelp,
+  ovelse,
+  spillVidere,
+  henterOvelse,
+  feil,
+}: {
+  dato: string
+  sporsmal: MVisning[]
+  svar: MSvar[]
+  hjelp: MHjelp
+  ovelse: Ovelse | null
+  spillVidere: () => void
+  henterOvelse: boolean
+  feil: string | null
+}) {
   const sprak = useSprak()
   const t = useT()
   const riktige = riktigeAv(svar)
@@ -708,6 +1015,8 @@ function Oppsummering({ dato, sporsmal, svar, hjelp }: { dato: string; sporsmal:
           <VideoLenke className="text-sm" />
         </div>
       </section>
+
+      {toppen ? null : <SpillVidere ovelse={ovelse} spillVidere={spillVidere} henter={henterOvelse} feil={feil} />}
 
       <section className={`${FLATE} px-4 py-4`}>
         <Statistikk />

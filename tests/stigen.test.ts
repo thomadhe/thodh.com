@@ -30,6 +30,7 @@ import {
   lesHjelp,
   lesValg,
   oppsummer,
+  ovelseFor,
   plukk,
   rekkefolge,
   sisteUnikeDag,
@@ -236,6 +237,28 @@ test("stigen: a run goes one step at a time, once per step, and ends at the firs
   const topp = svarPa(dato, alle, STEG - 1, fasitFor(dato, STEG - 1))
   assert.ok(topp.type === "svar" && topp.riktig && topp.ferdig && topp.riktige === STEG)
   if (topp.type === "svar") assert.deepEqual(svarPa(dato, topp.valg, STEG - 1, 0), { type: "utakt" })
+})
+
+test("stigen: playing on after a miss gives the rest of the ladder with answers, never during or after a whole run", () => {
+  const dato = dag(5)
+  // Not while the run is going, not before it starts, and not after the whole ladder.
+  assert.equal(ovelseFor(dato, []), null)
+  assert.equal(ovelseFor(dato, riktigeValg(dato, 4)), null)
+  assert.equal(ovelseFor(dato, riktigeValg(dato, STEG)), null)
+  // After a miss on step 7: steps 8–15, each with the same words, options and right option as the real ladder.
+  const valg = [...riktigeValg(dato, 6), feilValg(dato, 6)]
+  const ovelse = ovelseFor(dato, valg)
+  assert.ok(ovelse)
+  assert.deepEqual(
+    ovelse.map((q) => q.steg),
+    steg.slice(7),
+  )
+  for (const q of ovelse) {
+    assert.deepEqual({ ...q, fasit: undefined }, { ...visning(dato, q.steg), fasit: undefined })
+    assert.equal(q.fasit, fasitFor(dato, q.steg))
+  }
+  // A miss on the last step leaves nothing above it.
+  assert.deepEqual(ovelseFor(dato, [...riktigeValg(dato, STEG - 1), feilValg(dato, STEG - 1)]), [])
 })
 
 test("stigen: stored choices are read strictly", () => {
