@@ -50,6 +50,7 @@ import { sp } from "../features/spill/data/stegern/typer"
 import { GJENTA_DM, hoppDm, MAKS_DM, NORMALE, STEGERN_START } from "../features/spill/lib/stegern"
 import {
   avstand,
+  BESLEKTET,
   byggOppgave,
   dagensSporsmal,
   dagFor,
@@ -70,6 +71,7 @@ import {
   harKvittering,
   kanoniser,
   kanSpillesStegern,
+  kjentNaer,
   konflikter,
   kvittering,
   normaliser,
@@ -629,6 +631,27 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "199.4: lindoy → Lindøya",
     "201.3: rivercross → Cross",
     "100.1: donaldduckogco → Donald Duck & Co",
+    "3.1: cheddarost → cheddar",
+    "22.3: lotusblomst → lotus",
+    "16.1: napoleoncake → napoleon",
+    "16.1: schwarzwaldkake → schwarzwald",
+    "16.1: lemondrizzlecake → lemon drizzle",
+    "18.4: tarzanogjane → Tarzan & Jane",
+    "22.7: lakselv → Lakselva",
+    "26.3: bengalkatt → bengal",
+    "33.1: jordbaeris → jordbær",
+    "33.1: matchais → matcha",
+    "33.1: mangosorbet → mango",
+    "33.1: yoghurtis → yoghurt",
+    "33.1: gronnteis → grønn te",
+    "36.1: chaite → chai",
+    "48.1: pizzanapoletana → napoletana",
+    "48.1: pizzamarinara → marinara",
+    "48.1: pizzadiavola → diavola",
+    "48.1: pizzacapricciosa → capricciosa",
+    "51.3: glomfjord → Glomfjorden",
+    "110.1: bringebaerpai → bringebærterte",
+    "228.3: starskyoghutch → Starsky & Hutch",
     "12.1: wontonsoup → wonton",
     "12.1: tomyumsuppe → tom yum",
     "29.4: mounterciyes → Erciyes",
@@ -667,33 +690,141 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "199.4: sandoy → Sandøya",
     "199.4: langoy → Langøya",
     "38.1: agurkesalat → agurksalat",
+    // Category compounds between related prompts, reviewed when the cross test was split up (8.12.2026).
+    "16.1: schwarzwaldkake → schwarzwald",
+    "26.1: honningsennepsdressing → honningsennep",
+    "26.1: balsamicodressing → balsamico",
+    "26.1: sesamdressing → sesamsaus",
+    "26.1: soyadressing → soyasaus",
+    "26.1: pestodressing → pesto",
+    "26.1: sitrondressing → sitronsaus",
+    "26.1: chilidressing → chilisaus",
+    "26.1: tahinidressing → tahini",
+    "26.1: urtedressing → urtesaus",
+    "26.1: bringebaerdressing → bringebærsaus",
+    "26.1: tabascosaus → tabasco",
+    "26.5: arbeidsvaerelse → arbeidsrom",
+    "51.3: balsfjord → Balsfjorden",
+    "51.3: storfjord → Storfjorden",
+    "51.7: naeroy → Nærøya i Øksnes",
+    "51.7: tranoy → Tranøya",
+    "51.7: austvagoya → Austvågøy",
+    "51.7: bronnoy → Brønnøya",
+    "51.7: sandoy → Sandøya",
+    "51.7: eigeroy → Eigerøya",
+    "143.1: coloradoelva → Colorado",
+    "143.1: uruguayelva → Uruguay",
+    "165.3: jordanelva → Jordan",
+    "165.3: jordanelven → Jordan",
+    "182.2: hogm → H&M",
+    "189.3: princeedwardoya → Prince Edward Island",
+    "201.3: nigerelva → Niger",
+    "201.3: senegalelva → Senegal",
+    "16.1: gorokake → goro",
+    "16.1: napoleonkake → napoleon",
+    "26.1: thousandislanddressing → thousand island",
+    "29.4: mountpilatus → Pilatus",
+    "12.1: pepperpotsoup → pepperpot",
+    "13.5: eiketre → eik",
+    "13.5: furutre → furu",
+    "13.5: grantre → gran",
+    "13.5: bjorketre → bjørk",
+    "13.5: boketre → bøk",
+    "45.5: lillehammerik → Lillehammer",
+    "45.5: lorenskogik → Lørenskog",
+    "45.5: haslelorenil → Hasle-Løren",
+    "45.5: vikingik → Viking",
+    "45.5: hamarik → HamKam",
+    "84.7: mississippielva → Mississippi",
+    "84.7: orinocoelva → Orinoco",
+    "84.7: paranaelva → Paraná",
+    "106.1: kanelpulver → kanel",
   ])
-  // Days are checked in blocks of 120 (each block's prompts against that block's keys): every prompt against every
-  // key in the whole bank grows quadratically and would take many minutes.
-  const BLOKK = 120
+  const g = krysstest()
+  // 1. Related prompts (sharing answers, see `BESLEKTET`): a hand-written answer or wrong answer of one is never
+  // another's answer by accident. Every key of every related pair is tried.
   const feil: string[] = []
-  for (let start = 0; start < stegernDager.length; start += BLOKK) {
-    const alle = stegernDager.slice(start, start + BLOKK).flatMap((d, i) => [...d.sporsmal, d.finale].map((s, j) => ({ hvor: `${start + i + 1}.${j === 5 ? 7 : j + 1}`, o: byggOppgave(s) })))
-    const nokler = new Set(alle.flatMap(({ o }) => [...o.indeks.keys(), ...o.nei]))
-    for (const { hvor, o } of alle) {
-      for (const k of nokler) {
-        if (o.indeks.has(k) || o.nei.has(k)) continue
-        const i = finnAlternativ(o, k)
-        if (i === null) continue
-        // Another curated name of the same thing ("mayo" for majones) and an official Ordbøkene inflection of a
-        // common noun ("mandariner" for mandarin) are deliberate matches, not accidents.
-        if (i === finnViaAlias(o, k, tallIOrd(k)) || i === finnBoydKjent(o, k, k)) continue
-        // So is the same number written another way ("31" or "trettien" for "Thirty-one", "sju" for "Seven").
-        if ((/\d/.test(k) || kanoniser(k) !== kanoniser(k, "ingen")) && o.kanonIndeks.get(kanoniser(k)) === i) continue
-        // And a sequel of a listed film, series, game or book ("toystory2" for Toy Story).
-        if (i === oppfolgerAv(o, k)) continue
-        const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
-        if (!godkjent.has(linje)) feil.push(linje)
-      }
+  for (const [a, b] of g.par) {
+    const { o, hvor } = g.alle[a]
+    for (const k of [...g.kuraterte[b], ...g.alle[b].o.nei]) {
+      if (o.indeks.has(k) || o.nei.has(k)) continue
+      const i = finnAlternativ(o, k)
+      if (i === null || g.bevisst(o, k, i)) continue
+      const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
+      if (!godkjent.has(linje) && !feil.includes(linje)) feil.push(linje)
     }
   }
+  assert.ok(g.par.length > 5000, `bare ${g.par.length} beslektede par`)
   assert.deepEqual(feil, [])
 })
+
+test("6/7-stegern: svar fra ubeslektede spørsmål godtas nesten aldri", () => {
+  // 2. Unrelated prompts: a sample of every prompt against every 500th key of the bank. The game is kind here (a
+  // real word may have one typo from six letters, a part of a name counts), so a few hits are fine, at most 3 ‰.
+  const g = krysstest()
+  const besl = new Set(g.par.map(([a, b]) => `${a}|${b}`))
+  const nokler = [...g.hvor.keys()]
+  const STEG = 500
+  const treff: string[] = []
+  let n = 0
+  g.alle.forEach(({ o, hvor }, a) => {
+    for (let j = a % STEG; j < nokler.length; j += STEG) {
+      const k = nokler[j]
+      if (o.indeks.has(k) || o.nei.has(k) || g.hvor.get(k)!.some((b) => besl.has(`${a}|${b}`))) continue
+      n++
+      const i = finnAlternativ(o, k)
+      if (i !== null && !g.bevisst(o, k, i)) treff.push(`${hvor}: ${k} → ${o.alternativer[i].vis}`)
+    }
+  })
+  assert.ok(n > 100000, `bare ${n} prøver`)
+  assert.ok(treff.length / n <= 0.003, `${treff.length} av ${n} godtatt:\n${treff.slice(0, 60).join("\n")}`)
+})
+
+let krysstestGrunnlag: ReturnType<typeof byggKrysstest> | null = null
+const krysstest = () => (krysstestGrunnlag ??= byggKrysstest())
+
+/** The bank's prompts with their hand-written keys, which pairs of them are related, and the deliberate matches. */
+function byggKrysstest() {
+  const alle = stegernDager.flatMap((d, i) => [...d.sporsmal, d.finale].map((s, j) => ({ hvor: `${i + 1}.${j === 5 ? 7 : j + 1}`, o: byggOppgave(s) })))
+  // Only hand-written keys are real words (see `hentKjente`); the open-data extras are read like any typed text.
+  const kuraterte = alle.map(({ o }) => new Set([...o.indeks].filter(([, i]) => !o.alternativer[i].ekstra).map(([k]) => k)))
+  const hvor = new Map<string, number[]>()
+  kuraterte.forEach((ks, nr) => {
+    for (const k of ks) {
+      const l = hvor.get(k)
+      if (l) l.push(nr)
+      else hvor.set(k, [nr])
+    }
+  })
+  // The same rule as the game's `erBeslektet`: enough shared answers (or one's wrong answer the other's answer).
+  const beslektet = (a: number, b: number) => {
+    const [A, B] = [kuraterte[a], kuraterte[b]]
+    const krav = Math.max(BESLEKTET.minDelte, BESLEKTET.minAndel * Math.min(A.size, B.size))
+    let n = 0
+    for (const x of alle[a].o.nei) if (B.has(x)) n++
+    for (const x of alle[b].o.nei) if (A.has(x)) n++
+    const [liten, stor] = A.size < B.size ? [A, B] : [B, A]
+    for (const x of liten) if (n >= krav || (stor.has(x) && ++n >= krav)) break
+    return n >= krav
+  }
+  const par: [number, number][] = []
+  kuraterte.forEach((ks, a) => {
+    const andre = new Set<number>()
+    for (const k of [...ks, ...alle[a].o.nei]) for (const b of hvor.get(k) ?? []) if (b !== a) andre.add(b)
+    for (const b of andre) if (beslektet(a, b)) par.push([a, b])
+  })
+  // Deliberate matches, not accidents: another curated name of the same thing ("mayo" for majones), an official
+  // Ordbøkene inflection of a common noun ("mandariner"), the same number written another way ("31" or "trettien"),
+  // a sequel of a listed work ("toystory2"), and a real word that can only mean this answer here (`kjentNaer`: the
+  // same person, a name only one answer has, the same sound or two swapped letters).
+  const bevisst = (o: ReturnType<typeof byggOppgave>, k: string, i: number) =>
+    i === finnViaAlias(o, k, tallIOrd(k)) ||
+    i === finnBoydKjent(o, k, k) ||
+    ((/\d/.test(k) || kanoniser(k) !== kanoniser(k, "ingen")) && o.kanonIndeks.get(kanoniser(k)) === i) ||
+    i === oppfolgerAv(o, k) ||
+    i === kjentNaer(o, k)
+  return { alle, kuraterte, hvor, par, bevisst }
+}
 
 test("6/7-stegern: Ordbøkene-bøyning og åpne data (Bokmålsordboka + Wikidata) virker", () => {
   // Irregular Bokmål & Nynorsk inflections and official spelling variants via ordbank-boying.json
@@ -756,10 +887,11 @@ test("6/7-stegern: unike etternavn og forbokstav-skrivefeil på lange ord godtas
   const forfattere = byggOppgave(
     sp("Nevn en kjent forfatter", "Henrik Ibsen | Fjodor Dostojevskij, Lev Tolstoj | Henrik Wergeland, Camilla Collett | | "),
   )
-  // Unique surname on a person prompt matches directly; shared surnames stay ambiguous.
+  // Unique surname on a person prompt matches directly; a shared surname goes to the commonest answer, as a family
+  // name does ("Lannister" is Tyrion).
   assert.equal(forfattere.alternativer[finnAlternativ(forfattere, "Dostojevskij")!]?.vis, "Fjodor Dostojevskij")
-  const delt = byggOppgave(sp("Nevn en kjent forfatter", "Ole Borgesen, Kari Borgesen | Per Krogstad, Knut Nilsen | | | "))
-  assert.equal(finnAlternativ(delt, "Borgesen"), null)
+  const delt = byggOppgave(sp("Nevn en kjent forfatter", "Ole Borgesen | Kari Borgesen, Per Krogstad, Knut Nilsen | | | "))
+  assert.equal(delt.alternativer[finnAlternativ(delt, "Borgesen")!]?.vis, "Ole Borgesen")
   assert.equal(delt.alternativer[finnAlternativ(delt, "Krogstad")!]?.vis, "Per Krogstad")
   // Even if a surname is also a word in another prompt ("Nilsen"), live suggestions still offer the full name.
   assert.deepEqual(forslagForOppgave(delt, "Nilsen"), ["Knut Nilsen"])
@@ -778,7 +910,9 @@ test("6/7-stegern: live «Mente du …?»-forslag hjelper uten fiske-mulighet", 
   // Helpful typo, phonetic, and long-prefix suggestions
   assert.deepEqual(forslagForOppgave(frukt, "banna"), ["banan"])
   assert.deepEqual(forslagForOppgave(frukt, "pasjonfruk"), ["pasjonsfrukt"])
-  assert.deepEqual(forslagForOppgave(frukt, "pasjons"), ["pasjonsfrukt"])
+  // The start of an answer: five letters or more and at least 60 % of it.
+  assert.deepEqual(forslagForOppgave(frukt, "pasjonsf"), ["pasjonsfrukt"])
+  assert.deepEqual(forslagForOppgave(frukt, "pasjon"), [])
   assert.deepEqual(forslagForOppgave(frukt, "chrysanthemum"), ["krysantemum"])
   // Anti-fishing: short inputs, exact matches, nei words, strict prompts, and known wrong bank words return []
   assert.deepEqual(forslagForOppgave(frukt, ""), [])

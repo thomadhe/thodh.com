@@ -48,7 +48,7 @@ export const enDager47: EnDag[] = [
       { tekst: "Name a famous mountain in the Alps" },
       { tekst: "Name a character from Zootopia (Zootropolis)" },
       { tekst: "Name a word that means “run”", svar: "sprint, jog, dash, race, rush | bolt, scamper, gallop, flee, hurry, dart, scurry, scuttle, hare, zoom, speed, trot, charge | career, hasten, hightail, leg it, scarper, skedaddle, run off, take off, make off, escape, abscond, lope, canter, stampede, scramble, belt, tear, fly, whizz/whiz, hotfoot, hustle, chase, pursue | scoot, scram, hoof it, beat it, clear off, make tracks, step on it, run for it | " },
-      { tekst: "Name a character from Mulan or Pocahontas", alias: { Keiserer: "The Emperor/Emperor", "Bestemor Fa": "Grandmother Fa/Grandma Fa", "Bestemor Pil": "Grandmother Willow" } },
+      { tekst: "Name a character from Mulan or Pocahontas", alias: { Keiseren: "The Emperor/Emperor", "Bestemor Fa": "Grandmother Fa/Grandma Fa", "Bestemor Pil": "Grandmother Willow" } },
     ],
     finale: { tekst: "Name a song by One Direction" },
   },

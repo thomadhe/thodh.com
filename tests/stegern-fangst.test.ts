@@ -191,8 +191,9 @@ test("6/7-stegern engelsk: dagens frukt godtar begge språk og viser svaret på 
     assert.equal(v.treffEn, "apple", t)
   }
   assert.equal(vurderSvar(dato, 0, "eple").treffEn, "apple")
-  // Typos are only forgiven in the game's own language.
-  assert.equal(vurderSvar(dato, 0, "aple").nivaa, 0)
+  // An English name with one typo counts in a Norwegian game too (four plain letters or more), shown in Norwegian.
+  assert.equal(vurderSvar(dato, 0, "aple").nivaa, 1)
+  assert.equal(vurderSvar(dato, 0, "aple").treff, "eple")
 })
 
 test("6/7-stegern engelsk: et land godtas på spillets språk", () => {
@@ -371,8 +372,9 @@ test("6/7-stegern begge språk: svaret godtas på det andre språket og vises p�
   assert.equal(iEngelsk("høyt kort"), "high card")
   assert.equal(iEngelsk("7 høy"), "seven high")
   assert.equal(en.alternativer[finnPaBegge(en, no, "to par")!].nivaa, 2)
-  // Typos only count in the game's own language.
-  assert.equal(iNorsk("hihg card"), null)
+  // Norwegian typos only count in a Norwegian game; an English name with one typo also counts there ("pineaple").
+  assert.equal(iNorsk("hihg card"), "høyt kort")
+  assert.equal(iNorsk("hihg krad"), null)
   assert.equal(iEngelsk("høyt kor"), null)
   assert.equal(iNorsk("høyt kor"), "høyt kort")
   // English names never have æ, ø or å, so a Norwegian word is not read as one ("ståt" is no "stat").
@@ -529,4 +531,92 @@ test("6/7-stegern fangst: figurer med fornavn, og likt antall skrivefeil går ti
   assert.equal(vis(got, "Frodo"), null)
   // One edit from both: the answer that shares the longer start wins.
   assert.equal(vis(got, "Tormud"), "Tormund")
+})
+
+test("6/7-stegern fangst: tulleord godtas nesten aldri", () => {
+  // Made-up words, keyboard mash and bare first names on roughly every eighth daily prompt (about 180 prompts): at
+  // most about 0.5 % may hit an answer, and then only a near spelling of a real one ("ronos" for Røros).
+  const tull = ["sonos", "ronos", "bonos", "monos", "qwerty", "blabla", "james", "john"]
+  const sporsmal = stegernDager.flatMap((d) => [...d.sporsmal, d.finale]).filter((_, n) => n % 8 === 0)
+  const treff: string[] = []
+  for (const s of sporsmal) {
+    const o = oppgave(s)
+    for (const w of tull) {
+      const i = finnSvar(s, w)
+      if (i !== null && normaliser(o.alternativer[i].vis) !== w) treff.push(`${s.tekst}: ${w} → ${o.alternativer[i].vis}`)
+    }
+  }
+  assert.ok(sporsmal.length >= 150, `bare ${sporsmal.length} spørsmål`)
+  assert.ok(treff.length / (sporsmal.length * tull.length) <= 0.006, `${treff.length} tulleord godtatt:\n${treff.join("\n")}`)
+})
+
+test("6/7-stegern fangst: håndskrevne svar som må godtas og avvises på bankens spørsmål", () => {
+  const alleSp = [...stegernDager.flatMap((d) => [...d.sporsmal, d.finale]), ...stegernDuellBank]
+  // The prompts that have `svar` as a hand-written answer, and not `inn` as an answer or wrong answer of their own.
+  const medSvar = (svar: string, inn: string) =>
+    alleSp.filter((s) => {
+      const o = oppgave(s)
+      const i = o.indeks.get(normaliser(svar))
+      const egen = normaliser(inn)
+      return i !== undefined && !o.alternativer[i].ekstra && !o.indeks.has(egen) && !o.nei.has(egen)
+    })
+  const avvis: [string, string][] = [
+    ["Irak", "Iran"],
+    ["Iran", "Irak"],
+    ["Bali", "Mali"],
+    ["Mali", "Bali"],
+    ["Nigeria", "Niger"],
+    ["Niger", "Nigeria"],
+    ["munk", "mink"],
+    ["Henrik VII", "Henrik VIII"],
+    ["Henrik VIII", "Henrik VII"],
+    ["kylling", "killing"],
+  ]
+  const feil: string[] = []
+  let sjekket = 0
+  for (const [inn, galt] of avvis) {
+    for (const s of medSvar(galt, inn)) {
+      sjekket++
+      const o = oppgave(s)
+      const i = finnSvar(s, inn)
+      if (i !== null && o.alternativer[i].nokler.includes(normaliser(galt))) feil.push(`${s.tekst}: ${inn} → ${o.alternativer[i].vis}`)
+    }
+  }
+  assert.ok(sjekket >= 8, `bare ${sjekket} spørsmål sjekket`)
+  assert.deepEqual(feil, [])
+
+  // The same answer as the hand-written one, with its tier: a full name gives the short name's answer and points.
+  const godta: [string, string, string][] = [
+    ["Nevn en figur fra Game of Thrones", "Bron", "Bronn"],
+    ["Nevn en figur fra Game of Thrones", "Jamie", "Jaime Lannister"],
+    ["Nevn en figur fra Game of Thrones", "Lannister", "Tyrion Lannister"],
+    ["Nevn en klassisk komponist", "Johann Sebastian Bach", "Bach"],
+    ["Nevn en klassisk komponist", "J.S. Bach", "Bach"],
+  ]
+  for (const [tekst, inn, svar] of godta) {
+    const s = alleSp.find((x) => x.tekst === tekst)
+    assert.ok(s, `fant ikke ${tekst}`)
+    const o = oppgave(s)
+    const i = finnSvar(s, inn)
+    const ventet = o.indeks.get(normaliser(svar))
+    assert.ok(ventet !== undefined, `${tekst} mangler ${svar}`)
+    assert.equal(i === null ? null : o.alternativer[i].vis, o.alternativer[ventet].vis, `${tekst}: ${inn}`)
+    assert.equal(o.alternativer[i!].nivaa, o.alternativer[ventet].nivaa, `${tekst}: ${inn} gir et annet nivå`)
+  }
+  // On every prompt that has the answer: sound-alike spellings and a part of a name only one answer has.
+  const overalt: [string, string][] = [
+    ["Teksas", "Texas"],
+    ["besjamel", "bechamel"],
+    ["kinoa", "quinoa"],
+    ["De Niro", "Robert De Niro"],
+  ]
+  for (const [inn, svar] of overalt) {
+    const liste = medSvar(svar, inn)
+    assert.ok(liste.length > 0, `ingen spørsmål har ${svar}`)
+    for (const s of liste) {
+      const o = oppgave(s)
+      const i = finnSvar(s, inn)
+      assert.ok(i !== null && o.alternativer[i].nokler.includes(normaliser(svar)), `${s.tekst}: ${inn} → ${i === null ? null : o.alternativer[i].vis}`)
+    }
+  }
 })

@@ -20,6 +20,27 @@ type EkstraSvar = Record<string, { alias?: Record<string, string[]>; ekstra?: st
 const EKSTRA_SVAR = ekstraSvarData as EkstraSvar
 const ORDBANK_BOYING = ordbankBoyingData as Record<string, string | string[]>
 
+/**
+ * How kind the typo rules are. A typo counts when no more than this share of the longer text's letters is wrong
+ * (see `toleranse` for how many typos a length allows at most). Lower it to make the game stricter, raise it to make
+ * it kinder. Typos on top of a sound-alike spelling (`fonetisk`) use `MAKS_FEILANDEL_FONETISK`.
+ */
+export const MAKS_FEILANDEL = 0.3
+export const MAKS_FEILANDEL_FONETISK = 0.3
+/** A first letter may be wrong from this length on, in both texts ("Mali" never becomes Bali). */
+export const FORBOKSTAV_MIN = 5
+/** A text at least this long that is the start of one answer only, and this share of it, counts ("Schwarzenegg"). */
+export const PREFIKS_MIN = 5
+export const PREFIKS_ANDEL = 0.6
+/**
+ * When a real word from elsewhere in the bank stops: when a related prompt has it as an answer or a wrong answer.
+ * Related means sharing at least `minDelte` answers and `minAndel` of the shorter list. `{ minDelte: 1, minAndel: 0 }`
+ * is the strict variant (any shared answer). Elsewhere the word gets one typo at most (see `finnAlternativ`).
+ */
+export const BESLEKTET = { minDelte: 2, minAndel: 0.04 }
+/** A word in the names of hand-written answers in this many prompts or more is too common to name one answer alone. */
+export const VANLIG_NAVNEORD = 8
+
 // Text with nothing for `ord` to fold (no accents or other non-ASCII, no "#" or "+"), which only needs lowercase.
 const ENKEL_ASCII = /^[^#+\u0080-\uffff]*$/
 
@@ -285,6 +306,8 @@ const TITLER = new Set([
   "konstabel",
   "agent",
 ])
+// Small words that say nothing about which answer a part of a name means ("Saint Agnes and the Burning Train").
+const FYLLORD = new Set(["og", "and", "of", "the", "i", "pa", "av", "de", "la", "le", "les", "du", "von", "van", "der", "den", "det", "el", "al", "di", "da", "to", "in", "on", "for", "med", "til", "fra", "som", "en", "et", "ei", "a", "an", "new", "ny", "nye", "saint", "san", "santa", "st", "sor", "nord", "ost", "vest", "south", "north", "east", "west", "store", "lille", "great", "little", "big"])
 // Generation markers dropped from people's names ("Bush jr." → "Bush").
 const GENERASJON = new Set(["jr", "sr", "junior", "senior", "jun", "sen"])
 const VITAMIN = /^(?:[acdek]|b\d{0,2})$/
@@ -351,20 +374,34 @@ function ordKanon(s: string, tallord: Tallord = "alle") {
   return ferdig
 }
 
-/** Phonetic key unifying common Norwegian/English spelling variants (sch/sh/sj, th/t, c/k/ch/ck, ph/f, oe/ø, ae/ä, w/v, z/s). */
+/**
+ * Phonetic skeleton unifying common Norwegian/English/Italian spelling variants: sch/sh/skj/tj → sj, th → t,
+ * c/ch/ck/q/qu → k, x → ks, ph → f, a silent h after r/g/k/d/b ("Rhodos", "Afghanistan", "Bhutan"), gn → nj
+ * ("lasagne" = "lasanje"), oe → o, ae → a, w → v, z → s, y → i and double letters as one ("Teksas" = "Texas",
+ * "kapucino" = "cappuccino", "njokki" = "gnocchi").
+ */
 function fonetisk(s: string) {
   return s
     .replace(/sch/g, "sj")
+    .replace(/skj/g, "sj")
+    .replace(/tj/g, "sj")
     .replace(/sh/g, "sj")
     .replace(/ph/g, "f")
     .replace(/th/g, "t")
     .replace(/ch/g, "k")
     .replace(/ck/g, "k")
+    .replace(/qu?/g, "k")
+    .replace(/x/g, "ks")
     .replace(/c/g, "k")
+    .replace(/([rgkdb])h/g, "$1")
+    .replace(/gn/g, "nj")
     .replace(/oe/g, "o")
     .replace(/ae/g, "a")
     .replace(/w/g, "v")
     .replace(/z/g, "s")
+    .replace(/y/g, "i")
+    // A doubled letter is one; a longer run is no spelling slip ("Rocky IIII" is no Rocky).
+    .replace(/([a-z])\1+/g, (m: string, c: string) => (m.length === 2 ? c : m))
 }
 
 /** Canonical key unifying Roman numerals, Arabic digits, ordinals, number words and &/og/and. */
@@ -423,9 +460,26 @@ export function avstand(a: string, b: string, maks = Infinity) {
   return forrige[b.length]
 }
 
-/** Typos allowed for an answer of this length: none up to 3 letters, 1 up to 8, 2 up to 15, then 3. */
+/**
+ * Typos allowed at most for a text of this length: none up to 3 letters, 1 up to 5, 2 up to 15, then 3. The
+ * matching takes the shorter of the two texts, and `MAKS_FEILANDEL` caps the share of wrong letters on top.
+ * "Mente du …?" uses the same allowance, so what it suggests is also accepted.
+ */
 export function toleranse(lengde: number) {
-  return lengde <= 3 ? 0 : lengde <= 8 ? 1 : lengde <= 15 ? 2 : 3
+  return lengde <= 3 ? 0 : lengde <= 5 ? 1 : lengde <= 15 ? 2 : 3
+}
+
+/** Whether `d` typos between texts of these lengths count (see `toleranse` and `MAKS_FEILANDEL`). */
+function innenfor(d: number, a: number, b: number, andel = MAKS_FEILANDEL) {
+  return d > 0 && d <= toleranse(Math.min(a, b)) && d / Math.max(a, b) <= andel
+}
+
+/** Whether two texts are the same but for two neighbouring letters swapped ("Jamie" and "Jaime"). */
+function erOmbytting(a: string, b: string) {
+  if (a.length !== b.length || a === b) return false
+  let i = 0
+  while (a[i] === b[i]) i++
+  return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
 }
 
 // Plural and definite endings tried when the bare stem is a common noun in the list ("katter" → "katt",
@@ -555,6 +609,14 @@ export type Oppgave = {
   etternavnIndeks: Map<string, number>
   /** People's and characters' first names that only one answer has ("Samwell" is Samwell Tarly). */
   fornavnIndeks: Map<string, number>
+  /** The first and last names above by their phonetic skeleton (`fonetisk`), where only one answer has it. */
+  navnFonetisk: Map<string, number>
+  /** Hand-written one-word names ("Bach", "Stannis"), which a full name may end or start with (see `finnFulltNavn`). */
+  ettordsNokler: Map<string, number>
+  /** Whole words of multi-word answers that only one answer has ("Shawshank", "Niro"); see `finnDelnavn`. */
+  delOrd: Map<string, number>
+  /** The words of each multi-word name, for a part of a name typed in several words. */
+  navnOrd: { i: number; ord: string[] }[]
   /** Keys that keep æ, ø and å ("løver" stays apart from "Lover"), see `raaNokkel`. */
   raaNokler: Set<string>
   /** The same for names and places, see `egennavn`. */
@@ -678,9 +740,22 @@ function grunnFor(s: StegernSporsmal, sprak: Sprak) {
   return g
 }
 
+const kuratertCache: Record<Sprak, WeakMap<StegernSporsmal, Grunn>> = { no: new WeakMap(), en: new WeakMap() }
+
+/**
+ * The hand-written answers of a prompt in the bank (with their open-data aliases, without the open-data extra
+ * answers), built once. The bank-wide word lists (`hentKjente`, `aliaser`) only need these: the ~90 000 extras made
+ * far too many texts "real words" that are never typos, and made a cold server slow.
+ */
+function kuratertGrunn(s: StegernSporsmal, sprak: Sprak) {
+  let g = kuratertCache[sprak].get(s)
+  if (!g) kuratertCache[sprak].set(s, (g = byggGrunn(s, sprak, { utenEkstra: "svar" })))
+  return g
+}
+
 /** A prompt's answers for players of `sprak` with their keys (see `Grunn`); `valg` as for `byggOppgave`. */
-function byggGrunn(s: StegernSporsmal, sprak: Sprak, valg?: { utenEkstra?: boolean; en?: EnSp | null }): Grunn {
-  const { alternativer, forbokstav } = norskeAlternativer(s, Boolean(valg?.utenEkstra))
+function byggGrunn(s: StegernSporsmal, sprak: Sprak, valg?: { utenEkstra?: boolean | "svar"; en?: EnSp | null }): Grunn {
+  const { alternativer, forbokstav } = norskeAlternativer(s, valg?.utenEkstra ?? false)
   const nei = new Set((s.nei ?? "").split(",").map(normaliser).filter(Boolean))
   if (sprak === "no") return grunnNokler(alternativer, forbokstav, nei, "no", false)
   const tvilling = valg?.en === undefined ? engelskFor(s) : (valg.en ?? undefined)
@@ -695,8 +770,11 @@ function byggGrunn(s: StegernSporsmal, sprak: Sprak, valg?: { utenEkstra?: boole
   return grunnNokler(en.alternativer, en.forbokstav, nei, "en", en.egenListe)
 }
 
-/** The Norwegian answer list with tiers (names not yet normalised) and its starting letter, if any. */
-function norskeAlternativer(s: StegernSporsmal, utenEkstra: boolean) {
+/**
+ * The Norwegian answer list with tiers (names not yet normalised) and its starting letter, if any. `utenEkstra`
+ * leaves out the open data (ekstra-svar.json): true leaves out all of it, "svar" only its extra tier-5 answers.
+ */
+function norskeAlternativer(s: StegernSporsmal, utenEkstra: boolean | "svar") {
   const grupper = s.svar.split("|")
   if (grupper.length !== 5) throw new Error(`Fem nivåer trengs: ${s.tekst}`)
   const alternativer: Alternativ[] = []
@@ -767,7 +845,7 @@ function norskeAlternativer(s: StegernSporsmal, utenEkstra: boolean) {
   }
 
   // Merge open-data enrichments from Bokmålsordboka & Wikidata (aliases on existing tiers + extra answers at tier 5).
-  const ekstra = utenEkstra ? undefined : EKSTRA_SVAR[s.tekst]
+  const ekstra = utenEkstra === true ? undefined : EKSTRA_SVAR[s.tekst]
   if (ekstra?.alias) {
     for (const a of alternativer) {
       const k = bankNokkel(a.vis)
@@ -775,7 +853,7 @@ function norskeAlternativer(s: StegernSporsmal, utenEkstra: boolean) {
       if (syn?.length) a.nokler = [...a.nokler, ...syn]
     }
   }
-  if (ekstra?.ekstra) {
+  if (ekstra?.ekstra && !utenEkstra) {
     for (const ra of ekstra.ekstra) {
       const navn = ra.split("/").map((n) => n.trim()).filter(Boolean)
       if (navn.length) alternativer.push({ vis: navn[0], nokler: navn, nivaa: 5, geo: false, ekstra: true })
@@ -952,8 +1030,8 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   const kanonIndeks = new Map<string, number>()
   const tittelIndeks = new Map<string, number>()
   const loyseIndeks = new Map<string, number>()
-  const etternavnTreff = new Map<string, number>()
-  const fornavnTreff = new Map<string, number>()
+  const etternavnTreff = new Map<string, Set<number>>()
+  const fornavnTreff = new Map<string, Set<number>>()
   const personNavn = new Map<string, { i: number; f: string }[]>()
   const sisteOrd: { ord: string; i: number }[] = []
   const settSiste = new Set<string>()
@@ -962,9 +1040,32 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   const tall = new Map<string, string>()
   const tallUtenOrd = new Map<string, string>()
   const kanonTall = new Map<string, string>()
+  const ettordsNokler = new Map<string, number>()
+  const delTreff = new Map<string, Set<number>>()
+  const navnOrd: { i: number; ord: string[] }[] = []
   const streng = s.streng ?? false
+  // The answers that have a first or last name: a name only counts when one hand-written answer has it, or else
+  // when only one answer has it at all (an open-data extra such as "Johann Ambrosius Bach" never steals "Bach").
+  const merk = (kart: Map<string, Set<number>>, k: string, i: number) => {
+    const sett = kart.get(k)
+    if (sett) sett.add(i)
+    else kart.set(k, new Set([i]))
+  }
+  const vanligste = (sett: Set<number>) => {
+    let best: number | undefined
+    for (const i of sett) {
+      const a = alternativer[i]
+      const b = best === undefined ? undefined : alternativer[best]
+      if (!b || a.nivaa < b.nivaa || (a.nivaa === b.nivaa && b.ekstra && !a.ekstra)) best = i
+    }
+    return best
+  }
+  const eneste = (sett: Set<number>) => {
+    const kuraterte = [...sett].filter((i) => !alternativer[i].ekstra)
+    return kuraterte.length === 1 ? kuraterte[0] : kuraterte.length === 0 && sett.size === 1 ? [...sett][0] : undefined
+  }
   const harTittel =
-    /\b(konge|dronning|kongefamilien|keiser|farao|person|figur|nordmann|skurk|helt|pirat|president|statsminister|vitenskapsperson|forfatter|komponist|skuespiller|artist|utøver|spiller|oppdagelsesreisende|nobelprisvinner|viking|bibelen|apostel|gud|gudinne|heks|trollmann|robot|bjørn|hund|katt)\b/i.test(
+    /\b(konge|dronning|kongefamilien|keiser|farao|person|figur|nordmann|skurk|helt|pirat|president|statsminister|vitenskapsperson|forfatter|komponist|skuespiller|artist|utøver|spiller|oppdagelsesreisende|nobelprisvinner|viking|bibelen|apostel|gud|gudinne|heks|trollmann|robot|bjørn|hund|katt|filosof|maler|kunstner|bokser|astronaut|musiker|medlem|verdensmester|detektiv|profet|helgen|fysiker|kjemiker|matematiker|syklist|svømmer|tsar|kongehuset|monster|vesen|skikkelse|sanger|rapper|komiker|oppfinner|dirigent)\b/i.test(
       s.tekst,
     ) ||
     // Compounds such as "fotballspiller", "idrettsutøver", "filmregissør" and "popartist" are about people too.
@@ -988,7 +1089,7 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   }
 
   const leggTilFonetisk = (kk: string, tVal: string, i: number) => {
-    if (!kk || kk.length < 5 || forbokstav) return
+    if (!kk || kk.length < 4 || forbokstav) return
     const fk = `${fonetisk(kk)}|${tVal}`
     if (!fonetiskIndeks.has(fk)) fonetiskIndeks.set(fk, i)
   }
@@ -1032,7 +1133,14 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
         const kk = w.join("").replace(/aa/g, "a")
         leggTilKanon(kk, tVal, i)
         leggTilFonetisk(kk, tVal, i)
+        // A hand-written one-word name ("Bach", "Stannis"), which a full name typed by a player may end or start with.
+        if (w.length === 1 && !a.ekstra && kk.length >= 3 && !/^\d+$/.test(kk) && !nei.has(kk) && !ettordsNokler.has(kk)) ettordsNokler.set(kk, i)
         if (!forbokstav && w.length > 1) {
+          const ordene = w.map((x) => x.replace(/aa/g, "a"))
+          navnOrd.push({ i, ord: ordene })
+          for (const x of ordene) {
+            if (x.length >= 4 && !/^\d+$/.test(x) && !FYLLORD.has(x) && !TITLER.has(x) && !ARTIKLER.has(x) && !nei.has(x)) merk(delTreff, x, i)
+          }
           if (ARTIKLER.has(w[0])) {
             const uten = w.slice(1).join("").replace(/aa/g, "a")
             leggTilLoyse(uten, i)
@@ -1045,28 +1153,20 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
           // Track distinctive last words (surnames / trailing words >= 5 chars) for curated keys.
           if (nokkelNr <= 4) {
             const sist = w[w.length - 1].replace(/aa/g, "a")
-            if (sist.length >= 5 && !/^\d+$/.test(sist) && !ARTIKLER.has(sist) && !TITLER.has(sist) && !nei.has(sist)) {
+            if (sist.length >= 4 && !/^\d+$/.test(sist) && !ARTIKLER.has(sist) && !TITLER.has(sist) && !nei.has(sist)) {
               const par = `${sist}|${i}`
-              if (!settSiste.has(par)) {
+              if (sist.length >= 5 && !settSiste.has(par)) {
                 settSiste.add(par)
                 sisteOrd.push({ ord: sist, i })
               }
-              if (harTittel) {
-                const forrige = etternavnTreff.get(sist)
-                if (forrige === undefined) etternavnTreff.set(sist, i)
-                else if (forrige !== i) etternavnTreff.set(sist, -1)
-              }
+              if (harTittel) merk(etternavnTreff, sist, i)
             }
           }
           // A first name only one answer has: players often name a character by it alone ("Samwell", "Sandor").
           if (harTittel && nokkelNr <= 4) {
             const navn = w.filter((x) => !TITLER.has(x) && !ARTIKLER.has(x))
             const forst = navn.length >= 2 ? navn[0].replace(/aa/g, "a") : ""
-            if (forst.length >= 4 && !/^\d+$/.test(forst) && !nei.has(forst)) {
-              const forrige = fornavnTreff.get(forst)
-              if (forrige === undefined) fornavnTreff.set(forst, i)
-              else if (forrige !== i) fornavnTreff.set(forst, -1)
-            }
+            if (forst.length >= 3 && !/^\d+$/.test(forst) && !nei.has(forst)) merk(fornavnTreff, forst, i)
           }
           // First initial and last name of people's names, so "Leo Messi" finds "Lionel Messi" (but "Hillary
           // Clinton" never finds "Bill Clinton").
@@ -1086,12 +1186,33 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   })
   const etternavnIndeks = new Map<string, number>()
   for (const [k, i] of etternavnTreff) {
-    if (i >= 0 && !indeks.has(k) && !kanonIndeks.has(k)) etternavnIndeks.set(k, i)
+    const e = eneste(i)
+    if (e !== undefined && !indeks.has(k) && !kanonIndeks.has(k)) etternavnIndeks.set(k, e)
   }
   const fornavnIndeks = new Map<string, number>()
   for (const [k, i] of fornavnTreff) {
-    if (i >= 0 && !indeks.has(k) && !kanonIndeks.has(k) && !etternavnTreff.has(k)) fornavnIndeks.set(k, i)
+    const e = eneste(i)
+    if (e !== undefined && !indeks.has(k) && !kanonIndeks.has(k) && !etternavnTreff.has(k)) fornavnIndeks.set(k, e)
   }
+  // A word of a multi-word name that only one answer has; on prompts about people a shared one (a family name such as
+  // "Lannister") goes to the commonest answer.
+  const delOrd = new Map<string, number>()
+  for (const [x, sett] of delTreff) {
+    if (indeks.has(x) || kanonIndeks.has(x)) continue
+    const i = eneste(sett) ?? (harTittel ? vanligste(sett) : undefined)
+    if (i !== undefined) delOrd.set(x, i)
+  }
+  // The same names by their sound ("Tirion" is Tyrion), when only one answer has that sound.
+  const navnFonetisk = new Map<string, number>()
+  for (const kart of [etternavnIndeks, fornavnIndeks]) {
+    for (const [k, i] of kart) {
+      if (k.length < 4) continue
+      const f = fonetisk(k)
+      const forrige = navnFonetisk.get(f)
+      navnFonetisk.set(f, forrige === undefined || forrige === i ? i : -1)
+    }
+  }
+  for (const [f, i] of navnFonetisk) if (i < 0) navnFonetisk.delete(f)
   return {
     tekst: s.tekst,
     alternativer,
@@ -1101,6 +1222,10 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
     loyseIndeks,
     etternavnIndeks,
     fornavnIndeks,
+    navnFonetisk,
+    ettordsNokler,
+    delOrd,
+    navnOrd,
     personNavn,
     raaNokler: g.raaNokler,
     raaEgennavn: g.raaEgennavn,
@@ -1162,9 +1287,11 @@ export function brukTvillinger(med: boolean) {
   for (const sprak of ["no", "en"] as const) {
     oppgaveCache[sprak] = new WeakMap()
     grunnCache[sprak] = new WeakMap()
+    kuratertCache[sprak] = new WeakMap()
     bygde[sprak].clear()
     kjenteSett[sprak] = null
     aliasOrd[sprak] = null
+    vanligeNavneord[sprak] = null
   }
 }
 
@@ -1235,33 +1362,64 @@ export function oppgave(s: StegernSporsmal, sprak: Sprak = "no") {
   return o
 }
 
-type Kjente = { ord: Set<string>; egen: Set<string>; raa: Set<string>; raaEgen: Set<string> }
+/**
+ * The bank's real words (see `hentKjente`): `ord` every key, `egen` the names (keys that are not common nouns),
+ * `vanlige` the common nouns, and the same with æ, ø and å kept (`raa`, `raaEgen`).
+ */
+type Kjente = {
+  ord: Set<string>
+  egen: Set<string>
+  vanlige: Set<string>
+  raa: Set<string>
+  raaEgen: Set<string>
+  /** The bank prompts (by number in `prompter`) that have each key as a hand-written answer or wrong answer. */
+  hvor: Map<string, number[]>
+  prompter: Grunn[]
+  /** Countries and capitals. */
+  geo: Set<string>
+}
 const kjenteSett: Record<Sprak, Kjente | null> = { no: null, en: null }
 type AliasNavn = { alias: { nokler: string[]; vanlig: boolean }[]; egen: string[][] }
 const aliasOrd: Record<Sprak, Map<string, AliasNavn> | null> = { no: null, en: null }
 const allePrompter = () => [...stegernDager.flatMap((d) => [...d.sporsmal, d.finale]), ...stegernDuellBank]
 
 /**
- * Every answer in the bank (daily days and duels) plus every country and capital, in one language: a real word is
- * never read as a typo of another.
+ * Every hand-written answer in the bank (daily days and duels; not the open-data extras, see `kuratertGrunn`), every
+ * hand-written wrong answer and every country and capital, in one language: a real word is never read as a typo of
+ * another.
  */
 function hentKjente(sprak: Sprak): Kjente {
   const ferdig = kjenteSett[sprak]
   if (ferdig) return ferdig
   const ord = new Set<string>()
   const egen = new Set<string>()
+  const vanlige = new Set<string>()
   const raa = new Set<string>()
   const raaEgen = new Set<string>()
-  for (const s of allePrompter()) {
-    const o = grunnFor(s, sprak)
+  const hvor = new Map<string, number[]>()
+  const prompter: Grunn[] = []
+  const geo = new Set<string>()
+  const merk = (k: string, nr: number) => {
+    const l = hvor.get(k)
+    if (!l) hvor.set(k, [nr])
+    else if (l[l.length - 1] !== nr) l.push(nr)
+  }
+  allePrompter().forEach((s, nr) => {
+    const o = kuratertGrunn(s, sprak)
+    prompter.push(o)
     o.raaNokler.forEach((k) => raa.add(k))
     o.raaEgennavn.forEach((k) => raaEgen.add(k))
     o.indeks.forEach((_, k) => {
       ord.add(k)
-      if (!o.boyelige.has(k)) egen.add(k)
+      merk(k, nr)
+      if (o.boyelige.has(k)) vanlige.add(k)
+      else egen.add(k)
     })
-    o.nei.forEach((k) => ord.add(k))
-  }
+    o.nei.forEach((k) => {
+      ord.add(k)
+      merk(k, nr)
+    })
+  })
   for (const o of omrader) {
     const navn =
       sprak === "no"
@@ -1271,14 +1429,82 @@ function hentKjente(sprak: Sprak): Kjente {
       if (!n) continue
       ord.add(normaliser(n))
       egen.add(normaliser(n))
+      geo.add(normaliser(n))
       raa.add(raaNokkel(n))
       raaEgen.add(raaNokkel(n))
     }
   }
-  return (kjenteSett[sprak] = { ord, egen, raa, raaEgen })
+  return (kjenteSett[sprak] = { ord, egen, vanlige, raa, raaEgen, hvor, prompter, geo })
+}
+
+const kuraterteNokler = new WeakMap<Oppgave, Set<string>>()
+/** A prompt's hand-written keys (no open-data extras). */
+function kuratert(o: Oppgave) {
+  let k = kuraterteNokler.get(o)
+  if (!k) {
+    k = new Set<string>()
+    for (const [n, i] of o.indeks) if (!o.alternativer[i].ekstra) k.add(n)
+    kuraterteNokler.set(o, k)
+  }
+  return k
+}
+
+const delteCache = new WeakMap<Oppgave, Map<number, boolean>>()
+/**
+ * Whether a real word from the bank (`t`) belongs to a prompt related to this one (see `BESLEKTET`): a related prompt
+ * has it as an answer or wrong answer, or it is a country or capital and this prompt has countries or capitals. Then
+ * it means something else here ("Irak" on Iran's neighbours, "munk" where only mink fits) and is never a typo.
+ */
+function erBeslektet(o: Oppgave, t: string) {
+  const k = hentKjente(o.sprak)
+  if (k.geo.has(t) && o.alternativer.some((a) => a.geo)) return true
+  const egne = kuratert(o)
+  let cache = delteCache.get(o)
+  if (!cache) delteCache.set(o, (cache = new Map()))
+  for (const nr of k.hvor.get(t) ?? []) {
+    let svar = cache.get(nr)
+    if (svar === undefined) {
+      const andre = k.prompter[nr]
+      const krav = Math.max(BESLEKTET.minDelte, BESLEKTET.minAndel * Math.min(egne.size, andre.indeks.size))
+      let n = 0
+      for (const x of o.nei) if (andre.indeks.has(x)) n++
+      for (const x of andre.nei) if (egne.has(x)) n++
+      const [liten, stor] = egne.size < andre.indeks.size ? [egne, andre.indeks] : [andre.indeks, egne]
+      for (const x of liten.keys()) if (n >= krav || (stor.has(x) && ++n >= krav)) break
+      cache.set(nr, (svar = n >= krav))
+    }
+    if (svar) return true
+  }
+  return false
 }
 
 const kjente = (sprak: Sprak) => hentKjente(sprak).ord
+
+const vanligeNavneord: Record<Sprak, Set<string> | null> = { no: null, en: null }
+/**
+ * Words of multi-word names that hand-written answers in many prompts of the bank have ("John", "James", "Little",
+ * "Park"; see `VANLIG_NAVNEORD`): alone they say nothing about which answer is meant, so `finnDelnavn` never reads
+ * one alone as a part of a name. Built the first time a single word could be one.
+ */
+function hentVanligeNavneord(sprak: Sprak) {
+  const ferdig = vanligeNavneord[sprak]
+  if (ferdig) return ferdig
+  const antall = new Map<string, number>()
+  for (const g of hentKjente(sprak).prompter) {
+    const her = new Set<string>()
+    for (const navn of g.navn) {
+      for (const n of navn) {
+        if (!/[\s-]/.test(n.trim())) continue
+        const w = ordKanon(n)
+        if (w.length > 1) for (const x of w) her.add(x.replace(/aa/g, "a"))
+      }
+    }
+    for (const x of her) antall.set(x, (antall.get(x) ?? 0) + 1)
+  }
+  const vanlige = new Set<string>()
+  for (const [x, n] of antall) if (n >= VANLIG_NAVNEORD) vanlige.add(x)
+  return (vanligeNavneord[sprak] = vanlige)
+}
 
 /**
  * Whether a text is a real word from the bank. A text with æ, ø or å only counts when the bank has it with the
@@ -1304,7 +1530,7 @@ function aliaser(sprak: Sprak) {
     return x
   }
   for (const s of allePrompter()) {
-    const o = grunnFor(s, sprak)
+    const o = kuratertGrunn(s, sprak)
     for (const a of o.alternativer) {
       if (a.ekstra) continue
       const vanlig = o.boyelige.has(a.nokler[0])
@@ -1503,10 +1729,11 @@ function finnKatTreff(o: Oppgave, sok: string, tallene: TekstTall, medFuzzy: boo
     let bestD = Infinity
     for (const [k, i] of o.indeks) {
       if (k[0] !== st[0] || !tallPasser(o, k, tallene)) continue
-      const tol = Math.min(1, toleranse(k.length))
-      if (tol === 0) continue
+      // One typo in a short stem, the usual allowance from six letters ("besjamelsaus" is bechamel).
+      const tol = st.length >= 6 ? toleranse(Math.min(k.length, st.length)) : Math.min(1, toleranse(k.length))
+      if (tol === 0 || Math.abs(k.length - st.length) > tol) continue
       const d = avstand(st, k, tol)
-      if (d <= tol && (d < bestD || (d === bestD && best !== undefined && o.alternativer[i].nivaa < o.alternativer[best].nivaa))) {
+      if (d <= tol && d / Math.max(k.length, st.length) <= MAKS_FEILANDEL && (d < bestD || (d === bestD && best !== undefined && o.alternativer[i].nivaa < o.alternativer[best].nivaa))) {
         best = i
         bestD = d
       }
@@ -1542,7 +1769,8 @@ function engelskeFormer(k: string) {
   if (k.endsWith("y")) ut.push(k.slice(0, -1) + "ies")
   if (k.endsWith("ies") && k.length > 4) ut.push(k.slice(0, -3) + "y")
   if (k.endsWith("ves") && k.length > 4) ut.push(k.slice(0, -3) + "f", k.slice(0, -3) + "fe")
-  if (k.endsWith("es") && k.length > 4) ut.push(k.slice(0, -2))
+  // "-es" only after s, x, z, ch, sh and o ("boxes", "tomatoes"): "James" is no plural of jam.
+  if (/(?:[sxzo]|ch|sh)es$/.test(k) && k.length > 4) ut.push(k.slice(0, -2))
   if (k.endsWith("s") && !k.endsWith("ss") && k.length > 3) ut.push(k.slice(0, -1))
   return ut
 }
@@ -1622,9 +1850,11 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
         const treff = k.length >= 4 && !o.nei.has(k) ? (o.indeks.get(k) ?? o.kanonIndeks.get(k) ?? o.etternavnIndeks.get(k)) : undefined
         if (treff !== undefined) return treff
       }
-      const sist = uten.length >= 2 ? uten[uten.length - 1].replace(/aa/g, "a") : ""
-      const person = o.personNavn.get(sist)?.find((x) => x.f === uten[0][0])
-      if (person && !o.nei.has(kt) && !erKjent(o.sprak, tekst, t) && !kjente(o.sprak).has(kt)) return person.i
+      // "Johann Sebastian Bach" and "J.S. Bach" are the hand-written answer "Bach", the same as "Bach" alone.
+      const helt = o.nei.has(kt) ? undefined : finnFulltNavn(o, uten)
+      if (helt !== undefined) return helt
+      const person = finnPerson(o, uten)
+      if (person !== undefined && !o.nei.has(kt) && !erKjent(o.sprak, tekst, t) && !kjente(o.sprak).has(kt)) return person
     }
   }
 
@@ -1638,16 +1868,8 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const viaAlias = finnViaAlias(o, t, tVal) ?? (kt !== t ? finnViaAlias(o, kt, tVal) : undefined)
   if (viaAlias !== undefined) return viaAlias
 
-  // A surname the bank knows only as this same person elsewhere ("Dostojevskij") is still the person here.
-  if (o.harTittel && erKjent(o.sprak, tekst, t)) {
-    const e = o.etternavnIndeks.get(kt) ?? o.etternavnIndeks.get(t)
-    const navn = aliaser(o.sprak).get(t)
-    if (e !== undefined && navn) {
-      const hoved = o.alternativer[e].nokler[0]
-      const andre = [...navn.egen, ...navn.alias.map((x) => x.nokler)]
-      if (andre.length && andre.every((n) => n[0] === hoved)) return e
-    }
-  }
+  const person = sammePerson(o, tekst, t, kt)
+  if (person !== undefined) return person
 
   // English plurals come before the known-word stop: "apples" may be another prompt's answer, but is still apple here.
   if (o.sprak === "en") {
@@ -1659,56 +1881,86 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   const oppfolger = ordene ? finnOppfolger(o, ordene) : undefined
   if (oppfolger !== undefined) return oppfolger
 
-  if (erKjent(o.sprak, tekst, t)) return finnBoydKjent(o, tekst, t) ?? null
+  // A real word from elsewhere in the bank: inflected by Ordbøkene, or the same thing by sound or a swapped letter
+  // pair (`finnKjentNaer`). Then it stops when a related prompt has it (`erBeslektet`: "Irak" on Iran's neighbours);
+  // elsewhere it is "lifted": one typo at most with the same first letter, a part of a name or the start of an
+  // answer, but no guessed inflection, compound or sound-alike typo ("Jamie" is Jaime, "Leonardo" Leonardo DiCaprio).
+  let loftet = false
+  if (erKjent(o.sprak, tekst, t)) {
+    const naer = finnBoydKjent(o, tekst, t) ?? finnKjentNaer(o, t, kt, tVal, tallene)
+    if (naer !== undefined) return naer
+    if (erBeslektet(o, t)) return null
+    loftet = true
+  }
 
   if (o.katRegel?.kort && t.length >= 6) {
     const fraKatStamme = o.katStammer.get(t) ?? (kt !== t ? o.katStammer.get(kt) : undefined)
     if (fraKatStamme !== undefined) return fraKatStamme
   }
   const katFuzzy =
-    (o.katRegel?.generisk ? finnKatTreff(o, t, tallene, false) : undefined) ?? finnKatTreff(o, t, tallene, true) ?? (kt !== t ? finnKatTreff(o, kt, tallene, true) : undefined)
+    (o.katRegel?.generisk ? finnKatTreff(o, t, tallene, false) : undefined) ?? finnKatTreff(o, t, tallene, !loftet) ?? (kt !== t ? finnKatTreff(o, kt, tallene, !loftet) : undefined)
   if (katFuzzy !== undefined) return katFuzzy
 
   const loyse = o.loyseIndeks.get(kt) ?? (kt !== t ? o.loyseIndeks.get(t) : undefined)
   if (loyse !== undefined) return loyse
 
-  if (o.harTittel) {
+  if (o.harTittel && !tVal) {
     const etternavn = o.etternavnIndeks.get(kt) ?? (kt !== t ? o.etternavnIndeks.get(t) : undefined)
     if (etternavn !== undefined) return etternavn
-    // A first name only one answer here has: players name characters by it ("Samwel" for Samwell Tarly). Only
-    // after the known-word stop, so "Store" or "Lille" from another prompt never becomes Store Stygge Ulv.
+    // A first name only one answer here has: players name characters by it ("Samwel" for Samwell Tarly).
     const fornavn = o.fornavnIndeks.get(kt) ?? (kt !== t ? o.fornavnIndeks.get(t) : undefined)
     if (fornavn !== undefined) return fornavn
+    // The same names by their sound ("Tirion" is Tyrion).
+    const lyd = kt.length >= 4 && !loftet ? o.navnFonetisk.get(fonetisk(kt)) : undefined
+    if (lyd !== undefined) return lyd
   }
 
-  if (kt.length >= 5) {
+  if (kt.length >= 4 && !loftet) {
     const fon = o.fonetiskIndeks.get(`${fonetisk(kt)}|${tVal}`)
     if (fon !== undefined) return fon
   }
 
-  if (o.sprak === "no") {
+  let sammensatt: number | undefined
+  if (o.sprak === "no" && !loftet) {
     const boyd = finnBoyd(o, t)
     if (boyd !== undefined) return boyd
-    const sammensatt = finnSammensatt(o, t, tallene)
-    if (sammensatt !== undefined) return sammensatt
+    sammensatt = finnSammensatt(o, t, tallene)
   }
+
+  // A whole word of one answer's name only ("Shawshank", "De Niro", "Heavensbee"), before the typo search makes
+  // "De Niro" Danny DeVito.
+  const ordene2 = ordene ?? [kt]
+  const del = finnDelnavn(o, ordene2, false)
+  if (del !== undefined) return del
 
   let best: number | null = null
   let bestAvstand = Infinity
+  let bestPrefiks = -1
+  const kjent = loftet ? hentKjente(o.sprak) : null
   // `tallKart` false: name parts, which carry no numbers, so only an input without numbers is tried.
   const sjekkKart = (kart: Map<string, number>, tallKart: Map<string, string> | null | false, sok: string) => {
-    if (tallKart === false && tVal) return
-    const fonStart = fonetisk(sok)[0]
-    for (const [k, i] of kart) {
-      if (tallKart !== false && (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene))) continue
+    if ((tallKart === false && tVal) || (loftet && sok.length < 6)) return
+    const fonStart = forsteLyd(sok)
+    // Only keys with the same first letter can match when it is locked (see below).
+    const kilde = (loftet || o.forbokstav) && kart === o.indeks ? medForbokstav(o, sok[0]) : kart
+    for (const [k, i] of kilde) {
       const sammeStart = k[0] === sok[0]
       // Short words keep the first-letter lock ("Mali" never matches "Bali"); longer non-bank words may slip on letter 1.
-      if (!sammeStart && (o.forbokstav || k.length < 6 || sok.length < 6)) continue
-      const baseTol = toleranse(k.length)
-      const tol = sammeStart || fonStart === fonetisk(k)[0] ? baseTol : Math.min(baseTol, 1)
-      if (tol === 0) continue
+      if (!sammeStart && (o.forbokstav || loftet || !forbokstavKanGli(sok, k))) continue
+      // A lifted real word: one typo, both six letters or more ("mainz" is no Maine, "Paris" no Paros).
+      if (loftet && (k.length < 6 || sok.length < 6)) continue
+      // Parts of names are only read for typos from five letters ("john" is no Jørn).
+      if (tallKart === false && k.length < 5) continue
+      const baseTol = loftet ? Math.min(1, toleranse(Math.min(k.length, sok.length))) : toleranse(Math.min(k.length, sok.length))
+      if (baseTol === 0 || Math.abs(k.length - sok.length) > baseTol) continue
+      if (tallKart !== false && (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene))) continue
+      const tol = sammeStart || fonStart === forsteLyd(k) ? baseTol : Math.min(baseTol, 1)
+      // Names and places are not inflected: "Bergenen" is no typo of Bergen.
+      if (sok.length > k.length && sok.startsWith(k) && NAVN_ENDELSER.has(sok.slice(k.length)) && !o.boyelige.has(k)) continue
+      // A real common noun is never a typo of another ("kobber" is no kobbel, "løk" no lokk).
+      if (kjent && kjent.vanlige.has(t) && o.boyelige.has(k)) continue
       const d = avstand(sok, k, tol)
-      if (d > tol) continue
+      if (d > tol || d / Math.max(sok.length, k.length) > MAKS_FEILANDEL) continue
       // On a tie the answer that shares the longer start wins ("Tormud" is Tormund rather than Tormod), then the commoner one.
       const prefiks = felles(sok, k)
       if (d < bestAvstand || (d === bestAvstand && best !== null && (prefiks > bestPrefiks || (prefiks === bestPrefiks && o.alternativer[i].nivaa < o.alternativer[best].nivaa)))) {
@@ -1718,37 +1970,382 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
       }
     }
   }
-  let bestPrefiks = -1
   sjekkKart(o.indeks, null, t)
   if (kt && kt !== t) sjekkKart(o.kanonIndeks, o.kanonTall, kt)
   if (o.harTittel) {
     sjekkKart(o.etternavnIndeks, false, kt || t)
     sjekkKart(o.fornavnIndeks, false, kt || t)
   }
-  if (best !== null) return best
+  // A whole answer one typo away beats a compound that ends in another answer: "akrell i tomat" is makrell i
+  // tomat, not a kind of tomat.
+  if (best !== null && (sammensatt === undefined || bestAvstand <= 1)) return best
+  if (sammensatt !== undefined) {
+    // So does a sound-alike one typo away ("gwakamole" is guacamole, not a kind of mole).
+    const lyd = finnFonetiskSkrivefeil(o, kt, tVal, 1)
+    return lyd ?? sammensatt
+  }
 
-  // Typos on top of a sound-alike spelling: "Sakhyntos" is Zakynthos (z/s and th/t, then one stray h). The phonetic
-  // keys get the same typo allowance as plain spelling, and must start with the same sound.
-  if (kt.length >= 5) {
-    const fonSok = fonetisk(kt)
-    const hale = `|${tVal}`
-    let bestFon: number | null = null
-    let bestFonAvstand = Infinity
-    for (const [fk, i] of o.fonetiskIndeks) {
-      if (!fk.endsWith(hale)) continue
-      const k = fk.slice(0, -hale.length)
-      if (k[0] !== fonSok[0]) continue
-      const tol = Math.min(toleranse(k.length), toleranse(fonSok.length))
-      if (tol === 0) continue
-      const d = avstand(fonSok, k, tol)
-      if (d <= tol && (d < bestFonAvstand || (d === bestFonAvstand && bestFon !== null && o.alternativer[i].nivaa < o.alternativer[bestFon].nivaa))) {
-        bestFon = i
-        bestFonAvstand = d
-      }
+  // Two neighbouring letters swapped in a lifted real word ("Jamie" is Jaime).
+  const ombyttet = loftet ? finnOmbytting(o, kt, tallene) : undefined
+  if (ombyttet !== undefined) return ombyttet
+  // A part of a name with one typo ("Heavensby").
+  const delFeil = finnDelnavn(o, ordene2, true)
+  if (delFeil !== undefined) return delFeil
+  // An answer with words added ("Tormund Kjempebane" is Tormund), unless the words name two answers ("banan eple").
+  const medMer = !loftet && !tVal && !o.harTittel && ordene ? finnMedEkstraOrd(o, ordene) : undefined
+  if (medMer !== undefined) return medMer
+  // The start of one answer only ("Schwarzenegg", "Daenerys Targ").
+  const start = tVal || /\d/.test(t) ? undefined : finnStart(o, t)
+  if (start !== undefined) return start
+  if (loftet) return null
+
+  // Typos on top of a sound-alike spelling: "Sakhyntos" is Zakynthos (z/s and th/t, then one stray h), "fetucini"
+  // fettuccine. The phonetic keys get the same typo allowance as plain spelling, a slightly smaller share of wrong
+  // letters (MAKS_FEILANDEL_FONETISK), and must start with the same sound.
+  const lyd = finnFonetiskSkrivefeil(o, kt, tVal, 3)
+  if (lyd !== undefined) return lyd
+
+  // An inflected common noun with a typo in it: "avacadoer" is avokado, "brokolien" brokkoli, "bukksa" bukse.
+  if (o.sprak === "no") {
+    const boydFeil = finnBoydSkrivefeil(o, t)
+    if (boydFeil !== undefined) return boydFeil
+  }
+
+  // Last, what "Mente du …?" would suggest, when it suggests one answer only: what the game offers is also accepted.
+  return entydigForslag(o, t, kt, tVal, tallene)
+}
+
+/**
+ * A part of one answer's name (see `delOrd`, `navnOrd`): one whole word only that answer has ("Shawshank", "Niro";
+ * a family name on prompts about people goes to the commonest answer), or several words that all stand in one
+ * answer's name and no other's ("Saint Agnes"). `medFeil` allows one typo in a single word of six letters or more.
+ */
+function finnDelnavn(o: Oppgave, w0: string[], medFeil: boolean): number | undefined {
+  if (o.forbokstav || o.streng || !o.navnOrd.length) return undefined
+  const w = w0.map((x) => x.replace(/aa/g, "a")).filter((x) => !ARTIKLER.has(x) && !TITLER.has(x))
+  if (!w.length || w.join("").length < 4 || w.some((x) => /^\d+$/.test(x) || o.nei.has(x))) return undefined
+  if (w.length === 1) {
+    // A first name or word many names in the bank have ("John", "Little") is no part of one name, except on a prompt
+    // about people, where a shared family name goes to the commonest answer ("Solo" is Han Solo).
+    const vanlig = (x: string) => !o.harTittel && hentVanligeNavneord(o.sprak).has(x)
+    const i = o.delOrd.get(w[0])
+    if (i !== undefined) return vanlig(w[0]) ? undefined : i
+    if (!medFeil || w[0].length < 6) return undefined
+    let treff: number | undefined
+    const ordene: string[] = []
+    for (const [x, j] of o.delOrd) {
+      if (x.length < 6 || x[0] !== w[0][0] || Math.abs(x.length - w[0].length) > 1 || avstand(w[0], x, 1) > 1) continue
+      if (treff !== undefined && treff !== j) return undefined
+      treff = j
+      ordene.push(x)
     }
-    return bestFon
+    return treff !== undefined && !ordene.some(vanlig) ? treff : undefined
+  }
+  if (medFeil) return undefined
+  const wv = w.filter((x) => !FYLLORD.has(x))
+  if (!wv.length || wv.join("").length < 4) return undefined
+  let treff: number | undefined
+  for (const n of o.navnOrd) {
+    if (n.ord.length <= wv.length || !wv.every((x) => n.ord.includes(x))) continue
+    if (treff !== undefined && treff !== n.i) return undefined
+    treff = n.i
+  }
+  return treff
+}
+
+/**
+ * An answer typed with more words around it ("Tormund Kjempebane" is Tormund, "kongen Harald" Harald): some run of
+ * the words, not all of them, is one of the answers exactly (five letters or more). Never when two runs name two
+ * different answers ("banan eple").
+ */
+function finnMedEkstraOrd(o: Oppgave, ordene: string[]): number | undefined {
+  const w = ordene.map((x) => x.replace(/aa/g, "a"))
+  // A number among the words must stand in the answer ("Rocky IIII" is no Rocky).
+  if (w.length < 2 || w.length > 6 || w.some((x) => /^(?:\d+|[ivx]{2,})$/.test(x))) return undefined
+  let funnet: number | undefined
+  let andre: number | undefined
+  for (let a = 0; a < w.length; a++) {
+    for (let b = a + 1; b <= w.length; b++) {
+      if (b - a === w.length) continue
+      const k = w.slice(a, b).join("")
+      if (k.length < 3 || o.nei.has(k)) continue
+      const i = o.indeks.get(k) ?? o.kanonIndeks.get(k)
+      if (i === undefined) continue
+      // Any other answer among the words, also a short one ("banan eple"), makes it two answers.
+      if (andre !== undefined && andre !== i) return undefined
+      andre = i
+      if (k.length >= 5) funnet = i
+    }
+  }
+  return funnet
+}
+
+/** The answer a text is the start of (see `PREFIKS_MIN`, `PREFIKS_ANDEL`), when it is the start of one answer only. */
+function finnStart(o: Oppgave, t: string): number | undefined {
+  if (t.length < PREFIKS_MIN || o.streng || o.nei.has(t)) return undefined
+  let funnet: number | undefined
+  for (const [k, i] of medForbokstav(o, t[0])) {
+    if (k.length <= t.length || t.length / k.length < PREFIKS_ANDEL || !k.startsWith(t)) continue
+    if (funnet !== undefined && funnet !== i) return undefined
+    funnet = i
+  }
+  return funnet
+}
+
+const forbokstavCache = new WeakMap<Oppgave, Map<string, [string, number][]>>()
+/** A prompt's keys (`indeks`) that start with a letter, grouped once per prompt the first time it is asked. */
+function medForbokstav(o: Oppgave, bokstav: string): [string, number][] {
+  let grupper = forbokstavCache.get(o)
+  if (!grupper) {
+    grupper = new Map()
+    for (const [k, i] of o.indeks) {
+      const l = grupper.get(k[0])
+      if (l) l.push([k, i])
+      else grupper.set(k[0], [[k, i]])
+    }
+    forbokstavCache.set(o, grupper)
+  }
+  return grupper.get(bokstav) ?? []
+}
+
+/**
+ * Typos on top of a sound-alike spelling (`fonetisk`), at most `maks`: the same allowance as plain spelling, a
+ * slightly smaller share of wrong letters (`MAKS_FEILANDEL_FONETISK`), and the same first sound.
+ */
+function finnFonetiskSkrivefeil(o: Oppgave, kt: string, tVal: string, maks: number): number | undefined {
+  if (kt.length < 5) return undefined
+  const fonSok = fonetisk(kt)
+  const hale = `|${tVal}`
+  let best: number | undefined
+  let bestD = Infinity
+  for (const [fk, i] of o.fonetiskIndeks) {
+    if (!fk.endsWith(hale)) continue
+    const k = fk.slice(0, -hale.length)
+    if (k[0] !== fonSok[0]) continue
+    const tol = Math.min(maks, toleranse(Math.min(k.length, fonSok.length)))
+    if (tol === 0 || Math.abs(k.length - fonSok.length) > tol) continue
+    const d = avstand(fonSok, k, tol)
+    if (d > tol || d / Math.max(k.length, fonSok.length) > MAKS_FEILANDEL_FONETISK) continue
+    // Names and places are not inflected ("Bergenen" is no Bergen), see `NAVN_ENDELSER`.
+    if (fonSok.length > k.length && fonSok.startsWith(k) && NAVN_ENDELSER.has(fonSok.slice(k.length)) && !o.alternativer[i].nokler.some((n) => o.boyelige.has(n))) continue
+    if (d < bestD || (d === bestD && best !== undefined && o.alternativer[i].nivaa < o.alternativer[best].nivaa)) {
+      best = i
+      bestD = d
+    }
   }
   return best
+}
+
+// Norwegian endings a name never takes: "Bergenen" is not Bergen (common nouns are inflected, see `finnBoyd`).
+const NAVN_ENDELSER = new Set(["ene", "ane", "er", "ar", "en", "et", "r", "e", "a"])
+// Endings stripped before an inflected common noun is read for typos (`finnBoydSkrivefeil`).
+const BOYNINGER = ["ene", "ane", "er", "ar", "en", "et", "a"]
+
+/** The first sound of a text as `fonetisk` gives it, without building the whole skeleton. */
+function forsteLyd(s: string) {
+  const a = s[0]
+  const b = s[1]
+  if (a === "t" && b === "j") return "s"
+  if (a === "p" && b === "h") return "f"
+  if (a === "g" && b === "n") return "n"
+  return a === "c" || a === "q" || a === "x" ? "k" : a === "w" ? "v" : a === "z" ? "s" : a === "y" ? "i" : a
+}
+
+/**
+ * An inflected common noun with a typo in its stem: the ending ("-ene", "-er", "-en", "-a" …) comes off, and the
+ * stem may then be a typo of one of the prompt's common nouns ("anannaser" → ananas). Norwegian only.
+ */
+function finnBoydSkrivefeil(o: Oppgave, t: string): number | undefined {
+  let best: number | undefined
+  let bestD = Infinity
+  for (const e of BOYNINGER) {
+    if (!t.endsWith(e) || t.length - e.length < 4) continue
+    const st = t.slice(0, -e.length)
+    {
+      const sok = st
+      for (const [k, i] of o.boyelige) {
+        if (k[0] !== sok[0] || o.nei.has(k)) continue
+        const tol = toleranse(Math.min(k.length, sok.length))
+        if (tol === 0 || Math.abs(k.length - sok.length) > tol) continue
+        const d = avstand(sok, k, tol)
+        if (d <= tol && d / Math.max(k.length, sok.length) <= MAKS_FEILANDEL && d < bestD) {
+          best = i
+          bestD = d
+        }
+      }
+    }
+  }
+  return best
+}
+
+/**
+ * A text the bank knows as a real word elsewhere is still this prompt's answer when it can only mean that here:
+ * - a first or last name only one answer has ("Samwell", "Washington" on presidents), when the bank never has the
+ *   text as a common noun;
+ * - the same phonetic skeleton (`fonetisk`: "Butan" is Bhutan, "tsatsiki" tzatziki), five letters or more;
+ * - two neighbouring letters swapped ("Jamie" is Jaime), four letters or more with the same first letter.
+ * The last two only when the bank never uses the text for the same kind of thing (a common noun for a common noun, a
+ * name for a name), unless it names this same answer somewhere: "kylling" is never killing. Numbers must agree, and
+ * any other letter off a real word stays wrong ("munk" is no mink, "Irak" no Iran).
+ */
+function finnKjentNaer(o: Oppgave, t: string, kt: string, tVal: string, tallene: TekstTall): number | undefined {
+  if (o.nei.has(kt) || o.streng) return undefined
+  const kjent = hentKjente(o.sprak)
+  if (o.harTittel && !tVal && kt.length >= 5 && !kjent.vanlige.has(t)) {
+    const navn = o.etternavnIndeks.get(kt) ?? o.fornavnIndeks.get(kt)
+    if (navn !== undefined) return navn
+  }
+  // Another hand-written name of this same answer elsewhere, spelt nearly the same ("ketsjup" is ketchup there too).
+  const navn = aliaser(o.sprak).get(t)
+  const andreNavn = navn ? [...navn.egen, ...navn.alias.map((x) => x.nokler)] : []
+  for (const n of andreNavn) {
+    for (const x of n) {
+      const i = x === t || o.nei.has(x) ? undefined : o.indeks.get(x)
+      if (i !== undefined && !o.alternativer[i].ekstra && tallPasser(o, x, tallene) && avstand(t, x, 2) <= 2 && innenfor(avstand(t, x, 2), t.length, x.length)) return i
+    }
+  }
+  const tillatt = (i: number) => {
+    const egne = o.alternativer[i].nokler
+    // Only two different common nouns are kept apart ("kylling" is no killing); a name may be spelt either way.
+    if (!o.boyelige.has(egne[0]) || !kjent.vanlige.has(t)) return true
+    return andreNavn.some((n) => n.some((x) => egne.includes(x)))
+  }
+  if (kt.length >= 5 && !o.forbokstav) {
+    const i = o.fonetiskIndeks.get(`${fonetisk(kt)}|${tVal}`)
+    if (i !== undefined && tillatt(i)) return i
+  }
+  const ombyttet = finnOmbytting(o, kt, tallene)
+  return ombyttet !== undefined && tillatt(ombyttet) ? ombyttet : undefined
+}
+
+/**
+ * The answer a real word from elsewhere in the bank deliberately is here (`sammePerson`, `finnKjentNaer`): the same
+ * person, a name only one answer has, the same sound or swapped letters, or another name of this same answer. For
+ * the tests.
+ */
+export function kjentNaer(o: Oppgave, tekst: string): number | undefined {
+  const w = ordKanon(tekst)
+  const t = normaliser(tekst)
+  const kt = w.join("").replace(/aa/g, "a")
+  return sammePerson(o, tekst, t, kt) ?? finnKjentNaer(o, t, kt, tallAv(w), tekstTall(tekst))
+}
+
+/** A surname the bank knows only as this same person elsewhere ("Dostojevskij") is still the person here. */
+function sammePerson(o: Oppgave, tekst: string, t: string, kt: string): number | undefined {
+  if (!o.harTittel || !erKjent(o.sprak, tekst, t)) return undefined
+  const e = o.etternavnIndeks.get(kt) ?? o.etternavnIndeks.get(t)
+  const navn = aliaser(o.sprak).get(t)
+  if (e === undefined || !navn) return undefined
+  const hoved = o.alternativer[e].nokler[0]
+  const andre = [...navn.egen, ...navn.alias.map((x) => x.nokler)]
+  return andre.length && andre.every((n) => n[0] === hoved) ? e : undefined
+}
+
+/** The one answer `kt` is with two neighbouring letters swapped (four letters or more, the same first letter). */
+function finnOmbytting(o: Oppgave, kt: string, tallene: TekstTall): number | undefined {
+  if (kt.length < 4 || o.streng) return undefined
+  let funnet: number | undefined
+  for (const [k, i] of medForbokstav(o, kt[0])) {
+    if (k.length !== kt.length || !erOmbytting(kt, k) || !tallPasser(o, k, tallene)) continue
+    if (funnet !== undefined && funnet !== i) return undefined
+    funnet = i
+  }
+  return funnet
+}
+
+// Neighbouring keys on a Norwegian keyboard, for a slip on the first letter of a five-letter word.
+const TASTERADER = ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"]
+const NABOTASTER = new Map<string, string>()
+TASTERADER.forEach((rad, r) => {
+  for (let i = 0; i < rad.length; i++) {
+    const naboer = [rad[i - 1], rad[i + 1], TASTERADER[r - 1]?.[i], TASTERADER[r - 1]?.[i + 1], TASTERADER[r + 1]?.[i], TASTERADER[r + 1]?.[i - 1]]
+    NABOTASTER.set(rad[i], naboer.filter(Boolean).join(""))
+  }
+})
+
+/**
+ * Whether two texts may differ in their first letter: from six letters any letter, at `FORBOKSTAV_MIN` (five) only
+ * a neighbouring key or the same sound ("Ssnsa", "Cansa"), and never in shorter words ("Mali" is no Bali).
+ */
+function forbokstavKanGli(a: string, b: string) {
+  const n = Math.min(a.length, b.length)
+  if (n >= 6) return true
+  if (n < FORBOKSTAV_MIN) return false
+  return forsteLyd(a) === forsteLyd(b) || (NABOTASTER.get(a[0])?.includes(b[0]) ?? false)
+}
+
+/**
+ * A full name whose last word (or first, for characters: "Stannis Baratheon") is a hand-written one-word answer, or
+ * one typo from one: "Johann Sebastian Bach", "J.S. Bach" and "Sebastian Bach" all are "Bach", the same answer and
+ * tier as "Bach" alone. Never when the other end names another answer ("Bach Mozart"), and when the answer is also
+ * written out in full ("George W. Bush/Bush"), the first initial or the last name must be the same ("Laura Bush" is
+ * no George W. Bush, "Sam Gamgee" no Samwell Tarly).
+ */
+function finnFulltNavn(o: Oppgave, navn: string[]): number | undefined {
+  if (navn.length < 2 || !o.ettordsNokler.size) return undefined
+  const ordene = navn.map((x) => x.replace(/aa/g, "a"))
+  if (ordene.some((x) => /^\d+$/.test(x))) return undefined
+  let funnet: number | undefined
+  for (const sist of [true, false]) {
+    const w = sist ? ordene[ordene.length - 1] : ordene[0]
+    if (w.length < (sist ? 4 : 3) || o.nei.has(w)) continue
+    const i = o.ettordsNokler.get(w) ?? (w.length >= 6 ? naerEttord(o, w) : undefined)
+    if (i === undefined) continue
+    if (funnet !== undefined && funnet !== i) return undefined
+    // No other word is itself another answer.
+    if (ordene.some((x) => x !== w && x.length >= 3 && (o.ettordsNokler.get(x) ?? o.indeks.get(x) ?? i) !== i)) return undefined
+    const fulle: { etternavn: string; f: string }[] = []
+    for (const [etternavn, liste] of o.personNavn) for (const x of liste) if (x.i === i) fulle.push({ etternavn, f: x.f })
+    if (fulle.length) {
+      const passer = sist
+        ? fulle.some((x) => x.f === ordene[0][0])
+        : fulle.some((x) => x.etternavn === ordene[ordene.length - 1] || avstand(x.etternavn, ordene[ordene.length - 1], 1) <= 1)
+      if (!passer) return undefined
+    }
+    funnet = i
+  }
+  return funnet
+}
+
+/** The hand-written one-word answer one typo from `w` ("Mozzart"), when only one is and `w` is no real word. */
+function naerEttord(o: Oppgave, w: string): number | undefined {
+  let funnet: number | undefined
+  for (const [k, i] of o.ettordsNokler) {
+    if (k[0] !== w[0] || Math.abs(k.length - w.length) > 1 || avstand(w, k, 1) !== 1) continue
+    if (funnet !== undefined && funnet !== i) return undefined
+    funnet = i
+  }
+  return funnet !== undefined && !kjente(o.sprak).has(w) ? funnet : undefined
+}
+
+/**
+ * A person by first initial and last name ("Leo Messi" is Lionel Messi), the last name with one typo allowed
+ * ("Lionel Mesi"). A hand-written answer wins over an open-data extra with the same name.
+ */
+function finnPerson(o: Oppgave, navn: string[]): number | undefined {
+  if (navn.length < 2) return undefined
+  const sist = navn[navn.length - 1].replace(/aa/g, "a")
+  const f = navn[0][0]
+  const velg = (liste: { i: number; f: string }[]) => {
+    const passer = liste.filter((x) => x.f === f)
+    return (passer.find((x) => !o.alternativer[x.i].ekstra) ?? passer[0])?.i
+  }
+  const eksakt = o.personNavn.get(sist)
+  if (eksakt) return velg(eksakt)
+  if (sist.length < 5) return undefined
+  let funnet: number | undefined
+  let kuratert = false
+  for (const [k, liste] of o.personNavn) {
+    if (k[0] !== sist[0] || Math.abs(k.length - sist.length) > 1 || avstand(sist, k, 1) !== 1) continue
+    const i = velg(liste)
+    if (i === undefined) continue
+    const ny = !o.alternativer[i].ekstra
+    if (funnet === undefined || (ny && !kuratert)) {
+      funnet = i
+      kuratert = ny
+    } else if (funnet !== i && ny === kuratert) return undefined
+  }
+  return funnet
 }
 
 /** How many letters two keys share from the start. */
@@ -1781,7 +2378,28 @@ export function finnPaBegge(o: Oppgave, annen: Oppgave, tekst: string, nei?: Set
   // The other language's exact name beats the game's own rules for near names: "watermelon" in a Norwegian game is
   // vannmelon, not a compound of melon; "grapes" is drue, not grape(frukt) with an -s; "Mrs Bastian" is Fru Bastian,
   // not a title in front of Bastian.
-  return finnEksakt(o, tekst) ?? finnPaAnnetSprak(o, annen, tekst, nei) ?? finnAlternativ(o, tekst)
+  return finnEksakt(o, tekst) ?? finnPaAnnetSprak(o, annen, tekst, nei) ?? finnAlternativ(o, tekst) ?? finnEngelskSkrivefeil(o, annen, tekst, nei)
+}
+
+/**
+ * An English name with one typo in a Norwegian game ("pineaple", "strawbery", "watermellon"): plain letters, four or
+ * more, the same first letter, one answer only, and a text neither language's bank knows as a word. Not on word
+ * play, where the English list is a list of its own.
+ */
+function finnEngelskSkrivefeil(o: Oppgave, annen: Oppgave, tekst: string, nei = o.nei): number | null {
+  if (o.sprak !== "no" || annen.sprak !== "en" || o.egenListe || annen.egenListe || o.streng || annen.streng || o.forbokstav) return null
+  if (!/^[a-z' -]+$/i.test(tekst.trim())) return null
+  const t = normaliser(tekst)
+  if (t.length < 4 || nei.has(t) || tallIOrd(tekst) !== "") return null
+  if (erKjent("no", tekst, t)) return null
+  let funnet: number | undefined
+  for (const [k, j] of annen.indeks) {
+    if (k[0] !== t[0] || Math.abs(k.length - t.length) > 1 || avstand(t, k, 1) !== 1) continue
+    if (funnet !== undefined && funnet !== j) return null
+    funnet = j
+  }
+  // The English word list is only built for a text that has a match at all.
+  return funnet === undefined || hentKjente("en").ord.has(t) ? null : sammeSvar(annen, funnet, o)
 }
 
 /** Only an answer's own name, as written or in its canonical form (numbers, "&"/"og"/"and"): the first step of `finnAlternativ`. */
@@ -1870,8 +2488,23 @@ function sammeSvar(fra: Oppgave, j: number, til: Oppgave): number | null {
 const FORSLAG_MAKS_TREFF = 3
 const FORSLAG_MAKS_UT = 2
 
-function forslagToleranse(lengde: number) {
-  return lengde <= 3 ? 0 : lengde <= 5 ? 1 : lengde <= 10 ? 2 : 3
+/** The order "Mente du …?" ranks its answers in: closest kind of match first, then fewest typos, then the commonest. */
+const forslagRekke = (a: { prio: number; dist: number; nivaa: number }, b: { prio: number; dist: number; nivaa: number }) =>
+  a.prio - b.prio || a.dist - b.dist || a.nivaa - b.nivaa
+
+/**
+ * The answer "Mente du …?" suggests for a text that is no real word from the bank, when it points to one answer:
+ * only one suggestion, or one clearly closer than the rest. `finnAlternativ` accepts it as its last step.
+ */
+function entydigForslag(o: Oppgave, t: string, kt: string, tVal: string, tallene: TekstTall): number | null {
+  // A number must stand in the answer exactly ("Halloween 2" is no other Halloween film), which the suggestions'
+  // last-word matching does not check.
+  if (o.streng || t.length < 4 || kt.length < 4 || tVal || /\d/.test(t)) return null
+  const treff = forslagTreff(o, t, kt, tVal, tallene, false)
+  if (treff.size === 0 || treff.size > FORSLAG_MAKS_TREFF) return null
+  const [forste, andre] = [...treff.entries()].sort(([, a], [, b]) => forslagRekke(a, b))
+  if (andre && (andre[1].prio === forste[1].prio && andre[1].dist === forste[1].dist)) return null
+  return forste[0]
 }
 
 /** An answer as players of the prompt's language see it. */
@@ -1909,7 +2542,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   if (!bygd && treff.size > 0 && kjente(o.sprak).has(t)) treff = forslagTreff(o, t, kt, tVal, tallene, true)
   if (treff.size === 0 || treff.size > FORSLAG_MAKS_TREFF) return []
   return [...treff.entries()]
-    .sort(([, a], [, b]) => a.prio - b.prio || a.dist - b.dist || a.nivaa - b.nivaa)
+    .sort(([, a], [, b]) => forslagRekke(a, b))
     .slice(0, FORSLAG_MAKS_UT)
     .map(([i]) => vistNavn(o, o.alternativer[i]))
 }
@@ -1946,26 +2579,27 @@ function forslagTreff(o: Oppgave, t: string, kt: string, tVal: string, tallene: 
     }
   }
 
-  // 1. Tight typo and long-prefix matches on answer keys (skip fuzzy typos on known bank words like "Irak").
+  // 1. Typo and long-prefix matches on answer keys, with the typo allowance `finnAlternativ` uses. A real word
+  // from the bank ("Irak", "munk") gets none: it is never a typo, so it is never offered one either.
   const sokKart = (kart: Map<string, number>, tallKart: Map<string, string> | null, sok: string) => {
-    const fonStart = fonetisk(sok)[0]
+    if (erKjent) return
+    const fonStart = forsteLyd(sok)
     for (const [k, i] of kart) {
+      const sammeStart = k[0] === sok[0]
+      const prefiks = !tVal && !/\d/.test(sok) && sok.length >= PREFIKS_MIN && k.length > sok.length && sok.length / k.length >= PREFIKS_ANDEL && k.startsWith(sok)
+      if (!prefiks && !sammeStart && (o.forbokstav || !forbokstavKanGli(sok, k))) continue
+      const baseTol = toleranse(Math.min(sok.length, k.length))
+      if (!prefiks && (baseTol === 0 || Math.abs(k.length - sok.length) > baseTol)) continue
       if (tallKart ? tallKart.get(k) !== tVal : !tallPasser(o, k, tallene)) continue
-      if (erKjent) continue
-      const maxLen = Math.max(sok.length, k.length)
-      if (sok.length >= 6 && k.length > sok.length && k.startsWith(sok) && sok.length / k.length >= 0.55) {
+      // Names and places are not inflected, here either ("Bergenen" is no typo of Bergen).
+      if (sok.length > k.length && sok.startsWith(k) && NAVN_ENDELSER.has(sok.slice(k.length)) && !o.boyelige.has(k)) continue
+      if (prefiks) {
         leggTil(i, 3, k.length - sok.length)
         continue
       }
-      const sammeStart = k[0] === sok[0]
-      if (!sammeStart && (o.forbokstav || maxLen < 6)) continue
-      const baseTol = forslagToleranse(maxLen)
-      const tol = sammeStart || fonStart === fonetisk(k)[0] ? baseTol : Math.min(baseTol, 1)
-      if (tol === 0) continue
+      const tol = sammeStart || fonStart === forsteLyd(k) ? baseTol : Math.min(baseTol, 1)
       const d = avstand(sok, k, tol)
-      if (d > 0 && d <= tol && d / maxLen <= 0.34) {
-        leggTil(i, 1, d)
-      }
+      if (d <= tol && innenfor(d, sok.length, k.length)) leggTil(i, 1, d)
     }
   }
   sokKart(o.indeks, null, t)
@@ -1973,25 +2607,24 @@ function forslagTreff(o: Oppgave, t: string, kt: string, tVal: string, tallene: 
 
   // 2. Distinctive last-word / surname matching on multi-word answers (e.g. "dostojevski" -> "Fjodor Dostojevskij").
   if (!o.forbokstav && t.length >= 5) {
-    const fonStart = fonetisk(t)[0]
+    const fonStart = forsteLyd(t)
     for (const { ord: sist, i } of o.sisteOrd) {
       if (t === sist) {
         if (!erKjent || sist.length >= 6) leggTil(i, 2, 0)
         continue
       }
       if (erKjent) continue
-      if (t.length >= 6 && sist.length > t.length && sist.startsWith(t) && t.length / sist.length >= 0.55) {
+      if (!tVal && t.length >= PREFIKS_MIN && sist.length > t.length && t.length / sist.length >= PREFIKS_ANDEL && sist.startsWith(t)) {
         leggTil(i, 3, sist.length - t.length)
         continue
       }
-      const maxLen = Math.max(t.length, sist.length)
       const sammeStart = t[0] === sist[0]
-      if (!sammeStart && fonStart !== fonetisk(sist)[0]) continue
-      const tol = sist.length <= 7 ? 1 : 2
+      if (!sammeStart && fonStart !== forsteLyd(sist)) continue
+      // A last word with a typo, like a part of a name (`finnDelnavn`): six letters or more.
+      if (sist.length < 6) continue
+      const tol = toleranse(Math.min(t.length, sist.length))
       const d = avstand(t, sist, tol)
-      if (d > 0 && d <= tol && d / maxLen <= 0.28) {
-        leggTil(i, 2, d)
-      }
+      if (innenfor(d, t.length, sist.length)) leggTil(i, 2, d)
     }
   }
   return treff
