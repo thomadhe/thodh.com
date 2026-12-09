@@ -76,20 +76,6 @@ function Rad({ g, antall, fremhevet, nr }: { g: Gjetning; antall: number; fremhe
   )
 }
 
-/** A word on its way to the server: shown at once, with a pulsing bar where its rank will come. */
-function Venter({ ord }: { ord: string }) {
-  const t = useT()
-  return (
-    <li className="relative flex h-11 items-center overflow-hidden rounded-xl bg-neutral-100 px-3.5 ring-2 ring-neutral-900/40">
-      <span className="absolute inset-y-0 left-0 w-[10%] bg-neutral-300 motion-safe:animate-pulse" />
-      <span className="relative flex-1 truncate text-[15px] font-medium text-neutral-950">{ord}</span>
-      <span className="relative font-mono text-sm text-neutral-500 motion-safe:animate-pulse" aria-label={t("venter på svar", "waiting for the answer")}>
-        …
-      </span>
-    </li>
-  )
-}
-
 /**
  * The way there, like Clueless after a game: every guess in order as a dot (higher = closer, log scale)
  * and a line for the best so far.
@@ -389,13 +375,16 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
         ) : null}
       </div>
 
+      {/* Words on their way to the server: a quiet line, no empty boxes, until each one's rank is known. */}
       {ko.length && !ferdig ? (
-        <ul className="flex flex-col gap-1.5" aria-live="polite">
-          {ko.map((ord) => (
-            <Venter key={ord} ord={ord} />
-          ))}
-        </ul>
-      ) : sisteGjetning && !ferdig ? (
+        <p className="flex min-w-0 items-center gap-2 px-1 text-sm text-neutral-500" aria-live="polite">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current motion-safe:animate-pulse" aria-hidden="true" />
+          <span className="truncate">
+            {t("Sjekker", "Checking")} {ko.map((o) => (sprak === "en" ? `“${o}”` : `«${o}»`)).join(", ")} …
+          </span>
+        </p>
+      ) : null}
+      {sisteGjetning && !ferdig ? (
         <ul>
           <Rad g={sisteGjetning} antall={antall} fremhevet />
         </ul>
