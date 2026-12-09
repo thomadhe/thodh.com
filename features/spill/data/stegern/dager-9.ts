@@ -60,7 +60,7 @@ export const dager9 = [
     sp("Nevn et land som grenser til Sør-Afrika", "#NA, #BW, #ZW, #MZ | #LS, #SZ | | | @naboer:ZA"),
     sp(
       "Nevn en kjent katt fra film, TV eller tegneserie",
-      "Garfield, Tom, Hello Kitty, Felix | Sylvester, Cheshire-katten/Cheshire, Den bestevlede katten/Puss in Boots/Mons, Figaro, Lucifer, Grumpy Cat, Findus, Salem | Duchess, Thomas O'Malley/O'Malley, Marie, Berlioz, Toulouse, Si og Am, Scratchy, Snowball, Crookshanks, Fru Nask/Mrs. Norris, Azrael, Jess | Hobbes, Heathcliff, Top Cat, Doraemon, Jiji, Luna, Meowth, Stimpy, Mr. Bigglesworth, Jonesy, Goose, Dinah, Snagglepuss, Pink Panther/Den rosa panter | Bagpuss, Church, Orion,, Puss, Catbus/Kattebussen, Nermal, Arlene, Mittens,",
+      "Garfield/Pusur, Tom, Hello Kitty, Felix | Sylvester, Cheshire-katten/Cheshire, Den bestevlede katten/Puss in Boots/Mons, Figaro, Lucifer, Grumpy Cat, Findus, Salem | Duchess, Thomas O'Malley/O'Malley, Marie, Berlioz, Toulouse, Si og Am, Scratchy, Snowball, Crookshanks, Fru Nask/Mrs. Norris, Azrael, Jess | Hobbes, Heathcliff, Top Cat, Doraemon, Jiji, Luna, Meowth, Stimpy, Mr. Bigglesworth, Jonesy, Goose, Dinah, Snagglepuss, Pink Panther/Den rosa panter | Bagpuss, Church, Orion,, Puss, Catbus/Kattebussen, Nermal, Arlene, Mittens,",
     ),
     sp(
       "Nevn en filosof",
