@@ -85,3 +85,16 @@ export function flettOkt(
     n: brukRad ? Math.max(radTeller(rad!.data), blob?.n ?? 0) : 0,
   }
 }
+
+/**
+ * Whether a move may be built on the signed client token alone, without first reading the player's row.
+ *
+ * A token carries `n` only when the server stored the row with that same counter in the same write, and the database
+ * refuses any later write that does not raise the counter (trigger `spill_okter_monoton`; rows cannot be deleted).
+ * So a row whose counter still equals the token's holds exactly the token's state, and merging the two would give
+ * the token back. The caller must make its write conditional on that counter (`data->>n` = `n`) and fall back to
+ * reading the row when nothing was updated: an older token, another device or a hand-edited row never matches.
+ */
+export function kanFortsetteFraToken(klient: OktPayload | null, userId: string | null): klient is OktPayload & { u: string; n: number } {
+  return Boolean(klient && userId && klient.u === userId && typeof klient.n === "number" && Number.isSafeInteger(klient.n) && klient.n >= 1)
+}

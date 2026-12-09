@@ -106,6 +106,11 @@ export type OktPayload = {
   u?: string
   /** The session can no longer count on leaderboards (begun logged out, or its stored state was tampered with). */
   dq?: boolean
+  /**
+   * Write counter of the `spill_okter` row that was stored together with this token. Only set when that write went
+   * through, so a row still at this counter holds exactly this state (see `kanFortsetteFraToken` in okt-flett.ts).
+   */
+  n?: number
 }
 
 const lesBrukerId = (u: unknown) => (typeof u === "string" && u.length > 0 && u.length <= 64 ? u : undefined)
@@ -132,6 +137,7 @@ export function lesOkt(pakke: unknown, spillId: ServerSpillId, dato: string): Ok
     x: d.x && typeof d.x === "object" && !Array.isArray(d.x) ? (d.x as Record<string, unknown>) : undefined,
     ...(lesBrukerId(d.u) ? { u: lesBrukerId(d.u) } : {}),
     ...(d.dq === true ? { dq: true } : {}),
+    ...(typeof d.n === "number" && Number.isSafeInteger(d.n) && d.n >= 1 ? { n: d.n } : {}),
   }
 }
 

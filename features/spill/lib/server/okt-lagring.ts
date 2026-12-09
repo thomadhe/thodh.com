@@ -4,7 +4,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { authCookieOptions } from "@/lib/supabase/config"
 import { createClient } from "@/lib/supabase/server"
 import { klemTidSek, type ServerSpillId } from "../sosial"
-import { flettOkt, spiltPaaDagen, type DbOktRad, type FlettetOkt } from "./okt-flett"
+import { flettOkt, kanFortsetteFraToken, spiltPaaDagen, type DbOktRad, type FlettetOkt } from "./okt-flett"
 import {
   beregnTidSek,
   lesOkt,
@@ -57,9 +57,15 @@ export async function lastOkt(
   dato: string,
   klientPakke?: unknown,
 ): Promise<SamletOkt> {
-  const klientOkt: OktPayload | null = lesOkt(klientPakke, spillId, dato)
-  const innlogget = await hentInnlogget(request)
+  return lastOktFor(await hentInnlogget(request), lesOkt(klientPakke, spillId, dato), spillId, dato)
+}
 
+async function lastOktFor(
+  innlogget: Innlogget | null,
+  klientOkt: OktPayload | null,
+  spillId: ServerSpillId,
+  dato: string,
+): Promise<SamletOkt> {
   let dbOkt: ServerOktRad | null = null
   if (innlogget) {
     try {
@@ -83,16 +89,14 @@ export async function lastOkt(
   }
 }
 
-/** Persists updated session progress to `spill_okter` (if logged in) and returns a freshly signed `okt` token. */
-export async function lagreOktTilstand(
-  okt: SamletOkt,
-  spillId: ServerSpillId,
-  dato: string,
-  neste: { forsok: number; hint: number; fasitHentet?: boolean; data?: Record<string, unknown> },
-): Promise<SignertPakke> {
+export type NesteOkt = { forsok: number; hint: number; fasitHentet?: boolean; data?: Record<string, unknown> }
+
+/** The signed row and the signed token for the state after a move, both built from the same fields. */
+function nesteTilstand(okt: SamletOkt, spillId: ServerSpillId, dato: string, neste: NesteOkt) {
   const fasitHentet = Boolean(okt.fasitHentet || neste.fasitHentet)
   const data = neste.data ?? okt.data
   const userId = okt.innlogget?.user.id
+  const n = okt.n + 1
   const felles = {
     sp: spillId,
     d: dato,
@@ -102,30 +106,94 @@ export async function lagreOktTilstand(
     ...(fasitHentet ? { fh: true } : {}),
     ...(okt.diskvalifisert ? { dq: true } : {}),
   }
-  if (okt.innlogget && userId) {
-    try {
-      await okt.innlogget.supabase.from("spill_okter").upsert(
-        {
-          user_id: userId,
-          spill_id: spillId,
-          dato,
-          startet_kl: new Date(okt.startetMs).toISOString(),
+  return {
+    n,
+    rad: userId
+      ? {
           forsok: neste.forsok,
           hint_antall: neste.hint,
           fasit_hentet: fasitHentet,
-          data: signerOktRad({ ...felles, u: userId, n: okt.n + 1, x: data }),
-        },
+          data: signerOktRad({ ...felles, u: userId, n, x: data }),
+        }
+      : null,
+    /** `lagret`: the row now holds this state under counter `n`, so the token may name it. */
+    token: (lagret: boolean) =>
+      signerOkt({
+        ...felles,
+        ...(userId ? { u: userId } : {}),
+        ...(Object.keys(data).length ? { x: data } : {}),
+        ...(lagret ? { n } : {}),
+      }),
+  }
+}
+
+/** Persists updated session progress to `spill_okter` (if logged in) and returns a freshly signed `okt` token. */
+export async function lagreOktTilstand(
+  okt: SamletOkt,
+  spillId: ServerSpillId,
+  dato: string,
+  neste: NesteOkt,
+): Promise<SignertPakke> {
+  const { rad, token } = nesteTilstand(okt, spillId, dato, neste)
+  const userId = okt.innlogget?.user.id
+  let lagret = false
+  if (okt.innlogget && userId && rad) {
+    try {
+      const { error } = await okt.innlogget.supabase.from("spill_okter").upsert(
+        { user_id: userId, spill_id: spillId, dato, startet_kl: new Date(okt.startetMs).toISOString(), ...rad },
         { onConflict: "user_id,spill_id,dato" },
       )
+      lagret = !error
     } catch {
       // Ignore DB errors so the game never breaks if migration is pending.
     }
   }
-  return signerOkt({
-    ...felles,
-    ...(userId ? { u: userId } : {}),
-    ...(Object.keys(data).length ? { x: data } : {}),
-  })
+  return token(lagret)
+}
+
+/**
+ * One move in a session: loads it, asks `neste` for the state after the move, stores that and returns the new token.
+ * Same result as `lastOkt` followed by `lagreOktTilstand`, but a logged-in player whose token names the row's write
+ * counter needs one database round trip instead of two: the row is updated only if it still has that counter, which
+ * proves it holds the token's state (see `kanFortsetteFraToken`). If nothing was updated (older token, another
+ * device, edited row, database trouble) the row is read and merged as usual, and `neste` is asked again.
+ */
+export async function oppdaterOkt(
+  request: Request,
+  spillId: ServerSpillId,
+  dato: string,
+  klientPakke: unknown,
+  neste: (okt: SamletOkt) => NesteOkt,
+): Promise<{ okt: SamletOkt; nyOkt: SignertPakke }> {
+  const klientOkt = lesOkt(klientPakke, spillId, dato)
+  const innlogget = await hentInnlogget(request)
+  const userId = innlogget?.user.id ?? null
+
+  if (innlogget && userId && kanFortsetteFraToken(klientOkt, userId)) {
+    const okt: SamletOkt = {
+      ...flettOkt(klientOkt, null, userId, spillId, dato),
+      n: klientOkt.n,
+      innlogget,
+      harDbOkt: true,
+    }
+    const { rad, token } = nesteTilstand(okt, spillId, dato, neste(okt))
+    try {
+      const { data: oppdatert, error } = await innlogget.supabase
+        .from("spill_okter")
+        .update(rad!)
+        .eq("user_id", userId)
+        .eq("spill_id", spillId)
+        .eq("dato", dato)
+        .eq("data->>n", String(klientOkt.n))
+        .select("forsok")
+      if (!error && oppdatert?.length === 1) return { okt, nyOkt: token(true) }
+    } catch {
+      // Fall through to the full read and merge.
+    }
+  }
+
+  const okt = await lastOktFor(innlogget, klientOkt, spillId, dato)
+  return { okt, nyOkt: await lagreOktTilstand(okt, spillId, dato, neste(okt)) }
 }
 
 export type FerdigResultatInput = {

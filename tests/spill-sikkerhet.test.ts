@@ -4,7 +4,7 @@ import test from "node:test"
 import former from "../features/spill/data/geografi/former.json"
 import { tilfeldig } from "../features/spill/lib/dag"
 import { forvrengForm } from "../features/spill/lib/omriss-form"
-import { flettOkt, type DbOktRad } from "../features/spill/lib/server/okt-flett"
+import { flettOkt, kanFortsetteFraToken, type DbOktRad } from "../features/spill/lib/server/okt-flett"
 import { lesBevis, lesOkt, lesOktRad, signerBevis, signerOkt, signerOktRad, type OktPayload } from "../features/spill/lib/server/resultat-signatur"
 
 const MEG = "11111111-1111-4111-8111-111111111111"
@@ -166,4 +166,35 @@ test("ledertavle: bare dagens spill teller, også når det fullføres etter midn
   // Started on its day, finished after midnight: still counts. Started after midnight: does not.
   assert.equal(spiltPaaDagen("2026-11-29", kveld.getTime(), natt), true)
   assert.equal(spiltPaaDagen("2026-11-29", natt.getTime(), natt), false)
+})
+
+test("økt uten radlesing: bare et token med radens teller, utstedt til samme konto, kan brukes alene", () => {
+  // No counter (issued logged out, by older code, or after a write that failed): the row must be read.
+  assert.equal(kanFortsetteFraToken(klient({ u: MEG, f: 3 }), MEG), false)
+  assert.equal(kanFortsetteFraToken(null, MEG), false)
+  // Another account's token, a logged-out token or a logged-out request never skips the row.
+  assert.equal(kanFortsetteFraToken(klient({ u: ANNEN, f: 3, n: 3 }), MEG), false)
+  assert.equal(kanFortsetteFraToken(klient({ f: 3, n: 3 }), MEG), false)
+  assert.equal(kanFortsetteFraToken(klient({ u: MEG, f: 3, n: 3 }), null), false)
+  assert.equal(kanFortsetteFraToken(klient({ u: MEG, f: 3, n: 3 }), MEG), true)
+  // Only whole positive counters survive reading the token.
+  for (const n of [0, -1, 1.5, Number.NaN]) assert.equal(klient({ u: MEG, n })?.n, undefined)
+  // The counter is signed with the rest: changing it by hand voids the token.
+  const pakke = signerOkt({ sp: "gjettelos", d: DATO, st: NA, f: 20, h: 0, u: MEG, n: 20 })
+  assert.equal(lesOkt({ ...pakke, j: pakke.j.replace('"n":20', '"n":21') }, "gjettelos", DATO), null)
+})
+
+test("økt uten radlesing: tokenet alene gir samme økt som fletting med raden det ble lagret sammen med", () => {
+  const felt = { st: NA - 90_000, f: 7, x: { vunnet: true } }
+  for (const dq of [false, true]) {
+    const token = klient({ u: MEG, h: 2, fh: true, n: 9, ...felt, ...(dq ? { dq: true } : {}) })
+    const rad: DbOktRad = {
+      forsok: 7,
+      hint_antall: 2,
+      fasit_hentet: true,
+      data: signerOktRad({ u: MEG, sp: "gjettelos", d: DATO, n: 9, h: 2, fh: true, ...felt, ...(dq ? { dq: true } : {}) }),
+    }
+    const medRad = flettOkt(token, rad, MEG, "gjettelos", DATO, NA)
+    assert.deepEqual({ ...flettOkt(token, null, MEG, "gjettelos", DATO, NA), n: token!.n }, medRad)
+  }
 })
