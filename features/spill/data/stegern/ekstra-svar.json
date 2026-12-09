@@ -1360,6 +1360,10 @@
       ],
       "lordgrenville": [
         "William Wyndham Grenville"
+      ],
+      "margaretthatcher": [
+        "Jernkvinnen",
+        "The Iron Lady"
       ]
     },
     "ekstra": [
@@ -2425,6 +2429,12 @@
       ],
       "olympia": [
         "Antikke Olympía"
+      ],
+      "ioannina": [
+        "Janina"
+      ],
+      "fira": [
+        "Thira"
       ]
     },
     "ekstra": [
@@ -3464,7 +3474,33 @@
       "Bielawa",
       "Puck",
       "Lębork"
-    ]
+    ],
+    "alias": {
+      "poznan": [
+        "Posen"
+      ],
+      "gliwice": [
+        "Gleiwitz"
+      ],
+      "swinoujscie": [
+        "Swinemünde"
+      ],
+      "bydgoszcz": [
+        "Bromberg"
+      ],
+      "elblag": [
+        "Elbing"
+      ],
+      "olsztyn": [
+        "Allenstein"
+      ],
+      "opole": [
+        "Oppeln"
+      ],
+      "legnica": [
+        "Liegnitz"
+      ]
+    }
   },
   "Nevn en by i Spania": {
     "alias": {
@@ -9368,6 +9404,9 @@
       "rhinfallene": [
         "Rhine Falls",
         "Rhinfallet"
+      ],
+      "steinsdalsfossen": [
+        "Øvsthusfossen"
       ]
     },
     "ekstra": [
@@ -9649,6 +9688,9 @@
       ],
       "sassuolo": [
         "US Sassuolo Calcio"
+      ],
+      "juventus": [
+        "Juve"
       ]
     },
     "ekstra": [
@@ -14213,7 +14255,6 @@
         "Faro Airport"
       ],
       "gardermoen": [
-        "Orly Airport",
         "Oslo lufthavn, Gardermoen",
         "Oslo lufthamn, Gardermoen",
         "Oslo Airport"
@@ -15009,6 +15050,15 @@
       "marienlyst": [
         "Marienlyst stadion",
         "Komplett Arena"
+      ],
+      "vikingskipet": [
+        "Hamar Olympiahall"
+      ],
+      "johancruijffarena": [
+        "Amsterdam Arena"
+      ],
+      "etihad": [
+        "City of Manchester Stadium"
       ]
     },
     "ekstra": [
@@ -19175,6 +19225,9 @@
       ],
       "girlinred": [
         "Marie Ulven"
+      ],
+      "dumdumboys": [
+        "Wannskrækk"
       ]
     },
     "ekstra": [
@@ -22129,7 +22182,8 @@
         "Sandefjord Fotball"
       ],
       "sarpsborg08": [
-        "Sarpsborg 08 Fotballforening"
+        "Sarpsborg 08 Fotballforening",
+        "Sparta"
       ],
       "senja": [
         "Fotballklubben Senja"
@@ -23626,6 +23680,9 @@
       ],
       "brodrenedal": [
         "Brødrene Dal og professor Drøvels hemmelighet"
+      ],
+      "beforeigners": [
+        "Fremvandrerne"
       ]
     },
     "ekstra": [
@@ -23846,6 +23903,12 @@
       ],
       "porni": [
         "Pernille"
+      ],
+      "beforeigners": [
+        "Fremvandrerne"
+      ],
+      "robinsonekspedisjonen": [
+        "Robinson"
       ]
     },
     "ekstra": [
@@ -24744,6 +24807,25 @@
       ],
       "fawkes": [
         "Fønix"
+      ],
+      "herminegrang": [
+        "Granger"
+      ],
+      "niluslangballe": [
+        "Longbottom"
+      ],
+      "lunalunekjaer": [
+        "Lovegood"
+      ],
+      "cedricdjervdal": [
+        "Diggory"
+      ],
+      "aberforth": [
+        "Aberforth Humlesnurr"
+      ],
+      "bellatrix": [
+        "Bellatrix DeMorte",
+        "Bellatrix Lestrange"
       ]
     },
     "ekstra": [
@@ -24792,7 +24874,6 @@
       "Ariana Humlesnurr/Ariana Dumbledore",
       "Bathilda Bagshot",
       "Fred og George",
-      "Bellatrix Lestrange/Bellatrix DeMorte",
       "Vincent Crabbe",
       "Gregory Goyle",
       "Alastor Moody/Galne-Bister",
@@ -25313,6 +25394,14 @@
       ],
       "childishgambino": [
         "Donald Glover"
+      ],
+      "eminem": [
+        "Slim Shady",
+        "Marshall Mathers"
+      ],
+      "willsmith": [
+        "The Fresh Prince",
+        "Fresh Prince"
       ]
     },
     "ekstra": [
@@ -26587,7 +26676,16 @@
       "kadayıf/kadayif",
       "çiğ börek",
       "su böreği"
-    ]
+    ],
+    "alias": {
+      "lahmacun": [
+        "tyrkisk pizza"
+      ],
+      "mercimekcorbas": [
+        "tyrkisk linsesuppe",
+        "linsesuppe"
+      ]
+    }
   },
   "Nevn en romersk gud eller gudinne": {
     "alias": {
@@ -28506,7 +28604,9 @@
         "churros con chocolate"
       ],
       "calamares": [
-        "calamares a la romana"
+        "calamares a la romana",
+        "blekksprutringer",
+        "friterte blekksprutringer"
       ],
       "tortilla": [
         "tortilla de patatas"
@@ -29692,7 +29792,13 @@
       "blodpudding",
       "kåldolmer",
       "sjokoladeboller"
-    ]
+    ],
+    "alias": {
+      "chokladboll": [
+        "sjokoladekule",
+        "havreball"
+      ]
+    }
   },
   "Nevn en sykdom": {
     "alias": {
@@ -29701,7 +29807,8 @@
         "mavesjuke"
       ],
       "polio": [
-        "poliomyelitt"
+        "poliomyelitt",
+        "barnelammelse"
       ],
       "elefantsyke": [
         "elefantiasis"
@@ -29721,6 +29828,49 @@
       ],
       "meslinger": [
         "morbilli"
+      ],
+      "forkjolelse": [
+        "snue"
+      ],
+      "hjerteinfarkt": [
+        "hjerteattakk"
+      ],
+      "rabies": [
+        "hundegalskap"
+      ],
+      "bihulebetennelse": [
+        "sinusitt"
+      ],
+      "urinveisinfeksjon": [
+        "UVI"
+      ],
+      "blindtarmbetennelse": [
+        "appendisitt"
+      ],
+      "leukemi": [
+        "blodkreft"
+      ],
+      "areforkalkning": [
+        "aterosklerose"
+      ],
+      "helvetesild": [
+        "herpes zoster"
+      ],
+      "rakitt": [
+        "engelsk syke"
+      ],
+      "borreliose": [
+        "borrelia",
+        "Lyme"
+      ],
+      "tuberkulose": [
+        "tæring"
+      ],
+      "epilepsi": [
+        "fallesyke"
+      ],
+      "coliaki": [
+        "glutenintoleranse"
       ]
     },
     "ekstra": [
@@ -31758,6 +31908,9 @@
       ],
       "frankfurter": [
         "Frankfurter Würstchen"
+      ],
+      "sachertorte": [
+        "sacherkake"
       ]
     },
     "ekstra": [
@@ -32610,7 +32763,8 @@
   "Nevn en vinregion eller et vindistrikt": {
     "alias": {
       "alsace": [
-        "Alsace wine region"
+        "Alsace wine region",
+        "Elsass"
       ],
       "bordeaux": [
         "Bordeaux wine region"
@@ -33860,6 +34014,12 @@
       ],
       "slivovits": [
         "Šljivovica"
+      ],
+      "jagermeister": [
+        "Jäger"
+      ],
+      "licor43": [
+        "Cuarenta y Tres"
       ]
     },
     "ekstra": [
@@ -34045,6 +34205,10 @@
       ],
       "fia": [
         "Mensch ärgere dich nicht"
+      ],
+      "go": [
+        "weiqi",
+        "baduk"
       ]
     },
     "ekstra": [
@@ -37331,6 +37495,24 @@
       ],
       "travis": [
         "Musikkgruppa Travis"
+      ],
+      "dad": [
+        "Disneyland After Dark"
+      ],
+      "him": [
+        "His Infernal Majesty"
+      ],
+      "redhotchilipeppers": [
+        "RHCP"
+      ],
+      "rageagainstthemachine": [
+        "RATM"
+      ],
+      "queensofthestoneage": [
+        "QOTSA"
+      ],
+      "systemofadown": [
+        "SOAD"
       ]
     },
     "ekstra": [
@@ -38295,7 +38477,8 @@
   "Nevn et videospill": {
     "alias": {
       "civilization": [
-        "Sid Meier's Civilization"
+        "Sid Meier's Civilization",
+        "Civ"
       ],
       "donkeykong": [
         "1981-dataspelet Donkey Kong"
@@ -38314,6 +38497,21 @@
       ],
       "spyro": [
         "Spyro the Dragon"
+      ],
+      "leagueoflegends": [
+        "LoL"
+      ],
+      "callofduty": [
+        "CoD"
+      ],
+      "pubg": [
+        "PlayerUnknown's Battlegrounds"
+      ],
+      "residentevil": [
+        "Biohazard"
+      ],
+      "supermariobros": [
+        "Mario"
       ]
     },
     "ekstra": [
@@ -40479,7 +40677,7 @@
       "The Straw, the Coal, and the Bean",
       "The Riddle",
       "The Mouse, the Bird, and the Sausage",
-      "Little Red Cap/Little Red Riding Hood",
+      "Little Red Cap",
       "The Louse and the Flea",
       "Clever Hans",
       "The Three Languages",
@@ -40490,8 +40688,7 @@
       "Godfather Death",
       "Thumbling's Travels",
       "Old Sultan",
-      "Briar Rose",
-      "Little Snow White/Snow White",
+      "Little Snow White",
       "The Dog and the Sparrow",
       "Frederick and Catherine",
       "The Thief and His Master",
@@ -40597,7 +40794,8 @@
       "snohvit": [
         "Snøhvit og de sju dvergene",
         "Schneewittchen",
-        "Snehvit"
+        "Snehvit",
+        "Snow White"
       ],
       "bordetdekkdeg": [
         "Bordet dekk deg, gullesel og stokken i sekken",
@@ -40621,13 +40819,16 @@
         "Six Swans"
       ],
       "askepott": [
-        "Aschenputtel"
+        "Aschenputtel",
+        "Askungen"
       ],
       "tornerose": [
-        "Dornröschen"
+        "Dornröschen",
+        "Briar Rose"
       ],
       "rodhette": [
-        "Rotkäppchen"
+        "Rotkäppchen",
+        "Little Red Riding Hood"
       ],
       "trespinnersker": [
         "De tre spinnekonene"
@@ -40837,6 +41038,10 @@
       ],
       "salem": [
         "Salem Saberhagen"
+      ],
+      "hobbes": [
+        "Tigern",
+        "Tommy og Tigern"
       ]
     }
   },
@@ -44325,6 +44530,9 @@
       ],
       "swampthing": [
         "Sumpmonsteret"
+      ],
+      "flash": [
+        "Lynet"
       ]
     }
   },
@@ -46641,6 +46849,16 @@
       ],
       "dior": [
         "Christian Dior"
+      ],
+      "hm": [
+        "Hennes & Mauritz",
+        "Hennes og Mauritz"
+      ],
+      "dolcegabbana": [
+        "D&G"
+      ],
+      "drmartens": [
+        "Docs"
       ]
     }
   },
@@ -46965,6 +47183,9 @@
       ],
       "areca": [
         "gullpalme"
+      ],
+      "amaryllis": [
+        "ridderstjerne"
       ]
     }
   },
@@ -47469,7 +47690,8 @@
       ],
       "knottene": [
         "Snoopy",
-        "Charlie Brown"
+        "Charlie Brown",
+        "Snobben"
       ],
       "donaldduck": [
         "Kalle Anka",
@@ -47483,13 +47705,15 @@
         "Asterix & Obelix"
       ],
       "spiderman": [
-        "Edderkoppmannen"
+        "Edderkoppmannen",
+        "Edderkoppen"
       ],
       "mikkemus": [
         "Mikke"
       ],
       "superman": [
-        "Supermann"
+        "Supermann",
+        "Stålmannen"
       ],
       "gaston": [
         "Viggo",
@@ -47501,6 +47725,9 @@
       ],
       "nr91stomperud": [
         "91 Stomperud"
+      ],
+      "billy": [
+        "Beetle Bailey"
       ]
     }
   },
@@ -51202,6 +51429,9 @@
       ],
       "ringpingvin": [
         "chinstrap"
+      ],
+      "spekkhogger": [
+        "staurkval"
       ]
     }
   },
@@ -51545,6 +51775,9 @@
       "dvergoter": [
         "asiatisk dvergoter",
         "kortkloet oter"
+      ],
+      "jerv": [
+        "fjellfras"
       ]
     }
   },
@@ -53778,7 +54011,8 @@
         "Kari Brattset"
       ],
       "kristinelundeborgersen": [
-        "Lunde-Borgersen"
+        "Lunde-Borgersen",
+        "Kristine Lunde"
       ],
       "vildeingstad": [
         "Ingstad"
@@ -53794,6 +54028,9 @@
       ],
       "siljesolberg": [
         "Silje Solberg-Østhassel"
+      ],
+      "sannasolbergisaksen": [
+        "Sanna Solberg"
       ]
     }
   },
@@ -54410,7 +54647,8 @@
       ],
       "voldemort": [
         "Han-som-ikke-skal-nevnes",
-        "Han-som-ikke-må-nevnes"
+        "Han-som-ikke-må-nevnes",
+        "Tom Venster Dredolo"
       ],
       "ronnywiltersen": [
         "Ron"
@@ -54442,7 +54680,8 @@
       ],
       "magica": [
         "Magika fon Hex",
-        "Magica de Hex"
+        "Magica de Hex",
+        "Magica fra Tryll"
       ],
       "grannyweatherwax": [
         "Bestemor Weatherwax"
@@ -54470,6 +54709,12 @@
       ],
       "trollmannenfraoz": [
         "Oz"
+      ],
+      "newtscamander": [
+        "Salamander Fisle"
+      ],
+      "luciusmalfoy": [
+        "Lucius Malfang"
       ]
     }
   },
@@ -55559,6 +55804,12 @@
       ],
       "olavdenhellige": [
         "Sankt Olav"
+      ],
+      "haraldhardrade": [
+        "Harald Sigurdsson"
+      ],
+      "haraldblatann": [
+        "Harald Gormsson"
       ]
     }
   },
@@ -57044,6 +57295,12 @@
       ],
       "canyoufeelthelovetonight": [
         "Kan du føle kjærlighet i kveld"
+      ],
+      "beprepared": [
+        "Vær beredt"
+      ],
+      "ijustcantwaittobeking": [
+        "Snart blir jeg majestet"
       ]
     }
   },
@@ -58822,6 +59079,15 @@
       ],
       "shrekthemusical": [
         "Shrek"
+      ],
+      "lesmiserables": [
+        "De elendige"
+      ],
+      "charlieandthechocolatefactory": [
+        "Charlie og sjokoladefabrikken"
+      ],
+      "backtothefuture": [
+        "Tilbake til fremtiden"
       ]
     }
   },
@@ -60582,7 +60848,8 @@
       ],
       "ntnu": [
         "Universitetet i Trondheim",
-        "Norges teknisk-naturvitenskapelige universitet"
+        "Norges teknisk-naturvitenskapelige universitet",
+        "NTH"
       ],
       "uit": [
         "Universitetet i Tromsø",
@@ -60602,6 +60869,9 @@
       ],
       "karlsuniversitetet": [
         "Charles University"
+      ],
+      "ucla": [
+        "University of California, Los Angeles"
       ]
     }
   },
@@ -61309,7 +61579,8 @@
         "Den franske løytnantens kvinne"
       ],
       "littlewomen": [
-        "Little Women (2019)"
+        "Little Women (2019)",
+        "Små kvinner"
       ],
       "lemonysnicket": [
         "A Series of Unfortunate Events"
@@ -61319,6 +61590,12 @@
       ],
       "hjerterimadisoncounty": [
         "Broene i Madison County"
+      ],
+      "fantasticmrfox": [
+        "Den fantastiske Mikkel Rev"
+      ],
+      "marypoppinsreturns": [
+        "Mary Poppins vender tilbake"
       ]
     }
   },
@@ -61523,6 +61800,12 @@
       ],
       "kropyvnytskyj": [
         "Kirovohrad"
+      ],
+      "luhansk": [
+        "Vorosjilovgrad"
+      ],
+      "donetsk": [
+        "Stalino"
       ]
     }
   },
@@ -62517,7 +62800,8 @@
         "Benjamin Button"
       ],
       "indianajonesandthekingdomofthecrystalskull": [
-        "Indiana Jones"
+        "Indiana Jones",
+        "Indiana Jones og krystallhodeskallens rike"
       ],
       "thorragnarok": [
         "Thor"
@@ -62562,6 +62846,18 @@
       ],
       "fastfurious": [
         "Tokyo Drift"
+      ],
+      "fastfive": [
+        "Fast & Furious 5"
+      ],
+      "furious7": [
+        "Fast & Furious 7"
+      ],
+      "f9": [
+        "Fast & Furious 9"
+      ],
+      "fastx": [
+        "Fast & Furious 10"
       ]
     }
   },
@@ -63219,6 +63515,9 @@
       ],
       "thegherkin": [
         "St Mary Axe"
+      ],
+      "britishmuseum": [
+        "Det britiske museum"
       ]
     }
   },
@@ -64472,6 +64771,51 @@
     "alias": {
       "dragebatfestivalen": [
         "Duanwu"
+      ],
+      "jomkippur": [
+        "forsoningsdagen"
+      ],
+      "roshhashana": [
+        "jødisk nyttår"
+      ],
+      "sukkot": [
+        "løvhyttefesten"
+      ],
+      "shavuot": [
+        "ukefesten"
+      ],
+      "holi": [
+        "fargefestivalen"
+      ],
+      "nowruz": [
+        "persisk nyttår"
+      ],
+      "tet": [
+        "vietnamesisk nyttår"
+      ],
+      "seollal": [
+        "koreansk nyttår"
+      ],
+      "songkran": [
+        "thailandsk nyttår"
+      ],
+      "losar": [
+        "tibetansk nyttår"
+      ],
+      "bastilledagen": [
+        "Quatorze juillet"
+      ],
+      "mardigras": [
+        "fetetirsdag"
+      ],
+      "midthostfestivalen": [
+        "månefestivalen"
+      ],
+      "laylatalqadr": [
+        "Maktens natt"
+      ],
+      "mawlid": [
+        "profetens fødselsdag"
       ]
     }
   },
@@ -64825,6 +65169,9 @@
       ],
       "lockstockandtwosmokingbarrels": [
         "Lock Stock"
+      ],
+      "fastx": [
+        "Fast & Furious 10"
       ]
     }
   },
@@ -66877,6 +67224,12 @@
       ],
       "zombielanddoubletap": [
         "Zombieland 2"
+      ],
+      "indecentproposal": [
+        "Et uanstendig forslag"
+      ],
+      "thethinredline": [
+        "Den tynne røde linjen"
       ]
     }
   },
@@ -67156,12 +67509,17 @@
       ],
       "sykpike": [
         "Det syke barnet"
+      ],
+      "vampyr": [
+        "Kjærlighet og smerte"
+      ],
+      "madonna": [
+        "Elskende kvinne"
       ]
     }
   },
   "Nevn noe man kan se i Roma": {
     "ekstra": [
-      "Petersplassen",
       "Via Veneto",
       "Quirinalpalasset/Quirinale",
       "Palazzo Montecitorio",
@@ -67186,7 +67544,6 @@
       "Villa Torlonia",
       "Tritonfontenen/Fontana del Tritone",
       "Barcaccia-fontenen",
-      "Piazza di Spagna",
       "Porta Portese",
       "Porta del Popolo",
       "Aurelianske mur",
@@ -67204,7 +67561,7 @@
       "Via dei Fori Imperiali",
       "Piazza Barberini",
       "Palazzo Venezia",
-      "Sankt Peters plass/Piazza San Pietro/Peterstorget",
+      "Sankt Peters plass/Peterstorget",
       "Santa Maria della Vittoria/Den hellige Teresas ekstase",
       "San Luigi dei Francesi/Caravaggio-maleriene/Caravaggio",
       "Sant'Andrea della Valle",
@@ -67239,7 +67596,6 @@
       "Rafaels stanzer/Raffaels rom",
       "pavens velsignelse",
       "sveitsergardister",
-      "Tevere",
       "Borghese-hagene",
       "Borghese-galleriet",
       "Via dei Condotti",
@@ -67339,7 +67695,9 @@
         "Peterskirka",
         "Peterskirke",
         "St. Peter's Basilica",
-        "St. Peterskirken"
+        "St. Peterskirken",
+        "Petersbasilikaen",
+        "San Pietro"
       ],
       "vatikanmuseene": [
         "Musei Vaticani",
@@ -67362,7 +67720,8 @@
       "spansketrappen": [
         "Den spanske trappen",
         "Spanish Steps",
-        "Scalinata di Trinità dei Monti"
+        "Scalinata di Trinità dei Monti",
+        "Piazza di Spagna"
       ],
       "forumromanum": [
         "Roman Forum",
@@ -67384,7 +67743,8 @@
         "Piramide"
       ],
       "tiberen": [
-        "Tiber"
+        "Tiber",
+        "Tevere"
       ],
       "fontanadeiquattrofiumi": [
         "Fontana dei Fiumi",
@@ -67975,7 +68335,8 @@
       ],
       "nikefrasamothrake": [
         "Winged Victory",
-        "Den bevingede seiersgudinnen"
+        "Den bevingede seiersgudinnen",
+        "Seiersgudinnen fra Samothrake"
       ],
       "diskoskasteren": [
         "Diskobolos"
@@ -67988,7 +68349,9 @@
       ],
       "terrakottahaeren": [
         "Terracotta Army",
-        "Leirsoldatene"
+        "Leirsoldatene",
+        "Terrakottakrigerne",
+        "Terrakottasoldatene"
       ],
       "moai": [
         "Påskeøya"
@@ -68794,6 +69157,15 @@
       ],
       "hiromuarakawa": [
         "Arakawa"
+      ],
+      "peyo": [
+        "Pierre Culliford"
+      ],
+      "morris": [
+        "Maurice de Bevere"
+      ],
+      "stanlee": [
+        "Stanley Lieber"
       ]
     }
   },
@@ -68841,7 +69213,6 @@
       "sikringer",
       "koblingsklemme",
       "bitssett",
-      "buntebånd",
       "ståltrådkutter",
       "slipekloss/smergel/stålull",
       "spikerdor/spikerpunch",
@@ -68910,7 +69281,8 @@
         "spisstang"
       ],
       "isolasjonstape": [
-        "elektrikertape"
+        "elektrikertape",
+        "isolerbånd"
       ],
       "hansker": [
         "arbeidshansker",
@@ -68928,7 +69300,8 @@
       ],
       "gaffateip": [
         "gaffatape",
-        "duct tape"
+        "duct tape",
+        "sølvteip"
       ],
       "stikksag": [
         "bajonettsag"
@@ -68938,6 +69311,9 @@
       ],
       "muttere": [
         "muttern"
+      ],
+      "kabelstrips": [
+        "buntebånd"
       ]
     }
   },
@@ -69208,7 +69584,8 @@
         "moose"
       ],
       "esel": [
-        "donkey"
+        "donkey",
+        "asen"
       ]
     }
   },
@@ -69219,7 +69596,7 @@
       "Tsatsiki",
       "Kaninen som så gjerne ville sovne",
       "Mamma Mø",
-      "Pettson og Findus/Gubben og katten",
+      "Gubben og katten",
       "Lillebror og Knerten/Knerten",
       "Den lille heksa",
       "Ole Aleksander Filibom-bom-bom",
@@ -69282,7 +69659,6 @@
       "Flåklypa",
       "Pelle Politibil",
       "Totto-chan",
-      "Dyrene i Hakkebakkeskogen",
       "Lillebror og Karlsson på taket",
       "Rasmus på loffen",
       "Bröderna Lejonhjärta",
@@ -69294,7 +69670,6 @@
       "Gutten som kappåt med trollet",
       "Folk og røvere",
       "Klatremus",
-      "Doktor Proktors prompepulver",
       "Garmanns sommer",
       "Skammerens datter",
       "Den lille hvite hesten",
@@ -69392,7 +69767,8 @@
         "Kardemomme by"
       ],
       "klatremusogdeandredyreneihakkebakkeskogen": [
-        "Hakkebakkeskogen"
+        "Hakkebakkeskogen",
+        "Dyrene i Hakkebakkeskogen"
       ],
       "alfonsaberg": [
         "Albert Åberg"
@@ -69411,6 +69787,15 @@
       "denlillelarvenaldrimett": [
         "Den lille larven",
         "The Very Hungry Caterpillar"
+      ],
+      "doktorproktor": [
+        "Doktor Proktors prompepulver"
+      ],
+      "denlilleprinsen": [
+        "Le Petit Prince"
+      ],
+      "karlssonpataket": [
+        "Karlsson"
       ]
     }
   },
@@ -69421,13 +69806,9 @@
       "Sounders",
       "Timbers",
       "Whitecaps",
-      "Kansas City Wizards",
       "Tampa Bay Mutiny",
       "Miami Fusion",
       "Revolution",
-      "MetroStars",
-      "Dallas Burn",
-      "San Jose Clash",
       "RSL",
       "SKC",
       "Quakes",
@@ -69453,7 +69834,8 @@
       ],
       "sanjoseearthquakes": [
         "Earthquakes",
-        "San Jose"
+        "San Jose",
+        "San Jose Clash"
       ],
       "cfmontreal": [
         "Impact",
@@ -69508,14 +69890,16 @@
       ],
       "sportingkansascity": [
         "Sporting KC",
-        "Kansas City"
+        "Kansas City",
+        "Kansas City Wizards"
       ],
       "philadelphiaunion": [
         "Philadelphia",
         "Union"
       ],
       "fcdallas": [
-        "Dallas"
+        "Dallas",
+        "Dallas Burn"
       ],
       "realsaltlake": [
         "Salt Lake"
@@ -69535,6 +69919,9 @@
       ],
       "lagalaxy": [
         "Los Angeles Galaxy"
+      ],
+      "newyorkredbulls": [
+        "MetroStars"
       ]
     }
   },
@@ -69700,7 +70087,6 @@
       "islandsand",
       "tamand",
       "tamgås",
-      "and",
       "andrik",
       "brahminand",
       "hawaiigås/nene",
@@ -69712,7 +70098,6 @@
       "marmorand",
       "sporevinggås",
       "tundragås/kinagås/sporegås/hønsegås/kappgås/magellangås",
-      "villand",
       "spissand",
       "tafsand",
       "mandarinender",
@@ -69740,7 +70125,8 @@
     ],
     "alias": {
       "stokkand": [
-        "gråand"
+        "gråand",
+        "villand"
       ],
       "moskusand": [
         "muskovyand",
@@ -69904,7 +70290,8 @@
         "The Fault in Our Stars"
       ],
       "ringenesherre": [
-        "Ringenes Herre-trilogien"
+        "Ringenes Herre-trilogien",
+        "Lord of the Rings"
       ],
       "narnia": [
         "Narnia-bøkene"
@@ -70015,7 +70402,7 @@
       "parre/par 3/par 4/par 5/par-tre/par-fire/par-fem",
       "ørn/kondor",
       "snowman/åtte",
-      "ace/hull i ett",
+      "ace",
       "score/matchspill/stableford-poeng/poeng/nassau",
       "even par/i par",
       "klare cuten/missed cut/MC",
@@ -70145,12 +70532,14 @@
         "9-jern",
         "jernsett",
         "approach wedge"
+      ],
+      "holeinone": [
+        "hull i ett"
       ]
     }
   },
   "Nevn en låt av Rod Stewart": {
     "ekstra": [
-      "Da Ya Think I'm Sexy?",
       "Ain't Love a Bitch",
       "Tonight I'm Yours (Don't Hurt Me)",
       "It Takes Two",
@@ -70664,6 +71053,12 @@
       ],
       "ghostbustersafterlife": [
         "Afterlife"
+      ],
+      "fantasticmrfox": [
+        "Den fantastiske Mr. Rev"
+      ],
+      "charliesangels": [
+        "Charlies engler"
       ]
     }
   },
@@ -71064,7 +71459,12 @@
         "Menneskenes barn"
       ],
       "aclockworkorange": [
-        "Clockwork Orange"
+        "Clockwork Orange",
+        "En urverksappelsin"
+      ],
+      "alien": [
+        "Den 8. passasjer",
+        "Alien – den 8. passasjer"
       ]
     }
   },
@@ -71240,7 +71640,16 @@
       "Kråkerøy",
       "Hjellum",
       "Teie"
-    ]
+    ],
+    "alias": {
+      "oslo": [
+        "Kristiania",
+        "Christiania"
+      ],
+      "halden": [
+        "Fredrikshald"
+      ]
+    }
   },
   "Nevn et ord som betyr «liten»": {
     "ekstra": [
@@ -71587,12 +71996,18 @@
       ],
       "gullfisk": [
         "goldfish"
+      ],
+      "guppy": [
+        "millionfisk"
+      ],
+      "ancistrus": [
+        "antennemalle"
       ]
     }
   },
   "Nevn en krigsfilm": {
     "ekstra": [
-      "Saving Private Ryan/Redd menig Ryan/Private Ryan",
+      "Private Ryan",
       "Warfare",
       "Civil War",
       "Greyhound",
@@ -72001,7 +72416,7 @@
   "Nevn en flatfisk": {
     "ekstra": [
       "hirame",
-      "skrubbeflyndre/flatfisker/flatfisk"
+      "flatfisker/flatfisk"
     ],
     "alias": {
       "flyndre": [
@@ -72009,7 +72424,8 @@
         "flundre"
       ],
       "skrubbe": [
-        "skrubbflyndre"
+        "skrubbflyndre",
+        "skrubbeflyndre"
       ],
       "blakveite": [
         "grønlandskveite"
@@ -72134,7 +72550,7 @@
       "Killers of the Flower Moon",
       "The English",
       "Spirit: Stallion of the Cimarron",
-      "Back to the Future III/Tilbake til fremtiden III/Tilbake til fremtiden 3",
+      "Back to the Future III",
       "Tom Horn",
       "The Electric Horseman",
       "The Mountain Men",
@@ -72212,6 +72628,10 @@
       "afistfulofdollars": [
         "En neve dollar",
         "Per un pugno di dollari"
+      ],
+      "backtothefuturepartiii": [
+        "Tilbake til fremtiden III",
+        "Tilbake til fremtiden 3"
       ]
     }
   },
@@ -72822,7 +73242,7 @@
       "pineal",
       "sjøhesten",
       "isselapp",
-      "bakhodelappen/synsbark",
+      "synsbark",
       "korteks/grå masse",
       "den hvite substansen/hvit masse",
       "hjernehalvkule/hemisfære/hemisfærer",
@@ -72858,7 +73278,8 @@
       ],
       "nakkelappen": [
         "occipitallappen",
-        "nakkelapp"
+        "nakkelapp",
+        "bakhodelappen"
       ],
       "issellappen": [
         "parietallappen",
@@ -74816,7 +75237,9 @@
     "alias": {
       "sjokreps": [
         "langustine",
-        "Norway lobster"
+        "Norway lobster",
+        "keiserhummer",
+        "bokstavhummer"
       ],
       "kongekrabbe": [
         "kamtsjatkakrabbe",
@@ -75325,6 +75748,9 @@
       ],
       "thehelp": [
         "Help"
+      ],
+      "thecroods": [
+        "Familien Croods"
       ]
     }
   },
@@ -75665,7 +76091,8 @@
       ],
       "matszuccarello": [
         "Zucca",
-        "Mats Zucarello"
+        "Mats Zucarello",
+        "Mats Zuccarello Aasen"
       ],
       "waynegretzky": [
         "The Great One"
@@ -75793,7 +76220,8 @@
         "Elephant Man"
       ],
       "theremainsoftheday": [
-        "Remains of the Day"
+        "Remains of the Day",
+        "Resten av dagen"
       ],
       "thetwopopes": [
         "Two Popes",
@@ -76549,16 +76977,14 @@
       "panserneshorn/indisk neshorn",
       "hvitt neshorn",
       "aksolotl",
-      "kattebjørn",
-      "villhund/hyenehund",
+      "villhund",
       "gråulv/ulver/ulven",
       "kondor/andeskondor",
       "kjempemalle/mekongmalle",
-      "manat/manater/karibisk manat",
-      "pungdjevel/tasmansk pungdjevel",
+      "manater/karibisk manat",
+      "tasmansk pungdjevel",
       "pungmaur",
       "kattelemur/ringhalelemur",
-      "fingerdyr",
       "przewalskis hest/villhest/mongolsk villhest/takhi",
       "sibirtiger",
       "villesel",
@@ -76686,6 +77112,27 @@
       "fjellrev": [
         "polarrev",
         "polarreven"
+      ],
+      "sjoku": [
+        "manat"
+      ],
+      "ayeaye": [
+        "fingerdyr"
+      ],
+      "koala": [
+        "koalabjørn"
+      ],
+      "tasmanskdjevel": [
+        "pungdjevel"
+      ],
+      "rodpanda": [
+        "kattebjørn"
+      ],
+      "afrikanskvillhund": [
+        "hyenehund"
+      ],
+      "kakapo": [
+        "uglepapegøye"
       ]
     }
   },
@@ -76814,10 +77261,9 @@
       "Lagoa das Sete Cidades",
       "Nemisjøen",
       "Albanosjøen",
-      "Mjøsen",
       "Genfer See/Léman",
       "Gardasee/Benaco",
-      "Bodensee/Lac de Constance",
+      "Lac de Constance",
       "Comer See/Lario",
       "Ladogasjøen/Ladogasee",
       "Onegasjøen/Onegasee",
@@ -76846,7 +77292,6 @@
       "Lago d'Orta",
       "Lago di Bracciano/Bracciano",
       "Neusiedlersjøen/Fertő/Lake Neusiedl",
-      "Tinnsjøen",
       "Fyresvatnet",
       "Møsvatn/Møsvatnet",
       "Tunnsjøen/Tunnsjø",
@@ -77211,6 +77656,15 @@
       "femunden": [
         "Femund",
         "Femundsjøen"
+      ],
+      "bodensjoen": [
+        "Bodensee"
+      ],
+      "mjosa": [
+        "Mjøsen"
+      ],
+      "tinnsja": [
+        "Tinnsjøen"
       ]
     }
   },
@@ -78307,6 +78761,9 @@
       ],
       "themanwhoshotlibertyvalance": [
         "Liberty Valance"
+      ],
+      "thelongestday": [
+        "Den lengste dagen"
       ]
     }
   },
@@ -78764,7 +79221,7 @@
       "Thorshofn",
       "Eidi",
       "Vidareidi",
-      "Vestmannaøyene/Vestmannaøyane",
+      "Vestmannaøyane",
       "Garður",
       "Hafnir",
       "Kjalarnes",
@@ -78831,7 +79288,8 @@
     ],
     "alias": {
       "vestmannaeyjar": [
-        "Heimaey"
+        "Heimaey",
+        "Vestmannaøyene"
       ]
     }
   },
@@ -79265,10 +79723,9 @@
       "Britiske imperiet/Det britiske verdensriket/Britiske riket",
       "Ottomanske riket",
       "Bysantium/Bysants-riket",
-      "Det hellige romerske rike/Tysk-romerske rike/Det tysk-romerske keiserriket",
+      "Tysk-romerske rike/Det tysk-romerske keiserriket",
       "Inkaimperiet/Inka/Inkaene/Tawantinsuyu/Inkaenes rike",
       "Aztekerne",
-      "Tsarriket",
       "Det spanske verdensriket/Spanske riket",
       "Napoleons rike/Franske keiserriket/Napoleonsriket",
       "Keiserriket Kina/Middelriket",
@@ -79279,7 +79736,7 @@
       "Det portugisiske riket",
       "Det nederlandske kolonirike",
       "Japanske imperiet/Keiserriket Japan",
-      "Mughal-riket/Stormogulriket",
+      "Stormogulriket",
       "Maurya",
       "Angkorriket/Khmer",
       "Mali-imperiet",
@@ -79364,6 +79821,18 @@
       ],
       "napoleonsimperium": [
         "Det første franske keiserdømmet"
+      ],
+      "dettyskromerskeriket": [
+        "Det hellige romerske rike"
+      ],
+      "detosmanskeriket": [
+        "Det ottomanske riket"
+      ],
+      "mogulriket": [
+        "Mughalriket"
+      ],
+      "detrussiskeimperiet": [
+        "Tsarriket"
       ]
     }
   },
@@ -80232,7 +80701,6 @@
       "Tito",
       "Baltazar",
       "Nemi Montoya",
-      "Cyan",
       "Ophelia",
       "Grim",
       "Tim",
@@ -80372,6 +80840,9 @@
       ],
       "ham": [
         "Ham the Chimp"
+      ],
+      "lonesomegeorge": [
+        "Ensomme George"
       ]
     }
   },
@@ -80508,7 +80979,6 @@
       "Mamma Mø",
       "Kråka",
       "Pelle Svanslös",
-      "Snurre Sprett",
       "Dolly Duck",
       "Onkel Skrue/Scrooge McDuck",
       "Ole, Dole og Doffen",
@@ -80864,13 +81334,20 @@
       ],
       "tramp": [
         "Lufsen",
-        "Lady og Landstrykeren"
+        "Lady og Landstrykeren",
+        "Landstrykeren"
       ],
       "kermit": [
         "Kermit the Frog"
       ],
       "tigger": [
         "Tigergutten"
+      ],
+      "bugsbunny": [
+        "Snurre Sprett"
+      ],
+      "misspiggy": [
+        "Frøken Piggy"
       ]
     }
   },
@@ -80968,7 +81445,6 @@
       "Egadiøyene",
       "Tremiti",
       "Isola Superiore",
-      "Tiberøya",
       "Tinetto",
       "Isola di Dino"
     ],
@@ -80982,6 +81458,9 @@
       ],
       "lido": [
         "Lido di Venezia"
+      ],
+      "isolatiberina": [
+        "Tiberøya"
       ]
     }
   },
@@ -81036,6 +81515,15 @@
       ],
       "k19": [
         "K-19: The Widowmaker"
+      ],
+      "theateam": [
+        "A-laget"
+      ],
+      "lesmiserables": [
+        "De elendige"
+      ],
+      "thelegomovie": [
+        "LEGO Filmen"
       ]
     }
   },
@@ -81193,7 +81681,8 @@
         "rosebusk"
       ],
       "einer": [
-        "einerbusk"
+        "einerbusk",
+        "brisk"
       ]
     }
   },
@@ -81244,6 +81733,9 @@
       ],
       "oslonyeteater": [
         "Oslo Nye"
+      ],
+      "nationaltheatret": [
+        "Nasjonalteatret"
       ]
     }
   },
@@ -81319,12 +81811,10 @@
       "København Zoo",
       "Jægersborg Dyrehave",
       "Carlsberg Byen/Carlsberg bryggeri",
-      "Gefionfontenen",
       "Operaen i København",
       "Det Kgl. Teater",
       "Børsbygningen",
       "8 House",
-      "Øresundsbrua",
       "Københavns lufthavn",
       "København H",
       "Nørreport",
@@ -81362,7 +81852,8 @@
         "Rosenborg Slot"
       ],
       "zoologiskhave": [
-        "Zoo"
+        "Zoo",
+        "Københavns Zoo"
       ],
       "densortediamant": [
         "Det Kongelige Bibliotek"
@@ -81386,6 +81877,12 @@
       "copenhill": [
         "Amager Bakke",
         "skibakken på taket"
+      ],
+      "gefionspringvandet": [
+        "Gefionfontenen"
+      ],
+      "oresundsbroen": [
+        "Øresundsbrua"
       ]
     }
   },
@@ -81501,7 +81998,6 @@
       "lungeurt",
       "nyresoleie",
       "bekkeblom",
-      "soleie",
       "krypsoleie",
       "fuglevikke",
       "gjerdevikke",
@@ -81615,6 +82111,9 @@
       ],
       "ballblom": [
         "ballblomst"
+      ],
+      "smorblomst": [
+        "soleie"
       ]
     }
   },
@@ -82989,7 +83488,13 @@
       "Storks",
       "The Yellow Birds",
       "She's Funny That Way"
-    ]
+    ],
+    "alias": {
+      "theirongiant": [
+        "Jernkjempen",
+        "Iron Giant"
+      ]
+    }
   },
   "Nevn en låt av Cher": {
     "ekstra": [
@@ -83082,7 +83587,6 @@
       "eranthis",
       "chionodoxa",
       "erytronium",
-      "kvitveis",
       "kalla/zantedeschia",
       "montbretia",
       "sparaxis",
@@ -83093,7 +83597,12 @@
       "stjerneløk/ornithogalum/morgenstjerne",
       "hyasintløk",
       "tulipanløk"
-    ]
+    ],
+    "alias": {
+      "hvitveis": [
+        "kvitveis"
+      ]
+    }
   },
   "Nevn et italiensk ord som brukes på norsk": {
     "ekstra": [
@@ -83697,6 +84206,9 @@
     "alias": {
       "stpetersburg": [
         "St. Pete"
+      ],
+      "capecanaveral": [
+        "Cape Kennedy"
       ]
     }
   },
@@ -84688,7 +85200,6 @@
     "ekstra": [
       "erika",
       "rosmarinlyng",
-      "reinlav",
       "kartlav",
       "fjellreinlav",
       "strylav",
@@ -84720,6 +85231,13 @@
       ],
       "mjolbaerlyng": [
         "mjølbær"
+      ],
+      "islandslav": [
+        "islandsmose"
+      ],
+      "kvitkrull": [
+        "reinmose",
+        "reinlav"
       ]
     }
   },
@@ -84733,7 +85251,6 @@
       "C. Sundts gate",
       "Bradbenken",
       "Finnegårdsgaten",
-      "Fisketorget",
       "Zachariasbryggen",
       "Småstrandgaten",
       "Jonsvollsgaten",
@@ -84772,7 +85289,12 @@
       "Lodin Lepps gate",
       "Klostergaten",
       "Haukelandsveien"
-    ]
+    ],
+    "alias": {
+      "torget": [
+        "Fisketorget"
+      ]
+    }
   },
   "Nevn en låt av Spice Girls": {
     "ekstra": [
@@ -84986,6 +85508,18 @@
       ],
       "kingsman": [
         "Kingsman: The Secret Service"
+      ],
+      "theeaglehaslanded": [
+        "Ørnen er landet"
+      ],
+      "abridgetoofar": [
+        "En bro for langt"
+      ],
+      "misscongeniality": [
+        "Miss Undercover"
+      ],
+      "themanwhowouldbeking": [
+        "Mannen som ville bli konge"
       ]
     }
   },
@@ -85151,6 +85685,12 @@
       ],
       "dangerousliaisons": [
         "Farlige forbindelser"
+      ],
+      "lesmiserables": [
+        "De elendige"
+      ],
+      "theadventuresofbaronmunchausen": [
+        "Baron Münchhausens eventyr"
       ]
     }
   },
@@ -85179,7 +85719,12 @@
       "The Perfect Couple",
       "Windrider",
       "Bush Christmas"
-    ]
+    ],
+    "alias": {
+      "thegoldencompass": [
+        "Det gylne kompass"
+      ]
+    }
   },
   "Nevn en låt av Bob Dylan": {
     "ekstra": [
@@ -85389,6 +85934,9 @@
       ],
       "itsalrightma": [
         "It's Alright, Ma (I'm Only Bleeding)"
+      ],
+      "quinntheeskimo": [
+        "The Mighty Quinn"
       ]
     }
   },
@@ -86237,7 +86785,7 @@
       "Home Alone 3/Alene hjemme 3/Hjemme alene 3",
       "Scrooge",
       "Fatman",
-      "Rudolph the Red-Nosed Reindeer/Rudolf med den røde nesen",
+      "Rudolf med den røde nesen",
       "Mickey's Once Upon a Christmas",
       "Olaf's Frozen Adventure",
       "Shrek the Halls",
@@ -86305,6 +86853,9 @@
       ],
       "theholiday": [
         "The Holiday (2006)"
+      ],
+      "rudolfmedrodnese": [
+        "Rudolph the Red-Nosed Reindeer"
       ]
     }
   },
@@ -86376,6 +86927,9 @@
       ],
       "lolita": [
         "Lolita (1962)"
+      ],
+      "aclockworkorange": [
+        "En urverksappelsin"
       ]
     }
   },
@@ -86419,7 +86973,18 @@
       "Avengers: Infinity War",
       "Avengers: Endgame",
       "Transformers One"
-    ]
+    ],
+    "alias": {
+      "homealone3": [
+        "Alene hjemme 3"
+      ],
+      "thejunglebook": [
+        "Jungelboken"
+      ],
+      "thehorsewhisperer": [
+        "Mannen som hvisket til hester"
+      ]
+    }
   },
   "Nevn en låt av U2": {
     "ekstra": [
@@ -86921,6 +87486,21 @@
       ],
       "karpe": [
         "Karpe Diem"
+      ],
+      "jokke": [
+        "Joachim Nielsen"
+      ],
+      "ungeferrari": [
+        "Stig Brenner"
+      ],
+      "cezinando": [
+        "Cezar Ouatu"
+      ],
+      "ravi": [
+        "Ivar Johansen"
+      ],
+      "matoma": [
+        "Tom Lagergren"
       ]
     }
   },
@@ -87015,8 +87595,6 @@
       "Hadong",
       "Namhae",
       "Goseong",
-      "Taegu",
-      "Taejon",
       "Chonju",
       "Kangnung",
       "Buyeo"
@@ -87025,6 +87603,12 @@
       "jeju": [
         "Jeju-si",
         "Jeju City"
+      ],
+      "daegu": [
+        "Taegu"
+      ],
+      "daejeon": [
+        "Taejon"
       ]
     }
   },
@@ -88790,6 +89374,15 @@
       ],
       "diehard2": [
         "Die Hard 2: Die Harder"
+      ],
+      "lookwhostalking": [
+        "Se hvem som snakker"
+      ],
+      "overthehedge": [
+        "Over hekken"
+      ],
+      "deathbecomesher": [
+        "Døden kler henne"
       ]
     }
   },
@@ -88990,7 +89583,8 @@
         "Hadid"
       ],
       "lecorbusier": [
-        "Corbusier"
+        "Corbusier",
+        "Charles-Édouard Jeanneret"
       ],
       "ludwigmiesvanderrohe": [
         "van der Rohe",
@@ -89285,9 +89879,6 @@
   },
   "Nevn en låt av Arctic Monkeys": {
     "ekstra": [
-      "Do I Wanna Know?",
-      "R U Mine?",
-      "Why'd You Only Call Me When You're High?",
       "Dancing Shoes",
       "Bigger Boys and Stolen Sweethearts",
       "Cigarette Smoker Fiona",
@@ -89992,6 +90583,9 @@
       ],
       "nike": [
         "Nike Air"
+      ],
+      "hellyhansen": [
+        "HH"
       ]
     }
   },
@@ -90503,7 +91097,6 @@
       "Shock Me",
       "Hooligan",
       "Spit",
-      "100,000 Years",
       "Let Me Know",
       "Kissin' Time",
       "God of Thunder",
@@ -90734,7 +91327,6 @@
       "Grensebyen",
       "Verdens nordligste by",
       "Festningsbyen",
-      "Plankebyen",
       "Elvebyen",
       "OL-byen",
       "Olympiabyen",
@@ -90883,7 +91475,15 @@
       "Joe Gould's Secret",
       "Home",
       "The Absent-Minded Waiter"
-    ]
+    ],
+    "alias": {
+      "cheaperbythedozen": [
+        "Dusinet fullt"
+      ],
+      "thepinkpanther": [
+        "Pink Panther"
+      ]
+    }
   },
   "Nevn en låt av Europe": {
     "ekstra": [
@@ -91032,8 +91632,6 @@
       "Siesta",
       "Balans-stol/balansestol",
       "knestol",
-      "matstol",
-      "høystol",
       "babystol",
       "bilstol",
       "vippestol",
@@ -91109,7 +91707,13 @@
       "kongestol",
       "pavestol",
       "dommerstol"
-    ]
+    ],
+    "alias": {
+      "barnestol": [
+        "høystol",
+        "matstol"
+      ]
+    }
   },
   "Nevn noe du finner i en sminkepung": {
     "ekstra": [
@@ -92083,7 +92687,7 @@
   "Nevn en figur fra Flåklypa": {
     "ekstra": [
       "Mysil Bergsprekken/Mysil",
-      "Sjeik Ben Redic Fy Fasan/Ben Redic Fy Fasan/Sjeik/Sjeiken/Ben Redic",
+      "Sjeik Ben Redic Fy Fasan/Sjeik/Sjeiken/Ben Redic",
       "Emanuel Desperados/Desperados",
       "Solan og Ludvig"
     ],
@@ -92742,6 +93346,9 @@
       "minecraftfilmen": [
         "Minecraft",
         "En Minecraft-film"
+      ],
+      "enemyofthestate": [
+        "Statens fiende"
       ]
     }
   },
@@ -92840,7 +93447,6 @@
   },
   "Nevn et norsk barne-TV-program": {
     "ekstra": [
-      "Sesam stasjon",
       "Brødrene Dal og professor Drøvels hemmelighet",
       "Brødrene Dal og legenden om Atlant-is",
       "Brødrene Dal og mysteriet om Karl XIIs gamasjer",
@@ -94457,6 +95063,9 @@
       ],
       "aroundtheworldin80days": [
         "Jorden rundt på 80 dager"
+      ],
+      "thelegoninjagomovie": [
+        "LEGO Ninjago-filmen"
       ]
     }
   },
@@ -96313,7 +96922,8 @@
       ],
       "nisse": [
         "tomte",
-        "fjøsnisse"
+        "fjøsnisse",
+        "gardvord"
       ],
       "huldra": [
         "hulder"
@@ -97737,6 +98347,9 @@
       ],
       "arsenicandoldlace": [
         "Arsenikk og gamle kniplinger"
+      ],
+      "tocatchathief": [
+        "Tyv fanger tyv"
       ]
     }
   },
@@ -97938,7 +98551,6 @@
       "Apostlene satt i Jerusalem",
       "I himmelen, i himmelen",
       "Hvilken venn vi har i Jesus",
-      "Leid, milde ljos/Lead, Kindly Light",
       "Lei, milde lys",
       "Navnet Jesus blekner aldri",
       "Herre, du vandrer forsonet",
@@ -98369,7 +98981,15 @@
       "Stoksund",
       "Roan",
       "Tanem"
-    ]
+    ],
+    "alias": {
+      "trondheim": [
+        "Nidaros"
+      ],
+      "roros": [
+        "Bergstaden"
+      ]
+    }
   },
   "Nevn en hovedstad som begynner på A": {
     "ekstra": [
@@ -98395,6 +99015,9 @@
       ],
       "insieme1992": [
         "Insieme"
+      ],
+      "einbisschenfrieden": [
+        "A Little Peace"
       ]
     }
   },
@@ -99476,7 +100099,6 @@
   },
   "Nevn en låt av Sissel": {
     "ekstra": [
-      "Fire in Your Heart/Se ilden lyse",
       "Shenandoah",
       "Solveigs sang",
       "Where the North Wind Meets the Sea",
@@ -102601,7 +103223,34 @@
       "Kupiškis",
       "Šakiai",
       "Švenčionys"
-    ]
+    ],
+    "alias": {
+      "tallinn": [
+        "Reval"
+      ],
+      "tartu": [
+        "Dorpat"
+      ],
+      "klaipeda": [
+        "Memel"
+      ],
+      "kaunas": [
+        "Kovno"
+      ],
+      "vilnius": [
+        "Vilna",
+        "Wilno"
+      ],
+      "liepaja": [
+        "Libau"
+      ],
+      "daugavpils": [
+        "Dünaburg"
+      ],
+      "jelgava": [
+        "Mitau"
+      ]
+    }
   },
   "Nevn en by i Afrika": {
     "ekstra": [
@@ -102858,6 +103507,21 @@
       ],
       "aksum": [
         "Axum"
+      ],
+      "kinshasa": [
+        "Léopoldville"
+      ],
+      "harare": [
+        "Salisbury"
+      ],
+      "maputo": [
+        "Lourenço Marques"
+      ],
+      "kisangani": [
+        "Stanleyville"
+      ],
+      "lubumbashi": [
+        "Élisabethville"
       ]
     }
   },
@@ -104068,6 +104732,9 @@
       ],
       "primesuspect": [
         "Mistenkt"
+      ],
+      "monstersuniversity": [
+        "Monsteruniversitetet"
       ]
     }
   },
@@ -107582,6 +108249,9 @@
       ],
       "carebears": [
         "Krambamse"
+      ],
+      "jackinthebox": [
+        "troll i eske"
       ]
     }
   },
@@ -109179,6 +109849,9 @@
       ],
       "robinhoodprinceofthieves": [
         "Robin Hood"
+      ],
+      "unforgiven": [
+        "Nådeløse menn"
       ]
     }
   },
@@ -109612,6 +110285,9 @@
       ],
       "obrotherwhereartthou": [
         "O Brother"
+      ],
+      "er": [
+        "Akutten"
       ]
     }
   },
@@ -117615,6 +118291,15 @@
       ],
       "thewitchesofeastwick": [
         "Heksene fra Eastwick"
+      ],
+      "asgoodasitgets": [
+        "Bedre blir det ikke"
+      ],
+      "termsofendearment": [
+        "Tid for ømhet"
+      ],
+      "thepostmanalwaysringstwice": [
+        "Postmannen ringer alltid to ganger"
       ]
     }
   },
@@ -118461,6 +119146,9 @@
       ],
       "trocadero": [
         "Place du Trocadéro"
+      ],
+      "sergelstorg": [
+        "Plattan"
       ]
     }
   },
@@ -120375,7 +121063,9 @@
         "Star Wars: Episode II – Attack of the Clones",
         "Attack of the Clones",
         "Star Wars: Episode III – Revenge of the Sith",
-        "Revenge of the Sith"
+        "Revenge of the Sith",
+        "Klonene angriper",
+        "Sithfyrstens hevn"
       ],
       "shaft": [
         "Shaft (2000)",
@@ -120392,6 +121082,13 @@
       ],
       "spiral": [
         "Spiral: From the Book of Saw"
+      ],
+      "goodfellas": [
+        "Mafiabrødre"
+      ],
+      "missperegrineshomeforpeculiarchildren": [
+        "Miss Peregrines hjem for spesielle barn",
+        "Miss Peregrine"
       ]
     }
   },
@@ -120623,6 +121320,12 @@
       ],
       "willistower": [
         "Sears"
+      ],
+      "burjkhalifa": [
+        "Burj Dubai"
+      ],
+      "taipei101": [
+        "Taipei World Financial Center"
       ]
     }
   },
@@ -121745,6 +122448,9 @@
       ],
       "wawel": [
         "Wawel-slottet"
+      ],
+      "peterhof": [
+        "Petrodvorets"
       ]
     }
   },
@@ -122704,6 +123410,18 @@
       ],
       "thorloveandthunder": [
         "Thor 4"
+      ],
+      "littlewomen": [
+        "Små kvinner"
+      ],
+      "howlsmovingcastle": [
+        "Det levende slottet"
+      ],
+      "treasureisland": [
+        "Skatten på Sjørøverøya"
+      ],
+      "amidsummernightsdream": [
+        "En midtsommernattsdrøm"
       ]
     }
   },
@@ -122720,6 +123438,9 @@
         "Dune 2",
         "Dune: Del to",
         "Dune: Part 2"
+      ],
+      "littlewomen": [
+        "Små kvinner"
       ]
     }
   },
@@ -123779,6 +124500,12 @@
       ],
       "celticpark": [
         "Parkhead"
+      ],
+      "oldtrafford": [
+        "Theatre of Dreams"
+      ],
+      "estadioazteca": [
+        "Estadio Banorte"
       ]
     }
   },
@@ -123986,6 +124713,10 @@
       ],
       "lilleskutt": [
         "Skutt"
+      ],
+      "alfonsaberg": [
+        "Albert Åberg",
+        "Albert"
       ]
     }
   },
@@ -125346,6 +126077,12 @@
       ],
       "abudhabi": [
         "Abu Dabi"
+      ],
+      "istanbul": [
+        "Konstantinopel"
+      ],
+      "izmir": [
+        "Smyrna"
       ]
     }
   },
@@ -127756,6 +128493,9 @@
       ],
       "goodmorningvietnam": [
         "God morgen, Vietnam"
+      ],
+      "theworldaccordingtogarp": [
+        "Verden ifølge Garp"
       ]
     }
   },
@@ -128039,7 +128779,8 @@
         "Chernenko"
       ],
       "lenin": [
-        "Vladimir Iljitsj Lenin"
+        "Vladimir Iljitsj Lenin",
+        "Vladimir Uljanov"
       ],
       "stalin": [
         "Josif Stalin",
@@ -128190,6 +128931,9 @@
       ],
       "thehitmansbodyguard": [
         "Hitman's Bodyguard"
+      ],
+      "thecroods": [
+        "Familien Crood"
       ]
     }
   },
@@ -130053,10 +130797,14 @@
         "Kramer versus Kramer"
       ],
       "perfume": [
-        "Perfume: The Story of a Murderer"
+        "Perfume: The Story of a Murderer",
+        "Parfymen"
       ],
       "thegraduate": [
         "Manndomsprøven"
+      ],
+      "findingneverland": [
+        "Drømmen om Ingenmannsland"
       ]
     }
   },
@@ -130565,6 +131313,12 @@
       ],
       "theinsider": [
         "Insider"
+      ],
+      "lesmiserables": [
+        "De elendige"
+      ],
+      "themummy": [
+        "Mumien"
       ]
     }
   },
@@ -131178,6 +131932,12 @@
     "alias": {
       "thefighter": [
         "Fighter"
+      ],
+      "theperfectstorm": [
+        "Den perfekte storm"
+      ],
+      "planetoftheapes": [
+        "Apenes planet"
       ]
     }
   },
@@ -131239,6 +131999,12 @@
       ],
       "meettheparents": [
         "Møte med svigerfar"
+      ],
+      "theuntouchables": [
+        "De urørlige"
+      ],
+      "greatexpectations": [
+        "Store forventninger"
       ]
     }
   },
@@ -132686,6 +133452,9 @@
       ],
       "exodus": [
         "Exodus: Gods and Kings"
+      ],
+      "findingdory": [
+        "Oppdrag Doris"
       ]
     }
   },
@@ -134129,6 +134898,12 @@
       ],
       "zathura": [
         "Zathura: A Space Adventure"
+      ],
+      "snowwhiteandthehuntsman": [
+        "Snøhvit og jegeren"
+      ],
+      "charliesangels": [
+        "Charlies engler"
       ]
     }
   },
@@ -134928,6 +135703,9 @@
       "shkoder": [
         "Shkodra",
         "Scutari"
+      ],
+      "rijeka": [
+        "Fiume"
       ]
     }
   },
@@ -136834,6 +137612,9 @@
       ],
       "allegiant": [
         "The Divergent Series: Allegiant"
+      ],
+      "findingneverland": [
+        "Drømmen om Ingenmannsland"
       ]
     }
   },
@@ -137391,6 +138172,15 @@
       ],
       "johnhume": [
         "Hume"
+      ],
+      "dalailama": [
+        "Tenzin Gyatso"
+      ],
+      "ipcc": [
+        "FNs klimapanel"
+      ],
+      "amnestyinternational": [
+        "Amnesty"
       ]
     }
   },
@@ -137646,6 +138436,12 @@
       ],
       "prideprejudice": [
         "Stolthet og fordom"
+      ],
+      "aroomwithaview": [
+        "Værelse med utsikt"
+      ],
+      "missperegrineshomeforpeculiarchildren": [
+        "Miss Peregrines hjem for spesielle barn"
       ]
     }
   },
@@ -139571,6 +140367,24 @@
       ],
       "friends": [
         "Venner for livet"
+      ],
+      "freshprinceofbelair": [
+        "Prinsen av Bel-Air"
+      ],
+      "thegoldengirls": [
+        "Pantertanter"
+      ],
+      "keepingupappearances": [
+        "Fint skal det være"
+      ],
+      "yesminister": [
+        "Javel, herr statsråd"
+      ],
+      "everybodylovesraymond": [
+        "Alle elsker Raymond"
+      ],
+      "thekingofqueens": [
+        "Kongen av Queens"
       ]
     }
   },
@@ -141264,7 +142078,8 @@
         "Deadpool 3"
       ],
       "lesmiserables": [
-        "Les Mis"
+        "Les Mis",
+        "De elendige"
       ],
       "xmendaysoffuturepast": [
         "Days of Future Past"
@@ -141983,6 +142798,21 @@
       ],
       "zaratindall": [
         "Zara Phillips"
+      ],
+      "prinsesseanne": [
+        "prinsessen kongelig"
+      ],
+      "sarahferguson": [
+        "hertuginnen av York",
+        "Duchess of York"
+      ],
+      "maryofteck": [
+        "dronning Mary",
+        "Queen Mary"
+      ],
+      "edwardviii": [
+        "hertugen av Windsor",
+        "Duke of Windsor"
       ]
     }
   },
@@ -142482,6 +143312,15 @@
       ],
       "batmanreturns": [
         "Batman 2"
+      ],
+      "theageofinnocence": [
+        "Uskyldens tid"
+      ],
+      "murderontheorientexpress": [
+        "Mord på Orientekspressen"
+      ],
+      "amidsummernightsdream": [
+        "En midtsommernattsdrøm"
       ]
     }
   },
@@ -142563,6 +143402,13 @@
       ],
       "max": [
         "Max Burgers"
+      ],
+      "kfc": [
+        "Kentucky Fried Chicken"
+      ],
+      "mcdonalds": [
+        "McD",
+        "Mekken"
       ]
     }
   },
@@ -144305,6 +145151,9 @@
       "horizon": [
         "Horizon: An American Saga – Chapter 1",
         "Horizon: An American Saga – Chapter 2"
+      ],
+      "theuntouchables": [
+        "De urørlige"
       ]
     }
   },
@@ -144618,6 +145467,12 @@
       ],
       "anightmareonelmstreet": [
         "Mareritt i Elm Street"
+      ],
+      "corpsebride": [
+        "Likbruden"
+      ],
+      "murderontheorientexpress": [
+        "Mord på Orientekspressen"
       ]
     }
   },
@@ -146935,7 +147790,8 @@
         "Tom Marvolo Riddle",
         "Han-du-vet-hvem",
         "Du-vet-hvem",
-        "Mørkets herre"
+        "Mørkets herre",
+        "Tom Venster Dredolo"
       ],
       "hanniballecter": [
         "Hannibal the Cannibal",
@@ -146974,6 +147830,25 @@
       ],
       "frokentrunchbull": [
         "Agatha Trunchbull"
+      ],
+      "doloresumbridge": [
+        "Dolores Uffert",
+        "Uffert"
+      ],
+      "dracomalfoy": [
+        "Draco Malfang",
+        "Malfang"
+      ],
+      "luciusmalfoy": [
+        "Lucius Malfang"
+      ],
+      "professorquirrell": [
+        "Professor Krengel",
+        "Krengel"
+      ],
+      "bowser": [
+        "Kong Koopa",
+        "King Koopa"
       ]
     }
   },
@@ -156199,6 +157074,18 @@
       ],
       "sorvaranger": [
         "Mátta-Várjjat"
+      ],
+      "lakselv": [
+        "Leavdnja"
+      ],
+      "masi": [
+        "Máze"
+      ],
+      "vardo": [
+        "Várggát"
+      ],
+      "neiden": [
+        "Njávdán"
       ]
     }
   },
@@ -157214,6 +158101,9 @@
       ],
       "sanlurfa": [
         "Edessa"
+      ],
+      "edirne": [
+        "Adrianopel"
       ]
     }
   },
@@ -157995,6 +158885,9 @@
       "thetexaschainsawmassacre": [
         "Texas Chainsaw Massacre (2022)",
         "Motorsagmassakren i Texas"
+      ],
+      "thesixthsense": [
+        "Den sjette sansen"
       ]
     }
   },
@@ -171307,7 +172200,7 @@
       "Norli",
       "Strawberry",
       "Nordic Choice",
-      "Thon Hotels/Olav Thon Gruppen/Thon",
+      "Thon Hotels",
       "Talkmore",
       "OneCall",
       "Altibox",
@@ -171451,10 +172344,12 @@
     ],
     "alias": {
       "telenor": [
-        "Telenor Norge"
+        "Telenor Norge",
+        "Televerket"
       ],
       "equinor": [
-        "Equinor ASA"
+        "Equinor ASA",
+        "StatoilHydro"
       ],
       "storebrand": [
         "Storebrand ASA"
@@ -171463,7 +172358,8 @@
         "Gjensidige Forsikring"
       ],
       "tine": [
-        "Tine SA"
+        "Tine SA",
+        "Norske Meierier"
       ],
       "oda": [
         "Kolonial.no"
@@ -171472,7 +172368,8 @@
         "Synnøve"
       ],
       "dnb": [
-        "Den norske Bank"
+        "Den norske Bank",
+        "DnB NOR"
       ],
       "nrk": [
         "Norsk rikskringkasting"
@@ -171482,6 +172379,18 @@
       ],
       "opera": [
         "Opera Software"
+      ],
+      "avinor": [
+        "Luftfartsverket"
+      ],
+      "amedia": [
+        "A-pressen"
+      ],
+      "klp": [
+        "Kommunal Landspensjonskasse"
+      ],
+      "obos": [
+        "Oslo Bolig- og Sparelag"
       ]
     }
   },
@@ -173787,13 +174696,23 @@
         "Garfield and Friends"
       ],
       "woodywoodpecker": [
-        "Woody Hakkespett"
+        "Woody Hakkespett",
+        "Hakke Hakkespett"
       ],
       "thepinkpanther": [
-        "Pink Panther"
+        "Pink Panther",
+        "Den rosa panteren"
       ],
       "chipndale": [
-        "Rescue Rangers"
+        "Rescue Rangers",
+        "Snipp og Snapp",
+        "Snipp og Snapp – Redningspatruljen"
+      ],
+      "alfonsaberg": [
+        "Albert Åberg"
+      ],
+      "heman": [
+        "Masters of the Universe"
       ]
     }
   },
@@ -173969,7 +174888,8 @@
         "Matilda"
       ],
       "beautyandthebeast2017": [
-        "Beauty and the Beast"
+        "Beauty and the Beast",
+        "Skjønnheten og udyret"
       ],
       "nannymcpheeandthebigbang": [
         "Nanny McPhee Returns"
@@ -173982,6 +174902,9 @@
         "Harry Potter og Føniksordenen",
         "Harry Potter and the Deathly Hallows",
         "Harry Potter og dødstalismanene"
+      ],
+      "brave": [
+        "Modig"
       ]
     }
   },
@@ -174015,17 +174938,14 @@
   },
   "Nevn en tegneseriefigur": {
     "ekstra": [
-      "Dolly Duck/Daisy Duck",
       "Ole, Dole og Doffen/Huey, Dewey and Louie",
       "Ole",
       "Dole",
       "Doffen",
       "Bestemor Duck",
       "Anton Duck/Gladstone Gander",
-      "Petter Smart/Gyro Gearloose",
       "Lille Hjelper",
       "Magica fra Tryll/Magica",
-      "Langbein/Goofy",
       "Pluto",
       "Minni Mus/Minnie Mouse",
       "Klarabella",
@@ -174214,7 +175134,8 @@
         "Bruce Wayne"
       ],
       "spiderman": [
-        "Peter Parker"
+        "Peter Parker",
+        "Edderkoppen"
       ],
       "fantomet": [
         "Phantom"
@@ -174230,6 +175151,9 @@
       ],
       "hulk": [
         "Hulken"
+      ],
+      "onkelskrue": [
+        "Skrue McDuck"
       ]
     }
   },
@@ -175624,6 +176548,9 @@
       ],
       "santaslittlehelper": [
         "Julenissens lille hjelper"
+      ],
+      "odie": [
+        "Jølle"
       ]
     }
   },
@@ -176672,6 +177599,9 @@
         "Barna i Bakkebygrenda",
         "Alle vi barn i Bakkebygrenda",
         "Bullerbyn"
+      ],
+      "brodrenelovehjerte": [
+        "Bröderna Lejonhjärta"
       ]
     }
   },
@@ -176852,7 +177782,9 @@
         "heksa i Snøhvit",
         "Dronningen",
         "Snøhvits stemor",
-        "Snehvits stemor"
+        "Snehvits stemor",
+        "Grimhilde",
+        "Dronning Grimhilde"
       ],
       "frollo": [
         "Claude Frollo"
@@ -178086,6 +179018,9 @@
       ],
       "drax": [
         "Drax the Destroyer"
+      ],
+      "spiderman": [
+        "Edderkoppen"
       ]
     },
     "ekstra": [
@@ -180139,7 +181074,30 @@
       "Tower of Pisa",
       "Twin Towers/World Trade Center/tvillingtårnene",
       "Akropolis-høyden"
-    ]
+    ],
+    "alias": {
+      "eiffeltarnet": [
+        "Tour Eiffel"
+      ],
+      "denkinesiskemur": [
+        "Den kinesiske muren"
+      ],
+      "kristusstatuen": [
+        "Cristo Redentor"
+      ],
+      "detskjevetarnetipisa": [
+        "Skjeve tårn i Pisa"
+      ],
+      "sfinksen": [
+        "Den store sfinksen"
+      ],
+      "peterskirken": [
+        "Peterskatedralen"
+      ],
+      "denblamoske": [
+        "Sultan Ahmed-moskeen"
+      ]
+    }
   },
   "Nevn et norsk politisk parti": {
     "ekstra": [
@@ -180277,7 +181235,7 @@
   "Nevn et kjent maleri": {
     "ekstra": [
       "La Gioconda/Gioconda",
-      "Girl with a Pearl Earring/Pike med perleørering",
+      "Pike med perleørering",
       "Den gule Kristus",
       "Hvor kommer vi fra? Hva er vi? Hvor går vi?",
       "Selvportrett med bandasjert øre/Selvportrett med avskåret øre",
@@ -180403,7 +181361,21 @@
       "Sommerkveld ved Skagen strand",
       "Hipp, hipp, hurra!",
       "Albertine i politilægens venteværelse"
-    ]
+    ],
+    "alias": {
+      "monalisa": [
+        "La Joconde"
+      ],
+      "pikenmedperleoredobben": [
+        "Girl with a Pearl Earring"
+      ],
+      "kysset": [
+        "Der Kuss"
+      ],
+      "vannliljer": [
+        "Nymphéas"
+      ]
+    }
   },
   "Nevn et sosialt medium eller en meldingsapp": {
     "ekstra": [
@@ -182532,8 +183504,8 @@
       "Max Langbein",
       "Hortensia McDuck",
       "Fergus McDuck",
-      "Gus Goose/Fetter Gus",
-      "Fethry Duck/Fetter Fetter",
+      "Fetter Gus",
+      "Fetter Fetter",
       "Ludwig von Drake/Professor von Anda/von Anda",
       "Mortimer Mus",
       "Morty og Ferdie"
@@ -182546,6 +183518,9 @@
       "fetteranton": [
         "Anton Duck",
         "Gladstone"
+      ],
+      "guffen": [
+        "Gus Goose"
       ]
     }
   },
@@ -183757,6 +184732,12 @@
       ],
       "stephansdom": [
         "Stephansdomen"
+      ],
+      "ishavskatedralen": [
+        "Tromsdalen kirke"
+      ],
+      "vorfruekirke": [
+        "Københavns domkirke"
       ]
     },
     "ekstra": [
@@ -185275,6 +186256,12 @@
       ],
       "korfu": [
         "Kerkyra"
+      ],
+      "gokceada": [
+        "Imbros"
+      ],
+      "bozcada": [
+        "Tenedos"
       ]
     },
     "ekstra": [
@@ -185362,6 +186349,13 @@
       ],
       "perserriket": [
         "Det persiske riket"
+      ],
+      "osterrikeungarn": [
+        "Dobbeltmonarkiet"
+      ],
+      "danmarknorge": [
+        "Helstaten",
+        "Den dansk-norske helstaten"
       ]
     },
     "ekstra": [
@@ -185656,6 +186650,9 @@
       ],
       "keeper": [
         "målmann"
+      ],
+      "midtbanespiller": [
+        "midtbanemann"
       ]
     },
     "ekstra": [
@@ -185792,6 +186789,50 @@
       ],
       "flussyre": [
         "hydrogenfluorid"
+      ],
+      "metan": [
+        "sumpgass"
+      ],
+      "metanol": [
+        "tresprit"
+      ],
+      "tnt": [
+        "trotyl",
+        "trinitrotoluen"
+      ],
+      "laktose": [
+        "melkesukker"
+      ],
+      "fruktose": [
+        "fruktsukker"
+      ],
+      "adrenalin": [
+        "epinefrin"
+      ],
+      "kobbersulfat": [
+        "blåstein"
+      ],
+      "svovelsyre": [
+        "vitriol"
+      ],
+      "paracetamol": [
+        "acetaminofen"
+      ],
+      "dna": [
+        "deoksyribonukleinsyre"
+      ],
+      "atp": [
+        "adenosintrifosfat"
+      ],
+      "pvc": [
+        "polyvinylklorid"
+      ],
+      "teflon": [
+        "PTFE",
+        "polytetrafluoretylen"
+      ],
+      "kfk": [
+        "klorfluorkarboner"
       ]
     },
     "ekstra": [
@@ -186012,6 +187053,15 @@
       ],
       "klegg": [
         "hestflue"
+      ],
+      "humle": [
+        "humlebie"
+      ],
+      "flyvehund": [
+        "flygende rev"
+      ],
+      "ildflue": [
+        "sankthansorm"
       ]
     },
     "ekstra": [
@@ -186106,6 +187156,9 @@
       ],
       "hud": [
         "skinn"
+      ],
+      "ansikt": [
+        "fjes"
       ]
     },
     "ekstra": [
@@ -186340,6 +187393,9 @@
       ],
       "asante": [
         "asante sana"
+      ],
+      "kamsahamnida": [
+        "gomapseumnida"
       ]
     },
     "ekstra": [
@@ -186495,6 +187551,19 @@
       ],
       "penn": [
         "kulepenn"
+      ],
+      "leppepomade": [
+        "lypsyl"
+      ],
+      "tyggegummi": [
+        "tyggis"
+      ],
+      "godteri": [
+        "snop",
+        "smågodt"
+      ],
+      "deodorant": [
+        "deo"
       ]
     },
     "ekstra": [
@@ -186593,6 +187662,24 @@
     "alias": {
       "swahili": [
         "kiswahili"
+      ],
+      "bengali": [
+        "bangla"
+      ],
+      "burmesisk": [
+        "birmansk"
+      ],
+      "khmer": [
+        "kambodsjansk"
+      ],
+      "odia": [
+        "oriya"
+      ],
+      "aserbajdsjansk": [
+        "aserisk"
+      ],
+      "indonesisk": [
+        "bahasa Indonesia"
       ]
     },
     "ekstra": [
@@ -186754,6 +187841,22 @@
     "alias": {
       "leiveiriksson": [
         "Leiv den heppne"
+      ],
+      "haraldhardrade": [
+        "Harald Sigurdsson"
+      ],
+      "haraldblatann": [
+        "Harald Gormsson"
+      ],
+      "sveintjugeskjegg": [
+        "Svein Tveskjegg",
+        "Sven Tveskæg"
+      ],
+      "hakondengode": [
+        "Håkon Adalsteinsfostre"
+      ],
+      "magnusberrfott": [
+        "Magnus Barfot"
       ]
     },
     "ekstra": [
@@ -187606,7 +188709,12 @@
       "Nieuw Nickerie",
       "Kourou",
       "Saint-Laurent-du-Maroni"
-    ]
+    ],
+    "alias": {
+      "salvador": [
+        "Bahia"
+      ]
+    }
   },
   "Nevn en øy i Asia": {
     "ekstra": [
@@ -187711,7 +188819,27 @@
       "Muna",
       "Selayar",
       "Bawean"
-    ]
+    ],
+    "alias": {
+      "srilanka": [
+        "Ceylon"
+      ],
+      "taiwan": [
+        "Formosa"
+      ],
+      "sulawesi": [
+        "Celebes"
+      ],
+      "borneo": [
+        "Kalimantan"
+      ],
+      "penang": [
+        "Pulau Pinang"
+      ],
+      "kinmen": [
+        "Quemoy"
+      ]
+    }
   },
   "Nevn en hovedstad som begynner på B": {
     "ekstra": [
@@ -188058,7 +189186,12 @@
       "Eiríkur Hauksson",
       "Gaute Ormåsen",
       "Ben Adams"
-    ]
+    ],
+    "alias": {
+      "tix": [
+        "Andreas Haukeland"
+      ]
+    }
   },
   "Nevn en amerikansk TV-serie": {
     "ekstra": [
@@ -188299,7 +189432,22 @@
       "Pachinko",
       "Tokyo Vice",
       "Winning Time"
-    ]
+    ],
+    "alias": {
+      "gameofthrones": [
+        "GoT"
+      ],
+      "howimetyourmother": [
+        "HIMYM"
+      ],
+      "beverlyhills90210": [
+        "90210"
+      ],
+      "theringsofpower": [
+        "Maktens ringer",
+        "Ringenes herre: Maktens ringer"
+      ]
+    }
   },
   "Nevn en kvinnelig popartist": {
     "ekstra": [
@@ -188468,7 +189616,28 @@
       "Helena Paparizou",
       "Eleni Foureira",
       "Chanel"
-    ]
+    ],
+    "alias": {
+      "astrids": [
+        "Astrid Smeplass"
+      ],
+      "girlinred": [
+        "Marie Ulven"
+      ],
+      "gerihalliwell": [
+        "Ginger Spice"
+      ],
+      "victoriabeckham": [
+        "Posh Spice"
+      ],
+      "melaniec": [
+        "Sporty Spice"
+      ],
+      "florencewelch": [
+        "Florence and the Machine",
+        "Florence + the Machine"
+      ]
+    }
   },
   "Nevn en mannlig soloartist": {
     "ekstra": [
@@ -188756,7 +189925,24 @@
       "Alex Warren",
       "Sombr",
       "Dean Lewis"
-    ]
+    ],
+    "alias": {
+      "kygo": [
+        "Kyrre Gørvell-Dahll"
+      ],
+      "avicii": [
+        "Tim Bergling"
+      ],
+      "theweeknd": [
+        "Abel Tesfaye"
+      ],
+      "tix": [
+        "Andreas Haukeland"
+      ],
+      "matoma": [
+        "Tom Stræte Lagergren"
+      ]
+    }
   },
   "Nevn en figur fra en Disney-tegnefilm (ikke en prinsesse, skurk eller Pixar-figur)": {
     "ekstra": [
@@ -188853,7 +190039,16 @@
       "Oswald/Oswald the Lucky Rabbit",
       "Babette",
       "Garderoben/Wardrobe"
-    ]
+    ],
+    "alias": {
+      "flynnrider": [
+        "Eugene",
+        "Eugene Fitzherbert"
+      ],
+      "phil": [
+        "Philoctetes"
+      ]
+    }
   },
   "Nevn en kjent filmskuespiller": {
     "ekstra": [
@@ -189194,7 +190389,12 @@
       "Christine Koht",
       "Marit Andreassen",
       "Hasse Hope"
-    ]
+    ],
+    "alias": {
+      "stianblipp": [
+        "Stian Barsnes-Simonsen"
+      ]
+    }
   },
   "Nevn en anime eller en manga": {
     "ekstra": [
@@ -189357,7 +190557,49 @@
       "Grendizer",
       "Candy Candy",
       "Lady Oscar/The Rose of Versailles"
-    ]
+    ],
+    "alias": {
+      "myheroacademia": [
+        "Boku no Hero Academia"
+      ],
+      "chihiroogheksene": [
+        "Sen to Chihiro no Kamikakushi"
+      ],
+      "asilentvoice": [
+        "Koe no Katachi"
+      ],
+      "astroboy": [
+        "Tetsuwan Atom"
+      ],
+      "thepromisedneverland": [
+        "Yakusoku no Neverland"
+      ],
+      "yourlieinapril": [
+        "Shigatsu wa Kimi no Uso"
+      ],
+      "assassinationclassroom": [
+        "Ansatsu Kyōshitsu"
+      ],
+      "hellsparadise": [
+        "Jigokuraku"
+      ],
+      "rurounikenshin": [
+        "Samurai X"
+      ],
+      "weatheringwithyou": [
+        "Tenki no Ko"
+      ],
+      "saintseiya": [
+        "Knights of the Zodiac"
+      ],
+      "fullmetalalchemist": [
+        "Hagane no Renkinjutsushi",
+        "FMA"
+      ],
+      "ponyo": [
+        "Ponyo on the Cliff by the Sea"
+      ]
+    }
   },
   "Nevn en filmregissør": {
     "ekstra": [
@@ -189621,7 +190863,18 @@
       "William Friedkin",
       "Michael Cimino",
       "Bob Fosse"
-    ]
+    ],
+    "alias": {
+      "joelcoen": [
+        "Brødrene Coen",
+        "Coen-brødrene",
+        "Coen Brothers"
+      ],
+      "joshsafdie": [
+        "Safdie-brødrene",
+        "Safdie Brothers"
+      ]
+    }
   },
   "Nevn en kjent fotballspiller (ikke norsk)": {
     "ekstra": [
@@ -189990,7 +191243,12 @@
       "Klara Bühl",
       "Rúben Neves",
       "Bernd Schuster"
-    ]
+    ],
+    "alias": {
+      "viniciusjunior": [
+        "Vini"
+      ]
+    }
   },
   "Nevn et ord eller uttrykk fra fotball": {
     "ekstra": [
@@ -190132,7 +191390,12 @@
       "magebenk",
       "skråbenk",
       "pulsklokke"
-    ]
+    ],
+    "alias": {
+      "boksesekk": [
+        "slagsekk"
+      ]
+    }
   },
   "Nevn en kjent idrettsutøver (ikke fotball)": {
     "ekstra": [
@@ -190473,7 +191736,18 @@
       "Jonny Wilkinson",
       "Antoine Dupont",
       "Alistair Brownlee"
-    ]
+    ],
+    "alias": {
+      "muhammadali": [
+        "Cassius Clay"
+      ],
+      "shaquilleoneal": [
+        "Shaq"
+      ],
+      "edvaldboassonhagen": [
+        "EBH"
+      ]
+    }
   },
   "Nevn et typisk sydenmål": {
     "ekstra": [
@@ -190692,7 +191966,15 @@
       "badeshorts",
       "tøfler",
       "hettegenser/genser"
-    ]
+    ],
+    "alias": {
+      "flipflops": [
+        "slippers"
+      ],
+      "kjolebag": [
+        "kjøleboks"
+      ]
+    }
   },
   "Nevn en fornøyelsespark eller et sommarland": {
     "ekstra": [
@@ -190767,7 +192049,18 @@
       "Luna Park Sydney",
       "Legoland Florida",
       "Legoland Dubai"
-    ]
+    ],
+    "alias": {
+      "gronalund": [
+        "Grönan"
+      ],
+      "disneylandparis": [
+        "Euro Disney"
+      ],
+      "linnanmaki": [
+        "Borgbacken"
+      ]
+    }
   },
   "Nevn noe folk samler på": {
     "ekstra": [
@@ -190943,7 +192236,24 @@
       "Grand Slam",
       "Europacup",
       "Spengler Cup"
-    ]
+    ],
+    "alias": {
+      "ol": [
+        "olympiaden"
+      ],
+      "birkebeinerrennet": [
+        "Birken"
+      ],
+      "tourdefrance": [
+        "Touren"
+      ],
+      "styrkeproven": [
+        "Trondheim–Oslo"
+      ],
+      "hoppuka": [
+        "Vierschanzentournee"
+      ]
+    }
   },
   "Nevn et dyr som lever vilt i Afrika": {
     "ekstra": [
@@ -191040,7 +192350,15 @@
       "hvitt neshorn",
       "svart neshorn",
       "nesehornfugl"
-    ]
+    ],
+    "alias": {
+      "bonobo": [
+        "dvergsjimpanse"
+      ],
+      "ayeaye": [
+        "fingerdyr"
+      ]
+    }
   },
   "Nevn et dyr med striper eller flekker": {
     "ekstra": [
@@ -191146,7 +192464,15 @@
       "hai",
       "tanglopper",
       "sjølus"
-    ]
+    ],
+    "alias": {
+      "komodovaran": [
+        "komododrage"
+      ],
+      "meitemark": [
+        "regnorm"
+      ]
+    }
   },
   "Nevn noe du finner i en norsk skog": {
     "ekstra": [
@@ -191252,7 +192578,15 @@
       "elgspor/spor",
       "dyrespor",
       "elgmøkk/møkk"
-    ]
+    ],
+    "alias": {
+      "tiur": [
+        "storfugl"
+      ],
+      "multer": [
+        "moltebær"
+      ]
+    }
   },
   "Nevn noe du finner i fjæra": {
     "ekstra": [
@@ -191321,7 +192655,12 @@
       "hvalbein",
       "sjøfugl",
       "tangkutling"
-    ]
+    ],
+    "alias": {
+      "drivved": [
+        "rekved"
+      ]
+    }
   },
   "Nevn et tre som ikke vokser vilt i Norge": {
     "ekstra": [
@@ -191384,7 +192723,12 @@
       "sakura/japansk kirsebær",
       "mopane",
       "tetre/tebusk"
-    ]
+    ],
+    "alias": {
+      "baobab": [
+        "apebrødtre"
+      ]
+    }
   },
   "Nevn en filtype eller filendelse": {
     "ekstra": [
@@ -191714,7 +193058,18 @@
       "googol",
       "punkt",
       "dimensjon"
-    ]
+    ],
+    "alias": {
+      "typetall": [
+        "modus"
+      ],
+      "gjennomsnitt": [
+        "middelverdi"
+      ],
+      "absoluttverdi": [
+        "tallverdi"
+      ]
+    }
   },
   "Nevn en del av en plante eller et tre": {
     "ekstra": [
@@ -191774,7 +193129,24 @@
       "sporehus",
       "grenverk",
       "rotsystem"
-    ]
+    ],
+    "alias": {
+      "pollen": [
+        "blomsterstøv"
+      ],
+      "xylem": [
+        "vedvev"
+      ],
+      "floem": [
+        "silvev"
+      ],
+      "hjerteved": [
+        "kjerneved"
+      ],
+      "pistill": [
+        "støvvei"
+      ]
+    }
   },
   "Nevn et dyr med tre bokstaver": {
     "ekstra": [
@@ -191992,7 +193364,19 @@
       "fotterapeut",
       "negledesigner",
       "tatovør"
-    ]
+    ],
+    "alias": {
+      "lege": [
+        "doktor"
+      ],
+      "politi": [
+        "politimann",
+        "politikvinne"
+      ],
+      "flyvertinne": [
+        "steward"
+      ]
+    }
   },
   "Nevn et verb for en lyd et dyr lager": {
     "ekstra": [
@@ -192505,7 +193889,12 @@
       "Karl Gustav-krigene",
       "den finske krigen (1808–09)/finske krigen",
       "den første slesvigske krig"
-    ]
+    ],
+    "alias": {
+      "forsteverdenskrig": [
+        "den store krigen"
+      ]
+    }
   },
   "Nevn en kjent dronning, nå eller før": {
     "ekstra": [
@@ -192816,7 +194205,22 @@
       "Trygve Bratteli",
       "Oskar Dirlewanger",
       "Joseph Kennedy Jr."
-    ]
+    ],
+    "alias": {
+      "erwinrommel": [
+        "Ørkenreven"
+      ],
+      "bernardmontgomery": [
+        "Monty"
+      ],
+      "simohayha": [
+        "Den hvite død"
+      ],
+      "kronprinsolav": [
+        "Kong Olav",
+        "Olav V"
+      ]
+    }
   },
   "Nevn en person fra Bibelen (ikke en av de tolv apostlene)": {
     "ekstra": [
@@ -192900,7 +194304,18 @@
       "Korah",
       "Pinehas",
       "Akan"
-    ]
+    ],
+    "alias": {
+      "abraham": [
+        "Abram"
+      ],
+      "tabita": [
+        "Dorkas"
+      ],
+      "devisemenn": [
+        "De tre vise menn"
+      ]
+    }
   },
   "Nevn en utenlandsk forfatter": {
     "ekstra": [
@@ -193288,7 +194703,19 @@
       "Sjón",
       "William Heinesen",
       "Lao Tse/Laozi"
-    ]
+    ],
+    "alias": {
+      "homer": [
+        "Homeros"
+      ],
+      "jkrowling": [
+        "Robert Galbraith"
+      ],
+      "brodrenegrimm": [
+        "Jacob Grimm",
+        "Wilhelm Grimm"
+      ]
+    }
   },
   "Nevn en klassisk roman": {
     "ekstra": [
@@ -193502,7 +194929,15 @@
       "Leieboeren på Wildfell Hall",
       "Gjøkeredet",
       "Emil fra Lønneberget"
-    ]
+    ],
+    "alias": {
+      "aliceieventyrland": [
+        "Alice i Underlandet"
+      ],
+      "ringerenfranotredame": [
+        "Notre-Dame de Paris"
+      ]
+    }
   },
   "Nevn en internasjonal organisasjon": {
     "ekstra": [
@@ -193627,7 +195062,18 @@
       "EF/Det europeiske fellesskap",
       "EEC",
       "Euratom"
-    ]
+    ],
+    "alias": {
+      "unicef": [
+        "FNs barnefond"
+      ],
+      "folkeforbundet": [
+        "Nasjonenes forbund"
+      ],
+      "worldathletics": [
+        "IAAF"
+      ]
+    }
   },
   "Nevn en butikkjede i Norge som ikke selger dagligvarer": {
     "ekstra": [
@@ -193699,7 +195145,15 @@
       "Bilxtra",
       "Spaceworld",
       "Lekia"
-    ]
+    ],
+    "alias": {
+      "power": [
+        "Expert"
+      ],
+      "hm": [
+        "Hennes & Mauritz"
+      ]
+    }
   },
   "Nevn et norsk selskap": {
     "ekstra": [
@@ -193831,7 +195285,43 @@
       "Norgesmøllene",
       "Kongsberg Automotive",
       "Elkjøp"
-    ]
+    ],
+    "alias": {
+      "telenor": [
+        "Televerket"
+      ],
+      "dnb": [
+        "Den norske Bank",
+        "DnB NOR"
+      ],
+      "posten": [
+        "Postverket"
+      ],
+      "vy": [
+        "Norges Statsbaner"
+      ],
+      "nrk": [
+        "Norsk rikskringkasting"
+      ],
+      "vg": [
+        "Verdens Gang"
+      ],
+      "vinmonopolet": [
+        "Polet"
+      ],
+      "sbanken": [
+        "Skandiabanken"
+      ],
+      "avinor": [
+        "Luftfartsverket"
+      ],
+      "tine": [
+        "Norske Meierier"
+      ],
+      "equinor": [
+        "StatoilHydro"
+      ]
+    }
   },
   "Nevn en kjent nordmann, nå eller før": {
     "ekstra": [
@@ -194100,7 +195590,22 @@
       "Dronning Maud",
       "Kronprinsesse Märtha",
       "Prinsesse Astrid"
-    ]
+    ],
+    "alias": {
+      "hjalmarandersen": [
+        "Hjallis"
+      ],
+      "olavdenhellige": [
+        "Hellig-Olav",
+        "Olav Haraldsson"
+      ],
+      "leiflarsen": [
+        "Shetlands-Larsen"
+      ],
+      "gunnarsonsteby": [
+        "Kjakan"
+      ]
+    }
   },
   "Nevn noe som hører med til 17. mai": {
     "ekstra": [
@@ -194353,7 +195858,18 @@
       "Troms",
       "Nordland",
       "Sápmi"
-    ]
+    ],
+    "alias": {
+      "kautokeino": [
+        "Guovdageaidnu"
+      ],
+      "tana": [
+        "Deatnu"
+      ],
+      "tromso": [
+        "Romsa"
+      ]
+    }
   },
   "Nevn en vanlig norsk forkortelse": {
     "ekstra": [
@@ -194656,7 +196172,15 @@
       "Tollboden",
       "Sentralbadet",
       "Bergen kino"
-    ]
+    ],
+    "alias": {
+      "storelungegardsvann": [
+        "Storelungeren"
+      ],
+      "bryggen": [
+        "Tyskebryggen"
+      ]
+    }
   },
   "Nevn et sted, en bydel eller et strøk i Trondheim": {
     "ekstra": [
@@ -194695,7 +196219,15 @@
       "Rockheim",
       "Vitensenteret",
       "NTNU"
-    ]
+    ],
+    "alias": {
+      "gamlebybro": [
+        "Lykkens portal"
+      ],
+      "nidarosdomen": [
+        "Nidaros domkirke"
+      ]
+    }
   },
   "Nevn en gate i det norske Monopol": {
     "ekstra": [
@@ -194727,5 +196259,59 @@
       "Gana",
       "Libera"
     ]
+  },
+  "Nevn en norsk severdighet eller turistattraksjon": {
+    "alias": {
+      "vigelandsparken": [
+        "Vigelandsanlegget"
+      ],
+      "bryggen": [
+        "Tyskebryggen"
+      ],
+      "akershusfestning": [
+        "Akershus slott"
+      ],
+      "ishavskatedralen": [
+        "Tromsdalen kirke"
+      ],
+      "norskfolkemuseum": [
+        "Folkemuseet"
+      ],
+      "slottet": [
+        "Det kongelige slott"
+      ],
+      "vikingskipet": [
+        "Hamar OL-amfi",
+        "Hamar Olympiahall"
+      ],
+      "gamlebybro": [
+        "Lykkens portal"
+      ],
+      "geirangerfjorden": [
+        "Geiranger"
+      ],
+      "grunerlokka": [
+        "Løkka"
+      ],
+      "nidarosdomen": [
+        "Nidaros domkirke"
+      ]
+    }
+  },
+  "Nevn en norsk vinteridrettsutøver, nå eller før": {
+    "alias": {
+      "oleeinarbjorndalen": [
+        "Kannibalen"
+      ],
+      "marteolsburoiseth": [
+        "Marte Olsbu"
+      ],
+      "astriduhrenholdtjacobsen": [
+        "Astrid Jacobsen"
+      ],
+      "benteskari": [
+        "Bente Martinsen"
+      ]
+    }
   }
 }

@@ -14,7 +14,7 @@ export const hverdagOgSprak = [
   ),
   sp(
     "Nevn et verb for en lyd et dyr lager",
-    "mjaue, bjeffe, kvitre, brøle, knurre, vrinske, raute, breke, kvekke, grynte | knegge, hyle, ule, kakle, gale, snadre, kurre, pipe, summe, surre, hvese, hvine, male, spinne, brumme, gjø, belje, mekre, frese, synge, skrike, klukke, klynke | gneldre, glamme, gaule, kvine, trille, plystre, krunke, trompetere, fnyse, snøfte, klapre, tromme, hakke| | ",
+    "mjaue, bjeffe, kvitre, brøle, knurre, vrinske, raute, breke, kvekke, grynte | knegge, hyle, ule, kakle, gale, snadre, kurre, pipe, summe, surre, hvese, hvine, male, spinne, brumme, gjø, belje, mekre, frese, synge, skrike, klukke, klynke, rappe | gneldre, glamme, gaule, kvine, trille, plystre, krunke, trompetere, fnyse, snøfte, klapre, tromme, hakke| | ",
     { nei: "snakke, rope, le, gråte, synge-synge" },
   ),
   sp(

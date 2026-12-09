@@ -22,7 +22,7 @@ export const enDager13: EnDag[] = [
         tekst: "Name a comic book or comic strip",
         alias: {
           "Calvin og Hobbes": "Calvin and Hobbes", "Knøttene": "Peanuts", "Hårek": "Hägar the Horrible/Hägar", "Smurfene": "the Smurfs/Smurfs",
-          "Fantomet": "the Phantom/Phantom", "Nr. 91 Stomperud": "Beetle Bailey", "Knoll og Tott": "The Katzenjammer Kids/Katzenjammer Kids",
+          "Fantomet": "the Phantom/Phantom", "Knoll og Tott": "The Katzenjammer Kids/Katzenjammer Kids",
           "Mikke Mus": "Mickey Mouse", "Lynvingen": "Darkwing Duck", "Prins Valiant": "Prince Valiant", "Blake og Mortimer": "Blake and Mortimer",
           "Ensomme Ulv": "Lone Wolf and Cub", "Larsons gale verden": "The Far Side",
         },

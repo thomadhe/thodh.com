@@ -109,7 +109,7 @@ export const dager1 = [
     ),
     sp(
       "Nevn en figur fra Donald Duck-bladet",
-      "Donald Duck/Donald, Onkel Skrue/Skrue McDuck, Ole, Dole, Doffen | Mikke Mus/Mikke, Langbein, Dolly Duck/Dolly, Bestemor Duck, Fetter Anton/Anton | Petter Smart, Hexia de Trick/Hexia, B-gjengen, Pluto, Klarabella/Klara Ku/Klarabella Ku, Mimmi Mus/Mimmi, Svarte-Petter, Lille Hjelper | Fantonald, Mikkel, Morten, Store Stygge Ulv/Stygge Ulv, Guffen, Max, Rockerduck | Glittrende Goldie/Goldie, Hortensia, Lille Ulv, Brigitta",
+      "Donald Duck/Donald, Onkel Skrue/Skrue McDuck, Ole, Dole, Doffen | Mikke Mus/Mikke, Langbein, Dolly Duck/Dolly, Bestemor Duck, Fetter Anton/Anton | Petter Smart, Hexia de Trick/Hexia, B-gjengen, Pluto, Klarabella/Klara Ku/Klarabella Ku, Mimmi Mus/Mimmi, Svarte-Petter, Lille Hjelper, Gulbrand Gråstein/Flintheart Glomgold/Glomgold, Klodrik/Fethry Duck/Fetter Klodrik | Fantonald, Mikkel, Morten, Store Stygge Ulv/Stygge Ulv, Guffen, Max, Rockerduck, Snipp og Snapp/Chip og Dale/Chip 'n' Dale | Glittrende Goldie/Goldie, Hortensia, Lille Ulv, Brigitta",
     ),
     sp(
       "Nevn en planet i solsystemet",

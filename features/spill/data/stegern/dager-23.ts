@@ -121,7 +121,7 @@ export const dager23 = [
     ),
     sp(
       "Nevn en kjent bjørn fra film, bok eller tegneserie",
-      "Ole Brumm/Winnie the Pooh/Brumm, Baloo, Paddington, Bamse | Yogi/Yogi Bear/Jogi, Fozzie/Fozzie Bjørn, Teddy, Lotso, Ted, Po, Rasmus Klump | Iorek Byrnison/Iorek, Lille John, Kenai, Koda, Mishka/Misjka, Rupert/Rupert Bjørn, Care Bears, de tre bjørnene | Smokey Bear, Gummibjørnene/Gummi Bears, Boo Boo | Corduroy, Teddy Ruxpin, Bernard",
+      "Ole Brumm/Winnie the Pooh/Brumm, Baloo, Paddington, Bamse | Yogi/Yogi Bear/Jogi, Fozzie/Fozzie Bjørn, Teddy, Lotso, Ted, Po, Rasmus Klump, Brumlemann | Iorek Byrnison/Iorek, Lille John, Kenai, Koda, Mishka/Misjka, Rupert/Rupert Bjørn, Care Bears, de tre bjørnene | Smokey Bear, Gummibjørnene/Gummi Bears, Boo Boo | Corduroy, Teddy Ruxpin, Bernard",
       { nei: "Tigergutt, Nasse Nøff, Ior, Kanin" },
     ),
     sp(
