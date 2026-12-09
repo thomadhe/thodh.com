@@ -5,7 +5,7 @@ import { Stegern } from "@/features/spill/components/stegern"
 import { stegernSkrift } from "@/features/spill/components/stegern-skrift"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagForSide } from "@/features/spill/lib/server/side"
-import { dagensSporsmal, dagensSporsmalEn, erRepris } from "@/features/spill/lib/server/stegern"
+import { bankVersjon, dagensSporsmal, dagensSporsmalEn, erRepris } from "@/features/spill/lib/server/stegern"
 import { FINALE_FAKTOR, GJENTA_DM, hoppDm, meter, NIVAAER, SEKUNDER, type Nivaa } from "@/features/spill/lib/stegern"
 
 export const metadata: Metadata = {
@@ -63,7 +63,14 @@ export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag
         </>
       }
     >
-      <Stegern key={dato} dato={dato} sporsmal={dagensSporsmal(dato)} sporsmalEn={dagensSporsmalEn(dato)} repris={erRepris(dato)} />
+      <Stegern
+        key={dato}
+        dato={dato}
+        sporsmal={dagensSporsmal(dato)}
+        sporsmalEn={dagensSporsmalEn(dato)}
+        repris={erRepris(dato)}
+        bankVersjon={bankVersjon()}
+      />
     </SpillRamme>
   )
 }

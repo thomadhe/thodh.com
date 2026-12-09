@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { erGyldigKode } from "@/features/spill/lib/duell/rom"
-import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, lagreOktTilstand, lastOkt, rettServerResultat } from "@/features/spill/lib/server/okt-lagring"
 import {
   duellSporsmal,
   erDuellSporsmal,
@@ -14,8 +14,10 @@ import {
   kanSpillesStegern,
   kvittering,
   lesSprak,
+  rettHopp,
   sjetteNr,
   stegernDuellDom,
+  stegernSum,
   vurderSvar,
 } from "@/features/spill/lib/server/stegern"
 import { GJENTA_DM, hoppDm, meter, NORMALE } from "@/features/spill/lib/stegern"
@@ -48,6 +50,14 @@ const foresporsel = z.discriminatedUnion("type", [
     sprak: sprakSkjema,
   }),
   z.object({ type: z.literal("sjette"), dato: z.string(), okt: oktSkjema }),
+  // Saved answers, each with its receipt, judged again after the lists were fixed (see `rettHopp`).
+  z.object({
+    type: z.literal("rettelse"),
+    dato: z.string(),
+    svar: z.array(z.object({ nr: z.number().int().min(0).max(NORMALE - 1), svar: tekst, kvittering: signatur })).max(NORMALE),
+    sprak: sprakSkjema,
+    okt: oktSkjema,
+  }),
   // `kvittering` is the receipt `svar` gave for the earlier answer, so the player cannot claim another one.
   z.object({ type: z.literal("gjenta"), dato: z.string(), tidligere: tekst, kvittering: signatur, svar: tekst, sprak: sprakSkjema, okt: oktSkjema }),
   // The prompts for one round of a duel, drawn from earlier days only (see duellSporsmal).
@@ -155,6 +165,32 @@ export async function POST(request: Request) {
   }
 
   if (data.type === "sjette") return Response.json({ n: sjetteNr(data.dato) })
+
+  if (data.type === "rettelse") {
+    const { dm: nyDm, endret } = rettHopp(data.dato, dm, data.svar, lesSprak(data.sprak))
+    if (!endret.length) return Response.json({ endret })
+    const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
+    let bevis: unknown = undefined
+    if (okt.data.ferdig) {
+      // A finished day gets its new length; the saved row (and a receipt not yet uploaded) is corrected to match.
+      const gjenta = okt.data.gjenta === true
+      const sum = stegernSum(nyDm, gjenta)
+      ;({ bevis } = await rettServerResultat(okt, {
+        spillId: "67-stegern",
+        dato: data.dato,
+        status: gjenta ? "vunnet" : "ferdig",
+        etikett: meter(sum),
+        poeng: sum / 10,
+        forsok: gjenta ? 7 : 6,
+        hint: 0,
+      }))
+    }
+    return Response.json({
+      endret: endret.map((e) => ({ nr: e.nr, ...e.vurdering, kvittering: kvittering(data.dato, e.nr, data.svar.find((s) => s.nr === e.nr)!.svar) })),
+      okt: nyOkt,
+      ...(bevis ? { bevis } : {}),
+    })
+  }
 
   const nr = sjetteNr(data.dato) - 1
   if (!harKvittering(data.dato, nr, data.tidligere, data.kvittering)) {

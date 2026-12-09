@@ -32,7 +32,7 @@ export function lesLagret<T>(id: SpillId, dato: string): T | null {
   }
 }
 
-function skrivLagret(id: SpillId, dato: string, verdi: unknown) {
+export function skrivLagret(id: SpillId, dato: string, verdi: unknown) {
   try {
     localStorage.setItem(nokkel(id, dato), JSON.stringify(verdi))
     window.dispatchEvent(new Event(HENDELSE))

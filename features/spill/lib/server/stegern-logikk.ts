@@ -1,7 +1,7 @@
 // 6/7-stegern on the server: the day's prompts, answer matching and the question 6 check.
 // Kept free of "server-only" so the tests can import it; only server code (./stegern.ts) uses it.
 
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto"
 import type { Sprak } from "@/lib/sprak"
 import { stegernDager, stegernDagerFiler } from "../../data/stegern"
 import ekstraSvarData from "../../data/stegern/ekstra-svar.json"
@@ -13,7 +13,7 @@ import { enStegernDuellFiler } from "../../data/stegern-duell/en"
 import type { StegernDag, StegernSporsmal } from "../../data/stegern/typer"
 import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager, tilfeldig } from "../dag"
 import { land, omrader, type Kontinent } from "../geografi"
-import { NORMALE, STEGERN_START, type Nivaa, type Vurdering } from "../stegern"
+import { GJENTA_DM, hoppDm, NORMALE, STEGERN_START, type Nivaa, type Vurdering } from "../stegern"
 import { signer as signerDom } from "./duell-signatur"
 
 type EkstraSvar = Record<string, { alias?: Record<string, string[]>; ekstra?: string[] }>
@@ -2707,6 +2707,48 @@ function stemmer(signatur: unknown, tekst: string) {
 /** The receipt for answer `svar` to normal prompt `nr` (0–4) on `dato`. */
 export const kvittering = (dato: string, nr: number, svar: string) => signer(`${dato}|${nr}|${normaliser(svar)}`)
 export const harKvittering = (dato: string, nr: number, svar: string, k: unknown) => stemmer(k, `${dato}|${nr}|${normaliser(svar)}`)
+
+/**
+ * A short fingerprint of everything that decides a verdict: the day lists, their English twins, the open extra
+ * names and the word forms. It changes whenever any list is fixed, so the page knows to have saved answers judged
+ * again (see `rettHopp`). Says nothing about the answers themselves.
+ */
+let bankFingeravtrykk: string | null = null
+export function bankVersjon() {
+  return (bankFingeravtrykk ??= createHash("sha256")
+    .update(JSON.stringify([stegernDager, enStegernDagerFiler, ekstraSvarData, ordbankBoyingData]))
+    .digest("base64url")
+    .slice(0, 12))
+}
+
+export type LagretSvar = { nr: number; svar: string; kvittering: string }
+
+/**
+ * Saved answers to the normal prompts judged again against today's lists, after a fix such as Pusur for Garfield
+ * (9.12.2026). Only an answer carrying this server's receipt for that very text counts, and a jump only ever
+ * grows: a list fix can give points, never take them. `dm` is the run's jumps by prompt; prompts not yet answered
+ * there are left alone.
+ */
+export function rettHopp(dato: string, dm: Readonly<Record<string, number>>, svar: readonly LagretSvar[], sprak: Sprak = "no") {
+  const ny: Record<string, number> = { ...dm }
+  const endret: { nr: number; vurdering: Vurdering }[] = []
+  for (const s of svar) {
+    if (!Number.isInteger(s.nr) || s.nr < 0 || s.nr >= NORMALE || ny[String(s.nr)] === undefined) continue
+    if (endret.some((e) => e.nr === s.nr) || !harKvittering(dato, s.nr, s.svar, s.kvittering)) continue
+    const vurdering = vurderSvar(dato, s.nr, s.svar, sprak)
+    if (hoppDm(vurdering.nivaa) <= ny[String(s.nr)]) continue
+    ny[String(s.nr)] = hoppDm(vurdering.nivaa)
+    endret.push({ nr: s.nr, vurdering })
+  }
+  return { dm: ny, endret }
+}
+
+/** A finished run's length in decimetres: the five jumps, then question 6 and the final, or the little hop for a miss on 6. */
+export function stegernSum(dm: Readonly<Record<string, number>>, gjenta: boolean) {
+  let sum = gjenta ? GJENTA_DM + (dm["6"] ?? 0) : hoppDm(0)
+  for (let i = 0; i < NORMALE; i++) sum += dm[String(i)] ?? 0
+  return sum
+}
 
 /** The ticket to the final, handed out when question 6 is right. */
 export const finaleBillett = (dato: string) => signer(`${dato}|finale`)

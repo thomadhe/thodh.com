@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
-import { useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
+import { lesLagret, skrivLagret, useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
 import { spillSpor } from "../lib/resultat-klient"
 import { GJENTA_DM, hoppDm, MAKS_DM, meter, NIVAAER, nivaaNavn, NORMALE, SEKUNDER, STEGERN_START, type Nivaa, type Vurdering } from "../lib/stegern"
@@ -87,6 +87,70 @@ const tilSvar = (t: string, v: Vurdering & { kvittering?: string }): Svar => ({
   se: v.sjeldnesteEn,
   ae: v.antallEn,
 })
+
+type Rettelse = Vurdering & { nr: number; kvittering?: string }
+
+/** A day's state with answers judged again (see `rettLagredeDager`); a finished day gets its new length. */
+function medRettelser(t: Tilstand, endret: readonly Rettelse[]): Tilstand {
+  const ny = { ...t, svar: t.svar.map((s, i) => {
+    const e = endret.find((x) => x.nr === i)
+    return e ? tilSvar(s.t, e) : s
+  }) }
+  return ny.resultat.status === "pagar" ? ny : ferdigResultat(ny)
+}
+
+// Which bank version each day's saved answers were last judged against, so each day is asked about once per fix.
+const RETTET = "stegern-rettet"
+const RETT_DAGER = 7
+
+function lesRettet(): Record<string, string> {
+  try {
+    const x = JSON.parse(localStorage.getItem(RETTET) ?? "{}") as unknown
+    return x && typeof x === "object" ? (x as Record<string, string>) : {}
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * After a fix to the answer lists (Pusur for Garfield, 9.12.2026), this device's answers from the last week (and the
+ * day on screen) are sent back with their receipts and judged again. A better tier lengthens the jump, here and on the
+ * server, and a finished day's saved result follows. Once per day and bank version; nothing is asked otherwise.
+ */
+async function rettLagredeDager(versjon: string, side: string, rettSiden: (endret: Rettelse[]) => void) {
+  const rettet = lesRettet()
+  const iDag = iDagOslo()
+  const dager = new Set([side, ...Array.from({ length: RETT_DAGER }, (_, i) => leggTilDager(iDag, -i))])
+  for (const d of dager) {
+    if (rettet[d] === versjon || d < STEGERN_START) continue
+    const t = lesLagret<Tilstand>("67-stegern", d)
+    if (!t || !Array.isArray(t.svar)) continue
+    const svar = t.svar
+      .map((s, nr) => ({ nr, svar: s.t, kvittering: s.k, n: s.n }))
+      .filter((s): s is { nr: number; svar: string; kvittering: string; n: Nivaa } => Boolean(s.kvittering && s.svar.trim()) && s.n < 5)
+      .map(({ nr, svar, kvittering }) => ({ nr, svar, kvittering }))
+    if (svar.length) {
+      try {
+        const r = await spor<{ endret?: Rettelse[] }>({ type: "rettelse", dato: d, svar, sprak: t.sprak ?? "no" })
+        const endret = r.endret ?? []
+        if (endret.length) {
+          if (d === side) rettSiden(endret)
+          else skrivLagret("67-stegern", d, medRettelser(t, endret))
+        }
+      } catch {
+        continue
+      }
+    }
+    rettet[d] = versjon
+  }
+  try {
+    // Only the last weeks are kept.
+    const grense = leggTilDager(iDag, -30)
+    localStorage.setItem(RETTET, JSON.stringify(Object.fromEntries(Object.entries(rettet).filter(([d]) => d >= grense))))
+  } catch {
+    // Without storage the days are simply asked about again next time.
+  }
+}
 
 /** The matched answer as the reader sees it: the English name for English players, when there is one. */
 const vistTreff = (s: Pick<Svar, "treff" | "te">, sprak: Sprak) => (sprak === "en" ? (s.te ?? s.treff) : s.treff)
@@ -177,9 +241,12 @@ export function Stegern({
   sporsmal: sporsmalNo,
   sporsmalEn,
   repris = false,
+  bankVersjon,
 }: {
   dato: string
   sporsmal: string[]
+  /** Fingerprint of the answer lists; when it changes, saved answers are judged again. */
+  bankVersjon?: string
   /** The same prompts in English; null where a twin is missing. */
   sporsmalEn?: (string | null)[]
   repris?: boolean
@@ -205,6 +272,14 @@ export function Stegern({
   // Set once an answer is judged, so the reveal's button takes focus.
   const tilKnapp = useRef(false)
   const ferdig = t.resultat.status !== "pagar"
+
+  // Once the saved game is read: answers from this week judged again if the lists have changed since.
+  const rettStartet = useRef(false)
+  useEffect(() => {
+    if (!lastet || !bankVersjon || rettStartet.current) return
+    rettStartet.current = true
+    void rettLagredeDager(bankVersjon, dato, (endret) => oppdater((x) => medRettelser(x, endret)))
+  }, [lastet, bankVersjon, dato, oppdater])
 
   // Live anti-fishing spelling suggestions ("Mente du …?") on normal prompts and the unlocked final.
   const sokTekst = tekst.trim().slice(0, 80)

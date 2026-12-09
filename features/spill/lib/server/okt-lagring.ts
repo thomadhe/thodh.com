@@ -212,3 +212,69 @@ export async function fullforServerSpill(
   }
   return { bevis, lagret }
 }
+
+/**
+ * Corrects a finished server-judged result after its answer lists were fixed (6/7-Stegern judging saved answers
+ * again). Points only go up. A logged-in player's saved row gets the new score with a fresh server signature, kept
+ * verified only if it was before; players can update their own row, but without a signature from here the
+ * leaderboards ignore it. Returns a re-signed `bevis` like `fullforServerSpill`, for a result not yet uploaded.
+ */
+export async function rettServerResultat(
+  okt: SamletOkt,
+  input: Omit<FerdigResultatInput, "medTid" | "detaljer">,
+): Promise<{ bevis?: SignertPakke; rettet: boolean }> {
+  const verifisert =
+    !input.diskvalifisert && !okt.diskvalifisert && !(okt.fasitHentet && input.status !== "tapt") && spiltPaaDagen(input.dato, okt.startetMs)
+  const bevis = verifisert
+    ? signerBevis({
+        sp: input.spillId,
+        d: input.dato,
+        status: input.status,
+        etikett: input.etikett,
+        poeng: input.poeng,
+        forsok: input.forsok,
+        hint: input.hint,
+        tidSek: null,
+        ...(okt.innlogget ? { u: okt.innlogget.user.id } : {}),
+      })
+    : undefined
+
+  let rettet = false
+  if (okt.innlogget && input.poeng !== null) {
+    const userId = okt.innlogget.user.id
+    try {
+      const { data: rad } = await okt.innlogget.supabase
+        .from("spill_resultater")
+        .select("poeng, forsok, hint_antall, tid_sek, verifisert")
+        .eq("user_id", userId)
+        .eq("spill_id", input.spillId)
+        .eq("dato", input.dato)
+        .maybeSingle()
+      const r = rad as { poeng: number | string | null; forsok: number | null; hint_antall: number; tid_sek: number | null; verifisert: boolean } | null
+      if (r && (r.poeng === null || Number(r.poeng) < input.poeng)) {
+        const signatur = r.verifisert
+          ? signerResultatRad({
+              userId,
+              spillId: input.spillId,
+              dato: input.dato,
+              status: input.status,
+              poeng: input.poeng,
+              forsok: r.forsok,
+              hintAntall: r.hint_antall,
+              tidSek: r.tid_sek,
+            })
+          : null
+        const { error } = await okt.innlogget.supabase
+          .from("spill_resultater")
+          .update({ status: input.status, etikett: input.etikett.slice(0, 60), poeng: input.poeng, signatur })
+          .eq("user_id", userId)
+          .eq("spill_id", input.spillId)
+          .eq("dato", input.dato)
+        rettet = !error
+      }
+    } catch {
+      // Without the update grant (migration pending) the saved row keeps its score; the game still shows the fix.
+    }
+  }
+  return { bevis, rettet }
+}

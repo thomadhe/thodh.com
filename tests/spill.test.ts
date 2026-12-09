@@ -128,7 +128,7 @@ import {
 import { iTide, plasser, SLINGRING_MS } from "../features/spill/lib/duell/rom"
 import { apne } from "../features/spill/lib/duell/signatur"
 import { erSignert, offentligNokkel, signer } from "../features/spill/lib/server/duell-signatur"
-import { erDuellSporsmal, stegernDuellDom } from "../features/spill/lib/server/stegern-logikk"
+import { bankVersjon, erDuellSporsmal, rettHopp, stegernDuellDom, stegernSum } from "../features/spill/lib/server/stegern-logikk"
 import { stegernDuellBank } from "../features/spill/data/stegern-duell"
 import { gjettelosDuellBank } from "../features/spill/data/gjettelos-duell"
 import {
@@ -547,6 +547,31 @@ test("6/7-stegern: hvert alias i ekstra-svar.json er ett navn, ikke flere slått
   for (const [tekst, e] of Object.entries(data))
     for (const navn of Object.values(e.alias ?? {})) for (const n of navn) if (/(?<!\d)\/|\/(?!\d)|(?<=\d)\/(?=\d+\.)/.test(n)) feil.push(`${tekst}: ${n}`)
   assert.deepEqual(feil, [])
+})
+
+test("6/7-stegern: Pusur godtas som Garfield, og lagrede svar vurderes på nytt bare med kvittering og bare oppover", () => {
+  const dato = leggTilDager(STEGERN_START, 37)
+  const nr = dagFor(dato).sporsmal.findIndex((s) => s.tekst === "Nevn en kjent katt fra film, TV eller tegneserie")
+  assert.ok(nr >= 0)
+  for (const sprak of ["no", "en"] as const) assert.equal(vurderSvar(dato, nr, "Pusur", sprak).treff, "Garfield")
+  const dm: Record<string, number> = { 0: hoppDm(2), 1: hoppDm(3), 2: hoppDm(1), 3: hoppDm(4), 4: hoppDm(5) }
+  dm[String(nr)] = hoppDm(0)
+  const svar = { nr, svar: "Pusur", kvittering: kvittering(dato, nr, "Pusur") }
+  // A miss with this server's receipt becomes the tier the answer has now.
+  const r = rettHopp(dato, dm, [svar])
+  assert.deepEqual(r.endret.map((e) => [e.nr, e.vurdering.nivaa]), [[nr, 1]])
+  assert.equal(r.dm[String(nr)], hoppDm(1))
+  // No receipt for that text, a receipt for another text, or a prompt not answered in this run: nothing changes.
+  assert.equal(rettHopp(dato, dm, [{ ...svar, kvittering: "feil" }]).endret.length, 0)
+  assert.equal(rettHopp(dato, dm, [{ ...svar, kvittering: kvittering(dato, nr, "Tom") }]).endret.length, 0)
+  const uten = Object.fromEntries(Object.entries(dm).filter(([k]) => k !== String(nr)))
+  assert.equal(rettHopp(dato, uten, [svar]).endret.length, 0)
+  // Never down: a jump already as long or longer stays.
+  assert.equal(rettHopp(dato, { ...dm, [String(nr)]: hoppDm(5) }, [svar]).endret.length, 0)
+  // The finished length: five jumps plus question 6 and the final, or the little hop for a miss on 6.
+  assert.equal(stegernSum({ ...dm, 6: hoppDm(2, true) }, true), Object.values(dm).reduce((a, b) => a + b, 0) + GJENTA_DM + hoppDm(2, true))
+  assert.equal(stegernSum(dm, false), Object.values(dm).reduce((a, b) => a + b, 0) + hoppDm(0))
+  assert.match(bankVersjon(), /^[\w-]{12}$/)
 })
 
 test("6/7-stegern: Deathly Hallows del 2 og Harry Potter 7 godtas i Harry Potter-spørsmålet", () => {

@@ -2,6 +2,9 @@ import "server-only"
 
 // The answer lists stay on the server; pages and routes reach them through here.
 export {
+  bankVersjon,
+  rettHopp,
+  stegernSum,
   dagensSporsmal,
   dagensSporsmalEn,
   duellSporsmal,
