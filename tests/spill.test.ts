@@ -128,7 +128,7 @@ import {
 import { iTide, plasser, SLINGRING_MS } from "../features/spill/lib/duell/rom"
 import { apne } from "../features/spill/lib/duell/signatur"
 import { erSignert, offentligNokkel, signer } from "../features/spill/lib/server/duell-signatur"
-import { bankVersjon, erDuellSporsmal, rettHopp, stegernDuellDom, stegernSum } from "../features/spill/lib/server/stegern-logikk"
+import { bankVersjon, erDuellSporsmal, erIkkeOrd, rettHopp, stegernDuellDom, stegernSum } from "../features/spill/lib/server/stegern-logikk"
 import { stegernDuellBank } from "../features/spill/data/stegern-duell"
 import { gjettelosDuellBank } from "../features/spill/data/gjettelos-duell"
 import {
@@ -572,6 +572,14 @@ test("6/7-stegern: Pusur godtas som Garfield, og lagrede svar vurderes på nytt 
   assert.equal(stegernSum({ ...dm, 6: hoppDm(2, true) }, true), Object.values(dm).reduce((a, b) => a + b, 0) + GJENTA_DM + hoppDm(2, true))
   assert.equal(stegernSum(dm, false), Object.values(dm).reduce((a, b) => a + b, 0) + hoppDm(0))
   assert.match(bankVersjon(), /^[\w-]{12}$/)
+})
+
+test("6/7-stegern: tekst som ikke er ord, kan prøves igjen, men et ekte ord er en bom", () => {
+  for (const t of ["asdfgh", "sdgjkl qwpz", "Xyzzyq"]) assert.equal(erIkkeOrd(t), true, t)
+  // Real words in either language, names in the bank and anything with one known word are real attempts.
+  for (const t of ["banan", "apple", "Pusur", "Jølle", "xqzt film", "Garfield", "bil", "Oslo", "kongen av Sverige"]) assert.equal(erIkkeOrd(t), false, t)
+  // Blank and bare numbers are handled elsewhere (a blank skip, a number answer).
+  for (const t of ["", "  ", "?!", "1984"]) assert.equal(erIkkeOrd(t), false, t)
 })
 
 test("6/7-stegern: Deathly Hallows del 2 og Harry Potter 7 godtas i Harry Potter-spørsmålet", () => {

@@ -5,6 +5,7 @@ import {
   duellSporsmal,
   erDuellSporsmal,
   erGjentatt,
+  erIkkeOrd,
   finaleBillett,
   finaleTekst,
   finaleTekstEn,
@@ -38,6 +39,8 @@ const foresporsel = z.discriminatedUnion("type", [
     svar: tekst,
     billett: signatur.optional(),
     sprak: sprakSkjema,
+    // Sent when the clock ran out: then even a text that is no word counts, as there is no time to try again.
+    tidUte: z.boolean().optional(),
     okt: oktSkjema,
   }),
   // Read-only live spelling suggestions ("Mente du …?") for normal prompts and the unlocked final.
@@ -129,6 +132,7 @@ export async function POST(request: Request) {
     if (data.nr === 6) {
       if (!harFinaleBillett(data.dato, data.billett)) return feil("Finalen er ikke låst opp.", "The final isn't unlocked.", 403)
       const res = vurderSvar(data.dato, 6, data.svar, lesSprak(data.sprak))
+      if (res.nivaa === 0 && !data.tidUte && erIkkeOrd(data.svar)) return Response.json({ ikkeOrd: true })
       if (dm["6"] === undefined) dm["6"] = hoppDm(res.nivaa, true)
       const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
       const ferdig = harAlleFem && okt.data.gjenta === true
@@ -155,6 +159,8 @@ export async function POST(request: Request) {
       return Response.json({ ...res, okt: nyOkt })
     }
     const res = vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
+    // No word at all (a slip of the keyboard): nothing is recorded, and the player may try again while time lasts.
+    if (res.nivaa === 0 && !data.tidUte && erIkkeOrd(data.svar)) return Response.json({ ikkeOrd: true })
     if (dm[String(data.nr)] === undefined) dm[String(data.nr)] = hoppDm(res.nivaa)
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, {
       forsok: Object.keys(dm).length,

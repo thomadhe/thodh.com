@@ -327,7 +327,7 @@ export function Stegern({
 
   const igjen = t.apen && t.frist ? Math.max(0, Math.ceil((t.frist - na) / 1000)) : null
 
-  const send = async (verdi: string) => {
+  const send = async (verdi: string, tidUte = false) => {
     if (opptatt || !t.apen || ferdig) return
     const svarTekst = verdi.trim().slice(0, 80)
     setOpptatt(true)
@@ -353,7 +353,24 @@ export function Stegern({
         })
       } else {
         const nr = t.nr
-        const v = await spor<Vurdering & { kvittering?: string }>({ type: "svar", dato, nr, svar: svarTekst, billett: nr === 6 ? t.billett : undefined, sprak: spillSprak })
+        const v = await spor<(Vurdering & { kvittering?: string; ikkeOrd?: undefined }) | { ikkeOrd: true }>({
+          type: "svar",
+          dato,
+          nr,
+          svar: svarTekst,
+          billett: nr === 6 ? t.billett : undefined,
+          sprak: spillSprak,
+          ...(tidUte ? { tidUte: true } : {}),
+        })
+        if (v.ikkeOrd) {
+          // Not a word at all: nothing counted, the text stays to be fixed and the clock keeps running.
+          setMelding(tr(`«${svarTekst}» er ikke et ord jeg kjenner. Prøv igjen.`, `“${svarTekst}” isn't a word I know. Try again.`))
+          lyder.tikk(0.2)
+          felt.current?.focus({ preventScroll: true })
+          // The clock ran out while this was on its way: the text counts as it is, a miss.
+          if (t.frist && Date.now() >= t.frist) window.setTimeout(() => void sendRef.current(felt.current?.value ?? svarTekst, true), 0)
+          return
+        }
         const lyd = v.nivaa === 0 ? lyder.feil : v.nivaa >= 4 ? lyder.seier : v.nivaa >= 2 ? lyder.riktig : () => lyder.naer(0.4)
         window.setTimeout(lyd, tidTilLanding({ dm: hoppDm(v.nivaa, nr === 6), nivaa: v.nivaa, type: nr === 6 ? "finale" : "vanlig" }))
         oppdater((x) => {
@@ -432,7 +449,7 @@ export function Stegern({
     sendRef.current = send
   })
   useEffect(() => {
-    if (tidUte && lastet) void sendRef.current(felt.current?.value ?? "")
+    if (tidUte && lastet) void sendRef.current(felt.current?.value ?? "", true)
   }, [tidUte, lastet])
 
   // Keep the keyboard up between questions on phones: focus the field whenever a question opens.

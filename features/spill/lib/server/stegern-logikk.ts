@@ -2772,6 +2772,42 @@ export function sjetteNr(dato: string) {
 /** The language a request or a saved game asks for: "en" for English, Norwegian for anything else. */
 export const lesSprak = (v: unknown): Sprak => (v === "en" ? "en" : "no")
 
+// Every word in the bank's own lists, in either language: answers, wrong answers, English twins, places and
+// Ordbøkene's word forms. Built once, on the first miss that needs it.
+let bankOrd: Set<string> | null = null
+function hentBankOrd() {
+  if (bankOrd) return bankOrd
+  const ut = new Set<string>()
+  // Ordbøkene's forms are single words already; the rest are names and lists, split into words. The open-data extras
+  // (ekstra-svar.json) are left out: they are large and slow to read, and a word only they know just gets a retry.
+  for (const [form, grunn] of Object.entries(ORDBANK_BOYING)) {
+    ut.add(form)
+    for (const g of Array.isArray(grunn) ? grunn : [grunn]) ut.add(g)
+  }
+  const kilde = JSON.stringify([stegernDager, enStegernDagerFiler, stegernDuellBank, enStegernDuellFiler, land, omrader])
+  // Each distinct spelling is normalised once: the bank repeats the same words many thousand times.
+  for (const w of new Set(kilde.toLowerCase().split(/[\s"',.:;!?()[\]{}|/\&+\-–—#$@*=<>«»“”’]+/))) {
+    const k = normaliser(w)
+    if (k) ut.add(k)
+  }
+  return (bankOrd = ut)
+}
+
+/**
+ * Whether a miss is no word at all ("asdf", "sdgjk"), as in Krillion: then the player may try again while the time
+ * lasts, instead of losing the question to a slip of the keyboard. A text with any word the bank knows in either
+ * language is a real attempt and stays a miss, so this never lets a player fish through real answers.
+ */
+export function erIkkeOrd(tekst: string) {
+  const ordene = tekst.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  if (!ordene.length) return false
+  const kjente = hentBankOrd()
+  return ordene.every((w) => {
+    const k = normaliser(w)
+    return k.length > 0 && !/^\d+$/.test(k) && !kjente.has(k)
+  })
+}
+
 /** nr 0–4 are the normal prompts, 6 is the final. Either language counts; the verdict names the game's answer. */
 export function vurderSvar(dato: string, nr: number, tekst: string, sprak: Sprak = "no"): Vurdering {
   const dag = dagFor(dato)
