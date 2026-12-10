@@ -2,6 +2,7 @@
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { kanVaereInnlogget } from "@/lib/innlogget-hint"
 import { useSanntidskanal } from "../components/duell/bruk-sanntidskanal"
 import type { DuellModus, VennOppforing } from "./sosial"
 import { sendUtfordringPing } from "./utfordring-varsel"
@@ -41,6 +42,10 @@ export function useVertSynlighet(valg: {
   const hentet = useRef(false)
 
   const hentVenner = useCallback(async () => {
+    if (!kanVaereInnlogget()) {
+      setInnlogget(false)
+      return
+    }
     try {
       const svar = await fetch("/spill/api/venner", { cache: "no-store" })
       if (svar.status === 401) {

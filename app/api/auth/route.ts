@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { INNLOGGET_HINT, innloggetHintValg } from "@/lib/innlogget-hint";
 import { createClient } from "@/lib/supabase/server";
 import { authError, authInput, readJson, safeNext, sameOrigin } from "@/lib/auth/validation";
 
@@ -16,13 +18,14 @@ export async function POST(request: Request) {
     callback.searchParams.set("next", safeNext(next));
     if (action === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password: password! });
-      return error
-        ? Response.json({ error: authError(error.code) }, { status: error.status === 429 ? 429 : 400, headers })
-        : Response.json({ signedIn: true, next: safeNext(next) }, { headers });
+      if (error) return Response.json({ error: authError(error.code) }, { status: error.status === 429 ? 429 : 400, headers });
+      (await cookies()).set(INNLOGGET_HINT, "1", innloggetHintValg);
+      return Response.json({ signedIn: true, next: safeNext(next) }, { headers });
     }
     if (action === "signup") {
       const { data, error } = await supabase.auth.signUp({ email, password: password!, options: { emailRedirectTo: callback.href } });
       if (error) return Response.json({ error: authError(error.code) }, { status: 400, headers });
+      if (data.session) (await cookies()).set(INNLOGGET_HINT, "1", innloggetHintValg);
       return Response.json({ signedIn: !!data.session, next: safeNext(next), message: "Sjekk innboksen og bekreft e-posten. Har du allerede konto, kan du logge inn med den." }, { headers });
     }
     const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: callback.href } });

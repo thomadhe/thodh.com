@@ -2,6 +2,8 @@
 // player picks body colour, headwear, eyes and an extra in the lobby; the choice is kept in localStorage and
 // told to the room through presence. Only indices travel, so a message from another client is easy to check.
 
+import { kanVaereInnlogget } from "@/lib/innlogget-hint"
+
 export const KROPPER = [
   { navn: "Lime", farge: "#a3e635" },
   { navn: "Cyan", farge: "#22d3ee" },
@@ -86,7 +88,8 @@ let synkTimer: ReturnType<typeof setTimeout> | undefined
 
 /** Copies the figure to the game profile (if logged in), so friends see it, e.g. when you win a month. Debounced. */
 export function synkFigur(f: Figur) {
-  if (typeof window === "undefined") return
+  // A guest has no profile: the request would only be refused.
+  if (typeof window === "undefined" || !kanVaereInnlogget()) return
   clearTimeout(synkTimer)
   synkTimer = setTimeout(() => {
     void fetch("/spill/api/figur", {

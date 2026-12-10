@@ -3,6 +3,7 @@
 import { Trophy } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
+import { kanVaereInnlogget } from "@/lib/innlogget-hint"
 import { useSprak, useT } from "@/lib/sprak"
 import { formaterDato } from "../lib/dag"
 import { lesLagret, type Resultat } from "../lib/lagring"
@@ -42,6 +43,8 @@ function trengerIkkeSjekk(id: SpillId, dato: string) {
   const status = lesLagret<{ resultat?: Resultat }>(id, dato)?.resultat?.status
   if (status && status !== "pagar") return true
   if (lesFlagg(() => localStorage, likevelNokkel(id, dato))) return true
+  // A guest (no session cookie in this browser) has no account to ask.
+  if (!kanVaereInnlogget()) return true
   const gjest = Number(lesFlagg(() => sessionStorage, GJEST))
   return gjest > 0 && Date.now() - gjest < GJEST_MS
 }
@@ -113,7 +116,7 @@ function AlleredeSpiltKort({ spillId, dato, rad, spillLikevel }: { spillId: Spil
           )}
         </p>
       </section>
-      <Link
+      <Link prefetch={false}
         href="/spill/ledertavle"
         className="inline-flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-neutral-950 text-base font-semibold text-[#18191b] shadow-[0_1px_0_rgb(255_255_255/0.4)_inset] transition hover:bg-white active:scale-[0.99]"
       >

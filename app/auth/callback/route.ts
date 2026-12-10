@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { INNLOGGET_HINT, innloggetHintValg } from "@/lib/innlogget-hint";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth/validation";
 
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
       destination.searchParams.set("next", safeNext(url.searchParams.get("next")));
       const response = NextResponse.redirect(destination, 303);
       response.headers.set("Cache-Control", "private, no-store");
+      response.cookies.set(INNLOGGET_HINT, "1", innloggetHintValg);
       return response;
     }
   }
