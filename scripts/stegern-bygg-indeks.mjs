@@ -1,12 +1,12 @@
-// Builds features/spill/lib/server/stegern-bankindeks.json: 6/7-Stegern's bank-wide word lists, built ahead of time
-// so a cold server need not build every prompt in the bank on its first answer or suggestion. Run it after changing
-// the answer lists (features/spill/data/stegern*, ekstra-svar.json, the country data) or the matching code; a test
-// fails until it is run. A stale file is never used: the server checks its fingerprint and then builds the lists itself.
+// Builds what 6/7-Stegern's server loads piece by piece (features/spill/lib/server/stegern-skar.ts): the key shards in
+// features/spill/lib/server/stegern-skar/ and the list of the bank's files in stegern-lastere.ts. Run it after changing
+// the answer lists (features/spill/data/stegern*, ekstra-svar.json, ordbank-boying.json, the country data), adding a
+// day file, or changing the matching code; a test fails until it is run. `npm run build` runs it first.
 //
 //   node scripts/stegern-bygg-indeks.mjs
 
 import { build } from "esbuild"
-import { mkdtemp, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
@@ -16,18 +16,27 @@ const mappe = await mkdtemp(path.join(tmpdir(), "stegern-indeks-"))
 try {
   const fil = path.join(mappe, "indeks.mjs")
   await build({
-    entryPoints: [path.join(rot, "features/spill/lib/server/stegern-logikk.ts")],
+    entryPoints: [path.join(rot, "features/spill/lib/server/stegern-skar-bygg.ts")],
     outfile: fil,
     bundle: true,
     platform: "node",
     format: "esm",
     logLevel: "error",
   })
-  const { lagBankIndeks } = await import(pathToFileURL(fil).href)
-  const indeks = lagBankIndeks()
-  const ut = path.join(rot, "features/spill/lib/server/stegern-bankindeks.json")
-  await writeFile(ut, JSON.stringify(indeks) + "\n")
-  console.log(`Skrev ${path.relative(rot, ut)} (${indeks.no.ord.split("\n").length} + ${indeks.en.ord.split("\n").length} ord, avtrykk ${indeks.avtrykk.slice(0, 12)})`)
+  const { lagSkar, lagLastere } = await import(pathToFileURL(fil).href)
+  const server = path.join(rot, "features/spill/lib/server")
+  const ut = path.join(server, "stegern-skar")
+  await mkdir(ut, { recursive: true })
+  for (const f of await readdir(ut)) await rm(path.join(ut, f))
+  const skar = lagSkar()
+  let storrelse = 0
+  for (const [i, s] of skar.entries()) {
+    const tekst = JSON.stringify(s) + "\n"
+    storrelse += tekst.length
+    await writeFile(path.join(ut, `${i}.json`), tekst)
+  }
+  await writeFile(path.join(server, "stegern-lastere.ts"), lagLastere(rot))
+  console.log(`Skrev ${skar.length} skår (${Math.round(storrelse / 1024)} kB) og stegern-lastere.ts`)
 } finally {
   await rm(mappe, { recursive: true, force: true })
 }

@@ -1,11 +1,15 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { readFileSync } from "node:fs"
 import { stegernDager, stegernDagerFiler } from "../features/spill/data/stegern"
 import { enStegernDagerFiler } from "../features/spill/data/stegern/en"
-import { stegernDuellBank } from "../features/spill/data/stegern-duell"
+import { stegernDuellBank, stegernDuellFiler } from "../features/spill/data/stegern-duell"
+import { enStegernDuellFiler } from "../features/spill/data/stegern-duell/en"
 import { dagNummer, iDagOslo, leggTilDager } from "../features/spill/lib/dag"
-import bankIndeks from "../features/spill/lib/server/stegern-bankindeks.json"
-import { bankIndeksAvvik, byggOppgave, dagFor, duellDager, erRepris, lagBankIndeks } from "../features/spill/lib/server/stegern-logikk"
+import * as L from "../features/spill/lib/server/stegern-logikk"
+import { byggOppgave, dagFor, duellDager, erRepris } from "../features/spill/lib/server/stegern-logikk"
+import { latBank } from "../features/spill/lib/server/stegern-skar"
+import { ANTALL_SKAR, lagLastere, lagSkar } from "../features/spill/lib/server/stegern-skar-bygg"
 import { STEGERN_START } from "../features/spill/lib/stegern"
 import { sjekkTvilling } from "./stegern-tvilling"
 
@@ -171,14 +175,59 @@ test("6/7-stegern: hver dag har en engelsk tvilling med de samme spørsmålene",
   assert.deepEqual(feil, [])
 })
 
-test("6/7-stegern: den forhåndsbygde bankindeksen er bygd av dagens lister", () => {
-  // A stale file is never used (the server checks the fingerprint and builds the lists itself), but then a cold
-  // server is slow again. Build it with: node scripts/stegern-bygg-indeks.mjs
-  const ny = lagBankIndeks()
-  assert.equal(bankIndeks.avtrykk, ny.avtrykk, "stegern-bankindeks.json er utdatert: kjør node scripts/stegern-bygg-indeks.mjs")
-  assert.ok(JSON.stringify(bankIndeks) === JSON.stringify(ny), "stegern-bankindeks.json er utdatert: kjør node scripts/stegern-bygg-indeks.mjs")
+const skar = lagSkar()
+
+test("6/7-stegern: skårene og stegern-lastere.ts er bygd av dagens lister", () => {
+  // The server loads the bank from these. Build them with: node scripts/stegern-bygg-indeks.mjs
+  const utdatert = "stegern-skar/ eller stegern-lastere.ts er utdatert: kjør node scripts/stegern-bygg-indeks.mjs"
+  // Line ends as Git checks them out (CRLF on Windows) do not matter.
+  const les = (fil: string) => readFileSync(`features/spill/lib/server/${fil}`, "utf8").replace(/\r\n/g, "\n")
+  assert.equal(les("stegern-lastere.ts"), lagLastere("."), utdatert)
+  for (let i = 0; i < ANTALL_SKAR; i++) assert.ok(les(`stegern-skar/${i}.json`) === JSON.stringify(skar[i]) + "\n", `${utdatert} (skår ${i})`)
 })
 
-test("6/7-stegern: listene lest fra bankindeksen er de samme som de bygde", () => {
-  assert.deepEqual(bankIndeksAvvik(), [])
+test("6/7-stegern: banken lastet i biter dømmer som hele banken", async () => {
+  const kopi = (x: unknown) => JSON.parse(JSON.stringify(x))
+  const bit = latBank({
+    dagFiler: stegernDagerFiler.map((fil, f) => ({ n: fil.length, no: async () => fil, en: async () => enStegernDagerFiler[f] })),
+    duellFiler: stegernDuellFiler.map((fil, f) => ({ n: fil.length, no: async () => fil, en: async () => enStegernDuellFiler[f] })),
+    antallSkar: ANTALL_SKAR,
+    skar: async (i) => kopi(skar[i]),
+    ordbankAvtrykk: L.helBank.ordbankAvtrykk(),
+  })
+  // Texts players type: each answer's names and near misses, and some real words, numbers and nonsense.
+  const ekstra = ["sdgjk", "asdf", "norge", "Norway", "kong haral", "the beatles", "epler", "løver", "Lover", "Irak", "munk", "constructor", "1984", "ingenting"]
+  const iDag = leggTilDager(STEGERN_START, 30)
+  const datoer = [0, 3, 17, 29, 30, 100, 250, 400, 468].map((n) => leggTilDager(STEGERN_START, n))
+  const kall: (() => unknown)[] = []
+  for (const dato of datoer) {
+    const dag = dagFor(dato)
+    kall.push(() => [L.dagensSporsmal(dato), L.dagensSporsmalEn(dato), L.finaleTekst(dato), L.finaleTekstEn(dato), L.erRepris(dato), L.bankVersjon(dato)])
+    for (const nr of [0, 1, 2, 3, 4, 6]) {
+      const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
+      const navn = byggOppgave(s).alternativer.filter((_, i) => i % 7 === 0).map((a) => a.vis)
+      for (const t of [...navn, ...navn.map((x) => x.slice(0, -1)), ...navn.map((x) => x.slice(0, 2) + x.slice(3)), ...navn.map((x) => x + "er"), ...ekstra]) {
+        for (const sprak of ["no", "en"] as const) {
+          kall.push(() => [L.vurderSvar(dato, nr, t, sprak), L.forslagFor(dato, nr, t, sprak)])
+          if (nr === 0) kall.push(() => L.erGjentatt(dato, t, t.slice(1), sprak))
+        }
+        kall.push(() => L.erIkkeOrd(t))
+      }
+    }
+  }
+  for (let runde = 0; runde < 4; runde++) {
+    kall.push(() =>
+      L.duellSporsmal("BCDF", runde, iDag).map((q) => [q, L.erDuellSporsmal(q.dato, q.nr, iDag), L.stegernDuellDom({ kode: "BCDF", runde, i: 0, dato: q.dato, nr: q.nr, id: "x", svar: "norge" }, 0).vurdering]),
+    )
+  }
+  const hele = kall.map((f) => JSON.stringify(f()))
+  L.brukBank(bit)
+  try {
+    const biter: string[] = []
+    for (const f of kall) biter.push(JSON.stringify(await L.kjor(f)))
+    const ulike = hele.flatMap((x, i) => (x === biter[i] ? [] : [i]))
+    assert.deepEqual(ulike, [], `${ulike.length} av ${hele.length} kall ga et annet svar`)
+  } finally {
+    L.brukBank(L.helBank)
+  }
 })

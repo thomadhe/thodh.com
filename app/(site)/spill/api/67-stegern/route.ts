@@ -101,13 +101,13 @@ export async function POST(request: Request) {
   if (!tolket.success) return feil("Ugyldig forespørsel.", "Invalid request.", 400)
   const data = tolket.data
   if (data.type === "duell") {
-    const sporsmal = duellSporsmal(data.kode, data.runde, undefined, data.antall)
+    const sporsmal = await duellSporsmal(data.kode, data.runde, data.antall)
     if (!sporsmal.length) return feil("Duellen trenger minst én tidligere dag å hente spørsmål fra.", "The duel needs at least one earlier day to take prompts from.", 409)
     return Response.json({ sporsmal, na: Date.now() })
   }
   if (data.type === "duell-svar") {
     if (!erDuellSporsmal(data.dato, data.nr)) return feil("Spørsmålet hører ikke til en duell.", "That prompt isn't part of a duel.", 400)
-    const { dom, vurdering: v } = stegernDuellDom({ ...data, sprak: lesSprak(data.sprak) })
+    const { dom, vurdering: v } = await stegernDuellDom({ ...data, sprak: lesSprak(data.sprak) })
     return Response.json({
       dom,
       vanligste: v.vanligste,
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
   if (data.type === "forslag") {
     if (data.nr === 6 && !harFinaleBillett(data.dato, data.billett)) return Response.json({ forslag: [] })
     // Only the names of the language played, so "Mente du" never offers the other language's words.
-    return Response.json({ forslag: forslagFor(data.dato, data.nr, data.tekst, lesSprak(data.sprak)) })
+    return Response.json({ forslag: await forslagFor(data.dato, data.nr, data.tekst, lesSprak(data.sprak)) })
   }
   const okt = await lastOkt(request, "67-stegern", data.dato, data.okt)
   const dm = lesDmKart(okt.data.dm)
@@ -131,8 +131,8 @@ export async function POST(request: Request) {
   if (data.type === "svar") {
     if (data.nr === 6) {
       if (!harFinaleBillett(data.dato, data.billett)) return feil("Finalen er ikke låst opp.", "The final isn't unlocked.", 403)
-      const res = vurderSvar(data.dato, 6, data.svar, lesSprak(data.sprak))
-      if (res.nivaa === 0 && !data.tidUte && erIkkeOrd(data.svar)) return Response.json({ ikkeOrd: true })
+      const res = await vurderSvar(data.dato, 6, data.svar, lesSprak(data.sprak))
+      if (res.nivaa === 0 && !data.tidUte && (await erIkkeOrd(data.svar))) return Response.json({ ikkeOrd: true })
       if (dm["6"] === undefined) dm["6"] = hoppDm(res.nivaa, true)
       const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
       const ferdig = harAlleFem && okt.data.gjenta === true
@@ -158,22 +158,24 @@ export async function POST(request: Request) {
       }
       return Response.json({ ...res, okt: nyOkt })
     }
-    const res = vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
+    const res = await vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
     // No word at all (a slip of the keyboard): nothing is recorded, and the player may try again while time lasts.
-    if (res.nivaa === 0 && !data.tidUte && erIkkeOrd(data.svar)) return Response.json({ ikkeOrd: true })
+    if (res.nivaa === 0 && !data.tidUte && (await erIkkeOrd(data.svar))) return Response.json({ ikkeOrd: true })
     if (dm[String(data.nr)] === undefined) dm[String(data.nr)] = hoppDm(res.nivaa)
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, {
       forsok: Object.keys(dm).length,
       hint: 0,
       data: { ...okt.data, dm },
     })
-    return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt })
+    // After the fifth answer, question 6 comes next: which earlier question it asks about goes along, saving a call.
+    const sjette = data.nr === NORMALE - 1 ? { sjette: sjetteNr(data.dato) } : {}
+    return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt, ...sjette })
   }
 
   if (data.type === "sjette") return Response.json({ n: sjetteNr(data.dato) })
 
   if (data.type === "rettelse") {
-    const { dm: nyDm, endret } = rettHopp(data.dato, dm, data.svar, lesSprak(data.sprak))
+    const { dm: nyDm, endret } = await rettHopp(data.dato, dm, data.svar, lesSprak(data.sprak))
     if (!endret.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
     let bevis: unknown = undefined
@@ -206,7 +208,7 @@ export async function POST(request: Request) {
       403,
     )
   }
-  const riktig = erGjentatt(data.dato, data.tidligere, data.svar, lesSprak(data.sprak))
+  const riktig = await erGjentatt(data.dato, data.tidligere, data.svar, lesSprak(data.sprak))
   const gjenta = typeof okt.data.gjenta === "boolean" ? okt.data.gjenta : riktig
   const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
   const avsluttetUtenFinale = harAlleFem && !gjenta
@@ -232,7 +234,7 @@ export async function POST(request: Request) {
   }
   return Response.json(
     riktig
-      ? { riktig, finale: finaleTekst(data.dato), finaleEn: finaleTekstEn(data.dato), billett: finaleBillett(data.dato), okt: nyOkt }
+      ? { riktig, finale: await finaleTekst(data.dato), finaleEn: await finaleTekstEn(data.dato), billett: finaleBillett(data.dato), okt: nyOkt }
       : { riktig, okt: nyOkt, ...(bevis ? { bevis } : {}) },
   )
 }

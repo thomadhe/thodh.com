@@ -66,10 +66,10 @@ export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag
       <Stegern
         key={dato}
         dato={dato}
-        sporsmal={dagensSporsmal(dato)}
-        sporsmalEn={dagensSporsmalEn(dato)}
+        sporsmal={await dagensSporsmal(dato)}
+        sporsmalEn={await dagensSporsmalEn(dato)}
         repris={erRepris(dato)}
-        bankVersjon={bankVersjon(dato)}
+        bankVersjon={await bankVersjon(dato)}
       />
     </SpillRamme>
   )

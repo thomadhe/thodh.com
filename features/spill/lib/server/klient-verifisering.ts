@@ -417,17 +417,17 @@ export async function verifiserKlientResultat(
         if (!erObj(s) || typeof s.t !== "string") return null
         const t = s.t.slice(0, 80)
         tekster.push(t)
-        dm += hoppDm(vurderSvar(dato, i, t, sprak).nivaa)
+        dm += hoppDm((await vurderSvar(dato, i, t, sprak)).nivaa)
       }
       const sjette = tilstand.sjette
       if (!erObj(sjette) || typeof sjette.t !== "string") return null
       const sjNr = sjetteNr(dato) - 1
-      const ok = erGjentatt(dato, tekster[sjNr], sjette.t, sprak)
+      const ok = await erGjentatt(dato, tekster[sjNr], sjette.t, sprak)
       dm += ok ? GJENTA_DM : hoppDm(0)
       if (ok) {
         const fin = tilstand.finaleSvar
         if (!erObj(fin) || typeof fin.t !== "string") return null
-        dm += hoppDm(vurderSvar(dato, 6, fin.t.slice(0, 80), sprak).nivaa, true)
+        dm += hoppDm((await vurderSvar(dato, 6, fin.t.slice(0, 80), sprak)).nivaa, true)
       }
       return {
         spillId,
