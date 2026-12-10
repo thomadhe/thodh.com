@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
 import { dagsspillAdresse, stillKlokke } from "@/features/spill/components/dagsspill-adresse"
+import { sjekkInnloggetHintEnGang } from "@/features/spill/components/innlogget-hint-sjekk"
 import { iDagOslo } from "@/features/spill/lib/dag"
 import { synkLagretFigurEnGang } from "@/features/spill/lib/duell/figur"
 import { useAlleResultater } from "@/features/spill/lib/lagring"
@@ -573,8 +574,12 @@ export function Skrivebord() {
   // A figure made on this device before profiles stored figures reaches the profile (once per session).
   useEffect(() => synkLagretFigurEnGang(), [])
 
-  // The server's clock, so a daily game can be opened straight from the CDN (dagsspill-adresse.ts).
-  useEffect(() => stillKlokke(), [])
+  // The server's clock, so a daily game can be opened straight from the CDN (dagsspill-adresse.ts), which also means
+  // without Proxy setting the sign-in hint: a player from before the hint gets it once here.
+  useEffect(() => {
+    stillKlokke()
+    sjekkInnloggetHintEnGang()
+  }, [])
 
   // The daily games are not all prefetched up front: each prefetch runs Proxy (a function call), and most visits open
   // one game or none. Hovering or focusing an icon still warms its page (`forvarsel`).
