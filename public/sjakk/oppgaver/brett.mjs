@@ -4,14 +4,14 @@
 import { oversettSiden, t as tekst } from '../sprak.mjs';
 
 const GLYFER = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-export const BRIKKENAVN = { p: 'bonde', n: 'springer', b: 'løper', r: 'tårn', q: 'dronning', k: 'konge' };
+const BRIKKENAVN = { p: 'bonde', n: 'springer', b: 'løper', r: 'tårn', q: 'dronning', k: 'konge' };
 const BRIKKENAVN_EN = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 // Read when drawn, so a language change in another tab shows on the next drawing.
 const brikkenavn = type => tekst(BRIKKENAVN[type], BRIKKENAVN_EN[type]);
 const fargenavn = c => (c === 'w' ? tekst('hvit', 'white') : tekst('svart', 'black'));
 const reduserBevegelse = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const brikkeHtml = (type, color) => `<span aria-hidden="true" class="piece ${color === 'w' ? 'white' : 'black'}${type === 'p' ? ' pawn' : ''}">${GLYFER[type]}</span>`;
+const brikkeHtml = (type, color) => `<span aria-hidden="true" class="piece ${color === 'w' ? 'white' : 'black'}${type === 'p' ? ' pawn' : ''}">${GLYFER[type]}</span>`;
 
 export function lagBrett(rot, { kanFlytte = () => true, vedTrekk = () => {} } = {}) {
   let chess = null;

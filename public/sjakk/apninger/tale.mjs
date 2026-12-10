@@ -110,7 +110,7 @@ export function stemmePoeng(stemme) {
   return poeng;
 }
 // In English: British or American before other English, natural and online voices first.
-export function stemmePoengEn(stemme) {
+function stemmePoengEn(stemme) {
   const sprak = String(stemme?.lang ?? '').toLowerCase().replace('_', '-');
   const navn = String(stemme?.name ?? '').toLowerCase();
   let poeng;

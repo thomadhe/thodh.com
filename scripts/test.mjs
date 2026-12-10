@@ -1,73 +1,65 @@
+// Runs every tests/*.test.ts and tests/*.test.mjs. The TypeScript tests are bundled in one esbuild call (they share
+// most of their modules and the big data files, which are then parsed once), and the files that took longest last
+// time start first, so a slow file does not begin when the others are already done.
 import { build } from "esbuild";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+// A test reporter that sums the top-level test durations per file and writes { file: ms } as JSON.
+const REPORTER = `export default async function* (kilde) {
+  const tider = {};
+  for await (const { type, data } of kilde) {
+    if ((type === "test:pass" || type === "test:fail") && data.nesting === 0 && data.file) {
+      tider[data.file] = (tider[data.file] ?? 0) + (data.details?.duration_ms ?? 0);
+    }
+  }
+  yield JSON.stringify(tider);
+}
+`;
+
+const TIDER = path.resolve("node_modules/.cache/thodh-tests/tider.json");
+// `node scripts/test.mjs tests/a.test.ts tests/b.test.mjs` runs only those files.
+const valgt = process.argv.slice(2).map((a) => path.basename(a));
+const tester = (await readdir("tests")).filter((f) => /\.test\.(ts|mjs)$/.test(f) && (!valgt.length || valgt.includes(f))).sort();
+if (!tester.length) throw new Error(`Fant ingen tester: ${valgt.join(", ")}`);
 
 const temporary = await mkdtemp(path.join(tmpdir(), "thodh-tests-"));
 try {
-  const accounts = path.join(temporary, "accounts.test.mjs");
-  const chessRelay = path.join(temporary, "chess-relay.test.mjs");
-  const chessPush = path.join(temporary, "chess-push.test.mjs");
-  const games = path.join(temporary, "spill.test.mjs");
-  const geoDirection = path.join(temporary, "geografi-retning.test.mjs");
-  const gjDuelBank = path.join(temporary, "gjettelos-duellbank.test.mjs");
-  const gjPlan = path.join(temporary, "gjettelos-plan.test.mjs");
-  const stDuelBank = path.join(temporary, "stegern-duellbank.test.mjs");
-  const stegernDays = path.join(temporary, "stegern-dager.test.mjs");
-  const stegernCatch = path.join(temporary, "stegern-fangst.test.mjs");
-  const anelseslos = path.join(temporary, "anelseslos.test.mjs");
-  const moggern = path.join(temporary, "moggern.test.mjs");
-  const poker = path.join(temporary, "poker.test.mjs");
-  const spillSosial = path.join(temporary, "spill-sosial.test.mjs");
-  const spillSikkerhet = path.join(temporary, "spill-sikkerhet.test.mjs");
-  const resultatLegacy = path.join(temporary, "resultat-legacy.test.mjs");
-  const duellTilkobling = path.join(temporary, "duell-tilkobling.test.mjs");
-  const manedsvinner = path.join(temporary, "manedsvinner.test.mjs");
-  const appInstallasjon = path.join(temporary, "app-installasjon.test.mjs");
-  const pokerEngelsk = path.join(temporary, "poker-engelsk.test.mjs");
-  const geografiEn = path.join(temporary, "geografi-en.test.mjs");
-  const melEngelsk = path.join(temporary, "mer-eller-mindre-engelsk.test.mjs");
-  const sosialEngelsk = path.join(temporary, "spill-sosial-engelsk.test.mjs");
-  const geografiEngelsk = path.join(temporary, "geografi-engelsk.test.mjs");
-  const gjettelosEn = path.join(temporary, "gjettelos-en.test.mjs");
-  const engelskInnhold = path.join(temporary, "spill-engelsk-innhold.test.mjs");
-  const blinkern = path.join(temporary, "blinkern.test.mjs");
-  const stigen = path.join(temporary, "stigen.test.mjs");
-  for (const [entry, outfile] of [
-    ["tests/accounts.test.ts", accounts],
-    ["tests/chess-relay.test.ts", chessRelay],
-    ["tests/chess-push.test.ts", chessPush],
-    ["tests/spill.test.ts", games],
-    ["tests/geografi-retning.test.ts", geoDirection],
-    ["tests/gjettelos-duellbank.test.ts", gjDuelBank],
-    ["tests/gjettelos-plan.test.ts", gjPlan],
-    ["tests/stegern-duellbank.test.ts", stDuelBank],
-    ["tests/stegern-dager.test.ts", stegernDays],
-    ["tests/stegern-fangst.test.ts", stegernCatch],
-    ["tests/anelseslos.test.ts", anelseslos],
-    ["tests/moggern.test.ts", moggern],
-    ["tests/poker.test.ts", poker],
-    ["tests/spill-sosial.test.ts", spillSosial],
-    ["tests/spill-sikkerhet.test.ts", spillSikkerhet],
-    ["tests/resultat-legacy.test.ts", resultatLegacy],
-    ["tests/duell-tilkobling.test.ts", duellTilkobling],
-    ["tests/manedsvinner.test.ts", manedsvinner],
-    ["tests/app-installasjon.test.ts", appInstallasjon],
-    ["tests/poker-engelsk.test.ts", pokerEngelsk],
-    ["tests/geografi-en.test.ts", geografiEn],
-    ["tests/mer-eller-mindre-engelsk.test.ts", melEngelsk],
-    ["tests/spill-sosial-engelsk.test.ts", sosialEngelsk],
-    ["tests/geografi-engelsk.test.ts", geografiEngelsk],
-    ["tests/gjettelos-en.test.ts", gjettelosEn],
-    ["tests/spill-engelsk-innhold.test.ts", engelskInnhold],
-    ["tests/blinkern.test.ts", blinkern],
-    ["tests/stigen.test.ts", stigen],
-  ]) {
-    await build({ entryPoints: [entry], outfile, bundle: true, platform: "node", format: "esm" });
-  }
-  const result = spawnSync(process.execPath, ["--test", accounts, chessRelay, chessPush, games, geoDirection, gjDuelBank, gjPlan, stDuelBank, stegernDays, stegernCatch, anelseslos, moggern, poker, spillSosial, spillSikkerhet, resultatLegacy, duellTilkobling, manedsvinner, appInstallasjon, pokerEngelsk, geografiEn, melEngelsk, sosialEngelsk, geografiEngelsk, gjettelosEn, engelskInnhold, blinkern, stigen, "tests/game.test.mjs", "tests/turn-clock.test.mjs", "tests/chess-session.test.mjs", "tests/chess-online.test.mjs", "tests/sjakk-oppgaver.test.mjs", "tests/sjakk-apninger.test.mjs", "tests/sjakk-kurs.test.mjs", "tests/sjakk-for-1.test.mjs", "tests/sjakk-engelsk.test.mjs"], { stdio: "inherit" });
+  const ts = tester.filter((f) => f.endsWith(".ts"));
+  await build({
+    entryPoints: ts.map((f) => `tests/${f}`),
+    outdir: temporary,
+    outExtension: { ".js": ".mjs" },
+    bundle: true,
+    splitting: true,
+    platform: "node",
+    format: "esm",
+    logLevel: "warning",
+  });
+  const fil = (f) => (f.endsWith(".ts") ? path.join(temporary, f.replace(/\.ts$/, ".mjs")) : path.join("tests", f));
+  const tidligere = JSON.parse(await readFile(TIDER, "utf8").catch(() => "{}"));
+  const rekkefolge = [...tester].sort((a, b) => (tidligere[b] ?? 0) - (tidligere[a] ?? 0));
+
+  const reporter = path.join(temporary, "tider-reporter.mjs");
+  await writeFile(reporter, REPORTER);
+  const tiderUt = path.join(temporary, "tider.json");
+  const result = spawnSync(
+    process.execPath,
+    ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${pathToFileURL(reporter).href}`, `--test-reporter-destination=${tiderUt}`, ...rekkefolge.map(fil)],
+    { stdio: "inherit" },
+  );
   process.exitCode = result.status ?? 1;
+
+  // Remember how long each file took, keyed by its name in tests/, for the order next time.
+  const malt = JSON.parse(await readFile(tiderUt, "utf8").catch(() => "{}"));
+  const navn = new Map(tester.map((f) => [path.resolve(fil(f)), f]));
+  const nye = { ...tidligere };
+  for (const [ut, ms] of Object.entries(malt)) if (navn.has(path.resolve(ut))) nye[navn.get(path.resolve(ut))] = Math.round(ms);
+  await mkdir(path.dirname(TIDER), { recursive: true });
+  await writeFile(TIDER, `${JSON.stringify(nye, null, 1)}\n`);
 } finally {
   // Only remove the dedicated directory created for this test run.
   if (path.dirname(temporary) !== path.resolve(tmpdir()) || !path.basename(temporary).startsWith("thodh-tests-")) {

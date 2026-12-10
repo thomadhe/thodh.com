@@ -1,6 +1,6 @@
 // Leitner-style spaced repetition per line, plus mistake tracking. Pure functions; storage is passed in.
 export const NOKKEL = 'sjakk-apninger';
-export const VERSJON = 1;
+const VERSJON = 1;
 export const INTERVALL_DAGER = [0, 1, 3, 7, 16, 35];
 const DAG = 86400000;
 

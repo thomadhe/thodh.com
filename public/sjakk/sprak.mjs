@@ -17,15 +17,12 @@ function lesSprak() {
 
 let sprak = lesSprak();
 
-export const aktivtSprak = () => sprak;
 export const erEngelsk = () => sprak === 'en';
 /** t('Norsk', 'English'): picks by the current language. */
 export const t = (no, en) => (sprak === 'en' ? en : no);
 export const lokale = () => (sprak === 'en' ? 'en-GB' : 'nb-NO');
 /** A decimal number the way the language writes it: "1,5" or "1.5". */
 export const desimal = (tall, siffer = 1) => { const tekst = tall.toFixed(siffer); return sprak === 'en' ? tekst : tekst.replace('.', ','); };
-/** For tests: run with another language. */
-export function settSprak(ny) { sprak = ny === 'en' ? 'en' : 'no'; }
 
 // The static text in the HTML (data-en attributes) is swapped by sprak-side.js before the first paint.
 export function oversettSiden() {

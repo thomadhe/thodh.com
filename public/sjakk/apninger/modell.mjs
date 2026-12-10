@@ -2,7 +2,7 @@
 import { Chess } from '../vendor/chess.mjs';
 import { t } from '../sprak.mjs';
 
-export const SCHEMA = 1;
+const SCHEMA = 1;
 const NIVAER = ['lett', 'middels', 'vanskelig'];
 const PIL = /^[a-h][1-8][a-h][1-8]$/;
 const FELT = /^[a-h][1-8]$/;
@@ -62,11 +62,9 @@ export function lesApning(data) {
     if (noder.has(sti)) { f(`${hvor}: finnes allerede`); continue; }
     const forelder = noder.get(ledd.slice(0, -1).join(' '));
     if (!forelder) { f(`${hvor}: forelderen er ikke definert før`); continue; }
-    let move;
-    try { move = spill([ledd.at(-1)], forelder.fen).trekk[0]; } catch (error) { f(`${hvor}: ${error.message}`); continue; }
-    const chess = new Chess(forelder.fen);
-    chess.move(move.san);
-    const node = { sti, san: move.san, fra: move.from, til: move.to, farge: move.color, rep: move.color === data.farge, fen: chess.fen(), forelder, barn: [], entry, dybde: forelder.dybde + 1, nummer: trekkNummer(forelder.fen), sjakkmatt: chess.isCheckmate() };
+    let chess, move;
+    try { ({ chess, trekk: [move] } = spill([ledd.at(-1)], forelder.fen)); } catch (error) { f(`${hvor}: ${error.message}`); continue; }
+    const node = { sti, san: move.san, fra: move.from, til: move.to, farge: move.color, rep: move.color === data.farge, fen: chess.fen(), forelder, barn: [], entry, dybde: forelder.dybde + 1, nummer: trekkNummer(forelder.fen), sjakkmatt: false };
     forelder.barn.push(node);
     noder.set(sti, node);
     if (!tekst(entry.hva)) f(`${hvor}: mangler hva`);
@@ -92,6 +90,9 @@ export function lesApning(data) {
     else node.overgang = mal;
     if (node.barn.length) f(`«${node.sti}»: en overgang kan ikke ha egne fortsettelser`);
   }
+
+  // Only a leaf can be mate: a node with a child has a legal move. Checking just the leaves saves a move generation per node.
+  for (const node of noder.values()) if (node !== rot && !node.barn.length) node.sjakkmatt = new Chess(node.fen).isCheckmate();
 
   const sideITrekk = fen => fen.split(' ')[1];
   const repPerStilling = new Map();
@@ -146,9 +147,4 @@ function lagLinje(vei) {
   const navngitt = [...vei].reverse().find(node => tekst(node.entry.navn));
   const avvik = vei.filter(node => !node.rep && node.forelder.barn.length > 1).map(node => `${node.nummer}${node.san}`);
   return { id: vei.at(-1).sti, noder: vei, navn: navngitt?.entry.navn ?? (avvik.at(-1) ?? t('Hovedlinjen', 'Main line')), repTrekk: vei.filter(node => node.rep).length };
-}
-
-// "1.e4 e5 2.Nf3" for display.
-export function notasjon(noder) {
-  return noder.map((node, i) => (node.farge === 'w' || i === 0 ? node.nummer : '') + node.san).join(' ');
 }

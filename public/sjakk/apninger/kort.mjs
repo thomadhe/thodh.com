@@ -99,7 +99,7 @@ const forsinkelse = (post, naa) => (naa - post.forfall) / (Math.max(1, INTERVALL
 
 // The likeliest position first, then on down its likeliest line, so the moves read as a story.
 // Main lines against the most common replies come first, and side lines last.
-export function nyeIRekkefolge(ukjente) {
+function nyeIRekkefolge(ukjente) {
   const paNode = new Map(ukjente.flatMap(kort => kort.kilder.filter(kilde => kilde.node).map(kilde => [kilde.node, kort])));
   const sortert = [...ukjente].sort((a, b) => (b.vekt ?? 0) - (a.vekt ?? 0) || trekkTall(a.fen) - trekkTall(b.fen));
   const brukt = new Set();
