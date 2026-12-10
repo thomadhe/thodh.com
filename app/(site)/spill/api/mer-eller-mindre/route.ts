@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { dagensMerEllerMindre, KATEGORIER_PER_DAG, RUNDER_PER_KATEGORI } from "@/features/spill/lib/mer-eller-mindre"
-import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const TOTALT = KATEGORIER_PER_DAG * RUNDER_PER_KATEGORI
 const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
@@ -34,16 +34,13 @@ export async function POST(request: Request) {
     return Response.json({ melding: "Ugyldig runde.", meldingEn: "Invalid round." }, { status: 400 })
   }
 
-  const okt = await lastOkt(request, "mer-eller-mindre", dato, klientOkt)
-  const s = lesSvarKart(okt.data.s)
-  if (s[String(nr)] === undefined) s[String(nr)] = valg
-
-  const alle = runder.every((_, i) => s[String(i)] !== undefined)
-  const nyOkt = await lagreOktTilstand(okt, "mer-eller-mindre", dato, {
-    forsok: Object.keys(s).length,
-    hint: 0,
-    data: { s, ...(alle ? { ferdig: true } : {}) },
+  const { okt, nyOkt, svar: s } = await spillTrekk(request, "mer-eller-mindre", dato, klientOkt, (o) => {
+    const s = lesSvarKart(o.data.s)
+    if (s[String(nr)] === undefined) s[String(nr)] = valg
+    const alle = runder.every((_, i) => s[String(i)] !== undefined)
+    return { svar: s, neste: { forsok: Object.keys(s).length, hint: 0, data: { s, ...(alle ? { ferdig: true } : {}) } } }
   })
+  const alle = runder.every((_, i) => s[String(i)] !== undefined)
 
   if (alle && !okt.data.ferdig) {
     const poeng = runder.filter((r, i) => s[String(i)] === r.fasit).length

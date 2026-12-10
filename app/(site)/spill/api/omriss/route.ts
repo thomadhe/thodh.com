@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { avstand, landEtterId, naerhet, retning } from "@/features/spill/lib/geografi-svar"
-import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensOmriss } from "@/features/spill/lib/server/omriss"
 
 const FORSOK = 6
@@ -12,6 +12,8 @@ const foresporsel = z.object({
   gjett: z.string().min(1).max(16),
   okt: oktSkjema,
 })
+
+type Utfall = { type: "ferdig" } | { type: "gjentatt" } | { type: "trekk"; forsok: number; ferdig: boolean }
 
 function lesGjetninger(v: unknown): string[] {
   if (!Array.isArray(v)) return []
@@ -31,43 +33,39 @@ export async function POST(request: Request) {
 
   const { id: fasitId } = dagensOmriss(dato)
   const fasit = landEtterId.get(fasitId)!
-  const okt = await lastOkt(request, "omriss", dato, klientOkt)
-  const tidligere = lesGjetninger(okt.data.g)
-
-  if (okt.data.ferdig) {
-    return Response.json({ melding: "Dagens runde er allerede ferdig.", fasitId }, { status: 409 })
-  }
-  if (tidligere.includes(gjett)) {
-    return Response.json({ melding: `Du har allerede gjettet ${gjettLand.navn}.` }, { status: 400 })
-  }
-
   const riktig = gjett === fasit.id
   const km = riktig ? 0 : avstand(gjettLand, fasit)
   const avstandKm = Math.round(km)
   const retningDeg = riktig ? 0 : Math.round(retning(gjettLand, fasit))
   const naerhetPct = riktig ? 100 : naerhet(km)
 
-  const gjetninger = [...tidligere, gjett]
-  const forsok = gjetninger.length
-  const vunnet = riktig
-  const ferdig = vunnet || forsok >= FORSOK
-
-  const nyOkt = await lagreOktTilstand(okt, "omriss", dato, {
-    forsok,
-    hint: 0,
-    data: { g: gjetninger, ...(ferdig ? { ferdig: true } : {}) },
+  const { okt, nyOkt, svar } = await spillTrekk(request, "omriss", dato, klientOkt, (o): Trekk<Utfall> => {
+    if (o.data.ferdig) return { svar: { type: "ferdig" } }
+    const tidligere = lesGjetninger(o.data.g)
+    if (tidligere.includes(gjett)) return { svar: { type: "gjentatt" } }
+    const gjetninger = [...tidligere, gjett]
+    const forsok = gjetninger.length
+    const ferdig = riktig || forsok >= FORSOK
+    return {
+      svar: { type: "trekk", forsok, ferdig },
+      neste: { forsok, hint: 0, data: { g: gjetninger, ...(ferdig ? { ferdig: true } : {}) } },
+    }
   })
+  if (svar.type === "ferdig") return Response.json({ melding: "Dagens runde er allerede ferdig.", fasitId }, { status: 409 })
+  if (svar.type === "gjentatt") return Response.json({ melding: `Du har allerede gjettet ${gjettLand.navn}.` }, { status: 400 })
+  const { forsok, ferdig } = svar
 
-  if (ferdig && !okt.data.ferdig) {
+  // A finished session was turned away above, so this move ended it.
+  if (ferdig) {
     const { bevis } = await fullforServerSpill(okt, {
       spillId: "omriss",
       dato,
-      status: vunnet ? "vunnet" : "tapt",
-      etikett: vunnet ? `${forsok}/${FORSOK}` : `X/${FORSOK}`,
-      poeng: vunnet ? FORSOK + 1 - forsok : 0,
+      status: riktig ? "vunnet" : "tapt",
+      etikett: riktig ? `${forsok}/${FORSOK}` : `X/${FORSOK}`,
+      poeng: riktig ? FORSOK + 1 - forsok : 0,
       forsok,
       hint: 0,
-      medTid: vunnet,
+      medTid: riktig,
     })
     return Response.json({
       id: gjett,
