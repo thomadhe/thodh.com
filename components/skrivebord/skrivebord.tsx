@@ -565,12 +565,8 @@ export function Skrivebord() {
   // A figure made on this device before profiles stored figures reaches the profile (once per session).
   useEffect(() => synkLagretFigurEnGang(), [])
 
-  // The daily games are all on screen, so they are prefetched like visible links would be.
-  useEffect(() => {
-    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
-    const id = window.setTimeout(() => dagligeProgrammer.forEach((p) => forvarsel(p.mal)), 1500)
-    return () => window.clearTimeout(id)
-  }, [forvarsel])
+  // The daily games are not all prefetched up front: each prefetch runs Proxy (a function call), and most visits open
+  // one game or none. Hovering or focusing an icon still warms its page (`forvarsel`).
 
   const endre = (mal: string, endring: Partial<Vindu>) =>
     setVinduer((vs) => vs.map((v) => (v.mal === mal ? { ...v, ...endring } : v)))
