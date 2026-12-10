@@ -17,7 +17,7 @@ const HELE: Utsnitt = { x: 0, y: 0, b: k.bredde }
 const MAKS_ZOOM = 12
 
 /** The visible part of the map in map units, and how many screen pixels one map unit takes up. */
-export type KartUtsnitt = { x: number; y: number; b: number; h: number; pxPerEnhet: number }
+type KartUtsnitt = { x: number; y: number; b: number; h: number; pxPerEnhet: number }
 
 export const KART_FARGE = { ukjent: "#3b3f46", bakgrunn: "#2a2d32", hav: "#1b232b" }
 

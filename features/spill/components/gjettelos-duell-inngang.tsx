@@ -14,7 +14,7 @@ import { lyder } from "../lib/lyd"
 
 const skrift = Outfit({ subsets: ["latin"], display: "swap" })
 
-export const GJ_DUELL_STI = "/spill/gjettelos/duell"
+const GJ_DUELL_STI = "/spill/gjettelos/duell"
 
 export function GjettelosDuellInngang() {
   const router = useRouter()

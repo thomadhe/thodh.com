@@ -33,7 +33,7 @@ export type Romkontekst<S> = {
   erVert: () => boolean
 }
 
-export type Romvalg<S extends GrunnStatus> = {
+type Romvalg<S extends GrunnStatus> = {
   /** The Realtime channel's prefix, e.g. "stegern-duell"; the room is `<kanal>:<KODE>`. */
   kanal: string
   /** Session storage prefix for this tab's seat, e.g. "stegern:duell". */
@@ -306,4 +306,3 @@ export function useDuellrom<S extends GrunnStatus>(valg: Romvalg<S>) {
   }
 }
 
-export type Duellrom<S extends GrunnStatus> = ReturnType<typeof useDuellrom<S>>

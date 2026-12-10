@@ -31,7 +31,7 @@ async function send(metode: "POST" | "DELETE", kropp: unknown): Promise<{ ok: bo
   }
 }
 
-export function ligaLenke(kode: string) {
+function ligaLenke(kode: string) {
   return `${window.location.origin}/spill/ledertavle?liga=${kode}`
 }
 

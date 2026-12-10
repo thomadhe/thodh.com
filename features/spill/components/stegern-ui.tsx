@@ -11,7 +11,7 @@ import { Figur } from "./stegern-bane"
 
 // Pixel UI pieces shared by the daily game and the duel.
 
-export const DUELL_STI = "/spill/67-stegern/duell"
+const DUELL_STI = "/spill/67-stegern/duell"
 
 /** A tier as a small pixel tag: its name and the jump it gives. */
 export function NivaaMerke({ n, finale = false, kort = false }: { n: Nivaa; finale?: boolean; kort?: boolean }) {

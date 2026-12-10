@@ -21,7 +21,7 @@ const STORRELSE: Record<KortStorrelse, { ramme: string; hjorne: string; midt: st
 const FARGE_BLEKK = ["text-[#0b1020]", "text-[#d0142c]", "text-[#d0142c]", "text-[#0b1020]"] as const
 
 /** A suit drawn as SVG, in the current text colour. */
-export function FargeSymbol({ farge, className = "" }: { farge: number; className?: string }) {
+function FargeSymbol({ farge, className = "" }: { farge: number; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="currentColor" aria-hidden="true">
       {farge === 0 ? (

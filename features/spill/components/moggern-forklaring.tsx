@@ -38,7 +38,7 @@ function abonnerGodkjent(varsle: () => void) {
   }
 }
 
-export function godkjennTullSkjerm() {
+function godkjennTullSkjerm() {
   try {
     localStorage.setItem(TULL_NOKKEL, "ja")
   } catch {}

@@ -163,12 +163,12 @@ export function merkelapp(b: Bilde, s: string, x: number, y: number, c: number, 
 
 // ---- runners ----
 
-export type Palett = { kropp: number; lys: number; skygge: number; mork: number }
+type Palett = { kropp: number; lys: number; skygge: number; mork: number }
 
 const palett = (kropp: string, lys: string, skygge: string, mork: string): Palett => ({ kropp: rgb(kropp), lys: rgb(lys), skygge: rgb(skygge), mork: rgb(mork) })
 
 /** In the order of KROPPER (lib/duell/figur.ts): lime Stegern first, then the other body colours. */
-export const PALETTER: Palett[] = [
+const PALETTER: Palett[] = [
   palett("#a3e635", "#d9f99d", "#65a30d", "#2f4a0c"),
   palett("#22d3ee", "#a5f3fc", "#0891b2", "#134e5e"),
   palett("#f472b6", "#fbcfe8", "#db2777", "#701a43"),

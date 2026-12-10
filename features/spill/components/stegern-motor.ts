@@ -36,7 +36,7 @@ type Fase =
 type UtenTid<F> = F extends Fase ? Omit<F, "t"> : never
 
 /** A dust puff: born at t at x, drifting by vx, sized by s. */
-export type Stov = { t: number; x: number; vx: number; s: number }
+type Stov = { t: number; x: number; vx: number; s: number }
 
 export type Plan = { faser: Fase[]; slutt: number; /** When the jump's length is decided: the last touchdown or the faceplant. */ landet: number; stov: Stov[] }
 
