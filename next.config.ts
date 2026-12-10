@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+// JSON, so plain Node (tests/sjakk-for-1.test.mjs) can load this file too.
+import dagsspillUtenProxy from "./features/spill/components/dagsspill-uten-proxy.json" with { type: "json" };
 
 const nextConfig: NextConfig = {
   // Sjakk for 1 shows the sections from public/sjakk under its own addresses. Their files stay where they are, so
@@ -13,10 +15,27 @@ const nextConfig: NextConfig = {
       // Stigen was called Millionærn on its launch day.
       { source: "/spill/millionaern", destination: "/spill/stigen", permanent: true },
       { source: "/spill/millionaern/:path*", destination: "/spill/stigen", permanent: true },
+      // A browser without the sign-in hint (lib/innlogget-hint.ts) has no session to show: straight to sign-in, without
+      // Proxy and a render. A session from before the hint passes through /logg-inn, whose Proxy sets the hint and
+      // whose page sends it back here.
+      {
+        source: "/konto",
+        missing: [{ type: "cookie", key: "thodh-inn" }],
+        destination: "/logg-inn?neste=/konto",
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
     return [
+      // In-app navigation to a daily game asks for its per-date page here, past Proxy's matcher, so the page comes
+      // straight from the CDN with no function call. The browser picks the day by the server's clock
+      // (features/spill/components/dagsspill-adresse.ts); the page refuses days that have not come (dag-for-side.ts).
+      // Only day-shaped segments: anything else would render (and be cached) once per made-up address.
+      {
+        source: `/spill/d/:spill(${dagsspillUtenProxy.join("|")})/:dag(i-dag-[0-9]{4}-[01][0-9]-[0-3][0-9]|[0-9]{4}-[01][0-9]-[0-3][0-9])`,
+        destination: "/spill/:spill/:dag",
+      },
       { source: "/sjakk", destination: "/sjakk/index.html" },
       { source: "/sjakk-for-1", destination: "/sjakk-for-1/index.html" },
       { source: "/sjakk-for-1/oppgaver", destination: "/sjakk/oppgaver/index.html" },

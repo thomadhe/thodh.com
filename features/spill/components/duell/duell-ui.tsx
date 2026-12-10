@@ -252,7 +252,7 @@ export function HarSvart({ deltakere, har, tilstede }: { deltakere: Deltaker[]; 
   )
 }
 
-export type Pallrad = { id: string; navn: string; figur: FigurValg; plass: number; verdi: string }
+type Pallrad = { id: string; navn: string; figur: FigurValg; plass: number; verdi: string }
 
 /** The podium: second, first, third, each figure on a block in its colour, the score under the name. */
 export function Pall({ rader, verdiKlasse = "text-[14px] font-semibold" }: { rader: Pallrad[]; verdiKlasse?: string }) {

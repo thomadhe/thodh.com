@@ -9,7 +9,7 @@ import { apiMelding, validerVisningsnavn, VISNINGSNAVN_MAKS, type ProfilInfo } f
 export const VISNINGSNAVN_HENDELSE = "spill:visningsnavn-endret"
 
 /** Saves a display name via POST /spill/api/profil. Returns the stored name or throws a message in `sprak`. */
-export async function lagreVisningsnavn(navn: string, sprak: Sprak = "no"): Promise<string> {
+async function lagreVisningsnavn(navn: string, sprak: Sprak = "no"): Promise<string> {
   const en = sprak === "en"
   const vurdert = validerVisningsnavn(navn, sprak)
   if (!vurdert.ok) throw new Error(vurdert.feil)

@@ -4,7 +4,7 @@ import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { Tilkoblinger } from "@/features/spill/components/tilkoblinger"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensTilkoblinger } from "@/features/spill/lib/server/tilkoblinger"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Tilkoblinger",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/tilkoblinger/[dag]">) {
-  const { dato, iDag } = dagForSide("tilkoblinger", (await params).dag)
+  const { dato, iDag } = dagForSpillside("tilkoblinger", (await params).dag)
   const { slag, brikker } = dagensTilkoblinger(dato)
   return (
     <SpillRamme

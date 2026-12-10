@@ -11,6 +11,7 @@ import { settLyd, useLydPa } from "../lib/lyd"
 import { spillEtterId } from "../lib/sosial"
 import { finnSpill, spillTekst, type AlleSpillId, type SpillId } from "../lib/spill"
 import { AlleredeSpilt } from "./allerede-spilt"
+import { abonnerKlokke, dagsspillAdresse, klokkeKjent, offentligAdresse, stillKlokke } from "./dagsspill-adresse"
 import { Kalender } from "./kalender"
 import { visningsskrift } from "./skrift"
 import { StegernLogo } from "./stegern-logo"
@@ -75,7 +76,9 @@ export function SpillRamme({
   // served, and only uses today's date to link "next day" to the plain address when that day is today.
   const klientIDag = useSyncExternalStore(ingenEndring, iDagOslo, () => null)
   const iDag = erIDag ? dato : klientIDag
-  const lenke = (d: string) => (d === iDag ? info.href : `${info.href}?dato=${d}`)
+  // Re-rendered once the server's clock is known, so the day links can skip Proxy (dagsspill-adresse.ts).
+  useSyncExternalStore(abonnerKlokke, klokkeKjent, () => false)
+  const lenke = (d: string) => dagsspillAdresse(spillId as SpillId, d === iDag ? undefined : d)
   const veksle = (p: Exclude<Panel, null>) => setPanel((n) => (n === p ? null : p))
   // An earlier day says which day it is under the title (wider screens; phones see it in the calendar).
   const visDato = Boolean(dato && dato !== iDag)
@@ -83,8 +86,13 @@ export function SpillRamme({
   const sprakIHeader = bred || fullbredde
 
   useEffect(() => {
+    // Reached in the app through /spill/d/ (no Proxy): show, share and reload the public address. Before the check
+    // below, so a refresh goes through Proxy, which picks the day.
+    const offentlig = offentligAdresse(window.location.pathname)
+    if (offentlig) window.history.replaceState(null, "", offentlig)
     // Today's page, prefetched before midnight, can still be in the router cache: fetch the new day's instead.
     if (erIDag && dato && iDagOslo() > dato) router.refresh()
+    stillKlokke()
   }, [erIDag, dato, router])
 
   return (
@@ -159,7 +167,7 @@ export function SpillRamme({
         {panel ? (
           <div className="mt-4 rounded-3xl border border-black/5 bg-[var(--spill-flate)] p-5 shadow-sm">
             {panel === "kalender" && dato ? (
-              <Kalender spillIder={[spillId as SpillId]} href={info.href} valgt={dato} />
+              <Kalender spillId={spillId as SpillId} valgt={dato} />
             ) : (
               <div className="space-y-3 text-sm leading-6 text-neutral-600">
                 <p className="text-neutral-900">{tekst.regel}</p>

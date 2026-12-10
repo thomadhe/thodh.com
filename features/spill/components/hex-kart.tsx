@@ -172,9 +172,9 @@ function harWebGL() {
   }
 }
 
-export type KartCelle = { celle: string; farge: string; tekst?: string }
-export type KartPunkt = { punkt: [number, number]; farge: string; tekst: string }
-export type KartFasit = { punkt: [number, number]; radiusKm: number; nivaa: number }
+type KartCelle = { celle: string; farge: string; tekst?: string }
+type KartPunkt = { punkt: [number, number]; farge: string; tekst: string }
+type KartFasit = { punkt: [number, number]; radiusKm: number; nivaa: number }
 
 export default function HexKart({
   forhold,

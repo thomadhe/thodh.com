@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { announceAccountChange } from "@/lib/auth/client";
 import { useT } from "@/lib/sprak";
 
-export function AuthForm({ signup = false, next, linkError = false }: { signup?: boolean; next: string; linkError?: boolean }) {
+const ingenEndring = () => () => {};
+const nesteFraAdressen = () => new URLSearchParams(window.location.search).get("neste") ?? "/";
+
+/**
+ * `next` comes checked from a server-rendered page. Without it (the static sign-up page) the form takes ?neste= as it
+ * is: /api/auth runs it through safeNext before anyone is sent there, and the sign-in page checks it again.
+ */
+export function AuthForm({ signup = false, next: gitt, linkError = false }: { signup?: boolean; next?: string; linkError?: boolean }) {
   const t = useT();
+  const fraAdressen = useSyncExternalStore(ingenEndring, nesteFraAdressen, () => "/");
+  const next = gitt ?? fraAdressen;
   const [magic, setMagic] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -116,7 +125,7 @@ export function AuthForm({ signup = false, next, linkError = false }: { signup?:
         </form>
         <p className="mt-4 border-t border-[#808080] pt-2.5 shadow-[inset_0_1px_#fff]">
           {signup ? t("Har du allerede konto? ", "Already have an account? ") : t("Første gang her? ", "New here? ")}
-          <Link href={`${signup ? "/logg-inn" : "/registrer"}?neste=${encodeURIComponent(next)}`} className="font-bold text-[#000080] underline">
+          <Link prefetch={false} href={`${signup ? "/logg-inn" : "/registrer"}?neste=${encodeURIComponent(next)}`} className="font-bold text-[#000080] underline">
             {signup ? t("Logg inn", "Sign in") : t("Opprett konto", "Create account")}
           </Link>
         </p>

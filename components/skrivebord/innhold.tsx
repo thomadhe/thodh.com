@@ -64,7 +64,7 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
 
 export const YOUTUBE_KANAL = "https://www.youtube.com/@thodhyt"
 /** Thomas' link page with every channel and profile. */
-export const LINKTREE = "https://linktr.ee/thodhyt"
+const LINKTREE = "https://linktr.ee/thodhyt"
 
 /** The YouTube channel: a short hello from Thomas and a subscribe button (opens YouTube's subscribe prompt). */
 export function YouTubeHilsen({ lukk }: { lukk: () => void }) {

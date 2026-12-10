@@ -4,7 +4,7 @@ import { Sanglos } from "@/features/spill/components/sanglos"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { sanglosSanger } from "@/features/spill/data/sanglos/sanger"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Sangløs",
@@ -21,7 +21,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/sanglos/[dag]">) {
-  const { dato, iDag } = dagForSide("sanglos", (await params).dag)
+  const { dato, iDag } = dagForSpillside("sanglos", (await params).dag)
   return (
     <SpillRamme
       spillId="sanglos"

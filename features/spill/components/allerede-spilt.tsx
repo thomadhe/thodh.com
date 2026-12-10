@@ -49,6 +49,35 @@ function trengerIkkeSjekk(id: SpillId, dato: string) {
   return gjest > 0 && Date.now() - gjest < GJEST_MS
 }
 
+type KontoRad = Rad & { spill_id?: string; dato?: string }
+
+// One request covers every game of the day: a player who opens several games in a row asks the account once, not
+// once per game. Kept for the tab as long as the guest flag; a result saved elsewhere in between shows on the next.
+const resultaterNokkel = (dato: string) => `spill-konto-resultater:${dato}`
+
+async function kontoensResultater(dato: string): Promise<KontoRad[] | null> {
+  try {
+    const lagret = JSON.parse(lesFlagg(() => sessionStorage, resultaterNokkel(dato)) ?? "null") as { kl: number; rader: KontoRad[] } | null
+    if (lagret && Date.now() - lagret.kl < GJEST_MS) return lagret.rader
+  } catch {
+    // Unreadable: ask again.
+  }
+  try {
+    const r = await fetch(`/spill/api/resultater?${new URLSearchParams({ dato })}`, { cache: "no-store" })
+    if (r.status === 401) {
+      skrivFlagg(() => sessionStorage, GJEST, String(Date.now()))
+      return null
+    }
+    if (!r.ok) return null
+    const rader = ((await r.json().catch(() => null)) as { resultater?: KontoRad[] } | null)?.resultater
+    if (!Array.isArray(rader)) return null
+    skrivFlagg(() => sessionStorage, resultaterNokkel(dato), JSON.stringify({ kl: Date.now(), rader }))
+    return rader
+  } catch {
+    return null
+  }
+}
+
 export function AlleredeSpilt({ spillId, dato, children }: { spillId: SpillId; dato: string; children: ReactNode }) {
   const [funnet, setFunnet] = useState<{ nokkel: string; rad: Rad } | null>(null)
   const nokkel = `${spillId}:${dato}`
@@ -56,20 +85,11 @@ export function AlleredeSpilt({ spillId, dato, children }: { spillId: SpillId; d
   useEffect(() => {
     if (trengerIkkeSjekk(spillId, dato)) return
     let aktiv = true
-    const sok = new URLSearchParams({ spill: spillId, dato })
-    void fetch(`/spill/api/resultater?${sok}`, { cache: "no-store" })
-      .then(async (r) => {
-        if (r.status === 401) {
-          skrivFlagg(() => sessionStorage, GJEST, String(Date.now()))
-          return
-        }
-        if (!r.ok) return
-        const d = (await r.json().catch(() => null)) as { resultater?: (Rad & { spill_id?: string; dato?: string })[] } | null
-        const rad = d?.resultater?.find((x) => x.spill_id === spillId && x.dato === dato)
-        // Finished here while the request ran: this device's own result stands.
-        if (aktiv && rad && !trengerIkkeSjekk(spillId, dato)) setFunnet({ nokkel: `${spillId}:${dato}`, rad })
-      })
-      .catch(() => undefined)
+    void kontoensResultater(dato).then((rader) => {
+      const rad = rader?.find((x) => x.spill_id === spillId && x.dato === dato)
+      // Finished here while the request ran: this device's own result stands.
+      if (aktiv && rad && !trengerIkkeSjekk(spillId, dato)) setFunnet({ nokkel: `${spillId}:${dato}`, rad })
+    })
     return () => {
       aktiv = false
     }

@@ -18,7 +18,7 @@ import {
   type SpillResultatRad,
 } from "../lib/sosial"
 import { spill, spillTekst } from "../lib/spill"
-import { LoggInnKort } from "./spill-sosial-ramme"
+import { LoggInnKort, useSosialInnlogget } from "./spill-sosial-ramme"
 
 const STATUS_TEKST: Record<SpillResultatRad["status"], { tekst: string; tekstEn: string; stil: string }> = {
   vunnet: { tekst: "Løst", tekstEn: "Solved", stil: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" },
@@ -26,7 +26,8 @@ const STATUS_TEKST: Record<SpillResultatRad["status"], { tekst: string; tekstEn:
   tapt: { tekst: "Ikke løst", tekstEn: "Not solved", stil: "bg-rose-500/20 text-rose-300 border-rose-500/30" },
 }
 
-export function SpillHistorikk({ innlogget }: { innlogget: boolean }) {
+export function SpillHistorikk() {
+  const innlogget = useSosialInnlogget()
   const t = useT()
   const sprak = useSprak()
   const iDag = iDagOslo()

@@ -48,7 +48,7 @@ const MELDINGER_EN: Record<string, string> = {
 }
 
 /** A Norwegian server message in the reader's language ("Du har allerede gjettet X." included). */
-export function oversettMelding(melding: string, sprak: Sprak) {
+function oversettMelding(melding: string, sprak: Sprak) {
   if (sprak !== "en") return melding
   const gjettet = /^Du har allerede gjettet (.+)\.$/.exec(melding)
   if (gjettet) {

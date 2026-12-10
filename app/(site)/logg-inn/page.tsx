@@ -11,8 +11,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const next = safeNext(params.neste);
   const client = await createClient();
-  const { data: { user } } = await client.auth.getUser();
-  if (user) redirect(next);
+  // Proxy has just refreshed the session; a local signature check is enough to know a reader is signed in.
+  const { data } = await client.auth.getClaims();
+  if (data?.claims?.sub) redirect(next);
   return (
     <OsSide>
       <AuthForm next={next} linkError={!!params.feil} />

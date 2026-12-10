@@ -18,19 +18,11 @@ import {
 } from "../lib/sosial"
 import { hentDelt } from "../lib/delt-henting"
 import { sendUtfordringPing } from "../lib/utfordring-varsel"
-import { LoggInnKort, VisningsnavnSkjema } from "./spill-sosial-ramme"
+import { LoggInnKort, useSosialInnlogget, useStartParameter, VENNEFORESPORSLER_HENDELSE, VisningsnavnSkjema } from "./spill-sosial-ramme"
 
-export function SpillVenner({
-  innlogget,
-  startKode,
-  supabaseUrl,
-  supabaseNokkel,
-}: {
-  innlogget: boolean
-  startKode?: string
-  supabaseUrl: string
-  supabaseNokkel: string
-}) {
+export function SpillVenner({ supabaseUrl, supabaseNokkel }: { supabaseUrl: string; supabaseNokkel: string }) {
+  const innlogget = useSosialInnlogget()
+  const startKode = useStartParameter("kode")
   const router = useRouter()
   const t = useT()
   const sprak = useSprak()
@@ -116,6 +108,11 @@ export function SpillVenner({
     // Fetch once per sign-in state; a language switch must not reload the list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [innlogget])
+
+  useEffect(() => {
+    // The menu above stays mounted between the tabs; tell it the badge count instead of having it fetch again.
+    if (!laster) window.dispatchEvent(new CustomEvent(VENNEFORESPORSLER_HENDELSE, { detail: inn.length }))
+  }, [inn, laster])
 
   if (!innlogget) {
     const renKode = startKode ? normaliserVennekode(startKode).slice(0, 6) : ""

@@ -9,7 +9,7 @@ import { tilkoblingsVisning, VAKT_INTERVALL_MS, vaktSjekk, vedSynlig, type Tilko
 // socket, and every (re)join calls `vedTilkoblet` so the client tracks its presence again and asks the room where the
 // game is. Shared by poker and the duel rooms.
 
-export type Kanalvalg = {
+type Kanalvalg = {
   /** The channel topic, e.g. `poker-bord:BCDF`. */
   navn: string
   /** This client's presence key; null while it is not known yet (then nothing connects). */

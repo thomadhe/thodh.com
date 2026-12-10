@@ -4,7 +4,7 @@ import { Canvas } from "@/features/spill/components/canvas"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensFlagg } from "@/features/spill/lib/server/canvas"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Canvas",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/canvas/[dag]">) {
-  const { dato, iDag } = dagForSide("canvas", (await params).dag)
+  const { dato, iDag } = dagForSpillside("canvas", (await params).dag)
   const { nokkel } = dagensFlagg(dato)
   return (
     <SpillRamme

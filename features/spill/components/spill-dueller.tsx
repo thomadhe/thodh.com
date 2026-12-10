@@ -34,6 +34,7 @@ import {
 } from "../lib/sosial"
 import { sendUtfordringerOppdatert, sendUtfordringPing, useUtfordringVarsel } from "../lib/utfordring-varsel"
 import { useVennersBord, venneBordLenke, venneBordTekst } from "../lib/venne-bord"
+import { useSosialInnlogget } from "./spill-sosial-ramme"
 
 type ArenaSpill = {
   id: DuellSpillId
@@ -105,15 +106,8 @@ function SpillIkon({ id }: { id: DuellSpillId }) {
   return <Hash className="h-4 w-4" aria-hidden="true" />
 }
 
-export function SpillDueller({
-  innlogget,
-  supabaseUrl,
-  supabaseNokkel,
-}: {
-  innlogget: boolean
-  supabaseUrl: string
-  supabaseNokkel: string
-}) {
+export function SpillDueller({ supabaseUrl, supabaseNokkel }: { supabaseUrl: string; supabaseNokkel: string }) {
+  const innlogget = useSosialInnlogget()
   const router = useRouter()
   const t = useT()
   const sprak = useSprak()

@@ -6,7 +6,7 @@ import { T } from "@/components/t"
 import { AARSTALL_REFERANSE, formaterPoeng, NULL_VED, poengFor } from "@/features/spill/lib/gjettelos"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensSporsmal, erRepris } from "@/features/spill/lib/server/gjettelos"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Gjetteløs",
@@ -21,7 +21,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/gjettelos/[dag]">) {
-  const { dato, iDag } = dagForSide("gjettelos", (await params).dag)
+  const { dato, iDag } = dagForSpillside("gjettelos", (await params).dag)
   // Days before the game existed (spill.ts `start`) never get here: Proxy sends them to today's page.
   return (
     <SpillRamme

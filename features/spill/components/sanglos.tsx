@@ -9,7 +9,7 @@ import { spillSpor } from "../lib/resultat-klient"
 import { SANG_KATEGORIER, TRINN, type SangKategori } from "../lib/sanglos"
 import { DelKnapp, Knapp, Kort, sekundarKnapp } from "./spill-ramme"
 
-export type SangValg = { id: string; title: string; artist: string }
+type SangValg = { id: string; title: string; artist: string }
 /** A guess; songs from the catalogue search keep their title and artist for display. */
 type Forsok = { id: string; sammeArtist: boolean; tittel?: string; artist?: string } | null
 type Fasit = { id: string; tittel: string; artist: string; aar: number; bilde?: string; lenke?: string }
