@@ -2872,12 +2872,32 @@ export const harKvittering = (dato: string, nr: number, svar: string, k: unknown
  * names and the word forms. It changes whenever any list is fixed, so the page knows to have saved answers judged
  * again (see `rettHopp`). Says nothing about the answers themselves.
  */
-let bankFingeravtrykk: string | null = null
-export function bankVersjon() {
-  return (bankFingeravtrykk ??= createHash("sha256")
-    .update(JSON.stringify([stegernDager, enStegernDagerFiler, ekstraSvarData, ordbankBoyingData]))
-    .digest("base64url")
-    .slice(0, 12))
+/** How many days back the page re-judges saved answers (stegern.tsx `RETT_DAGER`), with a day's margin. */
+const VERSJON_DAGER = 8
+
+let ordbankAvtrykk: string | null = null
+/**
+ * The version of the lists the page's saved answers were judged against. Without a date it covers the whole bank;
+ * with one, only the days the page re-judges (that day and the week before it). New days at the end of the bank or
+ * an alias for a prompt outside that week then leave it unchanged, so players' pages don't send corrections for
+ * nothing.
+ */
+export function bankVersjon(dato?: string) {
+  const h = createHash("sha256")
+  if (dato && erGyldigDato(dato)) {
+    for (let i = 0; i < VERSJON_DAGER; i++) {
+      const d = leggTilDager(dato, -i)
+      if (d < STEGERN_START) break
+      const dag = dagFor(d)
+      for (const s of [...dag.sporsmal, dag.finale]) {
+        h.update(JSON.stringify([s, EKSTRA_SVAR[s.tekst] ?? null, engelskFor(s) ?? null]))
+      }
+    }
+  } else {
+    h.update(JSON.stringify([stegernDager, enStegernDagerFiler, ekstraSvarData]))
+  }
+  h.update((ordbankAvtrykk ??= createHash("sha256").update(JSON.stringify(ordbankBoyingData)).digest("base64url")))
+  return h.digest("base64url").slice(0, 12)
 }
 
 export type LagretSvar = { nr: number; svar: string; kvittering: string }

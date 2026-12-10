@@ -69,7 +69,7 @@ export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag
         sporsmal={dagensSporsmal(dato)}
         sporsmalEn={dagensSporsmalEn(dato)}
         repris={erRepris(dato)}
-        bankVersjon={bankVersjon()}
+        bankVersjon={bankVersjon(dato)}
       />
     </SpillRamme>
   )

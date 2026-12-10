@@ -76,8 +76,8 @@ const FORSTE_60 = [
 
 const tekster = (i: number) => [...stegernDager[i].sporsmal, stegernDager[i].finale].map((s) => s.tekst)
 
-test("6/7-stegern: banken har 257 dager", () => {
-  assert.equal(stegernDager.length, 257)
+test("6/7-stegern: banken har 469 dager", () => {
+  assert.equal(stegernDager.length, 469)
   for (const [i, d] of stegernDager.entries()) assert.equal(d.sporsmal.length, 5, `dag ${i + 1}`)
 })
 
