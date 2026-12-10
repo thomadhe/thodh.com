@@ -60,7 +60,6 @@ export const config = {
   matcher: [
     "/konto",
     "/logg-inn",
-    "/registrer",
     "/auth/:path*",
     "/api/auth/:path*",
     "/spill/moggern",
