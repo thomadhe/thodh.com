@@ -15,6 +15,7 @@ import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager, tilfeldig }
 import { land, omrader, type Kontinent } from "../geografi"
 import { GJENTA_DM, hoppDm, NORMALE, STEGERN_START, type Nivaa, type Vurdering } from "../stegern"
 import { signer as signerDom } from "./duell-signatur"
+import bankIndeksData from "./stegern-bankindeks.json"
 
 type EkstraSvar = Record<string, { alias?: Record<string, string[]>; ekstra?: string[] }>
 const EKSTRA_SVAR = ekstraSvarData as EkstraSvar
@@ -1283,6 +1284,7 @@ export function engelskFor(s: StegernSporsmal): EnSp | undefined {
 export function brukTvillinger(med: boolean) {
   medTvillinger = med
   engelskKart = null
+  indeksGyldig = null
   nektetCache = new WeakMap()
   for (const sprak of ["no", "en"] as const) {
     oppgaveCache[sprak] = new WeakMap()
@@ -1290,6 +1292,7 @@ export function brukTvillinger(med: boolean) {
     kuratertCache[sprak] = new WeakMap()
     bygde[sprak].clear()
     kjenteSett[sprak] = null
+    forhandsOrd[sprak] = null
     aliasOrd[sprak] = null
     vanligeNavneord[sprak] = null
   }
@@ -1389,8 +1392,10 @@ const allePrompter = () => [...stegernDager.flatMap((d) => [...d.sporsmal, d.fin
  * another.
  */
 function hentKjente(sprak: Sprak): Kjente {
-  const ferdig = kjenteSett[sprak]
-  if (ferdig) return ferdig
+  return (kjenteSett[sprak] ??= byggKjente(sprak))
+}
+
+function byggKjente(sprak: Sprak): Kjente {
   const ord = new Set<string>()
   const egen = new Set<string>()
   const vanlige = new Set<string>()
@@ -1434,7 +1439,7 @@ function hentKjente(sprak: Sprak): Kjente {
       raaEgen.add(raaNokkel(n))
     }
   }
-  return (kjenteSett[sprak] = { ord, egen, vanlige, raa, raaEgen, hvor, prompter, geo })
+  return { ord, egen, vanlige, raa, raaEgen, hvor, prompter, geo }
 }
 
 const kuraterteNokler = new WeakMap<Oppgave, Set<string>>()
@@ -1478,7 +1483,61 @@ function erBeslektet(o: Oppgave, t: string) {
   return false
 }
 
-const kjente = (sprak: Sprak) => hentKjente(sprak).ord
+/**
+ * The bank's real words (`Kjente.ord` and `Kjente.raa`) as built ahead of time by scripts/stegern-bygg-indeks.mjs
+ * (stegern-bankindeks.json), so a cold server need not build every prompt in the bank to tell whether a text is one.
+ * Only used while the file was built from these very lists (`indeksAvtrykk`); otherwise everything is built here as
+ * before, and a test asks for the file to be built again.
+ */
+// Each list is one string, one word per line: far cheaper to load than an array of 100 000 strings, and only split
+// when a request needs it.
+type BankIndeks = { avtrykk: string; no: { ord: string; raa: string }; en: { ord: string; raa: string } }
+const BANK_INDEKS = bankIndeksData as BankIndeks
+type KjenteOrd = Pick<Kjente, "ord" | "raa">
+const forhandsOrd: Record<Sprak, KjenteOrd | null> = { no: null, en: null }
+let indeksGyldig: boolean | null = null
+
+/**
+ * A fingerprint of everything the bank-wide word lists are built from: every prompt's text, answers, wrong answers
+ * and flags, its open-data aliases and English twin, and the country data.
+ */
+export function indeksAvtrykk() {
+  const h = createHash("sha256")
+  for (const s of allePrompter()) {
+    h.update(`${s.tekst}\u0000${s.svar}\u0000${s.nei ?? ""}\u0000${s.streng ? 1 : 0}\u0000`)
+    const alias = EKSTRA_SVAR[s.tekst]?.alias
+    if (alias) h.update(JSON.stringify(alias))
+    const en = engelskFor(s)
+    h.update(en ? JSON.stringify(en) : "-")
+    h.update("\u0001")
+  }
+  h.update(JSON.stringify(omrader))
+  return h.digest("base64url")
+}
+
+/** What scripts/stegern-bygg-indeks.mjs writes to stegern-bankindeks.json, always built from the lists themselves. */
+export function lagBankIndeks(): BankIndeks {
+  const del = (sprak: Sprak) => {
+    const k = byggKjente(sprak)
+    // `raa` is only asked about texts with æ, ø or å (see `erKjent`), so only such keys are kept.
+    return { ord: [...k.ord].sort().join("\n"), raa: [...k.raa].filter((x) => /[æøå]/.test(x)).sort().join("\n") }
+  }
+  return { avtrykk: indeksAvtrykk(), no: del("no"), en: del("en") }
+}
+
+function forhandsKjente(sprak: Sprak): KjenteOrd | null {
+  if (!medTvillinger) return null
+  if (indeksGyldig === null) {
+    indeksGyldig = BANK_INDEKS.avtrykk === indeksAvtrykk()
+    if (!indeksGyldig) console.warn("6/7-Stegern: stegern-bankindeks.json er utdatert; kjør node scripts/stegern-bygg-indeks.mjs")
+  }
+  if (!indeksGyldig) return null
+  return (forhandsOrd[sprak] ??= { ord: new Set(BANK_INDEKS[sprak].ord.split("\n")), raa: new Set(BANK_INDEKS[sprak].raa.split("\n")) })
+}
+
+/** The bank's real words in `sprak`: the full lists when already built, else the ones built ahead of time. */
+const kjenteOrd = (sprak: Sprak): KjenteOrd => kjenteSett[sprak] ?? forhandsKjente(sprak) ?? hentKjente(sprak)
+const kjente = (sprak: Sprak) => kjenteOrd(sprak).ord
 
 const vanligeNavneord: Record<Sprak, Set<string> | null> = { no: null, en: null }
 /**
@@ -1511,7 +1570,7 @@ function hentVanligeNavneord(sprak: Sprak) {
  * same letters: "løver" is not the song "Lover", though both are "lover" once normalised.
  */
 function erKjent(sprak: Sprak, tekst: string, t: string) {
-  const k = hentKjente(sprak)
+  const k = kjenteOrd(sprak)
   if (!k.ord.has(t)) return false
   return !/[æøå]/i.test(tekst) || k.raa.has(raaNokkel(tekst))
 }
@@ -2399,7 +2458,7 @@ function finnEngelskSkrivefeil(o: Oppgave, annen: Oppgave, tekst: string, nei = 
     funnet = j
   }
   // The English word list is only built for a text that has a match at all.
-  return funnet === undefined || hentKjente("en").ord.has(t) ? null : sammeSvar(annen, funnet, o)
+  return funnet === undefined || kjente("en").has(t) ? null : sammeSvar(annen, funnet, o)
 }
 
 /** Only an answer's own name, as written or in its canonical form (numbers, "&"/"og"/"and"): the first step of `finnAlternativ`. */
@@ -2536,7 +2595,7 @@ export function forslagForOppgave(o: Oppgave, tekst: string): string[] {
   if (!kt || kt.length < 4) return []
 
   // A known bank word only ever gets some of the matches an unknown word gets, so until the bank-wide word list is
-  // built (costly on a cold server) it is only needed when there are matches at all.
+  // built (costly on a cold server, also when built ahead of time) it is only needed when there are matches at all.
   const bygd = kjenteSett[o.sprak]?.ord
   let treff = forslagTreff(o, t, kt, tVal, tallene, bygd ? bygd.has(t) : false)
   if (!bygd && treff.size > 0 && kjente(o.sprak).has(t)) treff = forslagTreff(o, t, kt, tVal, tallene, true)

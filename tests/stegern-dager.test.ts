@@ -4,7 +4,8 @@ import { stegernDager, stegernDagerFiler } from "../features/spill/data/stegern"
 import { enStegernDagerFiler } from "../features/spill/data/stegern/en"
 import { stegernDuellBank } from "../features/spill/data/stegern-duell"
 import { dagNummer, iDagOslo, leggTilDager } from "../features/spill/lib/dag"
-import { byggOppgave, dagFor, duellDager, erRepris } from "../features/spill/lib/server/stegern-logikk"
+import bankIndeks from "../features/spill/lib/server/stegern-bankindeks.json"
+import { byggOppgave, dagFor, duellDager, erRepris, lagBankIndeks } from "../features/spill/lib/server/stegern-logikk"
 import { STEGERN_START } from "../features/spill/lib/stegern"
 import { sjekkTvilling } from "./stegern-tvilling"
 
@@ -168,4 +169,12 @@ test("6/7-stegern: hver dag har en engelsk tvilling med de samme spørsmålene",
     }
   }
   assert.deepEqual(feil, [])
+})
+
+test("6/7-stegern: den forhåndsbygde bankindeksen er bygd av dagens lister", () => {
+  // A stale file is never used (the server checks the fingerprint and builds the lists itself), but then a cold
+  // server is slow again. Build it with: node scripts/stegern-bygg-indeks.mjs
+  const ny = lagBankIndeks()
+  assert.equal(bankIndeks.avtrykk, ny.avtrykk, "stegern-bankindeks.json er utdatert: kjør node scripts/stegern-bygg-indeks.mjs")
+  assert.ok(JSON.stringify(bankIndeks) === JSON.stringify(ny), "stegern-bankindeks.json er utdatert: kjør node scripts/stegern-bygg-indeks.mjs")
 })
