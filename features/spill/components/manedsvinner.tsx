@@ -57,15 +57,49 @@ function lastVinnere(): Promise<Data | null> {
   const maned = test && /^\d{4}-\d{2}$/.test(test) ? test : forrigeManed(iDag)
   let p = hentet.get(maned)
   if (!p) {
-    // A guest asks for the shared copy the CDN can keep; a signed-in player gets their own (to be marked "you").
-    const url = `/spill/api/manedsvinner?maned=${maned}${kanVaereInnlogget() ? "" : "&gjest=1"}`
-    p = fetch(url, kanVaereInnlogget() ? { cache: "no-store" } : undefined)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: Data | null) => (d?.vinnere?.some((v) => v.plass === 1) ? d : null))
-      .catch(() => null)
+    const inn = kanVaereInnlogget()
+    const lagret = lesLagretPall(maned, inn)
+    if (lagret !== undefined) {
+      p = Promise.resolve(lagret)
+    } else {
+      // A guest asks for the shared copy the CDN can keep; a signed-in player gets their own (to be marked "you").
+      const url = `/spill/api/manedsvinner?maned=${maned}${inn ? "" : "&gjest=1"}`
+      p = fetch(url, inn ? { cache: "no-store" } : undefined)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: Data | null) => {
+          const pall = d?.vinnere?.some((v) => v.plass === 1) ? d : null
+          if (d) lagrePall(maned, inn, pall)
+          return pall
+        })
+        .catch(() => null)
+    }
     hentet.set(maned, p)
   }
   return p
+}
+
+// A finished month's podium does not change, so this device keeps it for a while instead of asking on every visit to
+// the desktop (for a signed-in player that request is a function call each time). Half a day, like the CDN's copy.
+const PALL_LAGRES_MS = 12 * 60 * 60_000
+const pallNokkel = (maned: string, inn: boolean) => `manedsvinner-pall:${maned}:${inn ? "inn" : "gjest"}`
+
+function lesLagretPall(maned: string, inn: boolean): Data | null | undefined {
+  if (maned >= iDagOslo().slice(0, 7)) return undefined
+  try {
+    const rad = JSON.parse(localStorage.getItem(pallNokkel(maned, inn)) ?? "null") as { tid: number; data: Data | null } | null
+    return rad && Date.now() - rad.tid < PALL_LAGRES_MS ? rad.data : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function lagrePall(maned: string, inn: boolean, data: Data | null) {
+  if (maned >= iDagOslo().slice(0, 7)) return
+  try {
+    localStorage.setItem(pallNokkel(maned, inn), JSON.stringify({ tid: Date.now(), data }))
+  } catch {
+    // Without storage the podium is simply fetched again next time.
+  }
 }
 
 /** Top three in podium order, left to right: second, first, third. */
