@@ -113,7 +113,20 @@ function lagRunder(k: MerEllerMindreCategory, dag: number): MelRunde[] {
   })
 }
 
+// Each answer asks for the whole day (about 5 ms of work); a warm server keeps a few recent days instead.
+const dagBuffer = new Map<string, readonly MelKategori[]>()
+
+/** The day's categories and rounds. Shared between calls: read it, never change it. */
 export function dagensMerEllerMindre(dato: string): MelKategori[] {
+  const lagret = dagBuffer.get(dato)
+  if (lagret) return lagret as MelKategori[]
+  const dagen = byggDag(dato)
+  dagBuffer.set(dato, dagen)
+  if (dagBuffer.size > 8) dagBuffer.delete(dagBuffer.keys().next().value!)
+  return dagen
+}
+
+function byggDag(dato: string): MelKategori[] {
   const dag = dagNummer(dato)
   return PLASSER.map((plass, i) => {
     const k = iRotasjon(plass, dag, `plass:${i}`)

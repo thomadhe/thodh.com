@@ -1,5 +1,6 @@
 "use client"
 
+import { kanVaereInnlogget } from "@/lib/innlogget-hint"
 import { lesSprak } from "@/lib/sprak"
 import { apiMelding, erServerSpill, type ServerSpillId } from "./sosial"
 import type { SpillId } from "./spill"
@@ -13,7 +14,10 @@ const OKT_PREFIX = "spill-okt"
 const BEVIS_PREFIX = "spill-bevis"
 // v2 (8.12.2026): before Stigen's migration ran, its uploads were refused yet marked as synced for the session.
 // A new key makes every browser try its local results once more.
-const SYNK_CACHE = "spill-synket-v2"
+// v3 (10.12.2026): kept in localStorage instead of sessionStorage. Per session meant every new tab sent every
+// finished game again (each checked on the server, then dropped as a duplicate). A sign-in or sign-out clears it
+// (lib/auth/client.ts), so a new account still gets this browser's results.
+export const SYNK_CACHE = "spill-synket-v3"
 
 function lesJson<T>(key: string): T | null {
   try {
@@ -112,7 +116,7 @@ export async function spillSpor<T>(spillId: ServerSpillId, url: string, body: Re
 
 function lesSynkSett(): Set<string> {
   try {
-    const raw = sessionStorage.getItem(SYNK_CACHE)
+    const raw = localStorage.getItem(SYNK_CACHE)
     if (!raw) return new Set()
     const arr = JSON.parse(raw) as unknown
     return Array.isArray(arr) ? new Set(arr.filter((x): x is string => typeof x === "string")) : new Set()
@@ -125,7 +129,7 @@ function markerSynket(nokler: string[]) {
   try {
     const sett = lesSynkSett()
     for (const k of nokler) sett.add(k)
-    sessionStorage.setItem(SYNK_CACHE, JSON.stringify([...sett].slice(-500)))
+    localStorage.setItem(SYNK_CACHE, JSON.stringify([...sett].slice(-1000)))
   } catch {
     // Ignore storage errors.
   }
@@ -133,7 +137,7 @@ function markerSynket(nokler: string[]) {
 
 /** Silently persists a completed client-checked daily game if the user is logged in. */
 export function lagreKlientSpillResultat(spillId: SpillId, dato: string, tilstand: unknown) {
-  if (typeof window === "undefined" || erServerSpill(spillId)) return
+  if (typeof window === "undefined" || erServerSpill(spillId) || !kanVaereInnlogget()) return
   const nokkel = `${spillId}:${dato}`
   void fetch("/spill/api/resultater", {
     method: "POST",
@@ -188,24 +192,43 @@ export function finnLokaleFerdigeResultater(): LokalOppforing[] {
 
 /**
  * Uploads finished local results (and signed offline `bevis` receipts) to the logged-in account.
- * Skips items already synced in this browser session unless `tving` is true.
+ * Skips items this browser already synced (since the last sign-in) unless `tving` is true.
  */
 export async function synkLokaleResultater(tving = false): Promise<{ lagret: number; totalt: number; innlogget: boolean }> {
   const alle = finnLokaleFerdigeResultater()
+  if (!kanVaereInnlogget()) return { lagret: 0, totalt: alle.length, innlogget: false }
   const synket = tving ? new Set<string>() : lesSynkSett()
   const nye = alle.filter((o) => !synket.has(`${o.spillId}:${o.dato}`))
   if (!nye.length) return { lagret: 0, totalt: alle.length, innlogget: true }
 
   let lagret = 0
-  const batchStorrelse = 30
-  for (let i = 0; i < nye.length; i += batchStorrelse) {
-    const del = nye.slice(i, i + batchStorrelse)
-    const svar = await fetch("/spill/api/resultater", {
+  const send = (del: LokalOppforing[]) =>
+    fetch("/spill/api/resultater", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ oppforinger: del }),
     })
+  const batchStorrelse = 30
+  for (let i = 0; i < nye.length; i += batchStorrelse) {
+    const del = nye.slice(i, i + batchStorrelse)
+    const svar = await send(del)
     if (svar.status === 401) return { lagret: 0, totalt: alle.length, innlogget: false }
+    if (svar.status === 400) {
+      // The server refused the batch as a whole (one odd entry, or too large). Sent again unchanged it would be
+      // refused on every page visit, so try each entry once on its own and then leave them all be.
+      if (del.length > 1) {
+        for (const o of del) {
+          const enkelt = await send([o]).catch(() => null)
+          if (enkelt?.status === 401) return { lagret, totalt: alle.length, innlogget: false }
+          if (enkelt?.ok) {
+            const data = (await enkelt.json().catch(() => ({}))) as { lagret?: number }
+            lagret += typeof data.lagret === "number" ? data.lagret : 0
+          }
+        }
+      }
+      markerSynket(del.map((o) => `${o.spillId}:${o.dato}`))
+      continue
+    }
     if (!svar.ok) continue
     const data = (await svar.json().catch(() => ({}))) as { lagret?: number }
     lagret += typeof data.lagret === "number" ? data.lagret : 0

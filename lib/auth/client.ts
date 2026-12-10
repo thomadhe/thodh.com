@@ -4,6 +4,8 @@ export function announceAccountChange() {
   // The game pages remember "not signed in" for a few minutes to skip a request; a sign-in or out clears it.
   try {
     sessionStorage.removeItem("spill-gjest");
+    // Results already sent belong to the previous account; the next one should get them too.
+    localStorage.removeItem("spill-synket-v3");
   } catch {
     // Storage unavailable: nothing was remembered.
   }

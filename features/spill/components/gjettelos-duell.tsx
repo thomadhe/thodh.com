@@ -186,17 +186,24 @@ export function GjettelosDuell({ kode, supabaseUrl, supabaseNokkel }: { kode: st
 
   // ---- the host's clock: close the question, fetch the signed answer, reveal, move on ----
   const henterFasit = useRef<string | null>(null)
+  const fasitPause = useRef({ nokkel: "", feil: 0, nesteKl: 0 })
   const lukk = useCallback(async () => {
     const s = statusRef.current
     const q = s.sporsmal[s.nr]
     const nokkel = `${s.runde}:${s.nr}`
     if (!q || henterFasit.current === nokkel) return
+    // After a failure the next try waits longer (1 s, 2 s, 4 s … at most 30 s): the host's 200 ms tick must not
+    // turn a refused or failing request into five calls a second.
+    const pause = fasitPause.current
+    if (pause.nokkel === nokkel && Date.now() < pause.nesteKl) return
     henterFasit.current = nokkel
     try {
       const { dom } = await duellPost<{ dom: Signert }>(API, { type: "duell-fasit", kode, runde: s.runde, i: s.nr, dato: q.dato, nr: q.nr })
+      fasitPause.current = { nokkel: "", feil: 0, nesteKl: 0 }
       nyFase((x) => (x.runde !== s.runde || x.nr !== s.nr ? x : { ...x, fase: "visning", fasiter: { ...x.fasiter, [s.nr]: dom } }))
     } catch {
-      // Tried again on the next tick.
+      const feil = pause.nokkel === nokkel ? pause.feil + 1 : 1
+      fasitPause.current = { nokkel, feil, nesteKl: Date.now() + Math.min(30_000, 1000 * 2 ** (feil - 1)) }
     } finally {
       henterFasit.current = null
     }
@@ -802,7 +809,7 @@ function Slutt({
         ))}
       </ol>
       <p className="text-center text-[13px] text-[#a5b4e8]">
-        <Link href="/spill/gjettelos" className="underline decoration-dotted underline-offset-4 hover:text-white">
+        <Link prefetch={false} href="/spill/gjettelos" className="underline decoration-dotted underline-offset-4 hover:text-white">
           {en ? "To today's Guessless" : "Til dagens Gjetteløs"}
         </Link>
       </p>
