@@ -5,7 +5,7 @@ import { landEtterId } from "../geografi-svar"
 import { ANTALL as GJ_ANTALL, formaterPoeng, MAKS_SUM, summer } from "../gjettelos"
 import { MAKS_POENG, rundePoeng } from "../heksagon"
 import { nivaaFor } from "../heksagon-celler"
-import { dagensMerEllerMindre } from "../mer-eller-mindre"
+import { dagensRunder } from "../mer-eller-mindre-runder"
 import { etikettFor, statusFor } from "../stigen"
 import { forsteDag } from "../ruting"
 import { erLost, mellomland } from "../rusle"
@@ -92,7 +92,7 @@ export function verifiserKlientResultat(
       const ra = tilstand.svar
       if (!Array.isArray(ra)) return null
       const svar = ra.map((x) => (x === 0 || x === 1 ? x : erObj(x) && (x.valg === 0 || x.valg === 1) ? x.valg : null))
-      const runder = dagensMerEllerMindre(dato).flatMap((k) => k.runder)
+      const runder = dagensRunder(dato).flatMap((k) => k.runder)
       if (svar.length !== runder.length || !svar.every((x): x is 0 | 1 => x === 0 || x === 1)) return null
       const poeng = svar.filter((x, i) => x === runder[i].fasit).length
       return {

@@ -1,6 +1,6 @@
 import { en, heltall, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
-import { dagensMerEllerMindre, KATEGORIER_PER_DAG, RUNDER_PER_KATEGORI } from "@/features/spill/lib/mer-eller-mindre"
+import { dagensRunder, KATEGORIER_PER_DAG, RUNDER_PER_KATEGORI } from "@/features/spill/lib/mer-eller-mindre-runder"
 import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const TOTALT = KATEGORIER_PER_DAG * RUNDER_PER_KATEGORI
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   }
   const { dato, nr, valg, okt: klientOkt } = kropp
-  const runder = dagensMerEllerMindre(dato).flatMap((k) => k.runder)
+  const runder = dagensRunder(dato).flatMap((k) => k.runder)
   const runde = runder[nr]
   if (!runde) {
     return Response.json({ melding: "Ugyldig runde.", meldingEn: "Invalid round." }, { status: 400 })
