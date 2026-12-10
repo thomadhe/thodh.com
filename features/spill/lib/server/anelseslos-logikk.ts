@@ -25,7 +25,7 @@ import path from "node:path"
 const DIM = 300
 const MAPPE = path.join(process.cwd(), "features", "spill", "data", "anelseslos")
 
-export type Modell = {
+type Modell = {
   ord: string[]
   indeks: Map<string, number>
   former: Map<string, number>

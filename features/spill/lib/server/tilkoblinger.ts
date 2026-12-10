@@ -21,7 +21,7 @@ import { kategorier, type Kategori } from "../tilkoblinger-kategorier"
 const kjent = (l: Land) => l.befolkning >= 2_000_000
 
 /** Photo credit for a famous sight (CC licences need it). */
-export type Kreditt = { navn: string; fotograf: string; lisens: string; kilde: string }
+type Kreditt = { navn: string; fotograf: string; lisens: string; kilde: string }
 /**
  * `detaljer` is shown when the group is found: the country names, or what the tiles said. The `En` fields are the
  * English twins (optional: groups saved before they existed lack them).
