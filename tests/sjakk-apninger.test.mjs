@@ -642,13 +642,23 @@ test('blandet øving: et annet valgt trekk gir en linje som følger det', () => 
 });
 
 test('kort: hver åpning i datamappen gir kort som stemmer med brettet', () => {
+  // The position after each move sequence, built once from the one before it instead of replaying from the start.
+  const fenEtter = new Map([['', new Chess().fen()]]);
+  const fenFor = trekk => {
+    const nokkel = trekk.join(' ');
+    if (!fenEtter.has(nokkel)) {
+      const chess = new Chess(fenFor(trekk.slice(0, -1)));
+      chess.move(trekk.at(-1));
+      fenEtter.set(nokkel, chess.fen());
+    }
+    return fenEtter.get(nokkel);
+  };
   for (const apning of alle) {
     for (const kort of lagKort([apning])) {
       assert.equal(kort.farge, apning.farge);
       assert.equal(kort.fen.split(' ')[1], kort.farge, `${apning.id}: feil side i trekket`);
       for (const kilde of kort.kilder) {
-        const chess = new Chess();
-        for (const san of kilde.forTrekk) chess.move(san);
+        const chess = new Chess(fenFor(kilde.forTrekk));
         assert.equal(kortId(chess.fen(), kort.farge), kort.id, `${apning.id}: ${kilde.forTrekk.join(' ')}`);
         const trekk = chess.move(kilde.san);
         assert.deepEqual([trekk.from, trekk.to], [kilde.fra, kilde.til], `${apning.id}: ${kilde.san}`);
