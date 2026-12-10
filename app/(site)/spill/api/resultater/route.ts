@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   let lagret = 0
   let vurdert = 0
   for (const o of tolket.data.oppforinger) {
-    const res = verifiserKlientResultat(o.spillId, o.dato, o.tilstand, o.bevis, innlogget.user.id)
+    const res = await verifiserKlientResultat(o.spillId, o.dato, o.tilstand, o.bevis, innlogget.user.id)
     if (!res) continue
     vurdert++
     const tidSek = klemTidSek(res.tidSek)
