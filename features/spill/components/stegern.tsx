@@ -354,7 +354,7 @@ export function Stegern({
         })
       } else {
         const nr = t.nr
-        const v = await spor<(Vurdering & { kvittering?: string; ikkeOrd?: undefined }) | { ikkeOrd: true }>({
+        const v = await spor<(Vurdering & { kvittering?: string; sjette?: number; ikkeOrd?: undefined }) | { ikkeOrd: true }>({
           type: "svar",
           dato,
           nr,
@@ -378,10 +378,11 @@ export function Stegern({
           if (x.nr !== nr || !x.apen) return x
           const s = tilSvar(svarTekst, v)
           if (nr === 6) return ferdigResultat({ ...x, finaleSvar: s })
-          return { ...x, apen: false, frist: 0, svar: [...x.svar.slice(0, nr), s] }
+          return { ...x, apen: false, frist: 0, svar: [...x.svar.slice(0, nr), s], ...(v.sjette && !x.sjetteNr ? { sjetteNr: v.sjette } : {}) }
         })
-        // Ask which question number 6 is about while the fifth answer is shown, so moving on needs no wait.
-        if (nr === 4 && !t.sjetteNr) {
+        // The fifth answer brings the number question 6 asks about; a server from before that is asked while the
+        // answer is shown, so moving on needs no wait.
+        if (nr === 4 && !t.sjetteNr && !v.sjette) {
           spor<{ n: number }>({ type: "sjette", dato })
             .then(({ n }) => oppdater((x) => (x.sjetteNr ? x : { ...x, sjetteNr: n })))
             .catch(() => {})

@@ -167,7 +167,9 @@ export async function POST(request: Request) {
       hint: 0,
       data: { ...okt.data, dm },
     })
-    return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt })
+    // After the fifth answer, question 6 comes next: which earlier question it asks about goes along, saving a call.
+    const sjette = data.nr === NORMALE - 1 ? { sjette: sjetteNr(data.dato) } : {}
+    return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt, ...sjette })
   }
 
   if (data.type === "sjette") return Response.json({ n: sjetteNr(data.dato) })
