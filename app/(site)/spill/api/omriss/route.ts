@@ -1,17 +1,11 @@
-import { z } from "zod"
+import { objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { avstand, landEtterId, naerhet, retning } from "@/features/spill/lib/geografi-svar"
 import { fullforServerSpill, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensOmriss } from "@/features/spill/lib/server/omriss"
 
 const FORSOK = 6
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.object({
-  dato: z.string(),
-  gjett: z.string().min(1).max(16),
-  okt: oktSkjema,
-})
+const foresporsel = objekt({ dato: tekst(), gjett: tekst(16, 1), okt: signert })
 
 type Utfall = { type: "ferdig" } | { type: "gjentatt" } | { type: "trekk"; forsok: number; ferdig: boolean }
 
@@ -21,11 +15,11 @@ function lesGjetninger(v: unknown): string[] {
 }
 
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) {
+  const kropp: unknown = await request.json().catch(() => null)
+  if (!foresporsel(kropp) || !kanSpilles(kropp.dato)) {
     return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
   }
-  const { dato, gjett, okt: klientOkt } = tolket.data
+  const { dato, gjett, okt: klientOkt } = kropp
   const gjettLand = landEtterId.get(gjett)
   if (!gjettLand) {
     return Response.json({ melding: "Ukjent land." }, { status: 400 })

@@ -1,22 +1,18 @@
-import { z } from "zod"
 import { erGyldigManed, klemTidSek, manedGrenser, spillEtterId } from "@/features/spill/lib/sosial"
 import type { SpillId } from "@/features/spill/lib/spill"
 import { signerResultatRad } from "@/features/spill/lib/server/resultat-signatur"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
-import { readJson, sameOrigin } from "@/lib/auth/validation"
+import { readJson, sameOrigin } from "@/lib/foresporsel"
+import { hvaSomHelst, liste, objekt, signert, tekst } from "@/lib/sjekk"
 
-const bevisSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const oppforingSkjema = z.object({
-  spillId: z.string().refine((id): id is SpillId => Boolean(spillEtterId(id))),
-  dato: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  tilstand: z.unknown().optional(),
-  bevis: bevisSkjema,
+const oppforingSkjema = objekt({
+  spillId: (id: unknown): id is SpillId => typeof id === "string" && Boolean(spillEtterId(id)),
+  dato: (d: unknown): d is string => tekst()(d) && /^\d{4}-\d{2}-\d{2}$/.test(d),
+  tilstand: hvaSomHelst,
+  bevis: signert,
 })
 
-const lagreSkjema = z.object({
-  oppforinger: z.array(oppforingSkjema).min(1).max(40),
-})
+const lagreSkjema = objekt({ oppforinger: liste(oppforingSkjema, 40, 1) })
 
 export async function GET(request: Request) {
   const innlogget = await hentBruker()
@@ -70,15 +66,14 @@ export async function POST(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = lagreSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(melding("Ugyldige resultatdata.", "Invalid result data."), 400)
+  if (!lagreSkjema(kropp)) return jsonPrivat(melding("Ugyldige resultatdata.", "Invalid result data."), 400)
 
   // Loaded here, not at the top: it pulls in every game's answers (about 26 MB of bundled data), and the GET that each
   // game page sends for "already played elsewhere" must not pay for that on a cold start.
   const { verifiserKlientResultat } = await import("@/features/spill/lib/server/klient-verifisering")
   let lagret = 0
   let vurdert = 0
-  for (const o of tolket.data.oppforinger) {
+  for (const o of kropp.oppforinger) {
     const res = verifiserKlientResultat(o.spillId, o.dato, o.tilstand, o.bevis, innlogget.user.id)
     if (!res) continue
     vurdert++

@@ -1,6 +1,6 @@
 import { lesFigur } from "@/features/spill/lib/duell/figur"
 import { erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
-import { readJson, sameOrigin } from "@/lib/auth/validation"
+import { readJson, sameOrigin } from "@/lib/foresporsel"
 
 /** Stores the player's duel figure on their game profile, so others can see it (e.g. as monthly winner). */
 export async function PUT(request: Request) {

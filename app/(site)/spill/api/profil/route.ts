@@ -1,11 +1,9 @@
-import { z } from "zod"
 import { lagVennekode, validerVisningsnavn } from "@/features/spill/lib/sosial"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
-import { readJson, sameOrigin } from "@/lib/auth/validation"
+import { readJson, sameOrigin } from "@/lib/foresporsel"
+import { objekt, tekst } from "@/lib/sjekk"
 
-const oppdaterSkjema = z.object({
-  visningsnavn: z.string().max(80),
-})
+const oppdaterSkjema = objekt({ visningsnavn: tekst(80) })
 
 export async function GET() {
   const innlogget = await hentBruker()
@@ -51,12 +49,11 @@ export async function PUT(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = oppdaterSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(melding("Ugyldig visningsnavn.", "Invalid display name."), 400)
+  if (!oppdaterSkjema(kropp)) return jsonPrivat(melding("Ugyldig visningsnavn.", "Invalid display name."), 400)
 
-  const vurdert = validerVisningsnavn(tolket.data.visningsnavn)
+  const vurdert = validerVisningsnavn(kropp.visningsnavn)
   if (!vurdert.ok) {
-    const vurdertEn = validerVisningsnavn(tolket.data.visningsnavn, "en")
+    const vurdertEn = validerVisningsnavn(kropp.visningsnavn, "en")
     return jsonPrivat(melding(vurdert.feil, vurdertEn.ok ? vurdert.feil : vurdertEn.feil), 400)
   }
 

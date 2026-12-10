@@ -1,21 +1,18 @@
-import { z } from "zod"
+import { en, enAv, liste, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensTilkoblinger } from "@/features/spill/lib/server/tilkoblinger"
 
 const LIV = 4
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("gjett"), dato: z.string(), ider: z.array(z.string().max(4)).length(4), okt: oktSkjema }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), okt: oktSkjema }),
-])
+const foresporsel = enAv(
+  objekt({ type: en("gjett"), dato: tekst(), ider: liste(tekst(4), 4, 4), okt: signert }),
+  objekt({ type: en("fasit"), dato: tekst(), okt: signert }),
+)
 
 // Groups stay on the server; the page only gets the 16 countries.
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data) || !kanSpilles(data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
   const { grupper } = dagensTilkoblinger(data.dato)
 
   if (data.type === "fasit") {

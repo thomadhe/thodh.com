@@ -1,24 +1,22 @@
-import { z } from "zod"
+import { en, enAv, heltall, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { MAKS_POENG, rundePoeng } from "@/features/spill/lib/heksagon"
 import { nivaaFor } from "@/features/spill/lib/heksagon-celler"
 import { dagensFasit, heleFasit, STEDER_PER_DAG, vurderGjetning } from "@/features/spill/lib/server/heksagonal-jakt"
 import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("gjett"),
-    dato: z.string(),
-    nr: z.number().int().min(0).max(STEDER_PER_DAG - 1),
+const foresporsel = enAv(
+  objekt({
+    type: en("gjett"),
+    dato: tekst(),
+    nr: heltall(0, STEDER_PER_DAG - 1),
     // An H3 index of one of the game's levels.
-    celle: z.string().max(20).refine((c) => nivaaFor(c) !== null),
-    forsok: z.number().int().min(1).max(3),
-    okt: oktSkjema,
+    celle: (c: unknown): c is string => tekst(20)(c) && nivaaFor(c) !== null,
+    forsok: heltall(1, 3),
+    okt: signert,
   }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), okt: oktSkjema }),
-])
+  objekt({ type: en("fasit"), dato: tekst(), okt: signert }),
+)
 
 function lesTallKart(v: unknown): Record<string, number> {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {}
@@ -32,9 +30,8 @@ function lesTallKart(v: unknown): Record<string, number> {
 // Places stay on the server; a guess gets its feedback and about how many hexes away it is, and the answer once it
 // is found or the third guess is spent.
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data) || !kanSpilles(data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
 
   if (data.type === "fasit") {
     const { nyOkt } = await spillTrekk(request, "heksagonal-jakt", data.dato, data.okt, (o) => ({

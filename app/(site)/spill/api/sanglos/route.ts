@@ -1,26 +1,24 @@
-import { z } from "zod"
+import { en, enAv, objekt, signert, tekst, valgfri } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { erSangKategori, SANG_KATEGORIER, TRINN } from "@/features/spill/lib/sanglos"
 import { fullforServerSpill, spillTrekk, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
 import { dagensSang, finnSang, slaOpp, sokKatalog, vurderGjett } from "@/features/spill/lib/server/sanglos"
 
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("sok"), q: z.string().min(2).max(60) }),
-  z.object({ type: z.literal("lyd"), dato: z.string(), kategori: z.string(), okt: oktSkjema }),
-  z.object({
-    type: z.literal("gjett"),
-    dato: z.string(),
-    kategori: z.string(),
-    sangId: z.string().max(200),
+const foresporsel = enAv(
+  objekt({ type: en("sok"), q: tekst(60, 2) }),
+  objekt({ type: en("lyd"), dato: tekst(), kategori: tekst(), okt: signert }),
+  objekt({
+    type: en("gjett"),
+    dato: tekst(),
+    kategori: tekst(),
+    sangId: tekst(200),
     // Songs from the catalogue search are judged by title and artist.
-    tittel: z.string().max(300).optional(),
-    artist: z.string().max(300).optional(),
-    okt: oktSkjema,
+    tittel: valgfri(tekst(300)),
+    artist: valgfri(tekst(300)),
+    okt: signert,
   }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), kategori: z.string(), okt: oktSkjema }),
-])
+  objekt({ type: en("fasit"), dato: tekst(), kategori: tekst(), okt: signert }),
+)
 
 type KatTilstand = { f: number; s?: "v" | "t"; fh?: boolean }
 
@@ -62,9 +60,8 @@ async function fullfor(okt: SamletOkt, dato: string, kat: Record<string, KatTils
 }
 
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   if (data.type === "sok") {
     const treff = await sokKatalog(data.q).catch(() => [])
     return Response.json({ treff })

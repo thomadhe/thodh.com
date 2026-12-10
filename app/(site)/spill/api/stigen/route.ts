@@ -1,32 +1,18 @@
-import { z } from "zod"
+import { en, enAv, heltall, objekt, signert, tekst } from "@/lib/sjekk"
 import { etikettFor, HJELPEMIDLER, STEG, statusFor } from "@/features/spill/lib/stigen"
 import { brukHjelp, harSporsmal, kanSpillesStigen, lesHjelp, lesValg, ovelseFor, svarPa, tilstandFor } from "@/features/spill/lib/server/stigen"
 import { fullforServerSpill, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
 
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
+const foresporsel = enAv(
   // The run so far and the current question: for a new run, a reload, or another device.
-  z.object({ type: z.literal("start"), dato: z.string(), okt: oktSkjema }),
+  objekt({ type: en("start"), dato: tekst(), okt: signert }),
   // An answer to step `steg` (0-based) with option `valg` (0–3, in the day's order).
-  z.object({
-    type: z.literal("svar"),
-    dato: z.string(),
-    steg: z.number().int().min(0).max(STEG - 1),
-    valg: z.number().int().min(0).max(3),
-    okt: oktSkjema,
-  }),
+  objekt({ type: en("svar"), dato: tekst(), steg: heltall(0, STEG - 1), valg: heltall(0, 3), okt: signert }),
   // A lifeline (50/50 or a second chance) on step `steg`, once each a run.
-  z.object({
-    type: z.literal("hjelp"),
-    dato: z.string(),
-    steg: z.number().int().min(0).max(STEG - 1),
-    hjelp: z.enum(HJELPEMIDLER),
-    okt: oktSkjema,
-  }),
+  objekt({ type: en("hjelp"), dato: tekst(), steg: heltall(0, STEG - 1), hjelp: en(...HJELPEMIDLER), okt: signert }),
   // The practice round after a lost run: the rest of the ladder with its answers, for fun. Nothing is stored.
-  z.object({ type: z.literal("ovelse"), dato: z.string(), okt: oktSkjema }),
-])
+  objekt({ type: en("ovelse"), dato: tekst(), okt: signert }),
+)
 
 type Tilstand = ReturnType<typeof tilstandFor>
 type Utfall =
@@ -39,9 +25,8 @@ const ugyldig = () => Response.json({ melding: "Ugyldig forespørsel.", meldingE
 // Every reply is the whole run as the server sees it (`tilstand`): answered steps with the right option, and the
 // current question without it. The page keeps that, so a reload or a second device simply picks up the same run.
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpillesStigen(tolket.data.dato)) return ugyldig()
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data) || !kanSpillesStigen(data.dato)) return ugyldig()
   const { dato } = data
   if (!harSporsmal(dato)) {
     return Response.json({ melding: "Dagens spørsmål er ikke klare ennå.", meldingEn: "Today's questions aren't ready yet." }, { status: 503 })

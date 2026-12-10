@@ -1,26 +1,17 @@
-import { z } from "zod"
+import { ellerNull, en, enAv, heltall, liste, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { fasit, gjett, hint } from "@/features/spill/lib/server/anelseslos"
 import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("gjett"), dato: z.string(), ord: z.string().max(40), okt: oktSkjema }),
-  z.object({
-    type: z.literal("hint"),
-    dato: z.string(),
-    beste: z.number().int().positive().nullable(),
-    gjettet: z.array(z.string().max(40)).max(2000),
-    okt: oktSkjema,
-  }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), okt: oktSkjema }),
-])
+const foresporsel = enAv(
+  objekt({ type: en("gjett"), dato: tekst(), ord: tekst(40), okt: signert }),
+  objekt({ type: en("hint"), dato: tekst(), beste: ellerNull(heltall(1)), gjettet: liste(tekst(40), 2000), okt: signert }),
+  objekt({ type: en("fasit"), dato: tekst(), okt: signert }),
+)
 
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
   if (!kanSpilles(data.dato)) return Response.json({ melding: "Den dagen kan ikke spilles ennå." }, { status: 400 })
 
   // A guess is judged before the session is loaded: a typo or unknown word costs no database round trip.

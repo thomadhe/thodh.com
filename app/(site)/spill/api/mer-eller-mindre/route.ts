@@ -1,17 +1,10 @@
-import { z } from "zod"
+import { en, heltall, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { dagensMerEllerMindre, KATEGORIER_PER_DAG, RUNDER_PER_KATEGORI } from "@/features/spill/lib/mer-eller-mindre"
 import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const TOTALT = KATEGORIER_PER_DAG * RUNDER_PER_KATEGORI
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.object({
-  dato: z.string(),
-  nr: z.number().int().min(0).max(TOTALT - 1),
-  valg: z.union([z.literal(0), z.literal(1)]),
-  okt: oktSkjema,
-})
+const foresporsel = objekt({ dato: tekst(), nr: heltall(0, TOTALT - 1), valg: en(0, 1), okt: signert })
 
 function lesSvarKart(v: unknown): Record<string, 0 | 1> {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {}
@@ -23,11 +16,11 @@ function lesSvarKart(v: unknown): Record<string, 0 | 1> {
 }
 
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) {
+  const kropp: unknown = await request.json().catch(() => null)
+  if (!foresporsel(kropp) || !kanSpilles(kropp.dato)) {
     return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   }
-  const { dato, nr, valg, okt: klientOkt } = tolket.data
+  const { dato, nr, valg, okt: klientOkt } = kropp
   const runder = dagensMerEllerMindre(dato).flatMap((k) => k.runder)
   const runde = runder[nr]
   if (!runde) {

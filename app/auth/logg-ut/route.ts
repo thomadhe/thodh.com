@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { INNLOGGET_HINT, innloggetHintValg } from "@/lib/innlogget-hint";
 import { createClient } from "@/lib/supabase/server";
-import { sameOrigin } from "@/lib/auth/validation";
+import { sameOrigin } from "@/lib/foresporsel";
 
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };

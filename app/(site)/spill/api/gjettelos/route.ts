@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { en, enAv, heltall, objekt, signert, tekst, type Sjekk } from "@/lib/sjekk"
 import { erGyldigKode } from "@/features/spill/lib/duell/rom"
 import { ANTALL, formaterPoeng, MAKS_SUM, summer } from "@/features/spill/lib/gjettelos"
 import {
@@ -11,27 +11,21 @@ import {
 } from "@/features/spill/lib/server/gjettelos"
 import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
-const gjett = z.number().finite().positive().max(1e30)
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
+const gjett: Sjekk<number> = (x): x is number => typeof x === "number" && x > 0 && x <= 1e30
 
-const foresporsel = z.object({
-  dato: z.string(),
-  nr: z.number().int().min(0).max(ANTALL - 1),
-  gjett,
-  okt: oktSkjema,
-})
+const foresporsel = objekt({ dato: tekst(), nr: heltall(0, ANTALL - 1), gjett, okt: signert })
 
-const rom = { kode: z.string().refine(erGyldigKode), runde: z.number().int().min(0).max(999) }
+const rom = { kode: erGyldigKode, runde: heltall(0, 999) }
 // `nr` is a question of an earlier day, or with dato "bank" an index in the duel bank.
-const sporsmal = { ...rom, i: z.number().int().min(0).max(ANTALL - 1), dato: z.string().max(10), nr: z.number().int().min(0).max(9999) }
-const duell = z.discriminatedUnion("type", [
+const sporsmal = { ...rom, i: heltall(0, ANTALL - 1), dato: tekst(10), nr: heltall(0, 9999) }
+const duell = enAv(
   // The questions for one round of a duel, from earlier days only, without their answers.
-  z.object({ type: z.literal("duell"), ...rom }),
+  objekt({ type: en("duell"), ...rom }),
   // A player's guess: stamped and signed with the time, but the answer stays here.
-  z.object({ type: z.literal("duell-gjett"), ...sporsmal, id: z.string().min(1).max(40), gjett }),
+  objekt({ type: en("duell-gjett"), ...sporsmal, id: tekst(40, 1), gjett }),
   // The answer, signed, asked for by the host once the question has closed.
-  z.object({ type: z.literal("duell-fasit"), ...sporsmal }),
-])
+  objekt({ type: en("duell-fasit"), ...sporsmal }),
+)
 
 // Errors carry `meldingEn` next to `melding`, for the reader's language. The pages can also translate the Norwegian
 // one themselves (feilmelding in lib/gjettelos.ts).
@@ -47,11 +41,10 @@ function lesPoengKart(v: unknown): Record<string, number> {
 
 // The page only has the questions. The answer and its source come back here once the player has guessed.
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null)
+  const body: unknown = await request.json().catch(() => null)
   if (body && typeof body === "object" && "type" in body) return duellSvar(body)
-  const tolket = foresporsel.safeParse(body)
-  if (!tolket.success || !kanSpillesGjettelos(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
-  const { dato, nr, gjett: g, okt: klientOkt } = tolket.data
+  if (!foresporsel(body) || !kanSpillesGjettelos(body.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
+  const { dato, nr, gjett: g, okt: klientOkt } = body
   const res = vurder(dato, nr, g)
 
   const { okt, nyOkt, svar: ferdigPoeng } = await spillTrekk(request, "gjettelos", dato, klientOkt, (o) => {
@@ -77,10 +70,8 @@ export async function POST(request: Request) {
   return Response.json({ ...res, okt: nyOkt })
 }
 
-function duellSvar(body: unknown) {
-  const tolket = duell.safeParse(body)
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
-  const data = tolket.data
+function duellSvar(data: unknown) {
+  if (!duell(data)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   if (data.type === "duell") {
     const liste = gjettelosDuellSporsmal(data.kode, data.runde)
     if (!liste.length) return Response.json({ melding: "Duellen trenger minst én tidligere dag å hente spørsmål fra.", meldingEn: "The duel needs at least one earlier day to take questions from." }, { status: 409 })

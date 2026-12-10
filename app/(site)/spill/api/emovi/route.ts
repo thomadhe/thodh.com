@@ -1,18 +1,16 @@
-import { z } from "zod"
+import { en, enAv, heltall, objekt, signert, tekst, type Sjekk } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { hintTekst } from "@/features/spill/lib/emovi"
 import { dagensFilm, erRiktigFilm, plakat } from "@/features/spill/lib/server/emovi"
 import { fullforServerSpill, spillTrekk, type NesteOkt, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
 
 const LIV = 3
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("gjett"), dato: z.string(), tittel: z.string().max(200), aar: z.number().int(), okt: oktSkjema }),
-  z.object({ type: z.literal("hint"), dato: z.string(), nr: z.number().int().min(1).max(3), okt: oktSkjema }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), okt: oktSkjema }),
-])
-type Foresporsel = z.infer<typeof foresporsel>
+const foresporsel = enAv(
+  objekt({ type: en("gjett"), dato: tekst(), tittel: tekst(200), aar: heltall(), okt: signert }),
+  objekt({ type: en("hint"), dato: tekst(), nr: heltall(1, 3), okt: signert }),
+  objekt({ type: en("fasit"), dato: tekst(), okt: signert }),
+)
+type Foresporsel = typeof foresporsel extends Sjekk<infer T> ? T : never
 
 type Utfall = { neste?: NesteOkt; ferdig?: { status: "vunnet" | "tapt"; etikett: string; poeng: number; forsok: number; hint: number; medTid: boolean } }
 
@@ -56,9 +54,8 @@ function utfall(data: Foresporsel, film: ReturnType<typeof dagensFilm>, okt: Sam
 }
 
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data) || !kanSpilles(data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   const film = dagensFilm(data.dato)
   const { okt, nyOkt, svar } = await spillTrekk(request, "emovi", data.dato, data.okt, (o) => {
     const u = utfall(data, film, o)

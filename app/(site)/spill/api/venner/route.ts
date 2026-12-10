@@ -1,11 +1,11 @@
-import { z } from "zod"
 import { erGyldigVennekode, normaliserVennekode, type VennOppforing } from "@/features/spill/lib/sosial"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
-import { readJson, sameOrigin } from "@/lib/auth/validation"
+import { readJson, sameOrigin } from "@/lib/foresporsel"
+import { en, objekt, tekst, uuid } from "@/lib/sjekk"
 
-const sendSkjema = z.object({ kode: z.string().max(24) })
-const godtaSkjema = z.object({ vennskapId: z.string().uuid(), handling: z.literal("godta") })
-const slettSkjema = z.object({ vennskapId: z.string().uuid() })
+const sendSkjema = objekt({ kode: tekst(24) })
+const godtaSkjema = objekt({ vennskapId: uuid, handling: en("godta") })
+const slettSkjema = objekt({ vennskapId: uuid })
 
 type RpcVennRad = {
   vennskap_id: string
@@ -74,10 +74,9 @@ export async function POST(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = sendSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(melding("Skriv inn en vennekode.", "Enter a friend code."), 400)
+  if (!sendSkjema(kropp)) return jsonPrivat(melding("Skriv inn en vennekode.", "Enter a friend code."), 400)
 
-  const kode = normaliserVennekode(tolket.data.kode)
+  const kode = normaliserVennekode(kropp.kode)
   if (!erGyldigVennekode(kode)) return jsonPrivat(melding("Vennekoden må ha 6 gyldige tegn.", "Friend codes are 6 valid characters."), 400)
 
   const { supabase, user } = innlogget
@@ -141,13 +140,12 @@ export async function PATCH(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = godtaSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(FEIL.foresporsel, 400)
+  if (!godtaSkjema(kropp)) return jsonPrivat(FEIL.foresporsel, 400)
 
   const { data, error } = await innlogget.supabase
     .from("spill_vennskap")
     .update({ status: "godtatt", oppdatert_kl: new Date().toISOString() })
-    .eq("id", tolket.data.vennskapId)
+    .eq("id", kropp.vennskapId)
     .eq("mottaker_id", innlogget.user.id)
     .eq("status", "venter")
     .select("id")
@@ -170,10 +168,9 @@ export async function DELETE(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = slettSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(FEIL.foresporsel, 400)
+  if (!slettSkjema(kropp)) return jsonPrivat(FEIL.foresporsel, 400)
 
-  const { error } = await innlogget.supabase.from("spill_vennskap").delete().eq("id", tolket.data.vennskapId)
+  const { error } = await innlogget.supabase.from("spill_vennskap").delete().eq("id", kropp.vennskapId)
   if (error) return jsonPrivat(melding("Klarte ikke å fjerne vennskapet.", "Couldn't remove the friend."), 500)
   return jsonPrivat({ ok: true })
 }

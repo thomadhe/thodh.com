@@ -1,14 +1,14 @@
 import type { PostgrestError } from "@supabase/supabase-js"
-import { z } from "zod"
 import { erGyldigVennekode, LIGA_NAVN_MAKS, LIGA_NAVN_MIN, normaliserVennekode, type Liga } from "@/features/spill/lib/sosial"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
-import { readJson, sameOrigin } from "@/lib/auth/validation"
+import { readJson, sameOrigin } from "@/lib/foresporsel"
+import { en, enAv, objekt, tekst, uuid, valgfri } from "@/lib/sjekk"
 
-const postSkjema = z.discriminatedUnion("handling", [
-  z.object({ handling: z.literal("opprett"), navn: z.string().max(200) }),
-  z.object({ handling: z.literal("bli-med"), kode: z.string().max(24) }),
-])
-const slettSkjema = z.object({ ligaId: z.string().uuid(), brukerId: z.string().uuid().optional() })
+const postSkjema = enAv(
+  objekt({ handling: en("opprett"), navn: tekst(200) }),
+  objekt({ handling: en("bli-med"), kode: tekst(24) }),
+)
+const slettSkjema = objekt({ ligaId: uuid, brukerId: valgfri(uuid) })
 
 type RpcLigaRad = {
   liga_id: string
@@ -101,11 +101,10 @@ export async function POST(request: Request) {
   } catch {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
-  const tolket = postSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(FEIL.foresporsel, 400)
+  if (!postSkjema(kropp)) return jsonPrivat(FEIL.foresporsel, 400)
 
-  if (tolket.data.handling === "opprett") {
-    const navn = tolket.data.navn.replace(/\s+/g, " ").trim()
+  if (kropp.handling === "opprett") {
+    const navn = kropp.navn.replace(/\s+/g, " ").trim()
     if (navn.length < LIGA_NAVN_MIN || navn.length > LIGA_NAVN_MAKS || /[\x00-\x1f\x7f]/.test(navn)) {
       return jsonPrivat(ligaFeil({ hint: "navn" } as PostgrestError).kropp, 400)
     }
@@ -119,7 +118,7 @@ export async function POST(request: Request) {
     return jsonPrivat({ ok: true, ligaId: rad.id, navn: rad.navn, kode: rad.kode }, 201)
   }
 
-  const kode = normaliserVennekode(tolket.data.kode)
+  const kode = normaliserVennekode(kropp.kode)
   if (!erGyldigVennekode(kode)) return jsonPrivat(melding("Ligakoden må ha 6 gyldige tegn.", "League codes are 6 valid characters."), 400)
   const { data, error } = await innlogget.supabase.rpc("spill_liga_bli_med", { p_kode: kode })
   if (error) {
@@ -143,9 +142,8 @@ export async function DELETE(request: Request) {
   } catch {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
-  const tolket = slettSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(FEIL.foresporsel, 400)
-  const { ligaId, brukerId } = tolket.data
+  if (!slettSkjema(kropp)) return jsonPrivat(FEIL.foresporsel, 400)
+  const { ligaId, brukerId } = kropp
 
   if (brukerId && brukerId !== innlogget.user.id) {
     const { data, error } = await innlogget.supabase.rpc("spill_liga_fjern_medlem", { p_liga: ligaId, p_bruker: brukerId })
