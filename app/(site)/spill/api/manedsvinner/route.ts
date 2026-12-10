@@ -5,7 +5,7 @@ import { aggregerSeierherre, type RaTavleRad } from "@/features/spill/lib/server
 import { forrigeManed } from "@/features/spill/lib/manedsvinner"
 import { harFastResultatNokkel } from "@/features/spill/lib/server/resultat-signatur"
 import { hentBruker, jsonPrivat } from "@/features/spill/lib/server/sosial-api"
-import { createAnonClient, createClient } from "@/lib/supabase/server"
+import { anonDb } from "@/lib/supabase/innlogget"
 
 /**
  * The top three of a month's global overall board (last month by default), with their duel figures.
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   const ferdig = maned < gjeldendeManed(iDag)
   if (!ferdig && !innlogget) return jsonPrivat({ melding: "Logg inn for å se denne måneden." }, 401)
 
-  const supabase = innlogget?.supabase ?? (gjest ? createAnonClient() : await createClient())
+  const supabase = innlogget?.supabase ?? anonDb()
   const { fra, til } = manedGrenser(maned)
   const svar = await Promise.all(
     SEIERHERRE_SPILL.map((id) =>

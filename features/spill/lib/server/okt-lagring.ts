@@ -1,8 +1,7 @@
 import "server-only"
 
-import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { authCookieOptions } from "@/lib/supabase/config"
-import { createClient } from "@/lib/supabase/server"
+import { hentInnlogget as hentSesjon, type Innlogget } from "@/lib/supabase/innlogget"
 import { klemTidSek, type ServerSpillId } from "../sosial"
 import { flettOkt, kanFortsetteFraToken, spiltPaaDagen, type DbOktRad, type FlettetOkt } from "./okt-flett"
 import {
@@ -16,7 +15,7 @@ import {
   type SignertPakke,
 } from "./resultat-signatur"
 
-export type Innlogget = { supabase: SupabaseClient; user: Pick<User, "id" | "email" | "user_metadata"> }
+export type { Innlogget }
 
 /** Zero-cost check: skip Supabase Auth roundtrip on public game API calls when no auth cookie is sent. */
 export function harAuthCookie(request: Request): boolean {
@@ -25,19 +24,7 @@ export function harAuthCookie(request: Request): boolean {
 }
 
 export async function hentInnlogget(request: Request): Promise<Innlogget | null> {
-  if (!harAuthCookie(request)) return null
-  try {
-    const supabase = await createClient()
-    // getClaims checks the token's signature locally against the project's public key (cached), so a logged-in move
-    // no longer waits on a separate round trip to Supabase Auth. Postgres checks the same token on every query.
-    const { data, error } = await supabase.auth.getClaims()
-    const claims = data?.claims
-    const id = claims?.sub
-    if (error || !claims || !id) return null
-    return { supabase, user: { id, email: claims.email, user_metadata: claims.user_metadata ?? {} } }
-  } catch {
-    return null
-  }
+  return harAuthCookie(request) ? hentSesjon() : null
 }
 
 export type ServerOktRad = DbOktRad
