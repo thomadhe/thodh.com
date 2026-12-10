@@ -18,7 +18,7 @@ export type Har = { has(k: string): boolean }
  * The bank-wide word lists the matching asks about (see `Kjente`, `aliaser`, `hentVanligeNavneord`, `hentBankOrd`), when
  * a bank has them ready. Without them the engine builds them from every prompt (`Bank.allePrompter`).
  */
-export type FerdigeLister = {
+type FerdigeLister = {
   kjente(sprak: Sprak): Kjente
   aliaser(sprak: Sprak): { get(k: string): AliasNavn | undefined }
   navneord(sprak: Sprak): Har
@@ -79,10 +79,10 @@ export async function kjor<T>(f: () => T): Promise<T> {
  * (see `toleranse` for how many typos a length allows at most). Lower it to make the game stricter, raise it to make
  * it kinder. Typos on top of a sound-alike spelling (`fonetisk`) use `MAKS_FEILANDEL_FONETISK`.
  */
-export const MAKS_FEILANDEL = 0.3
-export const MAKS_FEILANDEL_FONETISK = 0.3
+const MAKS_FEILANDEL = 0.3
+const MAKS_FEILANDEL_FONETISK = 0.3
 /** A first letter may be wrong from this length on, in both texts ("Mali" never becomes Bali). */
-export const FORBOKSTAV_MIN = 5
+const FORBOKSTAV_MIN = 5
 /** A text at least this long that is the start of one answer only, and this share of it, counts ("Schwarzenegg"). */
 export const PREFIKS_MIN = 5
 export const PREFIKS_ANDEL = 0.6
@@ -2871,7 +2871,7 @@ export function sjetteNr(dato: string) {
 export const lesSprak = (v: unknown): Sprak => (v === "en" ? "en" : "no")
 
 // Every word in the bank's own lists, in either language: answers, wrong answers, English twins and places, built
-// once, on the first miss that needs it (or read from stegern-bankindeks.json). Ordbøkene's word forms count too (see
+// once, on the first miss that needs it (or looked up in the shards, see stegern-skar.ts). Ordbøkene's word forms count too (see
 // `erIkkeOrd`). The open-data extras (ekstra-svar.json) are left out: they are large and slow to read, and a word only
 // they know just gets a retry.
 let bankOrd: Har | null = null

@@ -20,7 +20,6 @@ export {
   lesSprak,
   sjetteNr,
   stegernSum,
-  type LagretSvar,
 } from "./stegern-motor"
 
 /** The keys a text is first looked up by (see `kjor`). */
