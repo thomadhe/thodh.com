@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { kanVaereInnlogget } from "@/lib/innlogget-hint"
 import { useSprak } from "@/lib/sprak"
 import { iDagOslo } from "../lib/dag"
 import { STANDARD_FIGUR, type Figur as FigurValg } from "../lib/duell/figur"
@@ -53,10 +54,12 @@ function lastVinnere(): Promise<Data | null> {
   const test = new URLSearchParams(window.location.search).get("vinner")
   const iDag = iDagOslo()
   if (test === "demo") return Promise.resolve({ maned: forrigeManed(iDag), vinnere: DEMO })
-  const maned = test && /^d{4}-d{2}$/.test(test) ? test : forrigeManed(iDag)
+  const maned = test && /^\d{4}-\d{2}$/.test(test) ? test : forrigeManed(iDag)
   let p = hentet.get(maned)
   if (!p) {
-    p = fetch(`/spill/api/manedsvinner?maned=${maned}`, { cache: "no-store" })
+    // A guest asks for the shared copy the CDN can keep; a signed-in player gets their own (to be marked "you").
+    const url = `/spill/api/manedsvinner?maned=${maned}${kanVaereInnlogget() ? "" : "&gjest=1"}`
+    p = fetch(url, kanVaereInnlogget() ? { cache: "no-store" } : undefined)
       .then((r) => (r.ok ? r.json() : null))
       .then((d: Data | null) => (d?.vinnere?.some((v) => v.plass === 1) ? d : null))
       .catch(() => null)
@@ -244,7 +247,7 @@ export function Manedsvinner({ apen = false, onLukk }: { apen?: boolean; onLukk?
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1 pt-[5px] pb-0.5">
-          <Link href="/spill/ledertavle" onClick={lukk} className="text-[12px] text-[#000080] underline">
+          <Link prefetch={false} href="/spill/ledertavle" onClick={lukk} className="text-[12px] text-[#000080] underline">
             {en ? "See the leaderboard" : "Se ledertavla"}
           </Link>
           <button type="button" autoFocus onClick={lukk} className="os-knapp h-[26px] min-w-24 px-3 text-[12px] font-bold text-black">
