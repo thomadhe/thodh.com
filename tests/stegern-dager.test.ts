@@ -5,7 +5,7 @@ import { enStegernDagerFiler } from "../features/spill/data/stegern/en"
 import { stegernDuellBank } from "../features/spill/data/stegern-duell"
 import { dagNummer, iDagOslo, leggTilDager } from "../features/spill/lib/dag"
 import bankIndeks from "../features/spill/lib/server/stegern-bankindeks.json"
-import { byggOppgave, dagFor, duellDager, erRepris, lagBankIndeks } from "../features/spill/lib/server/stegern-logikk"
+import { bankIndeksAvvik, byggOppgave, dagFor, duellDager, erRepris, lagBankIndeks } from "../features/spill/lib/server/stegern-logikk"
 import { STEGERN_START } from "../features/spill/lib/stegern"
 import { sjekkTvilling } from "./stegern-tvilling"
 
@@ -177,4 +177,8 @@ test("6/7-stegern: den forhåndsbygde bankindeksen er bygd av dagens lister", ()
   const ny = lagBankIndeks()
   assert.equal(bankIndeks.avtrykk, ny.avtrykk, "stegern-bankindeks.json er utdatert: kjør node scripts/stegern-bygg-indeks.mjs")
   assert.ok(JSON.stringify(bankIndeks) === JSON.stringify(ny), "stegern-bankindeks.json er utdatert: kjør node scripts/stegern-bygg-indeks.mjs")
+})
+
+test("6/7-stegern: listene lest fra bankindeksen er de samme som de bygde", () => {
+  assert.deepEqual(bankIndeksAvvik(), [])
 })

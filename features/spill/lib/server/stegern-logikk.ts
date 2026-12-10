@@ -1123,13 +1123,16 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
       const k = a.nokler[j]
       const nokkelNr = j + 1
       // The answer that claimed the key (see `grunnNokler`) also gets its numbers and category stem.
-      if (indeks.get(k) === i) {
-        tall.set(k, tallIOrd(n))
+      const eier = indeks.get(k) === i
+      // The name's canonical words, read once for both uses below.
+      const kanon = eier || !streng ? ordKanon(n) : []
+      if (eier) {
+        tall.set(k, tallAv(kanon))
         tallUtenOrd.set(k, tallIOrd(n, "ingen"))
         leggTilKatStamme(k, i)
       }
       if (!streng) {
-        const w = ordKanon(n)
+        const w = kanon
         const tVal = tallAv(w)
         const kk = w.join("").replace(/aa/g, "a")
         leggTilKanon(kk, tVal, i)
@@ -1293,6 +1296,7 @@ export function brukTvillinger(med: boolean) {
     bygde[sprak].clear()
     kjenteSett[sprak] = null
     forhandsOrd[sprak] = null
+    forhandsPrompter[sprak] = null
     aliasOrd[sprak] = null
     vanligeNavneord[sprak] = null
   }
@@ -1377,7 +1381,8 @@ type Kjente = {
   raaEgen: Set<string>
   /** The bank prompts (by number in `prompter`) that have each key as a hand-written answer or wrong answer. */
   hvor: Map<string, number[]>
-  prompter: Grunn[]
+  /** Each bank prompt's hand-written keys and wrong answers (see `erBeslektet`). */
+  prompter: { indeks: ReadonlySet<string> | ReadonlyMap<string, number>; nei: ReadonlySet<string> }[]
   /** Countries and capitals. */
   geo: Set<string>
 }
@@ -1392,7 +1397,7 @@ const allePrompter = () => [...stegernDager.flatMap((d) => [...d.sporsmal, d.fin
  * another.
  */
 function hentKjente(sprak: Sprak): Kjente {
-  return (kjenteSett[sprak] ??= byggKjente(sprak))
+  return (kjenteSett[sprak] ??= brukIndeks() ? lesKjente(sprak) : byggKjente(sprak))
 }
 
 function byggKjente(sprak: Sprak): Kjente {
@@ -1402,7 +1407,7 @@ function byggKjente(sprak: Sprak): Kjente {
   const raa = new Set<string>()
   const raaEgen = new Set<string>()
   const hvor = new Map<string, number[]>()
-  const prompter: Grunn[] = []
+  const prompter: Kjente["prompter"] = []
   const geo = new Set<string>()
   const merk = (k: string, nr: number) => {
     const l = hvor.get(k)
@@ -1475,7 +1480,7 @@ function erBeslektet(o: Oppgave, t: string) {
       for (const x of o.nei) if (andre.indeks.has(x)) n++
       for (const x of andre.nei) if (egne.has(x)) n++
       const [liten, stor] = egne.size < andre.indeks.size ? [egne, andre.indeks] : [andre.indeks, egne]
-      for (const x of liten.keys()) if (n >= krav || (stor.has(x) && ++n >= krav)) break
+      for (const x of liten.keys()) if (n >= krav || (stor.has(x as never) && ++n >= krav)) break
       cache.set(nr, (svar = n >= krav))
     }
     if (svar) return true
@@ -1484,18 +1489,26 @@ function erBeslektet(o: Oppgave, t: string) {
 }
 
 /**
- * The bank's real words (`Kjente.ord` and `Kjente.raa`) as built ahead of time by scripts/stegern-bygg-indeks.mjs
- * (stegern-bankindeks.json), so a cold server need not build every prompt in the bank to tell whether a text is one.
- * Only used while the file was built from these very lists (`indeksAvtrykk`); otherwise everything is built here as
- * before, and a test asks for the file to be built again.
+ * The bank-wide word lists (`hentKjente`, `aliaser`, `hentVanligeNavneord`, `hentBankOrd`) as built ahead of time by
+ * scripts/stegern-bygg-indeks.mjs (stegern-bankindeks.json), so a cold server need not build every prompt in the bank
+ * on its first answer or suggestion. Only used while the file was built from these very lists (`indeksAvtrykk`);
+ * otherwise everything is built here as before, and a test asks for the file to be built again.
+ *
+ * Each list is one string, one entry per line: far cheaper to load than arrays of 100 000 strings, and only split when
+ * a request needs it. `flagg` has one character per word in `ord` (1 a name, 2 a common noun, 4 a country or capital).
+ * `prompter` has one line per bank prompt (`allePrompter`): its wrong answers, then each answer's keys, marked "+" for a
+ * common noun, tab-separated. `raa` and `raaEgen` only keep keys with æ, ø or å, the only ones they are asked about.
  */
-// Each list is one string, one word per line: far cheaper to load than an array of 100 000 strings, and only split
-// when a request needs it.
-type BankIndeks = { avtrykk: string; no: { ord: string; raa: string }; en: { ord: string; raa: string } }
+type BankIndeksSprak = { ord: string; flagg: string; raa: string; raaEgen: string; prompter: string; navneord: string }
+type BankIndeks = { avtrykk: string; bankOrd: string; no: BankIndeksSprak; en: BankIndeksSprak }
 const BANK_INDEKS = bankIndeksData as BankIndeks
 type KjenteOrd = Pick<Kjente, "ord" | "raa">
 const forhandsOrd: Record<Sprak, KjenteOrd | null> = { no: null, en: null }
 let indeksGyldig: boolean | null = null
+
+const linjer = (s: string) => (s ? s.split("\n") : [])
+const nokkelListe = (s: string) => (s ? s.split(" ") : [])
+const medAeoa = (sett: Iterable<string>) => [...sett].filter((x) => /[æøå]/.test(x)).sort().join("\n")
 
 /**
  * A fingerprint of everything the bank-wide word lists are built from: every prompt's text, answers, wrong answers
@@ -1517,27 +1530,97 @@ export function indeksAvtrykk() {
 
 /** What scripts/stegern-bygg-indeks.mjs writes to stegern-bankindeks.json, always built from the lists themselves. */
 export function lagBankIndeks(): BankIndeks {
-  const del = (sprak: Sprak) => {
+  const del = (sprak: Sprak): BankIndeksSprak => {
     const k = byggKjente(sprak)
-    // `raa` is only asked about texts with æ, ø or å (see `erKjent`), so only such keys are kept.
-    return { ord: [...k.ord].sort().join("\n"), raa: [...k.raa].filter((x) => /[æøå]/.test(x)).sort().join("\n") }
+    const ord = [...k.ord].sort()
+    const flagg = ord.map((x) => String.fromCharCode(48 + (k.egen.has(x) ? 1 : 0) + (k.vanlige.has(x) ? 2 : 0) + (k.geo.has(x) ? 4 : 0))).join("")
+    const prompter = allePrompter().map((s) => {
+      const g = kuratertGrunn(s, sprak)
+      if (g.alternativer.some((a) => a.ekstra)) throw new Error(`Åpne ekstra-svar i den kuraterte lista: ${s.tekst}`)
+      return [[...g.nei].join(" "), ...g.alternativer.map((a) => (g.boyelige.has(a.nokler[0]) ? "+" : "-") + a.nokler.join(" "))].join("\t")
+    })
+    return { ord: ord.join("\n"), flagg, raa: medAeoa(k.raa), raaEgen: medAeoa(k.raaEgen), prompter: prompter.join("\n"), navneord: [...byggVanligeNavneord(sprak)].sort().join("\n") }
   }
-  return { avtrykk: indeksAvtrykk(), no: del("no"), en: del("en") }
+  return { avtrykk: indeksAvtrykk(), bankOrd: [...byggBankOrd()].sort().join("\n"), no: del("no"), en: del("en") }
 }
 
-function forhandsKjente(sprak: Sprak): KjenteOrd | null {
-  if (!medTvillinger) return null
+/** Whether stegern-bankindeks.json was built from the lists as they are (checked once per server). */
+function brukIndeks() {
+  if (!medTvillinger) return false
   if (indeksGyldig === null) {
     indeksGyldig = BANK_INDEKS.avtrykk === indeksAvtrykk()
     if (!indeksGyldig) console.warn("6/7-Stegern: stegern-bankindeks.json er utdatert; kjør node scripts/stegern-bygg-indeks.mjs")
   }
-  if (!indeksGyldig) return null
-  return (forhandsOrd[sprak] ??= { ord: new Set(BANK_INDEKS[sprak].ord.split("\n")), raa: new Set(BANK_INDEKS[sprak].raa.split("\n")) })
+  return indeksGyldig
+}
+
+const forhandsKjente = (sprak: Sprak): KjenteOrd | null => (brukIndeks() ? lesOrd(sprak) : null)
+const lesOrd = (sprak: Sprak) => (forhandsOrd[sprak] ??= { ord: new Set(linjer(BANK_INDEKS[sprak].ord)), raa: new Set(linjer(BANK_INDEKS[sprak].raa)) })
+
+type ForhandsPrompt = { nei: string[]; svar: { nokler: string[]; vanlig: boolean }[] }
+const forhandsPrompter: Record<Sprak, ForhandsPrompt[] | null> = { no: null, en: null }
+function lesPrompter(sprak: Sprak) {
+  return (forhandsPrompter[sprak] ??= linjer(BANK_INDEKS[sprak].prompter).map((linje) => {
+    const [nei, ...svar] = linje.split("\t")
+    return { nei: nokkelListe(nei), svar: svar.map((a) => ({ nokler: nokkelListe(a.slice(1)), vanlig: a[0] === "+" })) }
+  }))
+}
+
+/** `Kjente` from stegern-bankindeks.json: the same lists `byggKjente` builds. */
+function lesKjente(sprak: Sprak): Kjente {
+  const d = BANK_INDEKS[sprak]
+  const { ord, raa } = lesOrd(sprak)
+  const egen = new Set<string>()
+  const vanlige = new Set<string>()
+  const geo = new Set<string>()
+  let i = 0
+  for (const x of ord) {
+    const f = d.flagg.charCodeAt(i++) - 48
+    if (f & 1) egen.add(x)
+    if (f & 2) vanlige.add(x)
+    if (f & 4) geo.add(x)
+  }
+  const hvor = new Map<string, number[]>()
+  const merk = (k: string, nr: number) => {
+    const l = hvor.get(k)
+    if (!l) hvor.set(k, [nr])
+    else if (l[l.length - 1] !== nr) l.push(nr)
+  }
+  const prompter = lesPrompter(sprak).map((p, nr) => {
+    const indeks = new Set<string>()
+    for (const a of p.svar) for (const k of a.nokler) indeks.add(k)
+    const nei = new Set(p.nei)
+    indeks.forEach((k) => merk(k, nr))
+    nei.forEach((k) => merk(k, nr))
+    return { indeks, nei }
+  })
+  return { ord, egen, vanlige, raa, raaEgen: new Set(linjer(d.raaEgen)), hvor, prompter, geo }
 }
 
 /** The bank's real words in `sprak`: the full lists when already built, else the ones built ahead of time. */
 const kjenteOrd = (sprak: Sprak): KjenteOrd => kjenteSett[sprak] ?? forhandsKjente(sprak) ?? hentKjente(sprak)
 const kjente = (sprak: Sprak) => kjenteOrd(sprak).ord
+
+/**
+ * For the tests: where the lists read from stegern-bankindeks.json differ from the ones built from the bank (empty
+ * when they are the same, as they must be).
+ */
+export function bankIndeksAvvik(): string[] {
+  const ut: string[] = []
+  const sett = (x: ReadonlySet<string> | ReadonlyMap<string, unknown>) => JSON.stringify([...x.keys()].sort())
+  for (const sprak of ["no", "en"] as const) {
+    const a = byggKjente(sprak)
+    const b = lesKjente(sprak)
+    for (const felt of ["ord", "egen", "vanlige", "geo"] as const) if (sett(a[felt]) !== sett(b[felt])) ut.push(`${sprak}.${felt}`)
+    for (const felt of ["raa", "raaEgen"] as const) if (medAeoa(a[felt]) !== medAeoa(b[felt])) ut.push(`${sprak}.${felt}`)
+    if (JSON.stringify([...a.hvor].sort()) !== JSON.stringify([...b.hvor].sort())) ut.push(`${sprak}.hvor`)
+    if (a.prompter.length !== b.prompter.length || a.prompter.some((p, i) => sett(p.indeks) !== sett(b.prompter[i].indeks) || sett(p.nei) !== sett(b.prompter[i].nei))) ut.push(`${sprak}.prompter`)
+    if (JSON.stringify([...byggAliaser(sprak)]) !== JSON.stringify([...lesAliaser(sprak)])) ut.push(`${sprak}.alias`)
+    if (sett(byggVanligeNavneord(sprak)) !== sett(new Set(linjer(BANK_INDEKS[sprak].navneord)))) ut.push(`${sprak}.navneord`)
+  }
+  if (sett(byggBankOrd()) !== sett(new Set(linjer(BANK_INDEKS.bankOrd)))) ut.push("bankOrd")
+  return ut
+}
 
 const vanligeNavneord: Record<Sprak, Set<string> | null> = { no: null, en: null }
 /**
@@ -1546,10 +1629,13 @@ const vanligeNavneord: Record<Sprak, Set<string> | null> = { no: null, en: null 
  * one alone as a part of a name. Built the first time a single word could be one.
  */
 function hentVanligeNavneord(sprak: Sprak) {
-  const ferdig = vanligeNavneord[sprak]
-  if (ferdig) return ferdig
+  return (vanligeNavneord[sprak] ??= brukIndeks() ? new Set(linjer(BANK_INDEKS[sprak].navneord)) : byggVanligeNavneord(sprak))
+}
+
+function byggVanligeNavneord(sprak: Sprak) {
   const antall = new Map<string, number>()
-  for (const g of hentKjente(sprak).prompter) {
+  for (const s of allePrompter()) {
+    const g = kuratertGrunn(s, sprak)
     const her = new Set<string>()
     for (const navn of g.navn) {
       for (const n of navn) {
@@ -1562,7 +1648,7 @@ function hentVanligeNavneord(sprak: Sprak) {
   }
   const vanlige = new Set<string>()
   for (const [x, n] of antall) if (n >= VANLIG_NAVNEORD) vanlige.add(x)
-  return (vanligeNavneord[sprak] = vanlige)
+  return vanlige
 }
 
 /**
@@ -1580,24 +1666,31 @@ function erKjent(sprak: Sprak, tekst: string, t: string) {
  * `egen` answers that show the name as their own.
  */
 function aliaser(sprak: Sprak) {
-  const ferdig = aliasOrd[sprak]
-  if (ferdig) return ferdig
+  return (aliasOrd[sprak] ??= brukIndeks() ? lesAliaser(sprak) : byggAliaser(sprak))
+}
+
+/** `aliaser` from a list of every curated answer in the bank, in bank order. */
+function aliasKart(svar: Iterable<{ nokler: string[]; vanlig: boolean }>) {
   const kart = new Map<string, AliasNavn>()
   const hent = (k: string) => {
     let x = kart.get(k)
     if (!x) kart.set(k, (x = { alias: [], egen: [] }))
     return x
   }
-  for (const s of allePrompter()) {
-    const o = kuratertGrunn(s, sprak)
-    for (const a of o.alternativer) {
-      if (a.ekstra) continue
-      const vanlig = o.boyelige.has(a.nokler[0])
-      a.nokler.forEach((k, j) => (j === 0 ? hent(k).egen.push(a.nokler) : hent(k).alias.push({ nokler: a.nokler, vanlig })))
-    }
-  }
-  return (aliasOrd[sprak] = kart)
+  for (const { nokler, vanlig } of svar) nokler.forEach((k, j) => (j === 0 ? hent(k).egen.push(nokler) : hent(k).alias.push({ nokler, vanlig })))
+  return kart
 }
+
+function byggAliaser(sprak: Sprak) {
+  return aliasKart(
+    allePrompter().flatMap((s) => {
+      const o = kuratertGrunn(s, sprak)
+      return o.alternativer.filter((a) => !a.ekstra).map((a) => ({ nokler: a.nokler, vanlig: o.boyelige.has(a.nokler[0]) }))
+    }),
+  )
+}
+
+const lesAliaser = (sprak: Sprak) => aliasKart(lesPrompter(sprak).flatMap((p) => p.svar))
 
 /**
  * This prompt's answer for a name the bank knows as another name of the same thing: "mayo" (majones on the
@@ -1630,7 +1723,14 @@ export function finnViaAlias(o: Oppgave, t: string, tVal = ""): number | undefin
 let lemmaer: Set<string> | null = null
 /** Headwords in the Ordbøkene inflection table: "morter" and "fisker" are words of their own, not plurals of mort and fisk. */
 function erLemma(t: string) {
-  if (!lemmaer) lemmaer = new Set(Object.values(ORDBANK_BOYING).flat())
+  if (!lemmaer) {
+    lemmaer = new Set<string>()
+    for (const form in ORDBANK_BOYING) {
+      const g = ORDBANK_BOYING[form]
+      if (typeof g === "string") lemmaer.add(g)
+      else for (const x of g) lemmaer.add(x)
+    }
+  }
   return lemmaer.has(t)
 }
 
@@ -2831,25 +2931,24 @@ export function sjetteNr(dato: string) {
 /** The language a request or a saved game asks for: "en" for English, Norwegian for anything else. */
 export const lesSprak = (v: unknown): Sprak => (v === "en" ? "en" : "no")
 
-// Every word in the bank's own lists, in either language: answers, wrong answers, English twins, places and
-// Ordbøkene's word forms. Built once, on the first miss that needs it.
+// Every word in the bank's own lists, in either language: answers, wrong answers, English twins and places, built
+// once, on the first miss that needs it (or read from stegern-bankindeks.json). Ordbøkene's word forms count too (see
+// `erIkkeOrd`). The open-data extras (ekstra-svar.json) are left out: they are large and slow to read, and a word only
+// they know just gets a retry.
 let bankOrd: Set<string> | null = null
 function hentBankOrd() {
-  if (bankOrd) return bankOrd
+  return (bankOrd ??= brukIndeks() ? new Set(linjer(BANK_INDEKS.bankOrd)) : byggBankOrd())
+}
+
+function byggBankOrd() {
   const ut = new Set<string>()
-  // Ordbøkene's forms are single words already; the rest are names and lists, split into words. The open-data extras
-  // (ekstra-svar.json) are left out: they are large and slow to read, and a word only they know just gets a retry.
-  for (const [form, grunn] of Object.entries(ORDBANK_BOYING)) {
-    ut.add(form)
-    for (const g of Array.isArray(grunn) ? grunn : [grunn]) ut.add(g)
-  }
   const kilde = JSON.stringify([stegernDager, enStegernDagerFiler, stegernDuellBank, enStegernDuellFiler, land, omrader])
   // Each distinct spelling is normalised once: the bank repeats the same words many thousand times.
   for (const w of new Set(kilde.toLowerCase().split(/[\s"',.:;!?()[\]{}|/\&+\-–—#$@*=<>«»“”’]+/))) {
     const k = normaliser(w)
     if (k) ut.add(k)
   }
-  return (bankOrd = ut)
+  return ut
 }
 
 /**
@@ -2863,7 +2962,8 @@ export function erIkkeOrd(tekst: string) {
   const kjente = hentBankOrd()
   return ordene.every((w) => {
     const k = normaliser(w)
-    return k.length > 0 && !/^\d+$/.test(k) && !kjente.has(k)
+    // Ordbøkene's forms and headwords, as written there.
+    return k.length > 0 && !/^\d+$/.test(k) && !kjente.has(k) && !Object.hasOwn(ORDBANK_BOYING, k) && !erLemma(k)
   })
 }
 
