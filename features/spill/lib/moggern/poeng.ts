@@ -23,7 +23,7 @@ export type Punkt3D = {
   z?: number
 }
 
-export type HodeVinkel = {
+type HodeVinkel = {
   /** Horizontal head turn in degrees (0 = straight ahead). */
   yaw: number
   /** Vertical nod in degrees (0 = level). */
@@ -43,7 +43,7 @@ export type DelpoengId =
 
 export type DelpoengKart = Record<DelpoengId, number>
 
-export type DelpoengInfo = {
+type DelpoengInfo = {
   id: DelpoengId
   navn: string
   navnEn: string
@@ -111,22 +111,13 @@ export const DELPOENG_LISTE: readonly DelpoengInfo[] = [
   },
 ] as const
 
-export const DELPOENG_VEKTER: Record<DelpoengId, number> = {
-  kjevelinje: 0.24,
-  symmetri: 0.21,
-  oyevinkel: 0.2,
-  midtansikt: 0.14,
-  harmoni: 0.09,
-  ansiktstredjedeler: 0.07,
-  oyeavstand: 0.05,
-}
 
 /** Pose & framing gates for counting a frame as valid during the official duel (3D-compensated up to ~30°). */
 export const MAKS_YAW_GRADER = 30
 export const MAKS_PITCH_GRADER = 26
-export const MAKS_ROLL_GRADER = 24
-export const MIN_IPD_ANDEL = 0.055
-export const MAKS_IPD_ANDEL = 0.6
+const MAKS_ROLL_GRADER = 24
+const MIN_IPD_ANDEL = 0.055
+const MAKS_IPD_ANDEL = 0.6
 /** Minimum valid frontal frames needed over the ~15 s capture window. */
 export const MIN_GYLDIGE_RAMMER = 12
 
@@ -140,7 +131,7 @@ export const KALIBRERING_SNITT = 6.8
 export const KALIBRERING_SPREDNING = 1.15
 
 /** Golden ratio φ used for the mouth-to-nose width target. */
-export const GYLDENT_SNITT = (1 + Math.sqrt(5)) / 2
+const GYLDENT_SNITT = (1 + Math.sqrt(5)) / 2
 
 // Canonical MediaPipe Face Landmarker (468 / 478) indices.
 export const PUNKTER = {
@@ -228,7 +219,7 @@ export type MogUttrykkId =
   | "bytteoyne"
   | "sur-geip"
 
-export type MogUttrykkInfo = {
+type MogUttrykkInfo = {
   id: MogUttrykkId
   navn: string
   navnEn: string
@@ -256,7 +247,7 @@ export const MOG_UTTRYKK: readonly MogUttrykkInfo[] = [
 
 export type MogUttrykkStyrker = Record<MogUttrykkId, number>
 
-export type MogUttrykkResultat = {
+type MogUttrykkResultat = {
   /** 0–1 strength per expression (0 = not doing it, 1 = maxed out). */
   styrker: MogUttrykkStyrker
   /** Smoothly bounded net expression bonus/penalty in score points. */
@@ -271,7 +262,7 @@ export const MIN_UTTRYKK_BONUS = -4.2
 /** Blendshape scores by MediaPipe category name (e.g. `browOuterUpLeft`). */
 export type Blendshapes = Readonly<Record<string, number>>
 
-export type AnsiktsMaal = {
+type AnsiktsMaal = {
   /** Mean mirrored deviation normalized by face width/height. */
   asymmetri: number
   canthalTilt: number
@@ -319,7 +310,7 @@ export type KvalitetStats = {
   stabilitet: number
 }
 
-export type SamletMaaling = {
+type SamletMaaling = {
   ok: boolean
   total: number
   delpoeng: DelpoengKart
@@ -382,7 +373,7 @@ function erf(x: number): number {
 }
 
 /** Standard normal cumulative distribution Φ(z). */
-export function normalFordeling(z: number): number {
+function normalFordeling(z: number): number {
   return 0.5 * (1 + erf(z / Math.SQRT2))
 }
 
@@ -462,7 +453,7 @@ const bs = (b: Blendshapes, navn: string) => {
 }
 
 /** Raw 0–1 trigger signal per expression, before the ramp. Gates (no grimace, no blink, closed mouth) zero false bonuses. */
-export function uttrykkSignaler(b: Blendshapes): MogUttrykkStyrker {
+function uttrykkSignaler(b: Blendshapes): MogUttrykkStyrker {
   const smilL = bs(b, "mouthSmileLeft")
   const smilR = bs(b, "mouthSmileRight")
   const smil = (smilL + smilR) / 2
@@ -568,7 +559,7 @@ export function glattEksponentielt(forrige: number | null, ny: number, alpha: nu
 }
 
 /** Exponentially smooths expression strengths frame to frame (so the bonus does not flicker). */
-export function glattUttrykk(forrige: MogUttrykkStyrker | null, ny: MogUttrykkStyrker, alpha: number): MogUttrykkStyrker {
+function glattUttrykk(forrige: MogUttrykkStyrker | null, ny: MogUttrykkStyrker, alpha: number): MogUttrykkStyrker {
   const ut = tommeStyrker()
   for (const u of MOG_UTTRYKK) ut[u.id] = glattEksponentielt(forrige ? forrige[u.id] : null, ny[u.id], alpha)
   return ut
@@ -587,8 +578,8 @@ export type LivePoeng = {
   styrker: MogUttrykkStyrker
 }
 
-export const LIVE_ALPHA_STRUKTUR = 0.18
-export const LIVE_ALPHA_UTTRYKK = 0.24
+const LIVE_ALPHA_STRUKTUR = 0.18
+const LIVE_ALPHA_UTTRYKK = 0.24
 
 /**
  * Feeds one detected frame into the live HUD smoother and returns the smoothed score.
@@ -647,7 +638,7 @@ export function vinkelFraMatrise(matrise: ArrayLike<number>): HodeVinkel {
 }
 
 /** Geometric fallback for estimating yaw, pitch, and roll when no transformation matrix is supplied. */
-export function vinkelFraPunkter(punkter: readonly Punkt3D[], bredde = 1, hoyde = 1): HodeVinkel {
+function vinkelFraPunkter(punkter: readonly Punkt3D[], bredde = 1, hoyde = 1): HodeVinkel {
   const rYtre = punkter[PUNKTER.hoyreOyeYtre]
   const lYtre = punkter[PUNKTER.venstreOyeYtre]
   const nese = punkter[PUNKTER.neseTipp]

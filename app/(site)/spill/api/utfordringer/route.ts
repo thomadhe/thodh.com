@@ -1,19 +1,12 @@
-import { z } from "zod"
 import { lagKode } from "@/features/spill/lib/duell/rom"
 import { DUELL_SPILL, duellRomLenke, type DuellModus, type DuellSpillId, type DuellUtfordring } from "@/features/spill/lib/sosial"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
-import { readJson, sameOrigin } from "@/lib/auth/validation"
+import { readJson, sameOrigin } from "@/lib/foresporsel"
+import { en, objekt, uuid, valgfri } from "@/lib/sjekk"
 
-const opprettSkjema = z.object({
-  mottakerId: z.string().uuid(),
-  spillId: z.enum(DUELL_SPILL),
-  modus: z.enum(["runder", "pistol"]).optional(),
-})
+const opprettSkjema = objekt({ mottakerId: uuid, spillId: en(...DUELL_SPILL), modus: valgfri(en("runder", "pistol")) })
 
-const svarSkjema = z.object({
-  id: z.string().uuid(),
-  handling: z.enum(["godta", "avsla", "avbryt"]),
-})
+const svarSkjema = objekt({ id: uuid, handling: en("godta", "avsla", "avbryt") })
 
 type RpcUtfordringRad = {
   id: string
@@ -89,12 +82,11 @@ export async function POST(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = opprettSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(melding("Ugyldig utfordring.", "Invalid challenge."), 400)
+  if (!opprettSkjema(kropp)) return jsonPrivat(melding("Ugyldig utfordring.", "Invalid challenge."), 400)
 
-  const { mottakerId, spillId } = tolket.data
+  const { mottakerId, spillId } = kropp
   if (mottakerId === innlogget.user.id) return jsonPrivat(melding("Du kan ikke utfordre deg selv.", "You can't challenge yourself."), 400)
-  const modus: DuellModus = spillId === "67-stegern" && tolket.data.modus === "pistol" ? "pistol" : "runder"
+  const modus: DuellModus = spillId === "67-stegern" && kropp.modus === "pistol" ? "pistol" : "runder"
   const romkode = lagKode()
 
   const { data, error } = await innlogget.supabase
@@ -144,10 +136,9 @@ export async function PATCH(request: Request) {
     return jsonPrivat(FEIL.foresporsel, 400)
   }
 
-  const tolket = svarSkjema.safeParse(kropp)
-  if (!tolket.success) return jsonPrivat(FEIL.foresporsel, 400)
+  if (!svarSkjema(kropp)) return jsonPrivat(FEIL.foresporsel, 400)
 
-  const { id, handling } = tolket.data
+  const { id, handling } = kropp
   const nyStatus = handling === "godta" ? "godtatt" : handling === "avsla" ? "avslatt" : "avbrutt"
   const kolonne = handling === "avbryt" ? "avsender_id" : "mottaker_id"
 

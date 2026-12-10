@@ -1,58 +1,50 @@
-import { z } from "zod"
+import { en, enAv, liste, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
-import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensTilkoblinger } from "@/features/spill/lib/server/tilkoblinger"
 
 const LIV = 4
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("gjett"), dato: z.string(), ider: z.array(z.string().max(4)).length(4), okt: oktSkjema }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), okt: oktSkjema }),
-])
+const foresporsel = enAv(
+  objekt({ type: en("gjett"), dato: tekst(), ider: liste(tekst(4), 4, 4), okt: signert }),
+  objekt({ type: en("fasit"), dato: tekst(), okt: signert }),
+)
 
 // Groups stay on the server; the page only gets the 16 countries.
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success || !kanSpilles(tolket.data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
-  const { grupper } = dagensTilkoblinger(tolket.data.dato)
-  const okt = await lastOkt(request, "tilkoblinger", tolket.data.dato, tolket.data.okt)
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data) || !kanSpilles(data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
+  const { grupper } = dagensTilkoblinger(data.dato)
 
-  if (tolket.data.type === "fasit") {
-    if (!okt.data.ferdig) {
-      const nyOkt = await lagreOktTilstand(okt, "tilkoblinger", tolket.data.dato, {
-        forsok: okt.forsok,
-        hint: 0,
-        fasitHentet: true,
-      })
-      return Response.json({ grupper, okt: nyOkt })
-    }
-    return Response.json({ grupper })
+  if (data.type === "fasit") {
+    const { nyOkt } = await spillTrekk(request, "tilkoblinger", data.dato, data.okt, (o) => ({
+      svar: null,
+      neste: o.data.ferdig ? undefined : { forsok: o.forsok, hint: 0, fasitHentet: true },
+    }))
+    return Response.json({ grupper, ...(nyOkt ? { okt: nyOkt } : {}) })
   }
 
-  const funnet = new Set<number>(Array.isArray(okt.data.funnet) ? okt.data.funnet.filter((n): n is number => typeof n === "number") : [])
-  let feil = typeof okt.data.feil === "number" ? okt.data.feil : 0
-  const forsok = okt.forsok + 1
-  const valgt = new Set(tolket.data.ider)
+  const valgt = new Set(data.ider)
   const gruppe = grupper.findIndex((g) => g.ider.every((id) => valgt.has(id)))
-  if (gruppe >= 0) funnet.add(gruppe)
-  else feil++
-
-  const vunnet = funnet.size === 4
-  const tapt = !vunnet && feil >= LIV
-  const ferdig = vunnet || tapt
-  const nyOkt = await lagreOktTilstand(okt, "tilkoblinger", tolket.data.dato, {
-    forsok,
-    hint: 0,
-    data: { funnet: [...funnet], feil, ...(ferdig ? { ferdig: true } : {}) },
+  const { okt, nyOkt, svar } = await spillTrekk(request, "tilkoblinger", data.dato, data.okt, (o) => {
+    const funnet = new Set<number>(Array.isArray(o.data.funnet) ? o.data.funnet.filter((n): n is number => typeof n === "number") : [])
+    let feil = typeof o.data.feil === "number" ? o.data.feil : 0
+    if (gruppe >= 0) funnet.add(gruppe)
+    else feil++
+    const vunnet = funnet.size === 4
+    const ferdig = vunnet || feil >= LIV
+    return {
+      svar: { forsok: o.forsok + 1, funnet: funnet.size, feil, vunnet, ferdig },
+      neste: { forsok: o.forsok + 1, hint: 0, data: { funnet: [...funnet], feil, ...(ferdig ? { ferdig: true } : {}) } },
+    }
   })
+  const { forsok, funnet, feil, vunnet, ferdig } = svar
   let bevis: unknown = undefined
   if (ferdig && !okt.data.ferdig) {
     ;({ bevis } = await fullforServerSpill(okt, {
       spillId: "tilkoblinger",
-      dato: tolket.data.dato,
+      dato: data.dato,
       status: vunnet ? "vunnet" : "tapt",
-      etikett: vunnet ? `${feil} feil` : `${funnet.size}/4`,
+      etikett: vunnet ? `${feil} feil` : `${funnet}/4`,
       poeng: vunnet ? Math.max(0, LIV - feil) : 0,
       forsok,
       hint: 0,

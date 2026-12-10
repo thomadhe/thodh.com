@@ -2,7 +2,7 @@
 // Card encoding: 0..51 where rank = c % 13 (0=2 .. 8=10, 9=J, 10=Q, 11=K, 12=A)
 // and suit = Math.floor(c / 13) (0=♠, 1=♥, 2=♦, 3=♣).
 
-export type KortFarge = 0 | 1 | 2 | 3
+type KortFarge = 0 | 1 | 2 | 3
 
 export const RANG_TEGN = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"] as const
 export const FARGE_SYMBOL = ["♠", "♥", "♦", "♣"] as const
@@ -45,12 +45,7 @@ const RANK_PLURAL = ["twos", "threes", "fours", "fives", "sixes", "sevens", "eig
 
 export const kortRang = (c: number) => c % 13
 export const kortFarge = (c: number) => Math.floor(c / 13) as KortFarge
-export const erRoddFarge = (c: number) => {
-  const f = kortFarge(c)
-  return f === 1 || f === 2
-}
 export const erGyldigKort = (c: unknown): c is number => typeof c === "number" && Number.isInteger(c) && c >= 0 && c < 52
-export const formaterKort = (c: number) => `${RANG_TEGN[kortRang(c)]}${FARGE_SYMBOL[kortFarge(c)]}`
 
 export type HandKategori = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 

@@ -41,7 +41,7 @@ export function kjorerSomApp() {
 }
 
 export type StegIkon = "mer" | "del" | "legg-til" | "meny" | "safari" | "ferdig"
-export type Steg = { ikon: StegIkon; no: string; en: string }
+type Steg = { ikon: StegIkon; no: string; en: string }
 
 // In the share sheet "Add to Home Screen" hides behind ⋯ ("More") at the end of the row of action buttons.
 const MER_I_DEL: Steg = {

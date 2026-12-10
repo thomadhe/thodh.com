@@ -6,9 +6,9 @@ export type Sprak = "no" | "en"
 
 const LAGRING_NOKKEL = "thodh:sprak:v1"
 const COOKIE_NAVN = "thodh_sprak"
-export const SPRAK_HENDELSE = "thodh:sprak-endret"
+const SPRAK_HENDELSE = "thodh:sprak-endret"
 
-export function normaliserSprak(verdi: unknown): Sprak {
+function normaliserSprak(verdi: unknown): Sprak {
   return verdi === "en" ? "en" : "no"
 }
 
@@ -76,7 +76,3 @@ export function useT() {
   return useCallback(<T,>(no: T, en: T): T => (sprak === "en" ? en : no), [sprak])
 }
 
-/** Pure helper for non-hook modules. */
-export function velgSprak<T>(sprak: Sprak, no: T, en: T): T {
-  return sprak === "en" ? en : no
-}

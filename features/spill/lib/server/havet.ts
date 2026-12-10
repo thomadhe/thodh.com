@@ -8,7 +8,7 @@ import { erJaNei, KATEGORIER } from "../havet-kategorier"
 // Havet (our GeoZee): nine countries arrive one at a time and each goes into one of nine categories
 // worth 0–100 points. The best possible total is found with an exact assignment over all orders.
 
-export type HavetKategori = { id: string; navn: string; regel: string; navnEn: string; regelEn: string; ikon: string }
+type HavetKategori = { id: string; navn: string; regel: string; navnEn: string; regelEn: string; ikon: string }
 export type HavetOppgave = { land: string[]; kategorier: HavetKategori[]; poeng: number[][]; maks: number }
 
 /** Best total over all ways of giving each country its own category (bitmask DP, 9 × 2⁹ states). */

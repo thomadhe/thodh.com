@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { lesSignal, type WebRtcSignal } from "./duell"
 import { STANDARD_STUN, type IceKonfig } from "./ice"
 
-export type VideoTilkobling = "av" | "kobler" | "tilkoblet" | "feil"
+type VideoTilkobling = "av" | "kobler" | "tilkoblet" | "feil"
 
 export {
   hentKameraStrom,

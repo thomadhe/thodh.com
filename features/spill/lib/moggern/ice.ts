@@ -4,7 +4,7 @@
 // Optional TURN credentials are read from environment variables and only handed out to
 // authenticated users, so mobile networks behind symmetric NAT can relay cleanly when configured.
 
-export type IceTjener = {
+type IceTjener = {
   urls: string | string[]
   username?: string
   credential?: string
@@ -22,7 +22,7 @@ export const STANDARD_STUN: readonly IceTjener[] = [
   { urls: "stun:stun.cloudflare.com:3478" },
 ]
 
-export type TurnMiljo = {
+type TurnMiljo = {
   MOGGERN_TURN_URLS?: string
   MOGGERN_TURN_URL?: string
   MOGGERN_TURN_USERNAME?: string

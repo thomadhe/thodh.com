@@ -13,7 +13,7 @@ export const START_STACK_VALG = [500, 1000, 2000, 5000] as const
 export const BLIND_VALG = [5, 10, 25, 50] as const
 export const TID_VALG = [0, 30, 60, 90] as const
 
-export type PokerInnstillinger = {
+type PokerInnstillinger = {
   startStack: number
   litenBlind: number
   /** Seconds per turn; 0 disables the turn timer. */
@@ -32,9 +32,7 @@ export const STANDARD_INNSTILLINGER: PokerInnstillinger = {
 /** How long a seated player may be gone from the room on their turn before the host checks or folds for them. */
 export const BORTE_MS = 15_000
 
-export type PokerFase = "lobby" | "preflop" | "flop" | "turn" | "river" | "showdown" | "oppgjor"
-
-export type SpillerHandlingType = "fold" | "check" | "call" | "raise"
+type PokerFase = "lobby" | "preflop" | "flop" | "turn" | "river" | "showdown" | "oppgjor"
 
 export type SpillerHandling =
   | { type: "fold" }
@@ -73,7 +71,7 @@ export type AvslortHand = {
   besteFem?: number[]
 }
 
-export type VinnerUtbetaling = {
+type VinnerUtbetaling = {
   id: string
   gevinst: number
   handNavn: string
@@ -162,7 +160,7 @@ export function aktiveIHand(spillere: PokerSpiller[]) {
   return spillere.filter((s) => s.iHand && !s.foldet)
 }
 
-export function kanHandleIHand(spillere: PokerSpiller[]) {
+function kanHandleIHand(spillere: PokerSpiller[]) {
   return spillere.filter((s) => s.iHand && !s.foldet && !s.allIn)
 }
 
@@ -211,7 +209,7 @@ export function synkSpillere(
 }
 
 /** Buy-ins allowed per player for the whole table: the start stack plus one rebuy. */
-export const MAKS_INNKJOP = 2
+const MAKS_INNKJOP = 2
 
 /** Whether a busted player may buy in again. */
 export function kanKjopeInn(status: PokerStatus, s: Pick<PokerSpiller, "stack" | "innkjop">) {
@@ -542,7 +540,7 @@ export function startShowdown(status: PokerStatus): PokerStatus {
   }
 }
 
-export type SidePott = { belop: number; berettigede: string[] }
+type SidePott = { belop: number; berettigede: string[] }
 
 /**
  * Computes main pot and all side pots from total per-player hand contributions (`handInnsats`).

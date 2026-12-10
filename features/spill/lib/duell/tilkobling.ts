@@ -24,7 +24,7 @@ export const FEIL_ETTER_MS = 25_000
 
 export type Tilkobling = "kobler" | "klar" | "gjenoppretter" | "feil"
 
-export type Vertkandidat = { id: string; inn: number; runde: number }
+type Vertkandidat = { id: string; inn: number; runde: number }
 
 /**
  * The host: among those who know the newest round, whoever has been in the room longest. A player who comes back

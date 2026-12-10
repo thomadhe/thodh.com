@@ -19,7 +19,7 @@ import { POKER_MAKS, POKER_MIN } from "../poker/spill"
 
 export { TIDSLAS_MS }
 /** How long a seat pass is good for. */
-export const PASS_GYLDIG_MS = 12 * 3600_000
+const PASS_GYLDIG_MS = 12 * 3600_000
 
 export type Gate = "flop" | "turn" | "river"
 
@@ -155,9 +155,9 @@ export function erGyldigSetePass(pass: unknown, kode: string, id: string, eierRe
 
 // ---- dealing ----
 
-export type HandDeltaker = { id: string; bidrag: string; pass?: string }
+type HandDeltaker = { id: string; bidrag: string; pass?: string }
 
-export type OpprettHandSvar =
+type OpprettHandSvar =
   | { ok: true; handToken: string }
   | { ok: false; grunn: "antall" | "bidrag" | "pass"; ugyldige: string[] }
 
@@ -189,7 +189,7 @@ export function opprettHandToken(
   return { ok: true, handToken: pakkToken(payload) }
 }
 
-export type MineKortSvar =
+type MineKortSvar =
   | { ok: true; id: string; kort: [number, number]; bevis: string }
   | { ok: false; grunn: "ugyldig" | "sete" | "bidrag" }
 
@@ -220,7 +220,7 @@ export function lasOppGate(handToken: string, spillerHemmelighet: string, gate: 
   return { ok: true, opplasing: { id, sig: signerTekst(lasTekst(hand, id, gate)) } }
 }
 
-export type GateSvar = { ok: true; bord: number[]; gateToken: string } | { ok: false; grunn: "ugyldig" | "laast" }
+type GateSvar = { ok: true; bord: number[]; gateToken: string } | { ok: false; grunn: "ugyldig" | "laast" }
 
 /** Opens the flop (3), turn (+1) or river (+1): always the same cards for a hand, given two players' unlocks. */
 export function delGate(handToken: string, gate: Gate, forrigeGateToken: string | undefined, opplasinger: Opplasing[] = [], naMs = Date.now()): GateSvar {
@@ -253,8 +253,8 @@ export function sjekkBord(handToken: string, gateToken: string): number[] | null
   return lesGatePayload(gateToken, hand)?.b ?? null
 }
 
-export type AvsloringInn = { id: string; kort: [number, number]; bevis: string }
-export type VerifisertShowdownRad = HandVurdering & { id: string; kort: [number, number] }
+type AvsloringInn = { id: string; kort: [number, number]; bevis: string }
+type VerifisertShowdownRad = HandVurdering & { id: string; kort: [number, number] }
 
 /** Verifies every revealed hand's proof against `handToken` and evaluates all 7-card hands on the server. */
 export function avgjorShowdown(handToken: string, gateToken: string, avslorte: AvsloringInn[]): VerifisertShowdownRad[] | null {

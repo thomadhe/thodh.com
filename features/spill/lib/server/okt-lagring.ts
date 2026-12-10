@@ -1,8 +1,7 @@
 import "server-only"
 
-import type { SupabaseClient, User } from "@supabase/supabase-js"
 import { authCookieOptions } from "@/lib/supabase/config"
-import { createClient } from "@/lib/supabase/server"
+import { hentInnlogget as hentSesjon, type Innlogget } from "@/lib/supabase/innlogget"
 import { klemTidSek, type ServerSpillId } from "../sosial"
 import { flettOkt, kanFortsetteFraToken, spiltPaaDagen, type DbOktRad, type FlettetOkt } from "./okt-flett"
 import {
@@ -16,36 +15,19 @@ import {
   type SignertPakke,
 } from "./resultat-signatur"
 
-export type Innlogget = { supabase: SupabaseClient; user: Pick<User, "id" | "email" | "user_metadata"> }
+export type { Innlogget }
 
 /** Zero-cost check: skip Supabase Auth roundtrip on public game API calls when no auth cookie is sent. */
-export function harAuthCookie(request: Request): boolean {
+function harAuthCookie(request: Request): boolean {
   const cookie = request.headers.get("cookie")
   return Boolean(cookie && cookie.includes(authCookieOptions.name))
 }
 
 export async function hentInnlogget(request: Request): Promise<Innlogget | null> {
-  if (!harAuthCookie(request)) return null
-  try {
-    const supabase = await createClient()
-    // getClaims checks the token's signature locally against the project's public key (cached), so a logged-in move
-    // no longer waits on a separate round trip to Supabase Auth. Postgres checks the same token on every query.
-    const { data, error } = await supabase.auth.getClaims()
-    const claims = data?.claims
-    const id = claims?.sub
-    if (error || !claims || !id) return null
-    return { supabase, user: { id, email: claims.email, user_metadata: claims.user_metadata ?? {} } }
-  } catch {
-    return null
-  }
+  return harAuthCookie(request) ? hentSesjon() : null
 }
 
-export type ServerOktRad = DbOktRad
-
-export type SamletOkt = FlettetOkt & {
-  innlogget: Innlogget | null
-  harDbOkt: boolean
-}
+export type SamletOkt = FlettetOkt & { innlogget: Innlogget | null }
 
 /**
  * Loads both the signed client token and (when logged in) the Postgres `spill_okter` row, merging conservatively.
@@ -66,7 +48,7 @@ async function lastOktFor(
   spillId: ServerSpillId,
   dato: string,
 ): Promise<SamletOkt> {
-  let dbOkt: ServerOktRad | null = null
+  let dbOkt: DbOktRad | null = null
   if (innlogget) {
     try {
       const { data } = await innlogget.supabase
@@ -76,7 +58,7 @@ async function lastOktFor(
         .eq("spill_id", spillId)
         .eq("dato", dato)
         .maybeSingle()
-      if (data) dbOkt = data as ServerOktRad
+      if (data) dbOkt = data as DbOktRad
     } catch {
       // Migration may not be applied yet: degrade gracefully to signed token only.
     }
@@ -85,7 +67,6 @@ async function lastOktFor(
   return {
     ...flettOkt(klientOkt, dbOkt, innlogget?.user.id ?? null, spillId, dato),
     innlogget,
-    harDbOkt: Boolean(dbOkt),
   }
 }
 
@@ -151,20 +132,24 @@ export async function lagreOktTilstand(
   return token(lagret)
 }
 
+/** What a move does: the reply, and the session state after it (none when the move changes nothing). */
+export type Trekk<T> = { svar: T; neste?: NesteOkt }
+
 /**
- * One move in a session: loads it, asks `neste` for the state after the move, stores that and returns the new token.
- * Same result as `lastOkt` followed by `lagreOktTilstand`, but a logged-in player whose token names the row's write
- * counter needs one database round trip instead of two: the row is updated only if it still has that counter, which
- * proves it holds the token's state (see `kanFortsetteFraToken`). If nothing was updated (older token, another
- * device, edited row, database trouble) the row is read and merged as usual, and `neste` is asked again.
+ * One move in a session: loads it, asks `trekk` for the reply and the state after the move, stores that and returns
+ * the new token. A logged-in player whose token names the row's write counter needs one database round trip instead
+ * of two: the row is updated only if it still has that counter, which proves it holds the token's state (see
+ * `kanFortsetteFraToken`). A token without a counter inserts the row only if there is none. If nothing was written
+ * (older token, another device, edited row, database trouble), or the move writes nothing and so cannot prove the
+ * token current, the row is read and merged as usual and `trekk` is asked again. `trekk` must therefore depend on the session alone.
  */
-export async function oppdaterOkt(
+export async function spillTrekk<T>(
   request: Request,
   spillId: ServerSpillId,
   dato: string,
   klientPakke: unknown,
-  neste: (okt: SamletOkt) => NesteOkt,
-): Promise<{ okt: SamletOkt; nyOkt: SignertPakke }> {
+  trekk: (okt: SamletOkt) => Trekk<T>,
+): Promise<{ okt: SamletOkt; nyOkt?: SignertPakke; svar: T }> {
   const klientOkt = lesOkt(klientPakke, spillId, dato)
   const innlogget = await hentInnlogget(request)
   const userId = innlogget?.user.id ?? null
@@ -174,29 +159,53 @@ export async function oppdaterOkt(
       ...flettOkt(klientOkt, null, userId, spillId, dato),
       n: klientOkt.n,
       innlogget,
-      harDbOkt: true,
     }
-    const { rad, token } = nesteTilstand(okt, spillId, dato, neste(okt))
-    try {
-      const { data: oppdatert, error } = await innlogget.supabase
-        .from("spill_okter")
-        .update(rad!)
-        .eq("user_id", userId)
-        .eq("spill_id", spillId)
-        .eq("dato", dato)
-        .eq("data->>n", String(klientOkt.n))
-        .select("forsok")
-      if (!error && oppdatert?.length === 1) return { okt, nyOkt: token(true) }
-    } catch {
-      // Fall through to the full read and merge.
+    const t = trekk(okt)
+    if (t.neste) {
+      const { rad, token } = nesteTilstand(okt, spillId, dato, t.neste)
+      try {
+        const { data: oppdatert, error } = await innlogget.supabase
+          .from("spill_okter")
+          .update(rad!)
+          .eq("user_id", userId)
+          .eq("spill_id", spillId)
+          .eq("dato", dato)
+          .eq("data->>n", String(klientOkt.n))
+          .select("forsok")
+        if (!error && oppdatert?.length === 1) return { okt, nyOkt: token(true), svar: t.svar }
+      } catch {
+        // Fall through to the full read and merge.
+      }
+    }
+  } else if (innlogget && userId && !klientOkt?.n) {
+    // A token that names no stored row (the first move of the day, or progress made logged out): most likely there
+    // is no row yet, and then reading it would give nothing to merge. So the move is stored as a new row in one
+    // round trip; if a row exists after all (another device), the insert does nothing and the row is read as usual.
+    const okt: SamletOkt = { ...flettOkt(klientOkt, null, userId, spillId, dato), innlogget }
+    const t = trekk(okt)
+    if (t.neste) {
+      const { rad, token } = nesteTilstand(okt, spillId, dato, t.neste)
+      try {
+        const { data: satt, error } = await innlogget.supabase
+          .from("spill_okter")
+          .upsert(
+            { user_id: userId, spill_id: spillId, dato, startet_kl: new Date(okt.startetMs).toISOString(), ...rad! },
+            { onConflict: "user_id,spill_id,dato", ignoreDuplicates: true },
+          )
+          .select("forsok")
+        if (!error && satt?.length === 1) return { okt, nyOkt: token(true), svar: t.svar }
+      } catch {
+        // Fall through to the full read and merge.
+      }
     }
   }
 
   const okt = await lastOktFor(innlogget, klientOkt, spillId, dato)
-  return { okt, nyOkt: await lagreOktTilstand(okt, spillId, dato, neste(okt)) }
+  const t = trekk(okt)
+  return { okt, svar: t.svar, ...(t.neste ? { nyOkt: await lagreOktTilstand(okt, spillId, dato, t.neste) } : {}) }
 }
 
-export type FerdigResultatInput = {
+type FerdigResultatInput = {
   spillId: ServerSpillId
   dato: string
   status: "vunnet" | "tapt" | "ferdig"

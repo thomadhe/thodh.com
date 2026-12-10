@@ -58,7 +58,7 @@ async function lagLandmarker(delegate: "GPU" | "CPU"): Promise<FaceLandmarker> {
   })
 }
 
-export type BildeKilde = HTMLVideoElement | HTMLCanvasElement
+type BildeKilde = HTMLVideoElement | HTMLCanvasElement
 
 function lesKildeMaal(kilde: BildeKilde): { vw: number; vh: number } | null {
   if (typeof HTMLVideoElement !== "undefined" && kilde instanceof HTMLVideoElement) {
@@ -72,7 +72,7 @@ function lesKildeMaal(kilde: BildeKilde): { vw: number; vh: number } | null {
   return { vw: c.width, vh: c.height }
 }
 
-export type AnalyseringsUtfall = {
+type AnalyseringsUtfall = {
   ramme: RammeResultat
   lys: LysAnalyse | null
   punkter: readonly Punkt3D[] | null

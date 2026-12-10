@@ -78,7 +78,7 @@ function km(a: Sted, b: Sted) {
 const krasjer = (a: Sted, b: Sted) => a.land === b.land || km(a, b) < 500
 
 /** Today's seven places, in play order. */
-export function dagensSteder(dato: string): Sted[] {
+function dagensSteder(dato: string): Sted[] {
   const n = dagNummer(dato)
   // A place that clashes with one already picked is swapped for a spare that isn't due within ten days.
   const snart = new Set<string>()

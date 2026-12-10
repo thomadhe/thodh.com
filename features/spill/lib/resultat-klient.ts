@@ -8,7 +8,7 @@ import type { SpillId } from "./spill"
 // Client-side helpers for signed session tokens (`okt`), offline result receipts (`bevis`),
 // auto-saving client-checked games when logged in, and syncing localStorage results after login.
 
-export type KlientSignertPakke = { j: string; s: string }
+type KlientSignertPakke = { j: string; s: string }
 
 const OKT_PREFIX = "spill-okt"
 const BEVIS_PREFIX = "spill-bevis"
@@ -17,7 +17,7 @@ const BEVIS_PREFIX = "spill-bevis"
 // v3 (10.12.2026): kept in localStorage instead of sessionStorage. Per session meant every new tab sent every
 // finished game again (each checked on the server, then dropped as a duplicate). A sign-in or sign-out clears it
 // (lib/auth/client.ts), so a new account still gets this browser's results.
-export const SYNK_CACHE = "spill-synket-v3"
+const SYNK_CACHE = "spill-synket-v3"
 
 function lesJson<T>(key: string): T | null {
   try {
@@ -36,23 +36,23 @@ function skrivJson(key: string, val: unknown) {
   }
 }
 
-export function lesKlientOkt(spillId: ServerSpillId, dato: string): KlientSignertPakke | null {
+function lesKlientOkt(spillId: ServerSpillId, dato: string): KlientSignertPakke | null {
   const p = lesJson<{ j?: unknown; s?: unknown }>(`${OKT_PREFIX}:${spillId}:${dato}`)
   return p && typeof p.j === "string" && typeof p.s === "string" ? { j: p.j, s: p.s } : null
 }
 
-export function lagreKlientOkt(spillId: ServerSpillId, dato: string, okt: unknown) {
+function lagreKlientOkt(spillId: ServerSpillId, dato: string, okt: unknown) {
   if (okt && typeof okt === "object" && typeof (okt as { j?: unknown }).j === "string" && typeof (okt as { s?: unknown }).s === "string") {
     skrivJson(`${OKT_PREFIX}:${spillId}:${dato}`, okt)
   }
 }
 
-export function lesKlientBevis(spillId: string, dato: string): KlientSignertPakke | null {
+function lesKlientBevis(spillId: string, dato: string): KlientSignertPakke | null {
   const p = lesJson<{ j?: unknown; s?: unknown }>(`${BEVIS_PREFIX}:${spillId}:${dato}`)
   return p && typeof p.j === "string" && typeof p.s === "string" ? { j: p.j, s: p.s } : null
 }
 
-export function lagreKlientBevis(spillId: ServerSpillId, dato: string, bevis: unknown) {
+function lagreKlientBevis(spillId: ServerSpillId, dato: string, bevis: unknown) {
   if (bevis && typeof bevis === "object" && typeof (bevis as { j?: unknown }).j === "string" && typeof (bevis as { s?: unknown }).s === "string") {
     skrivJson(`${BEVIS_PREFIX}:${spillId}:${dato}`, bevis)
   }
@@ -150,7 +150,7 @@ export function lagreKlientSpillResultat(spillId: SpillId, dato: string, tilstan
     .catch(() => undefined)
 }
 
-export type LokalOppforing = {
+type LokalOppforing = {
   spillId: string
   dato: string
   tilstand?: unknown

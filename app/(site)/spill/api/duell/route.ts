@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { liste, objekt, tekst } from "@/lib/sjekk"
 import { erSignert, offentligNokkel } from "@/features/spill/lib/server/duell-signatur"
 
 const ingenLagring = { "Cache-Control": "no-store" }
@@ -9,11 +9,11 @@ export function GET() {
   return Response.json({ nokkel: offentligNokkel(), na: Date.now() }, { headers: ingenLagring })
 }
 
-const sjekk = z.object({ liste: z.array(z.object({ j: z.string().max(2000), s: z.string().max(100) })).max(40) })
+const sjekk = objekt({ liste: liste(objekt({ j: tekst(2000), s: tekst(100) }), 40) })
 
 // For browsers without Ed25519 in WebCrypto: the server checks the signatures instead.
 export async function POST(request: Request) {
-  const tolket = sjekk.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
-  return Response.json({ ok: tolket.data.liste.map(erSignert), na: Date.now() }, { headers: ingenLagring })
+  const kropp: unknown = await request.json().catch(() => null)
+  if (!sjekk(kropp)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
+  return Response.json({ ok: kropp.liste.map(erSignert), na: Date.now() }, { headers: ingenLagring })
 }

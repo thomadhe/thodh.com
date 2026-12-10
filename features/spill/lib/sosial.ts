@@ -67,7 +67,7 @@ export function oversettEtikett(etikett: string, sprak: SosialSprak): string {
 // ---- Display names & friend codes ----
 
 /** Unambiguous characters for 6-character personal friend codes (no vowels, no 0/1). */
-export const VENNEKODE_TEGN = "BCDFGHJKLMNPQRSTVWXZ23456789"
+const VENNEKODE_TEGN = "BCDFGHJKLMNPQRSTVWXZ23456789"
 export const VENNEKODE_LENGDE = 6
 export const VISNINGSNAVN_MIN = 2
 export const VISNINGSNAVN_MAKS = 24
@@ -88,7 +88,7 @@ export function erGyldigVennekode(s: unknown): s is string {
   return typeof s === "string" && s.length === VENNEKODE_LENGDE && [...s].every((c) => VENNEKODE_TEGN.includes(c))
 }
 
-export function rensVisningsnavn(s: string) {
+function rensVisningsnavn(s: string) {
   return s
     .replace(/\s+/g, " ")
     .replace(/[\u0000-\u001f\u007f]/g, "")
@@ -211,7 +211,7 @@ export const TAVLE_SPILL = [
   "mer-eller-mindre",
   "stigen",
 ] as const satisfies readonly ServerSpillId[]
-export type TavleSpillId = (typeof TAVLE_SPILL)[number]
+type TavleSpillId = (typeof TAVLE_SPILL)[number]
 
 /**
  * The six main games whose daily placements add up to Seierherre (overall, daily and monthly champion).
@@ -225,7 +225,6 @@ export const SEIERHERRE_SPILL = [
   "mer-eller-mindre",
   "stigen",
 ] as const satisfies readonly TavleSpillId[]
-export type SeierherreSpillId = (typeof SEIERHERRE_SPILL)[number]
 
 export function erTavleSpill(id: string): id is TavleSpillId {
   return (TAVLE_SPILL as readonly string[]).includes(id)
@@ -233,7 +232,6 @@ export function erTavleSpill(id: string): id is TavleSpillId {
 
 /** Client-checked games: server-recomputed for personal history, excluded from leaderboards because answers/hints live on the client. */
 export const KLIENT_SPILL = ["canvas", "rusle", "stavebien", "havet"] as const
-export type KlientSpillId = (typeof KLIENT_SPILL)[number]
 
 export function erServerSpill(id: string): id is ServerSpillId {
   return (SERVER_SPILL as readonly string[]).includes(id)
@@ -244,7 +242,7 @@ export type TavleOmfang = "global" | "venner" | "liga"
 export type TavlePeriode = "dag" | "maned"
 export type TavleValg = "totalt" | TavleSpillId
 
-export type TavleSpillMeta = {
+type TavleSpillMeta = {
   id: ServerSpillId
   metrikker: readonly TavleMetrikk[]
   standard: TavleMetrikk
@@ -492,7 +490,7 @@ export type ProfilInfo = {
 }
 
 /** A league: a fixed group that all see the same leaderboard. Codes use the friend-code alphabet. */
-export type LigaMedlem = { brukerId: string; visningsnavn: string; erEier: boolean; erMeg: boolean }
+type LigaMedlem = { brukerId: string; visningsnavn: string; erEier: boolean; erMeg: boolean }
 export type Liga = { id: string; navn: string; kode: string; erEier: boolean; medlemmer: LigaMedlem[] }
 export const LIGA_NAVN_MIN = 2
 export const LIGA_NAVN_MAKS = 32
@@ -601,7 +599,7 @@ export function erIRom(pathname: string, romkode: string): boolean {
   return Boolean(kode) && (ren.endsWith(`/${kode}`) || ren.includes(`/${kode}/`))
 }
 
-export type UtfordringVarselKort = {
+type UtfordringVarselKort = {
   type: "innkommende" | "godtatt"
   utfordring: DuellUtfordring
 }

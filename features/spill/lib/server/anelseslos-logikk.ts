@@ -22,10 +22,10 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
-export const DIM = 300
+const DIM = 300
 const MAPPE = path.join(process.cwd(), "features", "spill", "data", "anelseslos")
 
-export type Modell = {
+type Modell = {
   ord: string[]
   indeks: Map<string, number>
   former: Map<string, number>
@@ -79,15 +79,20 @@ export function lastModell(): Modell {
   return modell
 }
 
-/** Dot product of the vector at `vektor[start…]` with every vocabulary word. */
+/**
+ * Dot product of the vector at `vektor[start…]` with every vocabulary word. The query is copied to a Float64Array
+ * first: one element type in the inner loop keeps it monomorphic, about twice as fast as reading an Int8Array and a
+ * Float64Array through the same code, with the very same sums (int8 values convert to doubles exactly).
+ */
 function likheter(m: Modell, vektor: Int8Array | Float64Array, start = 0) {
+  const q = Float64Array.from(vektor.subarray(start, start + DIM))
   const n = m.ord.length
   const v = m.vektorer
   const ut = new Float64Array(n)
   for (let i = 0; i < n; i++) {
     let sum = 0
     const o = i * DIM
-    for (let k = 0; k < DIM; k++) sum += vektor[start + k] * v[o + k]
+    for (let k = 0; k < DIM; k++) sum += q[k] * v[o + k]
     ut[i] = sum
   }
   return ut
@@ -209,7 +214,7 @@ function plassEtter(poeng: Float64Array, a: number, mal: number, tak = Infinity)
   return foran + 1
 }
 
-export type Nedflytting = { ord: number; fra: number; til: number }
+type Nedflytting = { ord: number; fra: number; til: number }
 
 /**
  * Twins of the answer that the neighbourhood does not back up, with their new place. For a twin at place p the

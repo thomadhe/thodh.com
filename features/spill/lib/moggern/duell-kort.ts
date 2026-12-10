@@ -119,7 +119,7 @@ export function fangVideoBilde(
   }
 }
 
-export type RelayRamme = {
+type RelayRamme = {
   av: string
   dataUrl: string
   w: number
@@ -292,7 +292,7 @@ function settSporing(ctx: CanvasRenderingContext2D, px: number) {
  * Renders a bold dark-mode PNG result card (1200×630 for 1v1, 820×600 for solo) in the Moggern arena look,
  * completely client-side, and returns it as a PNG Blob.
  */
-export async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | null> {
+async function lagDuellKortBlob(input: DuellKortInput): Promise<Blob | null> {
   if (typeof document === "undefined" || input.spillere.length === 0) return null
   const erSolo = input.spillere.length === 1
   const harTittel = !erSolo && !!input.tittel?.trim()
@@ -585,7 +585,7 @@ export async function lastNedDuellKortPng(input: DuellKortInput): Promise<boolea
   return true
 }
 
-export type DelKortUtfall = "delt" | "kopiert" | "lastet-ned" | "avbrutt" | "feil"
+type DelKortUtfall = "delt" | "kopiert" | "lastet-ned" | "avbrutt" | "feil"
 
 /**
  * Shares the PNG result card image with a short caption:

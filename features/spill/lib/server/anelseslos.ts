@@ -8,7 +8,7 @@ import { hemmeligeOrd } from "./hemmelige-ord"
 // which word is secret on which day.
 export { normaliser, type GjettSvar }
 
-export function hemmeligIndeks(dato: string) {
+function hemmeligIndeks(dato: string) {
   const m = lastModell()
   const ord = iRotasjon(hemmeligeOrd, dagNummer(dato), "anelseslos")
   const i = m.indeks.get(ord)

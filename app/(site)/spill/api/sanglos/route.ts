@@ -1,26 +1,24 @@
-import { z } from "zod"
+import { en, enAv, objekt, signert, tekst, valgfri } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { erSangKategori, SANG_KATEGORIER, TRINN } from "@/features/spill/lib/sanglos"
-import { fullforServerSpill, lagreOktTilstand, lastOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, spillTrekk, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
 import { dagensSang, finnSang, slaOpp, sokKatalog, vurderGjett } from "@/features/spill/lib/server/sanglos"
 
-const oktSkjema = z.object({ j: z.string().max(16_000), s: z.string().max(160) }).optional()
-
-const foresporsel = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("sok"), q: z.string().min(2).max(60) }),
-  z.object({ type: z.literal("lyd"), dato: z.string(), kategori: z.string(), okt: oktSkjema }),
-  z.object({
-    type: z.literal("gjett"),
-    dato: z.string(),
-    kategori: z.string(),
-    sangId: z.string().max(200),
+const foresporsel = enAv(
+  objekt({ type: en("sok"), q: tekst(60, 2) }),
+  objekt({ type: en("lyd"), dato: tekst(), kategori: tekst(), okt: signert }),
+  objekt({
+    type: en("gjett"),
+    dato: tekst(),
+    kategori: tekst(),
+    sangId: tekst(200),
     // Songs from the catalogue search are judged by title and artist.
-    tittel: z.string().max(300).optional(),
-    artist: z.string().max(300).optional(),
-    okt: oktSkjema,
+    tittel: valgfri(tekst(300)),
+    artist: valgfri(tekst(300)),
+    okt: signert,
   }),
-  z.object({ type: z.literal("fasit"), dato: z.string(), kategori: z.string(), okt: oktSkjema }),
-])
+  objekt({ type: en("fasit"), dato: tekst(), kategori: tekst(), okt: signert }),
+)
 
 type KatTilstand = { f: number; s?: "v" | "t"; fh?: boolean }
 
@@ -41,10 +39,29 @@ function lesKat(data: Record<string, unknown>): Record<string, KatTilstand> {
   return ut
 }
 
+const ferdigeKategorier = (kat: Record<string, KatTilstand>) => SANG_KATEGORIER.every(({ id }) => kat[id]?.s === "v" || kat[id]?.s === "t")
+
+/** Saves the day's result once the last category is decided by this move. */
+async function fullfor(okt: SamletOkt, dato: string, kat: Record<string, KatTilstand>, forsok: number) {
+  if (!ferdigeKategorier(kat) || okt.data.ferdig) return undefined
+  const klart = SANG_KATEGORIER.filter(({ id }) => kat[id]?.s === "v").length
+  const n = SANG_KATEGORIER.length
+  const { bevis } = await fullforServerSpill(okt, {
+    spillId: "sanglos",
+    dato,
+    status: klart === n ? "vunnet" : klart > 0 ? "ferdig" : "tapt",
+    etikett: `${klart}/${n}`,
+    poeng: klart,
+    forsok,
+    hint: 0,
+    medTid: false,
+  })
+  return bevis
+}
+
 export async function POST(request: Request) {
-  const tolket = foresporsel.safeParse(await request.json().catch(() => null))
-  if (!tolket.success) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
-  const data = tolket.data
+  const data: unknown = await request.json().catch(() => null)
+  if (!foresporsel(data)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   if (data.type === "sok") {
     const treff = await sokKatalog(data.q).catch(() => [])
     return Response.json({ treff })
@@ -67,68 +84,30 @@ export async function POST(request: Request) {
       const artist = kjent?.artist ?? data.artist
       if (!tittel || !artist) return Response.json({ melding: "Ukjent sang.", meldingEn: "Unknown song." }, { status: 400 })
       const dom = kjent?.id === sang.id ? { riktig: true, sammeArtist: false } : vurderGjett(sang, tittel, artist)
-      const okt = await lastOkt(request, "sanglos", data.dato, data.okt)
-      const kat = lesKat(okt.data)
-      const rad = kat[data.kategori] ?? { f: 0 }
-      const f = Math.min(TRINN.length, rad.f + 1)
-      let s = rad.s
-      if (!s) {
-        if (dom.riktig && !rad.fh) s = "v"
-        else if (f >= TRINN.length) s = "t"
-      }
-      kat[data.kategori] = { f, ...(s ? { s } : {}), ...(rad.fh ? { fh: true } : {}) }
-      const alleFerdig = SANG_KATEGORIER.every(({ id }) => kat[id]?.s === "v" || kat[id]?.s === "t")
-      const totalForsok = okt.forsok + 1
-      const nyOkt = await lagreOktTilstand(okt, "sanglos", data.dato, {
-        forsok: totalForsok,
-        hint: 0,
-        data: { kat, ...(alleFerdig ? { ferdig: true } : {}) },
+      const { okt, nyOkt, svar } = await spillTrekk(request, "sanglos", data.dato, data.okt, (o) => {
+        const kat = lesKat(o.data)
+        const rad = kat[data.kategori] ?? { f: 0 }
+        const f = Math.min(TRINN.length, rad.f + 1)
+        let s = rad.s
+        if (!s) {
+          if (dom.riktig && !rad.fh) s = "v"
+          else if (f >= TRINN.length) s = "t"
+        }
+        kat[data.kategori] = { f, ...(s ? { s } : {}), ...(rad.fh ? { fh: true } : {}) }
+        const forsok = o.forsok + 1
+        return { svar: { kat, forsok }, neste: { forsok, hint: 0, data: { kat, ...(ferdigeKategorier(kat) ? { ferdig: true } : {}) } } }
       })
-      if (alleFerdig && !okt.data.ferdig) {
-        const klart = SANG_KATEGORIER.filter(({ id }) => kat[id]?.s === "v").length
-        const n = SANG_KATEGORIER.length
-        const { bevis } = await fullforServerSpill(okt, {
-          spillId: "sanglos",
-          dato: data.dato,
-          status: klart === n ? "vunnet" : klart > 0 ? "ferdig" : "tapt",
-          etikett: `${klart}/${n}`,
-          poeng: klart,
-          forsok: totalForsok,
-          hint: 0,
-          medTid: false,
-        })
-        return Response.json({ ...dom, okt: nyOkt, ...(bevis ? { bevis } : {}) })
-      }
-      return Response.json({ ...dom, okt: nyOkt })
+      const bevis = await fullfor(okt, data.dato, svar.kat, svar.forsok)
+      return Response.json({ ...dom, okt: nyOkt, ...(bevis ? { bevis } : {}) })
     }
     case "fasit": {
-      const okt = await lastOkt(request, "sanglos", data.dato, data.okt)
-      const kat = lesKat(okt.data)
-      const rad = kat[data.kategori] ?? { f: 0 }
-      if (rad.s !== "v") {
-        kat[data.kategori] = { f: rad.f, s: "t", fh: true }
-      }
-      const alleFerdig = SANG_KATEGORIER.every(({ id }) => kat[id]?.s === "v" || kat[id]?.s === "t")
-      const nyOkt = await lagreOktTilstand(okt, "sanglos", data.dato, {
-        forsok: okt.forsok,
-        hint: 0,
-        data: { kat, ...(alleFerdig ? { ferdig: true } : {}) },
+      const { okt, nyOkt, svar: kat } = await spillTrekk(request, "sanglos", data.dato, data.okt, (o) => {
+        const kat = lesKat(o.data)
+        const rad = kat[data.kategori] ?? { f: 0 }
+        if (rad.s !== "v") kat[data.kategori] = { f: rad.f, s: "t", fh: true }
+        return { svar: kat, neste: { forsok: o.forsok, hint: 0, data: { kat, ...(ferdigeKategorier(kat) ? { ferdig: true } : {}) } } }
       })
-      let bevis: unknown = undefined
-      if (alleFerdig && !okt.data.ferdig) {
-        const klart = SANG_KATEGORIER.filter(({ id }) => kat[id]?.s === "v").length
-        const n = SANG_KATEGORIER.length
-        ;({ bevis } = await fullforServerSpill(okt, {
-          spillId: "sanglos",
-          dato: data.dato,
-          status: klart === n ? "vunnet" : klart > 0 ? "ferdig" : "tapt",
-          etikett: `${klart}/${n}`,
-          poeng: klart,
-          forsok: okt.forsok,
-          hint: 0,
-          medTid: false,
-        }))
-      }
+      const bevis = await fullfor(okt, data.dato, kat, okt.forsok)
       const oppslag = await slaOpp(sang.trackId).catch(() => null)
       return Response.json({
         id: sang.id,

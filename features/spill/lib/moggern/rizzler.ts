@@ -51,7 +51,7 @@ const MAKS_AVSTAND_ANDEL = 0.4
 
 export type RizzlerPoseStatus = "aktiv" | "for-langt-unna" | "aapen-hand" | "ingen-hand"
 
-export type RizzlerPoseResultat = {
+type RizzlerPoseResultat = {
   aktiv: boolean
   status: RizzlerPoseStatus
   /** Closest fingertip-to-jawline distance divided by face width (lower = closer). */
@@ -180,7 +180,7 @@ export function lesFinisherBonus(x: unknown): number | null {
   return null
 }
 
-export type RizzlerHendelse = {
+type RizzlerHendelse = {
   runde: number
   av: string
   type: "start" | "utlost" | "feilet"

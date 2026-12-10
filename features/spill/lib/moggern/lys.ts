@@ -18,8 +18,8 @@ export type LysAnalyse = {
   kontrast: number
 }
 
-export const OVEREKSPONERT_TERSKEL_Y = 242
-export const UNDEREKSPONERT_TERSKEL_Y = 38
+const OVEREKSPONERT_TERSKEL_Y = 242
+const UNDEREKSPONERT_TERSKEL_Y = 38
 
 /**
  * Evaluates exposure strictly from an array of grayscale luminance values (0–255).
