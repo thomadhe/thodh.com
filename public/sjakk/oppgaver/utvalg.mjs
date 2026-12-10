@@ -41,9 +41,9 @@ export function velgOppgave(rader, mal, { sett = new Set(), tema = '', tilfeldig
 
 // ---- Daily puzzle: the same puzzle for everyone at the same level on the same Oslo date ----
 
-export const DAG_START = '2026-11-01';
-export const NIVA_MIN = 500;
-export const NIVA_MAX = 2900;
+const DAG_START = '2026-11-01';
+const NIVA_MIN = 500;
+const NIVA_MAX = 2900;
 
 /** Levels are 200 points wide and centred on 500, 700, … 2900. */
 export const nivaFor = rating => Math.min(NIVA_MAX, Math.max(NIVA_MIN, NIVA_MIN + 200 * Math.round((rating - NIVA_MIN) / 200)));
@@ -53,7 +53,7 @@ export function iDagOslo(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Oslo' }).format(now);
 }
 
-export const dagNummer = dato => Math.round((Date.parse(`${dato}T00:00:00Z`) - Date.parse(`${DAG_START}T00:00:00Z`)) / 86_400_000);
+const dagNummer = dato => Math.round((Date.parse(`${dato}T00:00:00Z`) - Date.parse(`${DAG_START}T00:00:00Z`)) / 86_400_000);
 export const leggTilDager = (dato, dager) => new Date(Date.parse(`${dato}T00:00:00Z`) + dager * 86_400_000).toISOString().slice(0, 10);
 
 export function kortDato(dato) {
@@ -67,7 +67,7 @@ function hash(tekst) {
 }
 
 /** Deterministic PRNG (mulberry32) seeded from a string, as in the daily games. */
-export function tilfeldig(fro) {
+function tilfeldig(fro) {
   let a = hash(fro);
   return () => {
     a = (a + 0x6d2b79f5) | 0;

@@ -1,10 +1,10 @@
 // Glicko-2 (Glickman 2012) for one puzzle at a time, tuned like Lichess puzzles:
 // start at 1500 with RD 500, tau 0.75, RD kept between 45 and 500.
 const SKALA = 173.7178;
-export const TAU = 0.75;
+const TAU = 0.75;
 export const START = Object.freeze({ rating: 1500, rd: 500, vol: 0.09 });
 export const RD_MIN = 45;
-export const RD_MAX = 500;
+const RD_MAX = 500;
 const VOL_MAX = 0.1;
 /** Lichess shows a "?" after ratings with an RD above this. */
 export const FORELOPIG_RD = 110;
@@ -66,6 +66,3 @@ export function oppdater(spiller, oppgave, score) {
   const ny = periode(spiller, [{ rating: oppgave.rating, rd: oppgave.rd ?? 80, score }]);
   return { rating: ny.rating, rd: Math.min(RD_MAX, Math.max(RD_MIN, ny.rd)), vol: Math.min(VOL_MAX, ny.vol) };
 }
-
-/** Expected score against a puzzle, for showing odds. */
-export const forventet = (spiller, oppgave) => E((spiller.rating - 1500) / SKALA, (oppgave.rating - 1500) / SKALA, (oppgave.rd ?? 80) / SKALA);

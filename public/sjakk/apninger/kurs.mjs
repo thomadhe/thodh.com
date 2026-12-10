@@ -24,7 +24,7 @@ const KJENTE = {
 const ukjente = (objekt, kjente) => Object.keys(objekt ?? {}).filter(nokkel => !kjente.includes(nokkel));
 
 // A text this long is no longer one idea per step.
-export const MAKS_TEKST = 420;
+const MAKS_TEKST = 420;
 // A jump to another line plays at most this many half-moves; the rest of the way is set at once.
 const MAKS_INNSPILL = 8;
 
@@ -181,7 +181,7 @@ export function lesKurs(data, { apning = null, finnes = null } = {}) {
 
 // ---------- Timing ----------
 // A move takes this long to play in, at normal speed.
-export const TREKK_MS = 800;
+const TREKK_MS = 800;
 const TREKK_MIN = 420;
 
 // How long a text stays before the next step: about 170 words a minute, never faster than a quick reader.
@@ -207,7 +207,7 @@ export function trekkTekst(steg) {
 
 // ---------- Progress ----------
 // fremgang.kurs[apningId] = { kapitler: { [kapittelId]: tid }, ferdig?, tilbudt?, sted?: { kapittel, steg, sist }, sist }
-export const kursPost = (fremgang, apningId) => fremgang.kurs?.[apningId] ?? null;
+const kursPost = (fremgang, apningId) => fremgang.kurs?.[apningId] ?? null;
 function post(fremgang, apningId, naa) {
   const ut = ((fremgang.kurs ??= {})[apningId] ??= { kapitler: {}, sist: naa });
   ut.kapitler ??= {};

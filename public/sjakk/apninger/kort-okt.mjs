@@ -208,7 +208,7 @@ function ovelseFerdig(ui, okt, valg) {
 }
 
 // Practice: the same screen as a session, but nothing is written to the schedule.
-export function visOvelse(ui, kort, valg) {
+function visOvelse(ui, kort, valg) {
   const utvalg = kort.slice(0, OVELSE_STORRELSE);
   ui.stopp();
   ui.settTast(null);

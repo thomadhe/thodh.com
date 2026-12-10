@@ -272,7 +272,7 @@ export function veiVekt(apning, trekk) {
 }
 
 const linjeNokkel = ({ apning, linje }) => `${apning.id}|${linje.id}`;
-export const repertoarLinjer = valgte => valgte.flatMap(apning => { const start = startNoder(apning); return apning.linjer.map(linje => ({ apning, linje, noder: [...start, ...linje.noder] })); });
+const repertoarLinjer = valgte => valgte.flatMap(apning => { const start = startNoder(apning); return apning.linjer.map(linje => ({ apning, linje, noder: [...start, ...linje.noder] })); });
 
 function vektVed(kandidat, ply) {
   const { apning, noder } = kandidat;

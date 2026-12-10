@@ -11,8 +11,8 @@ import { PLASSERING, resultatTekst } from '../sjakk/oppgaver/lagring.mjs';
 import { dagRekke, dagensOppgave, lesRad, nivaFor } from '../sjakk/oppgaver/utvalg.mjs';
 import { t as tekst } from '../sjakk/sprak.mjs';
 
-export const APNINGER = '/sjakk-for-1/apninger';
-export const OPPGAVER = '/sjakk-for-1/oppgaver';
+const APNINGER = '/sjakk-for-1/apninger';
+const OPPGAVER = '/sjakk-for-1/oppgaver';
 
 // The trainer's addresses are hashes on its own page. From here they need the page as well.
 export const tilTreneren = html => html.replaceAll('href="#/', `href="${APNINGER}#/`);

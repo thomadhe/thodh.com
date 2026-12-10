@@ -2,7 +2,7 @@
 // to English ones; in English the file is run through it before it is read. Norwegian fetches nothing extra.
 import { erEngelsk } from '../sprak.mjs';
 
-export const ENGELSK_DATA = '/sjakk/apninger/data/en/';
+const ENGELSK_DATA = '/sjakk/apninger/data/en/';
 // Moves, squares, ids and other values that are not text to read.
 export const IKKE_TEKST = new Set(['id', 'farge', 'eco', 'niva', 'start', 'sti', 'trekk', 'best', 'piler', 'fare', 'felt', 'fra', 'type', 'apning', 'apninger', 'kurs', 'godta', 'schema', 'overgang', 'svar', 'riktig', 'minutter', 'skarphet', 'vekt', 'cp', 'tap', 'dybde']);
 

@@ -2,7 +2,7 @@
 // Every entry carries its own time, so two devices merge entry by entry and neither overwrites the other.
 import { tomFremgang } from './repetisjon.mjs';
 
-export const API = '/sjakk/api/apninger';
+const API = '/sjakk/api/apninger';
 export const KONTO = 'sjakk-apninger-konto';
 const VENT = 2500;
 const NY_SJEKK = 30000;

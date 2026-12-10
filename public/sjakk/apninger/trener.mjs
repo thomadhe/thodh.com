@@ -22,7 +22,7 @@ export const stor = tekst => (tekst && !erTrekk(tekst) ? tekst[0].toUpperCase() 
 const esc = tekst => String(tekst).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export { esc };
 
-export function motorTekst(motor, farge) {
+function motorTekst(motor, farge) {
   if (!motor || typeof motor.cp !== 'number') return '';
   const cp = motor.cp;
   const tall = Math.abs(cp) >= 9000 ? (cp > 0 ? t('matt for hvit', 'mate for White') : t('matt for svart', 'mate for Black')) : `${cp > 0 ? '+' : cp < 0 ? '−' : '±'}${desimal(Math.abs(cp) / 100)}`;

@@ -36,7 +36,7 @@ export function createSession(settings = defaults(), now = Date.now(), waiting =
   return state;
 }
 
-export function chessFrom(state) {
+function chessFrom(state) {
   const chess = new Chess();
   for (const move of state.moves) chess.move({ from: move.from, to: move.to, ...(move.promotion ? { promotion: move.promotion } : {}) });
   return chess;

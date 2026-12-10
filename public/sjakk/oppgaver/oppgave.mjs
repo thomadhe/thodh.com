@@ -3,7 +3,7 @@
 import { Chess } from '../vendor/chess.mjs';
 import { tilTrekk } from './valider.mjs';
 
-export const uciFor = ({ from, to, promotion }) => `${from}${to}${promotion ?? ''}`;
+const uciFor = ({ from, to, promotion }) => `${from}${to}${promotion ?? ''}`;
 
 export class Losning {
   constructor(oppgave) {

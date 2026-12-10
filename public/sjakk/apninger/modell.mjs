@@ -2,7 +2,7 @@
 import { Chess } from '../vendor/chess.mjs';
 import { t } from '../sprak.mjs';
 
-export const SCHEMA = 1;
+const SCHEMA = 1;
 const NIVAER = ['lett', 'middels', 'vanskelig'];
 const PIL = /^[a-h][1-8][a-h][1-8]$/;
 const FELT = /^[a-h][1-8]$/;
@@ -147,9 +147,4 @@ function lagLinje(vei) {
   const navngitt = [...vei].reverse().find(node => tekst(node.entry.navn));
   const avvik = vei.filter(node => !node.rep && node.forelder.barn.length > 1).map(node => `${node.nummer}${node.san}`);
   return { id: vei.at(-1).sti, noder: vei, navn: navngitt?.entry.navn ?? (avvik.at(-1) ?? t('Hovedlinjen', 'Main line')), repTrekk: vei.filter(node => node.rep).length };
-}
-
-// "1.e4 e5 2.Nf3" for display.
-export function notasjon(noder) {
-  return noder.map((node, i) => (node.farge === 'w' || i === 0 ? node.nummer : '') + node.san).join(' ');
 }
