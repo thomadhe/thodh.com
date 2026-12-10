@@ -4,7 +4,7 @@ import { HeksagonalJakt } from "@/features/spill/components/heksagonal-jakt"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensJakt } from "@/features/spill/lib/server/heksagonal-jakt"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Heksagonal Jakt",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/heksagonal-jakt/[dag]">) {
-  const { dato, iDag } = dagForSide("heksagonal-jakt", (await params).dag)
+  const { dato, iDag } = dagForSpillside("heksagonal-jakt", (await params).dag)
   return (
     <SpillRamme
       spillId="heksagonal-jakt"

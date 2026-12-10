@@ -4,7 +4,7 @@ import { Emovi } from "@/features/spill/components/emovi"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensFilm } from "@/features/spill/lib/server/emovi"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Emovi",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/emovi/[dag]">) {
-  const { dato, iDag } = dagForSide("emovi", (await params).dag)
+  const { dato, iDag } = dagForSpillside("emovi", (await params).dag)
   const { emoji } = dagensFilm(dato)
   return (
     <SpillRamme

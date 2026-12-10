@@ -4,7 +4,7 @@ import { MerEllerMindre } from "@/features/spill/components/mer-eller-mindre"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensMerEllerMindreVisning } from "@/features/spill/lib/mer-eller-mindre"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Mer eller Mindre",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/mer-eller-mindre/[dag]">) {
-  const { dato, iDag } = dagForSide("mer-eller-mindre", (await params).dag)
+  const { dato, iDag } = dagForSpillside("mer-eller-mindre", (await params).dag)
   return (
     <SpillRamme
       spillId="mer-eller-mindre"

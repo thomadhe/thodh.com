@@ -5,7 +5,7 @@ import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { STIGEN_VIDEO } from "@/features/spill/lib/stigen"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { erRepris } from "@/features/spill/lib/server/stigen"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Stigen",
@@ -20,7 +20,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/stigen/[dag]">) {
-  const { dato, iDag } = dagForSide("stigen", (await params).dag)
+  const { dato, iDag } = dagForSpillside("stigen", (await params).dag)
   return (
     <SpillRamme
       spillId="stigen"

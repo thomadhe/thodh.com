@@ -4,7 +4,7 @@ import { Havet } from "@/features/spill/components/havet"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensHavet } from "@/features/spill/lib/server/havet"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Havet",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/havet/[dag]">) {
-  const { dato, iDag } = dagForSide("havet", (await params).dag)
+  const { dato, iDag } = dagForSpillside("havet", (await params).dag)
   return (
     <SpillRamme
       spillId="havet"

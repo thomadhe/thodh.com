@@ -6,7 +6,7 @@ import { Stavebien, type StaveOrd } from "@/features/spill/components/stavebien"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensStavebien } from "@/features/spill/lib/stavebien"
 import { LYD_DELER, LYD_MAPPE, lydId, type LydDel } from "@/features/spill/lib/stavebien-lyd"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Stavebien",
@@ -33,7 +33,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/stavebien/[dag]">) {
-  const { dato, iDag } = dagForSide("stavebien", (await params).dag)
+  const { dato, iDag } = dagForSpillside("stavebien", (await params).dag)
   return (
     <SpillRamme
       spillId="stavebien"

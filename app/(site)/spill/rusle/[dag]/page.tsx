@@ -4,7 +4,7 @@ import { Rusle } from "@/features/spill/components/rusle"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensTur } from "@/features/spill/lib/server/rusle"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Rusle",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/rusle/[dag]">) {
-  const { dato, iDag } = dagForSide("rusle", (await params).dag)
+  const { dato, iDag } = dagForSpillside("rusle", (await params).dag)
   const { fra, til } = dagensTur(dato)
   return (
     <SpillRamme

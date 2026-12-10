@@ -4,13 +4,14 @@ import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
+import { dagsspillAdresse, stillKlokke } from "@/features/spill/components/dagsspill-adresse"
 import { iDagOslo } from "@/features/spill/lib/dag"
 import { synkLagretFigurEnGang } from "@/features/spill/lib/duell/figur"
 import { useAlleResultater } from "@/features/spill/lib/lagring"
 import { settJul } from "@/features/spill/lib/jul"
 import { erFeiringsuke } from "@/features/spill/lib/manedsvinner"
 import { oversettEtikett } from "@/features/spill/lib/sosial"
-import type { SpillId } from "@/features/spill/lib/spill"
+import { spill, type SpillId } from "@/features/spill/lib/spill"
 import { CONTACT_EMAIL } from "@/lib/projects"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
 import { Ikon, type IkonNavn } from "./ikoner"
@@ -140,6 +141,13 @@ function useFeiringsuke() {
     () => erFeiringsuke(iDagOslo()) || window.location.search.includes("vinner="),
     () => false,
   )
+}
+
+const dagligeSpill = new Set<string>(spill.map((s) => s.href))
+
+/** A daily game opens on its day's page without Proxy when the browser is sure of the day; anything else as it is. */
+function innenforAppen(mal: string) {
+  return dagligeSpill.has(mal) ? dagsspillAdresse(mal.slice("/spill/".length) as SpillId) : mal
 }
 
 // ---- small external stores (no state set inside effects) ----
@@ -534,7 +542,7 @@ export function Skrivebord() {
     if (mal.startsWith("/")) {
       // Games get the whole screen. Chess (/sjakk and /sjakk-for-1) is static pages outside the Next router.
       if (mal.startsWith("/sjakk")) window.location.assign(mal)
-      else router.push(mal)
+      else router.push(innenforAppen(mal))
       return
     }
     const z = nesteZ.current++
@@ -554,7 +562,7 @@ export function Skrivebord() {
   // Warms up the page behind an icon before it is opened (production only; a no-op for chess).
   const forvarsel = useCallback(
     (mal: string) => {
-      if (mal.startsWith("/") && !mal.startsWith("/sjakk")) router.prefetch(mal)
+      if (mal.startsWith("/") && !mal.startsWith("/sjakk")) router.prefetch(innenforAppen(mal))
     },
     [router],
   )
@@ -564,6 +572,9 @@ export function Skrivebord() {
 
   // A figure made on this device before profiles stored figures reaches the profile (once per session).
   useEffect(() => synkLagretFigurEnGang(), [])
+
+  // The server's clock, so a daily game can be opened straight from the CDN (dagsspill-adresse.ts).
+  useEffect(() => stillKlokke(), [])
 
   // The daily games are not all prefetched up front: each prefetch runs Proxy (a function call), and most visits open
   // one game or none. Hovering or focusing an icon still warms its page (`forvarsel`).

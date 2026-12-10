@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+// JSON, so plain Node (tests/sjakk-for-1.test.mjs) can load this file too.
+import dagsspillUtenProxy from "./features/spill/components/dagsspill-uten-proxy.json" with { type: "json" };
 
 const nextConfig: NextConfig = {
   // Sjakk for 1 shows the sections from public/sjakk under its own addresses. Their files stay where they are, so
@@ -17,6 +19,10 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // In-app navigation to a daily game asks for its per-date page here, past Proxy's matcher, so the page comes
+      // straight from the CDN with no function call. The browser picks the day by the server's clock
+      // (features/spill/components/dagsspill-adresse.ts); the page refuses days that have not come (dag-for-side.ts).
+      { source: `/spill/d/:spill(${dagsspillUtenProxy.join("|")})/:dag`, destination: "/spill/:spill/:dag" },
       { source: "/sjakk", destination: "/sjakk/index.html" },
       { source: "/sjakk-for-1", destination: "/sjakk-for-1/index.html" },
       { source: "/sjakk-for-1/oppgaver", destination: "/sjakk/oppgaver/index.html" },

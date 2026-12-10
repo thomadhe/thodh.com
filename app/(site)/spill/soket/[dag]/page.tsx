@@ -4,7 +4,7 @@ import { Soket } from "@/features/spill/components/soket"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
 import { dagensSok } from "@/features/spill/lib/server/soket"
-import { dagForSide } from "@/features/spill/lib/server/side"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "Søket",
@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/soket/[dag]">) {
-  const { dato, iDag } = dagForSide("soket", (await params).dag)
+  const { dato, iDag } = dagForSpillside("soket", (await params).dag)
   const sok = dagensSok(dato)
   return (
     <SpillRamme
