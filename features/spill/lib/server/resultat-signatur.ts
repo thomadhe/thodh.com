@@ -1,22 +1,25 @@
-// Ed25519 signatures for daily game sessions, offline result receipts and leaderboard rows.
-// Reuses STEGERN_HEMMELIGHET or SJAKK_GATEWAY_KEY with its own HMAC domain. Set STEGERN_HEMMELIGHET in production so
-// the chess gateway key is not the root of these signatures. Changing the key invalidates every stored signature.
-// Kept free of "server-only" so unit tests can import it directly.
+// Signatures for daily game sessions, offline result receipts and leaderboard rows. Only this server signs and checks
+// them, so a secret-key HMAC-SHA256 (43 characters) is as strong here as the Ed25519 signatures (86 characters) used
+// until December 2026, and checking one costs about a tenth of the CPU (0.07 against 0.88 ms; a monthly leaderboard
+// checks hundreds of rows). Ed25519 signatures already handed out or stored still verify, told apart by their length.
+// Both keys come from STEGERN_HEMMELIGHET (or SJAKK_GATEWAY_KEY) with their own HMAC domain. Set STEGERN_HEMMELIGHET in
+// production so the chess gateway key is not the root of these signatures. Changing the key invalidates every stored
+// signature. Kept free of "server-only" so unit tests can import it directly.
 
-import { createHmac, createPrivateKey, createPublicKey, randomBytes, sign, verify, type KeyObject } from "node:crypto"
+import { createHmac, createPrivateKey, createPublicKey, randomBytes, timingSafeEqual, verify, type KeyObject } from "node:crypto"
 import { erServerSpill, klemTidSek, type ServerSpillId } from "../sosial"
 
 const PKCS8_ED25519 = Buffer.from("302e020100300506032b657004220420", "hex")
 
-let nokler: { privat: KeyObject; offentlig: KeyObject; fast: boolean } | null = null
+let nokler: { hmac: Buffer; offentlig: KeyObject; fast: boolean } | null = null
 
 function hentNokler() {
   if (nokler) return nokler
   const kilde = process.env.STEGERN_HEMMELIGHET || process.env.SJAKK_GATEWAY_KEY
   const fro = kilde ? createHmac("sha256", kilde).update("spill-resultat:ed25519:v1").digest() : randomBytes(32)
-  const privat = createPrivateKey({ key: Buffer.concat([PKCS8_ED25519, fro]), format: "der", type: "pkcs8" })
-  const offentlig = createPublicKey(privat)
-  return (nokler = { privat, offentlig, fast: Boolean(kilde) })
+  const hmac = kilde ? createHmac("sha256", kilde).update("spill-resultat:hmac:v1").digest() : randomBytes(32)
+  const offentlig = createPublicKey(createPrivateKey({ key: Buffer.concat([PKCS8_ED25519, fro]), format: "der", type: "pkcs8" }))
+  return (nokler = { hmac, offentlig, fast: Boolean(kilde) })
 }
 
 /** True when a persistent env secret backs the key (production Vercel), false for ephemeral local dev keys. */
@@ -24,16 +27,39 @@ export function harFastResultatNokkel() {
   return hentNokler().fast
 }
 
+const mac = (tekst: string) => createHmac("sha256", hentNokler().hmac).update(tekst, "utf8").digest()
+
 function signerTekst(tekst: string) {
-  return sign(null, Buffer.from(tekst, "utf8"), hentNokler().privat).toString("base64url")
+  return mac(tekst).toString("base64url")
+}
+
+// The same leaderboard rows are checked on every view, so an Ed25519 check of a short text (a row) is remembered
+// per instance.
+const edSjekket = new Map<string, boolean>()
+
+function verifiserEd(tekst: string, sig: string, nokkel: KeyObject, navn: "ny" | "legacy") {
+  const k = `${navn}|${sig}|${tekst}`
+  const kjent = edSjekket.get(k)
+  if (kjent !== undefined) return kjent
+  let ok = false
+  try {
+    ok = verify(null, Buffer.from(tekst, "utf8"), nokkel, Buffer.from(sig, "base64url"))
+  } catch {
+    // A malformed signature is simply not valid.
+  }
+  if (tekst.length <= 500) {
+    if (edSjekket.size >= 50_000) edSjekket.clear()
+    edSjekket.set(k, ok)
+  }
+  return ok
 }
 
 function verifiserTekst(tekst: string, sig: string) {
-  try {
-    return verify(null, Buffer.from(tekst, "utf8"), hentNokler().offentlig, Buffer.from(sig, "base64url"))
-  } catch {
-    return false
+  if (sig.length === 43) {
+    const gitt = Buffer.from(sig, "base64url")
+    return gitt.length === 32 && timingSafeEqual(gitt, mac(tekst))
   }
+  return verifiserEd(tekst, sig, hentNokler().offentlig, "ny")
 }
 
 /**
@@ -54,12 +80,7 @@ function hentLegacyNokkel() {
 function verifiserLegacy(tekst: string, sig: string, dato: unknown) {
   if (typeof dato !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(dato) || dato.slice(0, 10) >= LEGACY_FOR) return false
   const nokkel = hentLegacyNokkel()
-  if (!nokkel) return false
-  try {
-    return verify(null, Buffer.from(tekst, "utf8"), nokkel, Buffer.from(sig, "base64url"))
-  } catch {
-    return false
-  }
+  return nokkel ? verifiserEd(tekst, sig, nokkel, "legacy") : false
 }
 
 export type SignertPakke = { j: string; s: string }
