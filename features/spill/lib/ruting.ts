@@ -14,11 +14,11 @@ export function forsteDag(id: SpillId) {
   return spill.find((s) => s.id === id)?.start ?? START_DATO
 }
 
-function dagSegment({ dato, iDag }: Dag) {
+export function dagSegment({ dato, iDag }: Dag) {
   return iDag ? `${I_DAG}${dato}` : dato
 }
 
-function lesDagSegment(segment: string): Dag | null {
+export function lesDagSegment(segment: string): Dag | null {
   const iDag = segment.startsWith(I_DAG)
   const dato = iDag ? segment.slice(I_DAG.length) : segment
   return erGyldigDato(dato) ? { dato, iDag } : null
