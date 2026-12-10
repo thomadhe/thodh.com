@@ -7,6 +7,8 @@
 //   former.json - Worldle-style silhouettes for all 248 (azimuthal equal-area, 200x200 box, 1:10m detail)
 //
 // Run: node scripts/geo/lag-geodata.mjs   (offline apart from the Natural Earth files, see below)
+// Its four map packages are not in package.json (nothing else uses them); install them first, without saving:
+//   npm install --no-save d3-geo@3.1.1 topojson-client@3.1.0 topojson-simplify@3.0.3 world-atlas@2.0.2
 // Statistics come from scripts/geo/kilder.json, a frozen snapshot made by scripts/geo/hent-kilder.mjs
 // (World Bank, Wikidata, GeoNames - sources listed there). Check the result with scripts/geo/sjekk-geodata.mjs.
 //
