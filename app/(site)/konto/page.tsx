@@ -12,7 +12,9 @@ export const metadata = { title: "Kontoen din" };
 export const viewport: Viewport = { themeColor: "#14134a" };
 export default async function AccountPage() {
   const client = await createClient();
-  const { data: { user } } = await client.auth.getUser();
+  // Proxy has just refreshed the session; the claims are checked locally (no round trip to Supabase Auth).
+  const { data } = await client.auth.getClaims();
+  const user = data?.claims?.sub ? { email: data.claims.email } : null;
   if (!user) redirect("/logg-inn?neste=/konto");
   return (
     <OsSide bred>

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 export default async function AuthCompletePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const client = await createClient();
-  const { data: { user } } = await client.auth.getUser();
-  if (!user) redirect("/logg-inn");
+  const { data } = await client.auth.getClaims();
+  if (!data?.claims?.sub) redirect("/logg-inn");
   return <AuthComplete next={safeNext(params.next)} />;
 }
