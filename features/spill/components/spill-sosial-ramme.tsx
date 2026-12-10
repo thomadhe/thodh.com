@@ -2,9 +2,10 @@
 
 import { ArrowLeft, Check, Copy, History, LogIn, Swords, Trophy, User, Users } from "lucide-react"
 import Link from "next/link"
-import { useEffect, useState, type ReactNode } from "react"
+import { usePathname } from "next/navigation"
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
-import { kanVaereInnlogget } from "@/lib/innlogget-hint"
+import { INNLOGGET_HINT, kanVaereInnlogget } from "@/lib/innlogget-hint"
 import { useSprak, useT } from "@/lib/sprak"
 import { hentDelt } from "../lib/delt-henting"
 import { synkLokaleResultater } from "../lib/resultat-klient"
@@ -13,40 +14,166 @@ import { useUtfordringerSynk } from "../lib/utfordring-varsel"
 import { spillskrift, visningsskrift } from "./skrift"
 import { useVisningsnavnSynk, VISNINGSNAVN_HENDELSE, VisningsnavnPille } from "./visningsnavn-pille"
 
-export type AktivFane = "spill" | "historikk" | "ledertavle" | "venner" | "dueller"
+type AktivFane = "historikk" | "ledertavle" | "venner" | "dueller"
 
-const FANER: { id: AktivFane; href: string; navn: string; navnEn: string; Ikon: typeof Trophy }[] = [
-  { id: "historikk", href: "/spill/historikk", navn: "Historikk", navnEn: "History", Ikon: History },
-  { id: "ledertavle", href: "/spill/ledertavle", navn: "Ledertavle", navnEn: "Leaderboard", Ikon: Trophy },
-  { id: "venner", href: "/spill/venner", navn: "Venner", navnEn: "Friends", Ikon: Users },
-  { id: "dueller", href: "/spill/dueller", navn: "Dueller", navnEn: "Duels", Ikon: Swords },
+const FANER: {
+  id: AktivFane
+  navn: string
+  navnEn: string
+  Ikon: typeof Trophy
+  tittel: string
+  tittelEn: string
+  undertittel: string
+  undertittelEn: string
+}[] = [
+  {
+    id: "historikk",
+    navn: "Historikk",
+    navnEn: "History",
+    Ikon: History,
+    tittel: "Din spillhistorikk",
+    tittelEn: "Your game history",
+    undertittel: "Alle dagene du har løst – gjetninger, tider og hint samlet på ett sted.",
+    undertittelEn: "Every day you've solved — guesses, times and hints in one place.",
+  },
+  {
+    id: "ledertavle",
+    navn: "Ledertavle",
+    navnEn: "Leaderboard",
+    Ikon: Trophy,
+    tittel: "Ledertavle",
+    tittelEn: "Leaderboard",
+    undertittel: "Dagens seierherre og topplister per dag og måned – globalt, blant venner og i ligaer.",
+    undertittelEn: "Today's champion and top lists by day and month — globally, among friends and in leagues.",
+  },
+  {
+    id: "venner",
+    navn: "Venner",
+    navnEn: "Friends",
+    Ikon: Users,
+    tittel: "Venner",
+    tittelEn: "Friends",
+    undertittel: "Legg til venner med vennekode eller invitasjonslenke, og utfordre dem til duell.",
+    undertittelEn: "Add friends with a friend code or invite link, and challenge them to a duel.",
+  },
+  {
+    id: "dueller",
+    navn: "Dueller",
+    navnEn: "Duels",
+    Ikon: Swords,
+    tittel: "Dueller",
+    tittelEn: "Duels",
+    undertittel: "Velg spill, åpne et rom med 4-bokstavers kode, eller utfordre en venn på ett klikk.",
+    undertittelEn: "Pick a game, open a room with a 4-letter code, or challenge a friend in one click.",
+  },
 ]
 
-/** Compact navigation pill bar shown on /spill and all social spill pages, with live friend-request and challenge badges. */
-export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
+/** Fired by the friends page when its list of incoming requests changes, so the menu badge follows without a refetch. */
+export const VENNEFORESPORSLER_HENDELSE = "spill:venneforesporsler"
+
+// The social pages are static (served from the CDN with no function call), so whether the reader is signed in is
+// decided in the browser: first from the sign-in hint cookie, then by the menu's first request, which turns a stale
+// hint (an expired session) into the guest view. Until hydration the static HTML shows a skeleton in its place, and
+// the pages mount only once it is known, so they can read it as a plain boolean.
+const InnloggetKontekst = createContext(false)
+
+export function useSosialInnlogget() {
+  return useContext(InnloggetKontekst)
+}
+
+const ingenEndring = () => () => {}
+
+/** A query parameter of the page's address. The pages mount only in the browser (see above), so it is there. */
+export function useStartParameter(navn: string) {
+  return useSyncExternalStore(ingenEndring, () => new URLSearchParams(window.location.search).get(navn) ?? undefined, () => undefined)
+}
+
+function SosialSkjelett() {
+  return <div aria-busy="true" className="mx-auto h-48 w-full max-w-lg animate-pulse rounded-[28px] bg-[#26282c]" />
+}
+
+/** Shared shell for /spill/historikk, /spill/ledertavle, /spill/venner and /spill/dueller (their layout). */
+export function SpillSosialSkall({ children }: { children: ReactNode }) {
+  const t = useT()
+  const sti = usePathname()
+  const fane = FANER.find((f) => sti === `/spill/${f.id}`) ?? FANER[0]
+  const hint = useSyncExternalStore(ingenEndring, kanVaereInnlogget, () => null)
+  const [avvist, setAvvist] = useState(false)
+  const innlogget = hint === null ? null : hint && !avvist
+
+  return (
+    <div
+      className={`${visningsskrift.variable} ${spillskrift.className} min-h-dvh bg-[#18191b] bg-[radial-gradient(rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[length:22px_22px] text-neutral-100`}
+    >
+      <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 sm:px-8">
+        <header className="flex h-16 items-center justify-between gap-2 sm:h-20">
+          <Link
+            href="/"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-neutral-400 transition hover:bg-white/[0.06] hover:text-white"
+            aria-label={t("Til skrivebordet", "Back to the desktop")}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>{t("Skrivebordet", "Desktop")}</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <SprakKnapp variant="mork" />
+          </div>
+        </header>
+        <main className="flex flex-1 flex-col gap-7 pt-2 pb-16">
+          <div className="text-center">
+            <h1 className="text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.035em] text-neutral-50 sm:text-[2.9rem]">
+              {t(fane.tittel, fane.tittelEn)}
+            </h1>
+            <p className="mx-auto mt-2.5 max-w-md text-[15px] leading-6 text-neutral-400">{t(fane.undertittel, fane.undertittelEn)}</p>
+          </div>
+          <SpillSosialNav aktiv={fane.id} innlogget={innlogget} avvis={() => setAvvist(true)} />
+          {innlogget === null ? (
+            <SosialSkjelett />
+          ) : (
+            // Keyed, so a page that started as signed in starts over as a guest when the hint turns out stale.
+            <InnloggetKontekst.Provider key={String(innlogget)} value={innlogget}>
+              {children}
+            </InnloggetKontekst.Provider>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The tab bar with live friend-request and challenge badges. It lives in the layout, so it loads its badges once
+ * while the reader moves between the tabs; later changes arrive as events from the pages and from Realtime.
+ */
+function SpillSosialNav({ aktiv, innlogget, avvis }: { aktiv: AktivFane; innlogget: boolean | null; avvis: () => void }) {
   const t = useT()
   const [ventende, setVentende] = useState(0)
   const [vennerVentende, setVennerVentende] = useState(0)
-  const [innlogget, setInnlogget] = useState<boolean | null>(null)
   const [navn, setNavn] = useState<string | null>(null)
   useVisningsnavnSynk(setNavn)
   useUtfordringerSynk((antall) => setVentende(antall))
 
   useEffect(() => {
-    // A guest (no session cookie) would get 401 here: show "Sign in" without asking.
-    if (!kanVaereInnlogget()) {
-      setInnlogget(false)
-      return
+    const lytt = (e: Event) => {
+      const antall = (e as CustomEvent<unknown>).detail
+      if (typeof antall === "number") setVennerVentende(antall)
     }
+    window.addEventListener(VENNEFORESPORSLER_HENDELSE, lytt)
+    return () => window.removeEventListener(VENNEFORESPORSLER_HENDELSE, lytt)
+  }, [])
+
+  useEffect(() => {
+    if (!innlogget) return
     let aktivt = true
     void hentDelt("/spill/api/utfordringer")
       .then(async (r) => {
         if (!aktivt) return
         if (r.status === 401) {
-          setInnlogget(false)
+          // The hint outlived the session: forget it, so the next pages skip these requests too.
+          document.cookie = `${INNLOGGET_HINT}=; Max-Age=0; path=/`
+          avvis()
           return
         }
-        setInnlogget(true)
         void hentDelt("/spill/api/venner")
           .then((p) => (p.ok ? p.json() : null))
           .then((d: { profil?: ProfilInfo | null; foresporslerInn?: unknown[] } | null) => {
@@ -66,11 +193,13 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
     return () => {
       aktivt = false
     }
-  }, [aktiv])
+    // Once per sign-in state: the layout stays mounted across the tabs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [innlogget])
 
   return (
     <nav aria-label={t("Spillmeny", "Games menu")} className="flex flex-wrap items-center justify-center gap-2">
-      {FANER.map(({ id, href, navn, navnEn, Ikon }) => {
+      {FANER.map(({ id, navn, navnEn, Ikon }) => {
         const valgt = aktiv === id
         const merke = id === "dueller" ? ventende : id === "venner" ? vennerVentende : 0
         const merkeTekst =
@@ -80,7 +209,7 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
         return (
           <Link prefetch={false}
             key={id}
-            href={href}
+            href={`/spill/${id}`}
             aria-current={valgt ? "page" : undefined}
             className={`relative inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition ${
               valgt
@@ -119,7 +248,7 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
         </>
       ) : innlogget === false ? (
         <Link prefetch={false}
-          href={`/logg-inn?neste=${encodeURIComponent(aktiv === "spill" ? "/spill" : `/spill/${aktiv}`)}`}
+          href={`/logg-inn?neste=${encodeURIComponent(`/spill/${aktiv}`)}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-[#26282c] px-3.5 text-xs font-medium text-neutral-200 transition hover:border-white/30 hover:text-white"
         >
           <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
@@ -127,58 +256,6 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
         </Link>
       ) : null}
     </nav>
-  )
-}
-
-/** Page shell for /spill/historikk, /spill/ledertavle, /spill/venner and /spill/dueller. */
-export function SpillSosialSide({
-  aktiv,
-  tittel,
-  tittelEn,
-  undertittel,
-  undertittelEn,
-  children,
-}: {
-  aktiv: AktivFane
-  tittel: string
-  tittelEn?: string
-  undertittel: string
-  undertittelEn?: string
-  children: ReactNode
-}) {
-  const t = useT()
-  return (
-    <div
-      className={`${visningsskrift.variable} ${spillskrift.className} min-h-dvh bg-[#18191b] bg-[radial-gradient(rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[length:22px_22px] text-neutral-100`}
-    >
-      <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 sm:px-8">
-        <header className="flex h-16 items-center justify-between gap-2 sm:h-20">
-          <Link
-            href="/"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-neutral-400 transition hover:bg-white/[0.06] hover:text-white"
-            aria-label={t("Til skrivebordet", "Back to the desktop")}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t("Skrivebordet", "Desktop")}</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <SprakKnapp variant="mork" />
-          </div>
-        </header>
-        <main className="flex flex-1 flex-col gap-7 pt-2 pb-16">
-          <div className="text-center">
-            <h1 className="text-[2.1rem] leading-[1.05] font-semibold tracking-[-0.035em] text-neutral-50 sm:text-[2.9rem]">
-              {t(tittel, tittelEn ?? tittel)}
-            </h1>
-            <p className="mx-auto mt-2.5 max-w-md text-[15px] leading-6 text-neutral-400">
-              {t(undertittel, undertittelEn ?? undertittel)}
-            </p>
-          </div>
-          <SpillSosialNav aktiv={aktiv} />
-          {children}
-        </main>
-      </div>
-    </div>
   )
 }
 

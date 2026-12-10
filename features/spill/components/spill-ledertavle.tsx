@@ -7,6 +7,7 @@ import { useSprak, useT } from "@/lib/sprak"
 import { iDagOslo, leggTilDager } from "../lib/dag"
 import {
   apiMelding,
+  erGyldigVennekode,
   flyttManed,
   formaterManed,
   formaterTavleDato,
@@ -17,6 +18,7 @@ import {
   formaterTall,
   gjeldendeManed,
   metrikkEtikett,
+  normaliserVennekode,
   SEIERHERRE_SPILL,
   spillEtterId,
   spillNavn,
@@ -33,7 +35,7 @@ import {
   type TotaltOppforing,
 } from "../lib/sosial"
 import { LigaInfo, LigaInvitasjon, LigaNy } from "./spill-liga-panel"
-import { LoggInnKort, VisningsnavnSkjema } from "./spill-sosial-ramme"
+import { LoggInnKort, useSosialInnlogget, useStartParameter, VisningsnavnSkjema } from "./spill-sosial-ramme"
 
 const OMFANG_NOKKEL = "spill:ledertavle-omfang"
 
@@ -163,7 +165,11 @@ function PoengsystemSlide() {
   )
 }
 
-export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boolean; startLigaKode?: string }) {
+export function SpillLedertavle() {
+  const innlogget = useSosialInnlogget()
+  // ?liga=CODE comes from a league invite link.
+  const ligaParameter = normaliserVennekode(useStartParameter("liga") ?? "")
+  const startLigaKode = erGyldigVennekode(ligaParameter) ? ligaParameter : undefined
   const t = useT()
   const sprak = useSprak()
   const iDag = iDagOslo()

@@ -54,7 +54,8 @@ export async function proxy(request: NextRequest) {
 // Proxy is itself a function call on Vercel, so it runs only where it has a job: the daily games (date rewrite) and
 // the server-rendered account pages (session refresh before a Server Component, which cannot write cookies, reads it).
 // API routes are left out on purpose: they read the session through lib/supabase/server.ts, and a Route Handler
-// writes a refreshed session cookie itself.
+// writes a refreshed session cookie itself. So are the static social pages (/spill/historikk and its tabs), which
+// read the sign-in hint in the browser and do the rest through those API routes.
 export const config = {
   matcher: [
     "/konto",
@@ -65,10 +66,6 @@ export const config = {
     "/spill/moggern",
     "/spill/moggern/:path*",
     "/spill/api/moggern/ice",
-    "/spill/historikk",
-    "/spill/ledertavle",
-    "/spill/venner",
-    "/spill/dueller",
     // The daily games (features/spill/lib/spill.ts; a test keeps the two lists in step), with or without a date segment.
     "/spill/:spill(mer-eller-mindre|anelseslos|stavebien|sanglos|omriss|canvas|soket|emovi|rusle|tilkoblinger|havet|heksagonal-jakt|67-stegern|gjettelos|stigen)/:dag?",
   ],
