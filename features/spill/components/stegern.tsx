@@ -293,6 +293,7 @@ export function Stegern({
   useEffect(() => {
     if (!kanForesla || harForslag) return
     const nr = t.nr
+    // Asked once typing pauses for half a second: each ask is a server call, so not one per keystroke.
     const kontroller = new AbortController()
     const timer = window.setTimeout(() => {
       void fetch("/spill/api/67-stegern", {
@@ -309,7 +310,7 @@ export function Stegern({
           setForslagMinne((m) => new Map(m.size >= 300 ? [] : m).set(forslagNokkel, liste))
         })
         .catch(() => {})
-    }, 350)
+    }, 500)
     return () => {
       window.clearTimeout(timer)
       kontroller.abort()
