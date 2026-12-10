@@ -1,5 +1,6 @@
 import { erGyldigManed, klemTidSek, manedGrenser, spillEtterId } from "@/features/spill/lib/sosial"
 import type { SpillId } from "@/features/spill/lib/spill"
+import { verifiserKlientResultat } from "@/features/spill/lib/server/klient-verifisering"
 import { signerResultatRad } from "@/features/spill/lib/server/resultat-signatur"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 import { readJson, sameOrigin } from "@/lib/foresporsel"
@@ -68,13 +69,10 @@ export async function POST(request: Request) {
 
   if (!lagreSkjema(kropp)) return jsonPrivat(melding("Ugyldige resultatdata.", "Invalid result data."), 400)
 
-  // Loaded here, not at the top: it pulls in every game's answers (about 26 MB of bundled data), and the GET that each
-  // game page sends for "already played elsewhere" must not pay for that on a cold start.
-  const { verifiserKlientResultat } = await import("@/features/spill/lib/server/klient-verifisering")
   let lagret = 0
   let vurdert = 0
   for (const o of kropp.oppforinger) {
-    const res = verifiserKlientResultat(o.spillId, o.dato, o.tilstand, o.bevis, innlogget.user.id)
+    const res = await verifiserKlientResultat(o.spillId, o.dato, o.tilstand, o.bevis, innlogget.user.id)
     if (!res) continue
     vurdert++
     const tidSek = klemTidSek(res.tidSek)

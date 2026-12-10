@@ -1,35 +1,10 @@
 import "server-only"
 
 import { kanSpilles } from "../dag"
-import { landEtterId } from "../geografi-svar"
-import { ANTALL as GJ_ANTALL, formaterPoeng, MAKS_SUM, summer } from "../gjettelos"
-import { MAKS_POENG, rundePoeng } from "../heksagon"
-import { nivaaFor } from "../heksagon-celler"
-import { dagensRunder } from "../mer-eller-mindre-runder"
-import { etikettFor, statusFor } from "../stigen"
 import { forsteDag } from "../ruting"
-import { erLost, mellomland } from "../rusle"
-import { SANG_KATEGORIER, TRINN } from "../sanglos"
-import { normaliserSok, SOKET_FORSOK, vurderOrd } from "../soket"
 import { erServerSpill } from "../sosial"
 import type { SpillId } from "../spill"
-import { dagensStavebien } from "../stavebien"
-import { erRiktigStavet, LIV as STAVE_LIV } from "../stavebien-regler"
-import { GJENTA_DM, hoppDm, meter, NORMALE } from "../stegern"
-import { fasit as anelseslosFasit, normaliser as normaliserAnelseslos } from "./anelseslos"
-import { dagensFlagg } from "./canvas"
-import { dagensFilm, enkelTittel } from "./emovi"
-import { kanSpillesGjettelos, vurder as vurderGjettelos } from "./gjettelos"
-import { dagensHavet } from "./havet"
-import { STEDER_PER_DAG, vurderGjetning as vurderHeks } from "./heksagonal-jakt"
-import { kanSpillesStigen, oppsummer as oppsummerStigen } from "./stigen"
-import { dagensOmriss } from "./omriss"
 import { lesBevis } from "./resultat-signatur"
-import { dagensTur } from "./rusle"
-import { dagensSang, finnSang, vurderGjett as vurderSang } from "./sanglos"
-import { dagensSok, soketVersjon } from "./soket"
-import { erGjentatt, kanSpillesStegern, lesSprak, sjetteNr, vurderSvar } from "./stegern"
-import { dagensTilkoblinger } from "./tilkoblinger"
 
 type VerifisertLagring = {
   spillId: SpillId
@@ -49,19 +24,19 @@ const erObj = (x: unknown): x is Record<string, unknown> => typeof x === "object
 
 /**
  * Verifies a client-submitted daily game state (used for client-checked games and offline->login sync):
- * - Server-judged games with a valid Ed25519 `bevis` token -> the signed values are used. It counts for
+ * - Server-judged games with a valid server-signed `bevis` token -> the signed values are used. It counts for
  *   leaderboards (`verifisert: true`) only if the receipt names this user, i.e. the whole session was played
  *   logged in. Logged-out play can be reset by dropping the session token, so it goes to history only.
  * - Client-checked games & unsigned legacy local saves -> recomputed server-side from raw moves for personal
  *   history with `verifisert: false` (never enters leaderboards).
  */
-export function verifiserKlientResultat(
+export async function verifiserKlientResultat(
   spillId: SpillId,
   dato: string,
   tilstand: unknown,
   bevis: unknown,
   userId: string,
-): VerifisertLagring | null {
+): Promise<VerifisertLagring | null> {
   if (!kanSpilles(dato) || dato < forsteDag(spillId)) return null
 
   // 1. Server-judged game with a valid server-signed receipt (`bevis`): the values are the server's own.
@@ -86,9 +61,11 @@ export function verifiserKlientResultat(
 
   if (!erObj(tilstand)) return null
 
-  // 2. Recompute from raw moves/guesses on the server (history-only, `verifisert: false`).
+  // 2. Recompute from raw moves/guesses on the server (history-only, `verifisert: false`). Each game loads only its own
+  //    answers: all of them together are about 26 MB of server code, mostly 6/7-Stegern's bank.
   switch (spillId) {
     case "mer-eller-mindre": {
+      const { dagensRunder } = await import("../mer-eller-mindre-runder")
       const ra = tilstand.svar
       if (!Array.isArray(ra)) return null
       const svar = ra.map((x) => (x === 0 || x === 1 ? x : erObj(x) && (x.valg === 0 || x.valg === 1) ? x.valg : null))
@@ -110,6 +87,7 @@ export function verifiserKlientResultat(
     }
 
     case "stavebien": {
+      const [{ dagensStavebien }, { erRiktigStavet, LIV: STAVE_LIV }] = await Promise.all([import("../stavebien"), import("../stavebien-regler")])
       const svar = tilstand.svar
       if (!Array.isArray(svar) || !svar.every((s) => typeof s === "string" && s.length <= 80)) return null
       const ord = dagensStavebien(dato)
@@ -137,6 +115,7 @@ export function verifiserKlientResultat(
 
     case "omriss":
     case "canvas": {
+      const [{ landEtterId }, { dagensOmriss }, { dagensFlagg }] = await Promise.all([import("../geografi-svar"), import("./omriss"), import("./canvas")])
       const ra = tilstand.gjetninger
       if (!Array.isArray(ra) || ra.length === 0 || ra.length > 6) return null
       const gjetninger = ra.map((x) => (typeof x === "string" ? x : erObj(x) && typeof x.id === "string" ? x.id : null))
@@ -163,6 +142,7 @@ export function verifiserKlientResultat(
     }
 
     case "rusle": {
+      const [{ landEtterId }, { erLost, mellomland }, { dagensTur }] = await Promise.all([import("../geografi-svar"), import("../rusle"), import("./rusle")])
       const gjetninger = tilstand.gjetninger
       const hint = Array.isArray(tilstand.hint) ? tilstand.hint : []
       if (!Array.isArray(gjetninger) || gjetninger.length === 0 || gjetninger.length > 30) return null
@@ -191,6 +171,7 @@ export function verifiserKlientResultat(
     }
 
     case "havet": {
+      const { dagensHavet } = await import("./havet")
       const plassert = tilstand.plassert
       const oppgave = dagensHavet(dato)
       const n = oppgave.land.length
@@ -224,6 +205,7 @@ export function verifiserKlientResultat(
     // ---- Legacy / unsigned local saves of server-judged games (history-only, `verifisert: false`) ----
 
     case "anelseslos": {
+      const { fasit: anelseslosFasit, normaliser: normaliserAnelseslos } = await import("./anelseslos")
       const gjetninger = tilstand.gjetninger
       const res = erObj(tilstand.resultat) ? tilstand.resultat : null
       if (!Array.isArray(gjetninger) || gjetninger.length === 0 || gjetninger.length > 2000) return null
@@ -252,6 +234,7 @@ export function verifiserKlientResultat(
     }
 
     case "soket": {
+      const [{ normaliserSok, SOKET_FORSOK, vurderOrd }, { dagensSok, soketVersjon }] = await Promise.all([import("../soket"), import("./soket")])
       const rader = tilstand.rader
       if (!Array.isArray(rader) || rader.length === 0 || rader.length > SOKET_FORSOK) return null
       // An English game is its own puzzle with its own answer (the state says which one was played).
@@ -280,6 +263,7 @@ export function verifiserKlientResultat(
     }
 
     case "emovi": {
+      const { dagensFilm, enkelTittel } = await import("./emovi")
       const gjetninger = tilstand.gjetninger
       const hint = tilstand.hint
       const res = erObj(tilstand.resultat) ? tilstand.resultat : null
@@ -312,6 +296,7 @@ export function verifiserKlientResultat(
     }
 
     case "tilkoblinger": {
+      const { dagensTilkoblinger } = await import("./tilkoblinger")
       const forsok = tilstand.forsok
       if (!Array.isArray(forsok) || forsok.length === 0 || forsok.length > 10) return null
       const { grupper } = dagensTilkoblinger(dato)
@@ -341,6 +326,7 @@ export function verifiserKlientResultat(
     }
 
     case "sanglos": {
+      const [{ SANG_KATEGORIER, TRINN }, { dagensSang, finnSang, vurderGjett: vurderSang }] = await Promise.all([import("../sanglos"), import("./sanglos")])
       const runder = tilstand.runder
       if (!erObj(runder)) return null
       let klart = 0
@@ -378,6 +364,7 @@ export function verifiserKlientResultat(
     }
 
     case "heksagonal-jakt": {
+      const [{ MAKS_POENG, rundePoeng }, { nivaaFor }, { STEDER_PER_DAG, vurderGjetning: vurderHeks }] = await Promise.all([import("../heksagon"), import("../heksagon-celler"), import("./heksagonal-jakt")])
       const runder = tilstand.runder
       if (!Array.isArray(runder) || runder.length !== STEDER_PER_DAG) return null
       let sum = 0
@@ -417,6 +404,7 @@ export function verifiserKlientResultat(
     }
 
     case "67-stegern": {
+      const [{ GJENTA_DM, hoppDm, meter, NORMALE }, { erGjentatt, kanSpillesStegern, lesSprak, sjetteNr, vurderSvar }] = await Promise.all([import("../stegern"), import("./stegern")])
       if (!kanSpillesStegern(dato)) return null
       // Judged again in the language the game was played in (saved with the game; missing means Norwegian).
       const sprak = lesSprak(tilstand.sprak)
@@ -456,6 +444,7 @@ export function verifiserKlientResultat(
     }
 
     case "gjettelos": {
+      const [{ ANTALL: GJ_ANTALL, formaterPoeng, MAKS_SUM, summer }, { kanSpillesGjettelos, vurder: vurderGjettelos }] = await Promise.all([import("../gjettelos"), import("./gjettelos")])
       if (!kanSpillesGjettelos(dato)) return null
       const svar = tilstand.svar
       if (!Array.isArray(svar) || svar.length !== GJ_ANTALL) return null
@@ -481,6 +470,7 @@ export function verifiserKlientResultat(
     }
 
     case "stigen": {
+      const [{ etikettFor, statusFor }, { kanSpillesStigen, oppsummer: oppsummerStigen }] = await Promise.all([import("../stigen"), import("./stigen")])
       if (!kanSpillesStigen(dato)) return null
       // The page keeps each answered step as { valg, fasit }; only the chosen options count, judged again here.
       const svar = tilstand.svar
