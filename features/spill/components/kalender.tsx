@@ -128,7 +128,7 @@ export function Kalender({ spillIder, href, valgt }: { spillIder: SpillId[]; hre
               ? "bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
               : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
           return (
-            <Link
+            <Link prefetch={false}
               key={dato}
               href={dato === iDag ? href : `${href}?dato=${dato}`}
               title={etikett}

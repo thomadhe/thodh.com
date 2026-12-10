@@ -83,7 +83,7 @@ export function GjettelosDuellInngang() {
       </div>
       {feil ? <p className="mt-2 text-[13px] text-rose-400">{t("Koden er fire bokstaver, uten vokaler.", "The code is four letters, no vowels.")}</p> : null}
       <p className="mt-3 text-xs text-neutral-500">
-        <Link href="/spill/dueller" className="underline-offset-4 hover:text-neutral-800 hover:underline">
+        <Link prefetch={false} href="/spill/dueller" className="underline-offset-4 hover:text-neutral-800 hover:underline">
           {t("Utfordre venner eller se duell-innboks →", "Challenge friends or see your duel inbox →")}
         </Link>
       </p>

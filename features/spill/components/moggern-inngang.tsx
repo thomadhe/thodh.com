@@ -180,10 +180,10 @@ export function MoggernInngang({ bruker }: { bruker: MoggernBruker | null }) {
           </span>
           {bruker ? (
             <span className="ml-auto flex items-center gap-1">
-              <Link href="/spill/venner" className="rounded-full px-2.5 py-1 font-medium text-white/85 transition hover:bg-white/[0.06]">
+              <Link prefetch={false} href="/spill/venner" className="rounded-full px-2.5 py-1 font-medium text-white/85 transition hover:bg-white/[0.06]">
                 {t("Venner", "Friends")}
               </Link>
-              <Link href="/spill/dueller" className="rounded-full px-2.5 py-1 font-medium text-white/85 transition hover:bg-white/[0.06]">
+              <Link prefetch={false} href="/spill/dueller" className="rounded-full px-2.5 py-1 font-medium text-white/85 transition hover:bg-white/[0.06]">
                 {t("Dueller →", "Duels →")}
               </Link>
             </span>

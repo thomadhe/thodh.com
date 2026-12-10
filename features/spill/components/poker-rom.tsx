@@ -1312,12 +1312,12 @@ export function PokerRom({
             </div>
           </div>
           {utestengt === "logg-inn" ? (
-            <Link href={`/logg-inn?neste=${encodeURIComponent(`/spill/poker/${kode}`)}`} className="px-knapp px-knapp-gul px-knapp-liten">
+            <Link prefetch={false} href={`/logg-inn?neste=${encodeURIComponent(`/spill/poker/${kode}`)}`} className="px-knapp px-knapp-gul px-knapp-liten">
               <LogIn className="h-4 w-4" aria-hidden="true" />
               {t("Logg inn", "Log in")}
             </Link>
           ) : utestengt === "ikke-venn" ? (
-            <Link href="/spill/venner" className="px-knapp px-knapp-mork px-knapp-liten">
+            <Link prefetch={false} href="/spill/venner" className="px-knapp px-knapp-mork px-knapp-liten">
               <BookUser className="h-4 w-4" aria-hidden="true" />
               {t("Venner", "Friends")}
             </Link>
@@ -1587,7 +1587,7 @@ export function PokerRom({
                 {vertSynlighet.venner.length === 0 ? (
                   <p className="mt-3 text-[14px] text-[#c7d2fe]">
                     {t("Ingen venner ennå.", "No friends yet.")}{" "}
-                    <Link href="/spill/venner" className="font-semibold text-[#38e8ff] underline-offset-2 hover:underline">
+                    <Link prefetch={false} href="/spill/venner" className="font-semibold text-[#38e8ff] underline-offset-2 hover:underline">
                       {t("Legg til venner", "Add friends")}
                     </Link>
                   </p>

@@ -1510,7 +1510,7 @@ function AktivtMoggernRom({
             <button type="button" onClick={() => router.push(`/spill/moggern/${lagKode()}`)} className={MKNAPP}>
               {t("Lag nytt rom", "Create new room")}
             </button>
-            <Link href="/spill/moggern" className={MKNAPP_SEKUNDAR}>
+            <Link prefetch={false} href="/spill/moggern" className={MKNAPP_SEKUNDAR}>
               {t("Tilbake", "Back")}
             </Link>
           </div>

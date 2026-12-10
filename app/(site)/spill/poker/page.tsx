@@ -4,7 +4,8 @@ import { PokerInngang } from "@/features/spill/components/poker-inngang"
 import { stegernSkrift } from "@/features/spill/components/stegern-skrift"
 import { SpillRamme } from "@/features/spill/components/spill-ramme"
 
-export const dynamic = "force-dynamic"
+// Static: nothing here depends on the request (rooms and players load in the browser), so the page and its prefetch
+// come from the CDN instead of a function call.
 
 export const metadata: Metadata = {
   title: "Poker med venner",

@@ -122,7 +122,7 @@ export function SpillRamme({
           {dato ? (
             <nav className="flex shrink-0 items-center" aria-label={t("Bytt dag", "Change day")}>
               {dato > forste ? (
-                <Link href={lenke(leggTilDager(dato, -1))} className={ikonKnapp} aria-label={t("Forrige dag", "Previous day")}>
+                <Link prefetch={false} href={lenke(leggTilDager(dato, -1))} className={ikonKnapp} aria-label={t("Forrige dag", "Previous day")}>
                   <ChevronLeft className="h-4 w-4" />
                 </Link>
               ) : null}
@@ -137,7 +137,7 @@ export function SpillRamme({
                 <CalendarDays className="h-4 w-4" />
               </button>
               {dato !== iDag ? (
-                <Link href={lenke(leggTilDager(dato, 1))} className={ikonKnapp} aria-label={t("Neste dag", "Next day")}>
+                <Link prefetch={false} href={lenke(leggTilDager(dato, 1))} className={ikonKnapp} aria-label={t("Neste dag", "Next day")}>
                   <ChevronRight className="h-4 w-4" />
                 </Link>
               ) : null}

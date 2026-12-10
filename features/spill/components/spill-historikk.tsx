@@ -280,12 +280,12 @@ export function SpillHistorikk({ innlogget }: { innlogget: boolean }) {
                   return (
                     <tr key={`${r.spill_id}-${r.dato}`} className="transition hover:bg-white/[0.03]">
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-neutral-300">
-                        <Link href={href} className="underline-offset-4 hover:text-white hover:underline">
+                        <Link prefetch={false} href={href} className="underline-offset-4 hover:text-white hover:underline">
                           {formaterDato(r.dato, "kort", sprak)}
                         </Link>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-neutral-100">
-                        <Link href={href} className="hover:underline">
+                        <Link prefetch={false} href={href} className="hover:underline">
                           {info ? spillTekst(info, sprak).navn : r.spill_id}
                         </Link>
                       </td>

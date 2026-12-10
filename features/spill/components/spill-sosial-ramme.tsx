@@ -4,7 +4,9 @@ import { ArrowLeft, Check, Copy, History, LogIn, Swords, Trophy, User, Users } f
 import Link from "next/link"
 import { useEffect, useState, type ReactNode } from "react"
 import { SprakKnapp } from "@/components/sprak-knapp"
+import { kanVaereInnlogget } from "@/lib/innlogget-hint"
 import { useSprak, useT } from "@/lib/sprak"
+import { hentDelt } from "../lib/delt-henting"
 import { synkLokaleResultater } from "../lib/resultat-klient"
 import { apiMelding, VISNINGSNAVN_MAKS, VISNINGSNAVN_MIN, type ProfilInfo } from "../lib/sosial"
 import { useUtfordringerSynk } from "../lib/utfordring-varsel"
@@ -31,8 +33,13 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
   useUtfordringerSynk((antall) => setVentende(antall))
 
   useEffect(() => {
+    // A guest (no session cookie) would get 401 here: show "Sign in" without asking.
+    if (!kanVaereInnlogget()) {
+      setInnlogget(false)
+      return
+    }
     let aktivt = true
-    void fetch("/spill/api/utfordringer", { cache: "no-store" })
+    void hentDelt("/spill/api/utfordringer")
       .then(async (r) => {
         if (!aktivt) return
         if (r.status === 401) {
@@ -40,7 +47,7 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
           return
         }
         setInnlogget(true)
-        void fetch("/spill/api/venner", { cache: "no-store" })
+        void hentDelt("/spill/api/venner")
           .then((p) => (p.ok ? p.json() : null))
           .then((d: { profil?: ProfilInfo | null; foresporslerInn?: unknown[] } | null) => {
             if (!aktivt) return
@@ -71,7 +78,7 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
             ? t(`${merke} ventende utfordringer`, `${merke} pending challenges`)
             : t(`${merke} ventende venneforespørsler`, `${merke} pending friend requests`)
         return (
-          <Link
+          <Link prefetch={false}
             key={id}
             href={href}
             aria-current={valgt ? "page" : undefined}
@@ -103,7 +110,7 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
             plassering="under-midt"
             ikon={<User className="h-3.5 w-3.5 shrink-0 text-white/60" aria-hidden="true" />}
           />
-          <Link
+          <Link prefetch={false}
             href="/konto"
             className="inline-flex h-8 items-center rounded-full px-2.5 text-xs font-medium text-neutral-400 transition hover:bg-white/[0.06] hover:text-white"
           >
@@ -111,7 +118,7 @@ export function SpillSosialNav({ aktiv }: { aktiv: AktivFane }) {
           </Link>
         </>
       ) : innlogget === false ? (
-        <Link
+        <Link prefetch={false}
           href={`/logg-inn?neste=${encodeURIComponent(aktiv === "spill" ? "/spill" : `/spill/${aktiv}`)}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-[#26282c] px-3.5 text-xs font-medium text-neutral-200 transition hover:border-white/30 hover:text-white"
         >
@@ -196,13 +203,13 @@ export function LoggInnKort({
       <h2 className="text-xl font-semibold tracking-[-0.02em] text-neutral-50">{t(tittel, tittelEn ?? tittel)}</h2>
       <p className="mt-2 text-sm leading-6 text-neutral-400">{t(tekst, tekstEn ?? tekst)}</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-        <Link
+        <Link prefetch={false}
           href={`/logg-inn${qp}`}
           className="inline-flex h-11 items-center justify-center rounded-full bg-neutral-100 px-6 text-sm font-semibold text-[#18191b] transition hover:bg-white active:scale-[0.98]"
         >
           {t("Logg inn", "Sign in")}
         </Link>
-        <Link
+        <Link prefetch={false}
           href={`/registrer${qp}`}
           className="inline-flex h-11 items-center justify-center rounded-full border border-white/15 px-6 text-sm font-medium text-neutral-200 transition hover:border-white/30 hover:bg-white/[0.06]"
         >

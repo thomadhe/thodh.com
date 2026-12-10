@@ -20,6 +20,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
 import { useSprak, useT } from "@/lib/sprak"
+import { hentDelt } from "../lib/delt-henting"
 import { erGyldigKode, lagKode, normaliserKode } from "../lib/duell/rom"
 import {
   apiMelding,
@@ -171,10 +172,7 @@ export function SpillDueller({
   useEffect(() => {
     if (!innlogget) return
     let aktiv = true
-    void Promise.all([
-      fetch("/spill/api/utfordringer", { cache: "no-store" }),
-      fetch("/spill/api/venner", { cache: "no-store" }),
-    ])
+    void Promise.all([hentDelt("/spill/api/utfordringer"), hentDelt("/spill/api/venner")])
       .then(async ([uSvar, vSvar]) => {
         if (!aktiv) return
         if (uSvar.ok) {
@@ -368,7 +366,7 @@ export function SpillDueller({
                     {duellSpillNavn(u.spillId, u.modus, sprak)} · <span className="font-mono font-semibold">{u.romkode}</span>
                   </p>
                 </div>
-                <Link
+                <Link prefetch={false}
                   href={duellRomLenke(u.spillId, u.romkode, u.modus)}
                   className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-400 px-3 text-xs font-semibold text-neutral-950 transition hover:bg-emerald-300"
                 >
@@ -399,7 +397,7 @@ export function SpillDueller({
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Link
+                  <Link prefetch={false}
                     href={duellRomLenke(u.spillId, u.romkode, u.modus)}
                     className="inline-flex h-8 items-center rounded-full bg-neutral-100 px-3 text-xs font-semibold text-[#18191b] transition hover:bg-white"
                   >
@@ -453,7 +451,7 @@ export function SpillDueller({
                       {b.bareVenner ? ` · ${t("bare venner", "friends only")}` : ""}
                     </p>
                   </div>
-                  <Link
+                  <Link prefetch={false}
                     href={venneBordLenke(b)}
                     className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-emerald-400 px-4 text-xs font-bold text-[#0a0a0a] transition hover:bg-emerald-300"
                   >
@@ -620,13 +618,13 @@ export function SpillDueller({
                     )}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <Link
+                    <Link prefetch={false}
                       href="/logg-inn?neste=%2Fspill%2Fdueller"
                       className="inline-flex h-9 items-center rounded-full bg-neutral-100 px-4 text-xs font-semibold text-[#18191b] transition hover:bg-white"
                     >
                       {t("Logg inn", "Sign in")}
                     </Link>
-                    <Link
+                    <Link prefetch={false}
                       href="/registrer?neste=%2Fspill%2Fdueller"
                       className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-xs font-medium text-neutral-200 transition hover:bg-white/10"
                     >
@@ -644,7 +642,7 @@ export function SpillDueller({
                       "Add friends to send them instant real-time duel invites.",
                     )}
                   </p>
-                  <Link
+                  <Link prefetch={false}
                     href="/spill/venner"
                     className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 text-xs font-medium text-neutral-100 transition hover:bg-white/10"
                   >
@@ -694,7 +692,7 @@ export function SpillDueller({
                   <Users className="h-3.5 w-3.5" aria-hidden="true" />
                   {venner.length} {venner.length === 1 ? t("venn", "friend") : t("venner", "friends")}
                 </span>
-                <Link href="/spill/venner" className="font-medium text-neutral-200 hover:text-white hover:underline">
+                <Link prefetch={false} href="/spill/venner" className="font-medium text-neutral-200 hover:text-white hover:underline">
                   {t("Administrer venner →", "Manage friends →")}
                 </Link>
               </div>

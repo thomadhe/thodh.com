@@ -291,7 +291,7 @@ export function PistolSlutt({ pistol, deltakere, meg, erVert, vertNavn, spillIgj
         </div>
       </section>
       <p className="text-center text-[13px] text-[#a5b4e8]">
-        <Link href="/spill/67-stegern" className="underline decoration-dotted underline-offset-4 hover:text-white">
+        <Link prefetch={false} href="/spill/67-stegern" className="underline decoration-dotted underline-offset-4 hover:text-white">
           {t("Til dagens 6/7-Stegern", "To today's 6/7-Stegern")}
         </Link>
       </p>

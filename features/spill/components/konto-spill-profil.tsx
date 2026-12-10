@@ -46,16 +46,16 @@ export function KontoSpillProfil() {
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <Link href="/spill/historikk" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+        <Link prefetch={false} href="/spill/historikk" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
           {t("Historikk", "History")}
         </Link>
-        <Link href="/spill/ledertavle" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+        <Link prefetch={false} href="/spill/ledertavle" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
           {t("Ledertavle", "Leaderboard")}
         </Link>
-        <Link href="/spill/venner" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+        <Link prefetch={false} href="/spill/venner" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
           {t("Venner", "Friends")}
         </Link>
-        <Link href="/spill/dueller" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
+        <Link prefetch={false} href="/spill/dueller" className="os-knapp inline-flex h-[26px] items-center px-2.5 text-[12px] text-black">
           {t("Dueller", "Duels")}
         </Link>
       </div>

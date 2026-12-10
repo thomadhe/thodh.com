@@ -16,6 +16,7 @@ import {
   type ProfilInfo,
   type VennOppforing,
 } from "../lib/sosial"
+import { hentDelt } from "../lib/delt-henting"
 import { sendUtfordringPing } from "../lib/utfordring-varsel"
 import { LoggInnKort, VisningsnavnSkjema } from "./spill-sosial-ramme"
 
@@ -81,7 +82,7 @@ export function SpillVenner({
   useEffect(() => {
     if (!innlogget) return
     let aktiv = true
-    void fetch("/spill/api/venner", { cache: "no-store" })
+    void hentDelt("/spill/api/venner")
       .then(async (svar) => {
         const d = (await svar.json().catch(() => ({}))) as {
           profil?: ProfilInfo

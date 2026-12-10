@@ -730,14 +730,14 @@ export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boole
                       : t("Bli den første på tavlen denne måneden!", "Be the first on the board this month!")}
                 </p>
                 <div className="mt-4 flex justify-center gap-2">
-                  <Link
+                  <Link prefetch={false}
                     href={erTotalt ? "/" : (spillEtterId(valg)?.href ?? "/")}
                     className="inline-flex h-9 items-center rounded-full bg-neutral-100 px-4 text-xs font-semibold text-[#18191b] hover:bg-white"
                   >
                     {erTotalt ? t("Spill dagens spill", "Play today's games") : `${t("Spill", "Play")} ${spillNavn(valg, sprak)}`}
                   </Link>
                   {omfang === "venner" ? (
-                    <Link
+                    <Link prefetch={false}
                       href="/spill/venner"
                       className="inline-flex h-9 items-center rounded-full border border-white/15 px-4 text-xs font-medium text-neutral-200 hover:bg-white/10"
                     >
@@ -889,7 +889,7 @@ export function SpillLedertavle({ innlogget, startLigaKode }: { innlogget: boole
                   const v = spillVinnerKart.get(id)
                   if (!v) {
                     return (
-                      <Link
+                      <Link prefetch={false}
                         key={id}
                         href={info?.href ?? "/"}
                         className="flex items-center justify-between gap-2 rounded-2xl border border-white/[0.05] bg-[#18191b]/70 px-3.5 py-2.5 text-xs transition hover:border-white/15 hover:bg-[#18191b]"
