@@ -12,7 +12,7 @@ import {
   type MogUttrykkId,
 } from "./poeng"
 
-export type RangTittel = {
+type RangTittel = {
   id: string
   tittel: string
   tittelEn: string
@@ -126,7 +126,7 @@ export function rangForPoeng(poeng: number, sprak: "no" | "en" = "no"): RangTitt
 }
 
 /** Deterministic FNV-1a 32-bit hash for seeded tips & roast picks. */
-export function hashFro(tekst: string): number {
+function hashFro(tekst: string): number {
   let h = 0x811c9dc5
   for (let i = 0; i < tekst.length; i++) {
     h ^= tekst.charCodeAt(i)
@@ -172,7 +172,7 @@ export function vinnerLinje(
 
 // ---- Hype lines during the countdown and the scan ----
 
-export const HYPE_LINJER: Record<"nedtelling" | "maling", { no: readonly string[]; en: readonly string[] }> = {
+const HYPE_LINJER: Record<"nedtelling" | "maling", { no: readonly string[]; en: readonly string[] }> = {
   nedtelling: {
     no: [
       "Lås inn. Se rett i linsa.",
@@ -324,7 +324,7 @@ const KVALITET_TIPS_EN = {
 
 // ---- Expression verdict summary ----
 
-export type UttrykkDom = {
+type UttrykkDom = {
   id: MogUttrykkId
   navn: string
   tekst: string
@@ -463,7 +463,7 @@ export const LYS_DISSER: Record<Exclude<LysStatus, "ok">, readonly string[]> = {
   ],
 }
 
-export const LYS_DISSER_EN: Record<Exclude<LysStatus, "ok">, readonly string[]> = {
+const LYS_DISSER_EN: Record<Exclude<LysStatus, "ok">, readonly string[]> = {
   overeksponert: [
     "Overexposed to the moon — you're glowing like a phone screen at 100% brightness at 3 AM.",
     "So washed out the webcam thought you were a drywall sample. Close the blinds a bit!",
@@ -526,7 +526,7 @@ export const DELPOENG_DISSER: Record<DelpoengId, readonly string[]> = {
   ],
 }
 
-export const DELPOENG_DISSER_EN: Record<DelpoengId, readonly string[]> = {
+const DELPOENG_DISSER_EN: Record<DelpoengId, readonly string[]> = {
   oyevinkel: [
     "Negative canthal tilt? Two-for-one flight to Turkey incoming.",
     "Eyes sloping down like a Monday morning in November. Raise the webcam before booking Istanbul.",
@@ -577,14 +577,14 @@ export const COOKED_DISSER: readonly string[] = [
   "Bare lukk kameraet og lat som denne runden aldri skjedde.",
 ]
 
-export const COOKED_DISSER_EN: readonly string[] = [
+const COOKED_DISSER_EN: readonly string[] = [
   "You are officially cooked … time to sign up for a looksmaxxing bootcamp.",
   "Hey, someone has to keep the bell curve humble for the rest of us.",
   "That score practically qualifies for a paid sick day.",
   "Close the webcam and pretend this round never happened.",
 ]
 
-export type TipsOgDiss = {
+type TipsOgDiss = {
   /** 2–3 practical, constructive tips based on capture quality and weakest sub-scores. */
   tips: string[]
   /** One clearly absurd, playful roast line. */

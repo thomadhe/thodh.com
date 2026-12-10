@@ -14,17 +14,17 @@ export function forsteDag(id: SpillId) {
   return spill.find((s) => s.id === id)?.start ?? START_DATO
 }
 
-export function dagSegment({ dato, iDag }: Dag) {
+function dagSegment({ dato, iDag }: Dag) {
   return iDag ? `${I_DAG}${dato}` : dato
 }
 
-export function lesDagSegment(segment: string): Dag | null {
+function lesDagSegment(segment: string): Dag | null {
   const iDag = segment.startsWith(I_DAG)
   const dato = iDag ? segment.slice(I_DAG.length) : segment
   return erGyldigDato(dato) ? { dato, iDag } : null
 }
 
-export type Ruting = { type: "rewrite" | "redirect"; sti: string }
+type Ruting = { type: "rewrite" | "redirect"; sti: string }
 
 /** What Proxy does with a request for a daily game, or null when the path is not one. */
 export function rutSpill(sti: string, onsket: string | null, iDag = iDagOslo()): Ruting | null {

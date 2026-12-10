@@ -15,8 +15,8 @@ export const KROPPER = [
   { navn: "Snø", farge: "#e2e8f0" },
 ] as const
 
-export const HODER = ["Pannebånd", "Caps", "Lue", "Krone", "Propell", "Ingen"] as const
-export const OYNE = ["Glad", "Solbriller", "Bestemt", "Fornøyd"] as const
+const HODER = ["Pannebånd", "Caps", "Lue", "Krone", "Propell", "Ingen"] as const
+const OYNE = ["Glad", "Solbriller", "Bestemt", "Fornøyd"] as const
 export const EKSTRA = ["Ingen", "Bart", "Sløyfe", "Medalje"] as const
 
 export type Figur = { kropp: number; hode: number; oyne: number; ekstra: number }
@@ -67,7 +67,7 @@ export function tilfeldigFigur(tall: () => number = Math.random): Figur {
 /** The colour that stands for a player in lists and charts. */
 export const figurFarge = (f: Figur | undefined) => KROPPER[f?.kropp ?? 0].farge
 
-export const FIGUR_NOKKEL = "duell:figur"
+const FIGUR_NOKKEL = "duell:figur"
 
 export function lesLagretFigur(): Figur | null {
   try {
@@ -87,7 +87,7 @@ export function lagreFigur(f: Figur) {
 let synkTimer: ReturnType<typeof setTimeout> | undefined
 
 /** Copies the figure to the game profile (if logged in), so friends see it, e.g. when you win a month. Debounced. */
-export function synkFigur(f: Figur) {
+function synkFigur(f: Figur) {
   // A guest has no profile: the request would only be refused.
   if (typeof window === "undefined" || !kanVaereInnlogget()) return
   clearTimeout(synkTimer)

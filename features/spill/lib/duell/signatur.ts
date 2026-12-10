@@ -5,7 +5,7 @@
 /** A verdict as the server signed it: the exact JSON text and its Ed25519 signature, both base64url-safe text. */
 export type Signert = { j: string; s: string }
 
-export const DUELL_API = "/spill/api/duell"
+const DUELL_API = "/spill/api/duell"
 
 export function lesSignert(x: unknown): Signert | null {
   if (typeof x !== "object" || x === null) return null
@@ -30,7 +30,7 @@ let forskyvning = 0
 let besteRtt = Infinity
 
 /** Takes the server's time from a response; the answer with the shortest round trip gives the best estimate. */
-export function merkServertid(na: unknown, sendt: number, mottatt: number) {
+function merkServertid(na: unknown, sendt: number, mottatt: number) {
   if (typeof na !== "number" || !Number.isFinite(na)) return
   const rtt = mottatt - sendt
   if (rtt > besteRtt) return
@@ -42,7 +42,7 @@ export function merkServertid(na: unknown, sendt: number, mottatt: number) {
 export const serverNa = () => Math.round(Date.now() + forskyvning)
 
 /** A failed request: the server's message, and its English version (`en`) when the server sent one. */
-export class DuellFeil extends Error {
+class DuellFeil extends Error {
   constructor(
     melding: string,
     readonly en: string,

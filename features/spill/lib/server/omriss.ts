@@ -18,7 +18,7 @@ const bareLand = land.filter(brukbar)
 const medTerritorier = omrader.filter(brukbar)
 
 /** The daily answer pool for a date (also used by Canvas). */
-export function dagensPulje(dato: string): Omrade[] {
+function dagensPulje(dato: string): Omrade[] {
   return dato >= TERRITORIER_FRA ? medTerritorier : bareLand
 }
 

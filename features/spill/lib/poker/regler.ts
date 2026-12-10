@@ -3,7 +3,7 @@
 
 import type { HandKategori } from "./kort"
 
-export type HandEksempel = { kategori: HandKategori; navn: string; navnEn: string; tekst: string; tekstEn: string; kort: number[]; kjerne: number }
+type HandEksempel = { kategori: HandKategori; navn: string; navnEn: string; tekst: string; tekstEn: string; kort: number[]; kjerne: number }
 
 export const POKERHENDER: readonly HandEksempel[] = [
   { kategori: 8, navn: "Royal flush", navnEn: "Royal flush", tekst: "Ess til ti i samme farge.", tekstEn: "Ace down to ten, all the same suit.", kort: [12, 11, 10, 9, 8], kjerne: 5 },

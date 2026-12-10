@@ -35,13 +35,12 @@ import {
 import { lesFinisherBonus } from "./rizzler"
 
 export const MOGGERN_MAKS_SPILLERE = 2
-export const MOGGERN_MIN_SPILLERE = 2
 export const NEDTELLING_MS = 3200
 export const MALING_MS = 15_000
 /** Minimum difference between self-score and opponent-measured score to highlight a disagreement. */
 export const AVVIK_TERSKEL = 1.2
 
-export type MoggernFase = "lobby" | "nedtelling" | "maling" | "resultat"
+type MoggernFase = "lobby" | "nedtelling" | "maling" | "resultat"
 
 export type MoggernDeltaker = {
   id: string
@@ -181,7 +180,7 @@ function lesKvalitetStats(x: unknown): KvalitetStats | null {
   }
 }
 
-export function lesSpillerMaaling(x: unknown): SpillerMaaling | null {
+function lesSpillerMaaling(x: unknown): SpillerMaaling | null {
   if (!erObjekt(x) || typeof x.ok !== "boolean") return null
   const delpoeng = lesDelpoengKart(x.delpoeng)
   const lysStatus = lesLysStatus(x.lysStatus)
@@ -218,7 +217,7 @@ export function lesMoggernRapport(x: unknown): MoggernRapport | null {
   return { runde: x.runde, av: x.av, egen, motstander }
 }
 
-export function lesMoggernDeltakere(x: unknown): MoggernDeltaker[] | null {
+function lesMoggernDeltakere(x: unknown): MoggernDeltaker[] | null {
   if (!Array.isArray(x) || x.length > MOGGERN_MAKS_SPILLERE) return null
   const ut: MoggernDeltaker[] = []
   for (const d of x) {
@@ -312,7 +311,7 @@ export type SpillerSluttResultat = {
   avvik: number
 }
 
-export type DuellUtfall = {
+type DuellUtfall = {
   spillere: SpillerSluttResultat[]
   /** Winner's player id, or null on tie / incomplete measurement. */
   vinnerId: string | null

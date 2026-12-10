@@ -107,7 +107,7 @@ export function useDagligTilstand<T extends { resultat: Resultat }>(id: SpillId,
   return { verdi: tilstand.verdi, lastet: tilstand.lastet, oppdater }
 }
 
-export type AlleResultater = Partial<Record<SpillId, Record<string, Resultat>>>
+type AlleResultater = Partial<Record<SpillId, Record<string, Resultat>>>
 
 const INGEN: AlleResultater = {}
 const INGEN_FOR_SPILL: Record<string, Resultat> = {}

@@ -74,7 +74,7 @@ export function useUtfordringVarsel(
   }, [supabaseUrl, supabaseKey, brukerId])
 }
 
-export const UTFORDRINGER_OPPDATERT_HENDELSE = "thodh-utfordringer-oppdatert"
+const UTFORDRINGER_OPPDATERT_HENDELSE = "thodh-utfordringer-oppdatert"
 const KANAL_NAVN = "thodh-utfordringer-synk"
 
 /** Broadcasts the latest pending incoming challenge count within this tab and across open tabs. */

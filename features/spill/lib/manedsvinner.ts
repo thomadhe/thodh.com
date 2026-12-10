@@ -7,7 +7,7 @@ export function forrigeManed(iDag: string) {
 }
 
 /** The winner pops up during the first week of a month. */
-export const FEIRINGSDAGER = 7
+const FEIRINGSDAGER = 7
 
 export function erFeiringsuke(iDag: string) {
   return Number(iDag.slice(8, 10)) <= FEIRINGSDAGER

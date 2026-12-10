@@ -1,7 +1,7 @@
 /** Daily games: one puzzle per day, with calendar and stored results. */
 export type SpillId = "mer-eller-mindre" | "anelseslos" | "stavebien" | "sanglos" | "omriss" | "canvas" | "soket" | "emovi" | "rusle" | "tilkoblinger" | "havet" | "heksagonal-jakt" | "67-stegern" | "gjettelos" | "stigen"
 /** Core daily games featured on the front page and top of /spill; the rest live in the "Flere spill" folder. */
-export const HOVED_SPILL_IDER = [
+const HOVED_SPILL_IDER = [
   "mer-eller-mindre",
   "anelseslos",
   "omriss",
@@ -15,11 +15,11 @@ export function erHovedSpill(id: SpillId): boolean {
 }
 
 /** Free-play quizzes without a daily puzzle. */
-export type QuizId = "verdens-land" | "hovedsteder"
+type QuizId = "verdens-land" | "hovedsteder"
 /** Standalone multiplayer duels without a daily puzzle. */
 export type DuellSpillId = "moggern" | "poker"
 /** Free-play games tied to the YouTube videos: no daily puzzle, no leaderboard, only a personal record on the device. */
-export type VideoSpillId = "blinkern"
+type VideoSpillId = "blinkern"
 /** Every game with its own page under /spill. */
 export type AlleSpillId = SpillId | QuizId | DuellSpillId | VideoSpillId
 

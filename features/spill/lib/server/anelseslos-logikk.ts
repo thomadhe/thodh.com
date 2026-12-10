@@ -22,7 +22,7 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
-export const DIM = 300
+const DIM = 300
 const MAPPE = path.join(process.cwd(), "features", "spill", "data", "anelseslos")
 
 export type Modell = {
@@ -214,7 +214,7 @@ function plassEtter(poeng: Float64Array, a: number, mal: number, tak = Infinity)
   return foran + 1
 }
 
-export type Nedflytting = { ord: number; fra: number; til: number }
+type Nedflytting = { ord: number; fra: number; til: number }
 
 /**
  * Twins of the answer that the neighbourhood does not back up, with their new place. For a twin at place p the

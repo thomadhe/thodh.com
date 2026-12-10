@@ -18,7 +18,7 @@ export const GJ_SVAR_MS = GJ_SEKUNDER * 1000
 export const GJ_VISNING_SEKUNDER = 15
 
 export type GjDuellSporsmal = SporsmalVisning & { dato: string; nr: number }
-export type GjFase = "lobby" | "sporsmal" | "visning" | "slutt"
+type GjFase = "lobby" | "sporsmal" | "visning" | "slutt"
 
 /** The answer to a question, as the server signed it. */
 export type GjFasit = { fasit: number; aarstall: boolean; kilde: string; per?: string; ca?: boolean; info?: string; infoEn?: string }
@@ -104,7 +104,7 @@ export function gjPoeng(g: GjGjett | undefined, f: GjFasit | undefined): number 
   return g ? poengFor(g.g, f.fasit, f.aarstall) : 0
 }
 
-export type GjPlassering = Deltaker & { poeng: number; per: (number | null)[]; beste: number; plass: number }
+type GjPlassering = Deltaker & { poeng: number; per: (number | null)[]; beste: number; plass: number }
 
 /**
  * Standings over the questions whose answers are known: highest sum first. A tie is broken by the best single

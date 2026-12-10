@@ -27,16 +27,14 @@ export const SKALA: Skala = { nullVed: 200, halvering: 4, krumning: 0.95 }
 /** November 2026 (the first month): 25 % off was green, double or half 55.9, and 100 times off nothing. */
 export const SKALA_NOVEMBER: Skala = { nullVed: 100, halvering: 2.35, krumning: 0.85 }
 /** The first day on `SKALA`. Earlier days keep the scale they were played on, so a month is scored alike. */
-export const NY_SKALA_FRA = "2026-12-01"
+const NY_SKALA_FRA = "2026-12-01"
 /** The scale a day is scored on. */
 export const skalaFor = (dato: string): Skala => (dato < NY_SKALA_FRA ? SKALA_NOVEMBER : SKALA)
 
 /** Today's scale, for the rules, the curve and the duels. */
 export const NULL_VED = SKALA.nullVed
-export const HALVERING = SKALA.halvering
-export const KRUMNING = SKALA.krumning
 /** Years count their ratio this many times over, since "how long ago" is a narrower scale than most numbers. */
-export const AARSTALL_FAKTOR = 2
+const AARSTALL_FAKTOR = 2
 
 /** The categories the bank uses today. The bank may bring others; `kategoriInfo` gives those a neutral look. */
 export type KjentKategori =

@@ -18,10 +18,10 @@ export function erDatabaseMangel(err: PostgrestError | null | undefined): boolea
   return err.code === "42P01" || err.code === "42883" || err.code === "PGRST202" || err.code === "PGRST205"
 }
 
-export const DB_IKKE_KLAR_MELDING =
+const DB_IKKE_KLAR_MELDING =
   "Databasetabellene for historikk, ledertavle og venner er ikke aktivert ennå. Be eieren kjøre migrasjonen i Supabase."
 
-export const DB_IKKE_KLAR_MELDING_EN =
+const DB_IKKE_KLAR_MELDING_EN =
   "The database tables for history, leaderboards and friends aren't set up yet. Ask the owner to run the Supabase migration."
 
 /**

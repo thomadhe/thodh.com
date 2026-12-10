@@ -18,7 +18,7 @@ import {
 export type { Innlogget }
 
 /** Zero-cost check: skip Supabase Auth roundtrip on public game API calls when no auth cookie is sent. */
-export function harAuthCookie(request: Request): boolean {
+function harAuthCookie(request: Request): boolean {
   const cookie = request.headers.get("cookie")
   return Boolean(cookie && cookie.includes(authCookieOptions.name))
 }
@@ -205,7 +205,7 @@ export async function spillTrekk<T>(
   return { okt, svar: t.svar, ...(t.neste ? { nyOkt: await lagreOktTilstand(okt, spillId, dato, t.neste) } : {}) }
 }
 
-export type FerdigResultatInput = {
+type FerdigResultatInput = {
   spillId: ServerSpillId
   dato: string
   status: "vunnet" | "tapt" | "ferdig"

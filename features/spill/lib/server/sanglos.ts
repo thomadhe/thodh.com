@@ -63,12 +63,12 @@ const enkel = (s: string) =>
     .replace(/[^a-z0-9æøå]/g, "")
 
 /** "Levels - Radio Edit", "Levels (feat. X) [Remastered]" → "levels". */
-export function tittelNokkel(tittel: string) {
+function tittelNokkel(tittel: string) {
   return enkel(tittel.split(/\s[-–]\s|\s?[([]/)[0])
 }
 
 /** "Galantis & Hook N Sling feat. X" → {"galantis", "hooknsling", "x"}. */
-export function artistNokler(artist: string) {
+function artistNokler(artist: string) {
   return new Set(
     artist
       .split(/,|&|\s(?:x|and|og|feat\.?|ft\.?|featuring|with)\s/i)
@@ -82,7 +82,7 @@ export function sammeArtist(a: string, b: string) {
   return [...artistNokler(a)].some((x) => nb.has(x))
 }
 
-export type KatalogTreff = { id: string; title: string; artist: string }
+type KatalogTreff = { id: string; title: string; artist: string }
 const sokBuffer = new Map<string, { treff: KatalogTreff[]; utloper: number }>()
 
 /**

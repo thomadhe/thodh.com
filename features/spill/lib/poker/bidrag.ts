@@ -26,7 +26,7 @@ export async function lagBidrag(kode: string, handNr: number, hemmelighet: strin
 }
 
 /** The readable (unverified) part of a server token: `<base64url json>.<signature>`. */
-export function lesTokenInnhold(token: unknown): Record<string, unknown> | null {
+function lesTokenInnhold(token: unknown): Record<string, unknown> | null {
   if (typeof token !== "string") return null
   const punkt = token.indexOf(".")
   if (punkt <= 0) return null
@@ -42,7 +42,7 @@ export function lesTokenInnhold(token: unknown): Record<string, unknown> | null 
   }
 }
 
-export type HandInnhold = { kode: string; handNr: number; deltakere: string[]; utstedt: number; bareVenner: boolean }
+type HandInnhold = { kode: string; handNr: number; deltakere: string[]; utstedt: number; bareVenner: boolean }
 
 /** What a hand token says, read on the client: table, hand number, who was dealt in, when. */
 export function lesHandInnhold(token: unknown): HandInnhold | null {
@@ -58,7 +58,7 @@ export function lesGateUtstedt(token: unknown): number | null {
   return x && typeof x.t === "number" ? x.t : null
 }
 
-export type PassInnhold = { kode: string; id: string; eier: string }
+type PassInnhold = { kode: string; id: string; eier: string }
 
 /** A seat pass for a friends-only table, read on the client (the server verifies it before dealing). */
 export function lesPassInnhold(pass: unknown): PassInnhold | null {

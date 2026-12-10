@@ -164,7 +164,7 @@ export function lesOkt(pakke: unknown, spillId: ServerSpillId, dato: string): Ok
 
 // ---- 2. Signed finished result receipt (`bevis`) ----
 
-export type BevisPayload = {
+type BevisPayload = {
   v: 1
   t: "bevis"
   sp: ServerSpillId
@@ -221,7 +221,7 @@ export function lesBevis(pakke: unknown): BevisPayload | null {
 // the user, game and date, and `s` its signature. `n` grows on every write; a trigger refuses a lower one, so an
 // older signed state cannot be put back.
 
-export type OktRadPayload = {
+type OktRadPayload = {
   v: 1
   t: "okt-rad"
   u: string
@@ -236,7 +236,7 @@ export type OktRadPayload = {
   x: Record<string, unknown>
 }
 
-export type OktRadData = { n: number; j: string; s: string }
+type OktRadData = { n: number; j: string; s: string }
 
 export function signerOktRad(payload: Omit<OktRadPayload, "v" | "t">): OktRadData {
   const j = JSON.stringify({ v: 1, t: "okt-rad", ...payload })

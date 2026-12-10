@@ -32,7 +32,7 @@ const SMAA_PUNKTER = [
   PUNKTER.venstreMunnvik,
 ] as const
 
-export type VisningsPunkt = { x: number; y: number }
+type VisningsPunkt = { x: number; y: number }
 
 /**
  * Maps a normalized [0, 1] landmark from a video of intrinsic size (videoBredde × videoHoyde)

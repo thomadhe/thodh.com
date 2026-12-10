@@ -218,10 +218,10 @@ function byggLanddag(dato: string, forsok: number) {
 // The day's puzzle
 // ---------------------------------------------------------------------------------------------
 
-export type Tilkoblingsoppgave = { slag: "land" | "kategori"; grupper: Gruppe[]; brikker: Brikke[]; ruter: Map<string, Rute> }
+type Tilkoblingsoppgave = { slag: "land" | "kategori"; grupper: Gruppe[]; brikker: Brikke[]; ruter: Map<string, Rute> }
 
 /** Every third day is a category day; the rest are land days. */
-export const erKategoridag = (dato: string) => dagNummer(dato) % 3 === 1
+const erKategoridag = (dato: string) => dagNummer(dato) % 3 === 1
 
 const finn = (id: string) => land.find((l) => l.id === id)!
 
@@ -347,6 +347,3 @@ export function bildeFor(dato: string, brikke: string) {
   if (r.visning === "foto") return { slag: "foto" as const, url: severdigheter[l.id].bilde }
   return { slag: "flagg" as const, flagg: l.flagg }
 }
-
-/** Puzzle number, for the share text. */
-export const tilkoblingerNr = (dato: string) => dagNummer(dato) + 1

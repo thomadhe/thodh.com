@@ -8,11 +8,11 @@ import { dagensRunder, type Runde } from "./mer-eller-mindre-runder"
 export { kategorier, KATEGORIER_PER_DAG, RUNDER_PER_KATEGORI } from "./mer-eller-mindre-runder"
 
 /** An item with its picture, when one was found (scripts/spill/hent-bilder.mjs), and its English text. */
-export type MelItem = MerEllerMindreItem & { bilde?: string; kilde?: string; en?: MerEllerMindreItemEn }
+type MelItem = MerEllerMindreItem & { bilde?: string; kilde?: string; en?: MerEllerMindreItemEn }
 
-export type MelRunde = Runde<MelItem>
+type MelRunde = Runde<MelItem>
 
-export type MelKategori = Omit<MerEllerMindreCategory, "items" | "separation"> & {
+type MelKategori = Omit<MerEllerMindreCategory, "items" | "separation"> & {
   runder: MelRunde[]
   /** English title/question/unit/source; the client picks the language. */
   en?: MerEllerMindreCategoryEn

@@ -31,7 +31,7 @@ import { dagensSok, soketVersjon } from "./soket"
 import { erGjentatt, kanSpillesStegern, lesSprak, sjetteNr, vurderSvar } from "./stegern"
 import { dagensTilkoblinger } from "./tilkoblinger"
 
-export type VerifisertLagring = {
+type VerifisertLagring = {
   spillId: SpillId
   dato: string
   status: "vunnet" | "tapt" | "ferdig"
