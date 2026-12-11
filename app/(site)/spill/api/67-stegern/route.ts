@@ -251,9 +251,11 @@ export async function POST(request: Request) {
       medTid: false,
     }))
   }
+  // The reply follows what was stored: only the first answer to question 6 counts, so a second try (another tab, or
+  // a call by hand) after a miss gets no ticket to the final.
   return Response.json(
-    riktig
-      ? { riktig, finale: await finaleTekst(data.dato), finaleEn: await finaleTekstEn(data.dato), billett: finaleBillett(data.dato), okt: nyOkt }
-      : { riktig, okt: nyOkt, ...(bevis ? { bevis } : {}) },
+    gjenta
+      ? { riktig: gjenta, finale: await finaleTekst(data.dato), finaleEn: await finaleTekstEn(data.dato), billett: finaleBillett(data.dato), okt: nyOkt }
+      : { riktig: gjenta, okt: nyOkt, ...(bevis ? { bevis } : {}) },
   )
 }

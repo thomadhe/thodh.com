@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { beforeEach, test } from "node:test"
 import { POST } from "../app/(site)/spill/api/67-stegern/route"
 import { iDagOslo } from "../features/spill/lib/dag"
-import { kvittering } from "../features/spill/lib/server/stegern"
+import { kvittering, sjetteNr } from "../features/spill/lib/server/stegern"
 import { lesOktRad } from "../features/spill/lib/server/resultat-signatur"
 import { db, post, sesjon, tomDb } from "./fixtures/falsk-supabase"
 
@@ -55,4 +55,26 @@ test("6/7-Stegern: det første svaret, sendt på nytt, får kvitteringen sin til
   const rettelse = await send({ type: "rettelse", svar: [{ nr: 1, svar: "Kjøttkaker", kvittering: forste.data.kvittering }], okt: forste.data.okt })
   assert.equal(rettelse.status, 200)
   assert.deepEqual(rettelse.data.endret, [])
+})
+
+test("6/7-Stegern: et nytt forsøk på spørsmål 6 etter et feil første svar gir ingen finalebillett", async () => {
+  let okt: unknown
+  const kvitteringer: string[] = []
+  for (let nr = 0; nr < 5; nr++) {
+    const r = await send({ type: "svar", nr, svar: "qxzv", tidUte: true, ...(okt ? { okt } : {}) })
+    assert.equal(r.status, 200)
+    okt = r.data.okt
+    kvitteringer.push(r.data.kvittering)
+  }
+  const nr = sjetteNr(dato) - 1
+  const sjette = { type: "gjenta", tidligere: "qxzv", kvittering: kvitteringer[nr] }
+  // Tab A misses; tab B, still on the same token, answers right.
+  const a = await send({ ...sjette, svar: "banan", okt })
+  assert.equal(a.data.riktig, false)
+  const b = await send({ ...sjette, svar: "qxzv", okt })
+  assert.equal(b.status, 200)
+  assert.equal(b.data.riktig, false)
+  assert.equal(b.data.billett, undefined)
+  assert.equal(b.data.finale, undefined)
+  assert.equal(lagretOkt()?.gjenta, false)
 })
