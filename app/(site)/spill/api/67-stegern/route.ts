@@ -189,8 +189,11 @@ export async function POST(request: Request) {
   if (data.type === "sjette") return Response.json({ n: sjetteNr(data.dato) })
 
   if (data.type === "rettelse") {
-    // Only the first answer to a prompt, judged again; a receipt for any other text is turned away.
-    const svar = data.svar.filter((s) => erForsteSvar(s.nr, s.svar))
+    // Only the first answer to a prompt, judged again; a receipt for any other text is turned away. Sessions from before
+    // the first answers were kept (11.12.2026) have no `t`: their receipt alone decides, as it did then, so a day
+    // played before that still gets its points when the lists are corrected.
+    const utenForste = okt.data.t === undefined
+    const svar = data.svar.filter((s) => utenForste || erForsteSvar(s.nr, s.svar))
     const { dm: nyDm, endret } = await rettHopp(data.dato, dm, svar, lesSprak(data.sprak))
     if (!endret.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })

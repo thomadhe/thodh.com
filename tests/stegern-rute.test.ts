@@ -5,7 +5,7 @@ import { beforeEach, test } from "node:test"
 import { POST } from "../app/(site)/spill/api/67-stegern/route"
 import { iDagOslo } from "../features/spill/lib/dag"
 import { kvittering, sjetteNr } from "../features/spill/lib/server/stegern"
-import { lesOktRad } from "../features/spill/lib/server/resultat-signatur"
+import { lesOktRad, signerOktRad } from "../features/spill/lib/server/resultat-signatur"
 import { db, post, sesjon, tomDb } from "./fixtures/falsk-supabase"
 
 const dato = iDagOslo()
@@ -44,6 +44,22 @@ test("6/7-Stegern: et nytt svar på et besvart spørsmål gir ingen kvittering, 
   assert.equal(rettelse.status, 200)
   assert.deepEqual(rettelse.data.endret, [])
   assert.equal(lagretOkt()?.dm?.["0"], dm)
+})
+
+test("6/7-Stegern: en økt fra før de første svarene ble lagret, rettes fortsatt med kvitteringen alene", async () => {
+  const forste = await send({ type: "svar", nr: 0, svar: "qxzv", tidUte: true })
+  const dm = lagretOkt()?.dm?.["0"]
+  const riktig: string = forste.data.sjeldneste[0]
+  // The stored row as a session from before `t` existed: the same state, without the first answers.
+  const rad = lesOktRad(db.spill_okter[0].data, BRUKER, "67-stegern", dato)!
+  const { v: _v, t: _t, ...payload } = rad
+  const { t: _forste, ...x } = rad.x as Record<string, unknown>
+  db.spill_okter[0].data = signerOktRad({ ...payload, x })
+  // The answer the lists now accept, with its receipt (as when an answer was added after the day was played).
+  const rettelse = await send({ type: "rettelse", svar: [{ nr: 0, svar: riktig, kvittering: kvittering(dato, 0, riktig) }] })
+  assert.equal(rettelse.status, 200)
+  assert.equal(rettelse.data.endret.length, 1, "rettelsen går gjennom")
+  assert.notEqual(lagretOkt()?.dm?.["0"], dm)
 })
 
 test("6/7-Stegern: det første svaret, sendt på nytt, får kvitteringen sin tilbake og kan rettes", async () => {
