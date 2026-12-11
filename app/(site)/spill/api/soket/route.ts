@@ -1,6 +1,6 @@
 import { en, enAv, objekt, signert, tekst, valgfri } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
-import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensSok, soketVersjon } from "@/features/spill/lib/server/soket"
 import { normaliserSok, SOKET_FORSOK, vurderOrd } from "@/features/spill/lib/soket"
 
@@ -18,10 +18,12 @@ export async function POST(request: Request) {
   const sok = soketVersjon(dagensSok(data.dato), data.sprak)
 
   if (data.type === "fasit") {
-    const { nyOkt } = await spillTrekk(request, "soket", data.dato, data.okt, (o) => ({
+    const trekket = await spillTrekk(request, "soket", data.dato, data.okt, (o) => ({
       svar: null,
       neste: o.data.ferdig ? undefined : { forsok: o.forsok, hint: 0, fasitHentet: true },
     }))
+    if (trekket.konflikt) return oktKonflikt()
+    const { nyOkt } = trekket
     return Response.json({ svar: sok.svar, ...(nyOkt ? { okt: nyOkt } : {}) })
   }
 
@@ -33,11 +35,13 @@ export async function POST(request: Request) {
   }
   const farger = vurderOrd(sok.svar, ord)
   const vunnet = farger.every((f) => f === "riktig")
-  const { okt, nyOkt, svar: forsok } = await spillTrekk(request, "soket", data.dato, data.okt, (o) => {
+  const trekket2 = await spillTrekk(request, "soket", data.dato, data.okt, (o) => {
     const forsok = o.forsok + 1
     const ferdig = vunnet || forsok >= SOKET_FORSOK
     return { svar: forsok, neste: { forsok, hint: 0, data: ferdig ? { ...o.data, ferdig: true } : o.data } }
   })
+  if (trekket2.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar: forsok } = trekket2
   if ((vunnet || forsok >= SOKET_FORSOK) && !okt.data.ferdig) {
     const { bevis } = await fullforServerSpill(okt, {
       spillId: "soket",

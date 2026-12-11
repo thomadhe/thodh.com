@@ -1,6 +1,6 @@
 import { en, enAv, liste, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
-import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensTilkoblinger } from "@/features/spill/lib/server/tilkoblinger"
 
 const LIV = 4
@@ -16,16 +16,18 @@ export async function POST(request: Request) {
   const { grupper } = dagensTilkoblinger(data.dato)
 
   if (data.type === "fasit") {
-    const { nyOkt } = await spillTrekk(request, "tilkoblinger", data.dato, data.okt, (o) => ({
+    const trekket = await spillTrekk(request, "tilkoblinger", data.dato, data.okt, (o) => ({
       svar: null,
       neste: o.data.ferdig ? undefined : { forsok: o.forsok, hint: 0, fasitHentet: true },
     }))
+    if (trekket.konflikt) return oktKonflikt()
+    const { nyOkt } = trekket
     return Response.json({ grupper, ...(nyOkt ? { okt: nyOkt } : {}) })
   }
 
   const valgt = new Set(data.ider)
   const gruppe = grupper.findIndex((g) => g.ider.every((id) => valgt.has(id)))
-  const { okt, nyOkt, svar } = await spillTrekk(request, "tilkoblinger", data.dato, data.okt, (o) => {
+  const trekket = await spillTrekk(request, "tilkoblinger", data.dato, data.okt, (o) => {
     const funnet = new Set<number>(Array.isArray(o.data.funnet) ? o.data.funnet.filter((n): n is number => typeof n === "number") : [])
     let feil = typeof o.data.feil === "number" ? o.data.feil : 0
     if (gruppe >= 0) funnet.add(gruppe)
@@ -37,6 +39,8 @@ export async function POST(request: Request) {
       neste: { forsok: o.forsok + 1, hint: 0, data: { funnet: [...funnet], feil, ...(ferdig ? { ferdig: true } : {}) } },
     }
   })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar } = trekket
   const { forsok, funnet, feil, vunnet, ferdig } = svar
   let bevis: unknown = undefined
   if (ferdig && !okt.data.ferdig) {

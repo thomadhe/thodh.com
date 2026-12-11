@@ -27,7 +27,29 @@ export async function hentInnlogget(request: Request): Promise<Innlogget | null>
   return harAuthCookie(request) ? hentSesjon() : null
 }
 
-export type SamletOkt = FlettetOkt & { innlogget: Innlogget | null }
+/**
+ * What the player's `spill_okter` row looked like when the session was read, which decides how the next state is
+ * written (see `skrivRad`): `ingen` (no row, or it could not be read), `teller` (a row with a write counter, `n`) or
+ * `uten-teller` (a row from before the counter, or hand-edited).
+ */
+type RadTilstand = "ingen" | "teller" | "uten-teller"
+
+export type SamletOkt = FlettetOkt & { innlogget: Innlogget | null; rad?: RadTilstand }
+
+/**
+ * The reply when a move was not stored because the session changed in between (a second move sent at the same time,
+ * or another device). The move is not judged: no answer goes out, and the page sends it again on the stored state.
+ */
+export function oktKonflikt() {
+  return Response.json(
+    {
+      melding: "Spillet ble endret samtidig et annet sted. Prøv igjen.",
+      meldingEn: "The game changed somewhere else at the same time. Try again.",
+      konflikt: true,
+    },
+    { status: 409 },
+  )
+}
 
 /**
  * Loads both the signed client token and (when logged in) the Postgres `spill_okter` row, merging conservatively.
@@ -49,6 +71,7 @@ async function lastOktFor(
   dato: string,
 ): Promise<SamletOkt> {
   let dbOkt: DbOktRad | null = null
+  let rad: RadTilstand = "ingen"
   if (innlogget) {
     try {
       const { data } = await innlogget.supabase
@@ -58,7 +81,11 @@ async function lastOktFor(
         .eq("spill_id", spillId)
         .eq("dato", dato)
         .maybeSingle()
-      if (data) dbOkt = data as DbOktRad
+      if (data) {
+        dbOkt = data as DbOktRad
+        const n = (dbOkt.data as { n?: unknown } | null)?.n
+        rad = typeof n === "number" ? "teller" : "uten-teller"
+      }
     } catch {
       // Migration may not be applied yet: degrade gracefully to signed token only.
     }
@@ -67,6 +94,7 @@ async function lastOktFor(
   return {
     ...flettOkt(klientOkt, dbOkt, innlogget?.user.id ?? null, spillId, dato),
     innlogget,
+    rad,
   }
 }
 
@@ -108,32 +136,66 @@ function nesteTilstand(okt: SamletOkt, spillId: ServerSpillId, dato: string, nes
   }
 }
 
-/** Persists updated session progress to `spill_okter` (if logged in) and returns a freshly signed `okt` token. */
+/**
+ * Writes the state after a move to the row read for `okt`, but only if the row is still as it was read: a move sent at
+ * the same time (or from another device) may have stored its own state in between, and this move was judged without
+ * it. A row with a counter is updated only while it still has `okt.n`; with no row, one is inserted only if there is
+ * still none; a row without a counter takes the write, and the trigger refuses the second of two that both give it
+ * counter 1. Returns whether the row now holds this state.
+ */
+async function skrivRad(
+  okt: SamletOkt,
+  innlogget: Innlogget,
+  spillId: ServerSpillId,
+  dato: string,
+  rad: NonNullable<ReturnType<typeof nesteTilstand>["rad"]>,
+) {
+  const userId = innlogget.user.id
+  const tabell = () => innlogget.supabase.from("spill_okter")
+  const ny = { user_id: userId, spill_id: spillId, dato, startet_kl: new Date(okt.startetMs).toISOString(), ...rad }
+  try {
+    if (okt.rad === "teller") {
+      const { data, error } = await tabell()
+        .update(rad)
+        .eq("user_id", userId)
+        .eq("spill_id", spillId)
+        .eq("dato", dato)
+        .eq("data->>n", String(okt.n))
+        .select("forsok")
+      return !error && data?.length === 1
+    }
+    if (okt.rad === "uten-teller") {
+      const { error } = await tabell().upsert(ny, { onConflict: "user_id,spill_id,dato" })
+      return !error
+    }
+    const { data, error } = await tabell().upsert(ny, { onConflict: "user_id,spill_id,dato", ignoreDuplicates: true }).select("forsok")
+    return !error && data?.length === 1
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Persists updated session progress to `spill_okter` (if logged in) and returns a freshly signed `okt` token. For a
+ * logged-in player, null when the state could not be stored (see `skrivRad`): the move must then not be judged, and
+ * the route answers with `oktKonflikt()`, since a reply built on state that was never stored could be asked for again.
+ */
 export async function lagreOktTilstand(
   okt: SamletOkt,
   spillId: ServerSpillId,
   dato: string,
   neste: NesteOkt,
-): Promise<SignertPakke> {
+): Promise<SignertPakke | null> {
   const { rad, token } = nesteTilstand(okt, spillId, dato, neste)
-  const userId = okt.innlogget?.user.id
-  let lagret = false
-  if (okt.innlogget && userId && rad) {
-    try {
-      const { error } = await okt.innlogget.supabase.from("spill_okter").upsert(
-        { user_id: userId, spill_id: spillId, dato, startet_kl: new Date(okt.startetMs).toISOString(), ...rad },
-        { onConflict: "user_id,spill_id,dato" },
-      )
-      lagret = !error
-    } catch {
-      // Ignore DB errors so the game never breaks if migration is pending.
-    }
-  }
-  return token(lagret)
+  if (!okt.innlogget || !rad) return token(false)
+  return (await skrivRad(okt, okt.innlogget, spillId, dato, rad)) ? token(true) : null
 }
 
 /** What a move does: the reply, and the session state after it (none when the move changes nothing). */
 export type Trekk<T> = { svar: T; neste?: NesteOkt }
+
+/** A stored move (or one that stores nothing), or `konflikt` when its state could not be stored: answer `oktKonflikt()`. */
+export type TrekkResultat<T> = { konflikt?: false; okt: SamletOkt; nyOkt?: SignertPakke; svar: T } | { konflikt: true }
 
 /**
  * One move in a session: loads it, asks `trekk` for the reply and the state after the move, stores that and returns
@@ -142,6 +204,7 @@ export type Trekk<T> = { svar: T; neste?: NesteOkt }
  * `kanFortsetteFraToken`). A token without a counter inserts the row only if there is none. If nothing was written
  * (older token, another device, edited row, database trouble), or the move writes nothing and so cannot prove the
  * token current, the row is read and merged as usual and `trekk` is asked again. `trekk` must therefore depend on the session alone.
+ * That last write is conditional too (see `skrivRad`): when another move got in first, the result is `konflikt`.
  */
 export async function spillTrekk<T>(
   request: Request,
@@ -149,7 +212,7 @@ export async function spillTrekk<T>(
   dato: string,
   klientPakke: unknown,
   trekk: (okt: SamletOkt) => Trekk<T>,
-): Promise<{ okt: SamletOkt; nyOkt?: SignertPakke; svar: T }> {
+): Promise<TrekkResultat<T>> {
   const klientOkt = lesOkt(klientPakke, spillId, dato)
   const innlogget = await hentInnlogget(request)
   const userId = innlogget?.user.id ?? null
@@ -202,7 +265,10 @@ export async function spillTrekk<T>(
 
   const okt = await lastOktFor(innlogget, klientOkt, spillId, dato)
   const t = trekk(okt)
-  return { okt, svar: t.svar, ...(t.neste ? { nyOkt: await lagreOktTilstand(okt, spillId, dato, t.neste) } : {}) }
+  if (!t.neste) return { okt, svar: t.svar }
+  // Stored only if no other move came in between; otherwise the move is turned away unjudged (see `oktKonflikt`).
+  const nyOkt = await lagreOktTilstand(okt, spillId, dato, t.neste)
+  return nyOkt ? { okt, nyOkt, svar: t.svar } : { konflikt: true }
 }
 
 type FerdigResultatInput = {

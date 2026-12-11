@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { erGyldigKode } from "@/features/spill/lib/duell/rom"
-import { fullforServerSpill, lagreOktTilstand, lastOkt, rettServerResultat } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, lagreOktTilstand, lastOkt, oktKonflikt, rettServerResultat } from "@/features/spill/lib/server/okt-lagring"
 import {
   duellSporsmal,
   erDuellSporsmal,
@@ -148,6 +148,7 @@ export async function POST(request: Request) {
         hint: 0,
         data: { ...okt.data, dm, ...(ferdig ? { ferdig: true } : {}) },
       })
+      if (!nyOkt) return oktKonflikt()
       if (ferdig && !okt.data.ferdig) {
         let sum = GJENTA_DM + dm["6"]
         for (let i = 0; i < NORMALE; i++) sum += dm[String(i)]
@@ -181,6 +182,7 @@ export async function POST(request: Request) {
       hint: 0,
       data: { ...okt.data, dm, t },
     })
+    if (!nyOkt) return oktKonflikt()
     return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt, ...sjette })
   }
 
@@ -192,6 +194,7 @@ export async function POST(request: Request) {
     const { dm: nyDm, endret } = await rettHopp(data.dato, dm, svar, lesSprak(data.sprak))
     if (!endret.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
+    if (!nyOkt) return oktKonflikt()
     let bevis: unknown = undefined
     if (okt.data.ferdig) {
       // A finished day gets its new length; the saved row (and a receipt not yet uploaded) is corrected to match.
@@ -232,6 +235,7 @@ export async function POST(request: Request) {
     hint: 0,
     data: { ...okt.data, dm, gjenta, ...(avsluttetUtenFinale ? { ferdig: true } : {}) },
   })
+  if (!nyOkt) return oktKonflikt()
   let bevis: unknown = undefined
   if (avsluttetUtenFinale && !okt.data.ferdig) {
     let sum = hoppDm(0)

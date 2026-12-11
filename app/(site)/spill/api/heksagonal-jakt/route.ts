@@ -3,7 +3,7 @@ import { kanSpilles } from "@/features/spill/lib/dag"
 import { MAKS_POENG, rundePoeng } from "@/features/spill/lib/heksagon"
 import { nivaaFor } from "@/features/spill/lib/heksagon-celler"
 import { dagensFasit, heleFasit, STEDER_PER_DAG, vurderGjetning } from "@/features/spill/lib/server/heksagonal-jakt"
-import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const foresporsel = enAv(
   objekt({
@@ -34,17 +34,19 @@ export async function POST(request: Request) {
   if (!foresporsel(data) || !kanSpilles(data.dato)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
 
   if (data.type === "fasit") {
-    const { nyOkt } = await spillTrekk(request, "heksagonal-jakt", data.dato, data.okt, (o) => ({
+    const trekket = await spillTrekk(request, "heksagonal-jakt", data.dato, data.okt, (o) => ({
       svar: null,
       neste: o.data.ferdig ? undefined : { forsok: o.forsok, hint: 0, fasitHentet: true },
     }))
+    if (trekket.konflikt) return oktKonflikt()
+    const { nyOkt } = trekket
     return Response.json({ steder: heleFasit(data.dato), ...(nyOkt ? { okt: nyOkt } : {}) })
   }
 
   const { utfall, unna } = vurderGjetning(data.dato, data.nr, data.celle)
   const key = String(data.nr)
   const avslutt = utfall === "funnet" || data.forsok === 3
-  const { okt, nyOkt, svar } = await spillTrekk(request, "heksagonal-jakt", data.dato, data.okt, (o) => {
+  const trekket2 = await spillTrekk(request, "heksagonal-jakt", data.dato, data.okt, (o) => {
     const p = lesTallKart(o.data.p)
     const g = lesTallKart(o.data.g)
     const rundeForsok = Math.min(3, Math.max(data.forsok, (g[key] ?? 0) + 1))
@@ -56,6 +58,8 @@ export async function POST(request: Request) {
       neste: { forsok: o.forsok + 1, hint: 0, data: { p, g, ...(alleFerdig ? { ferdig: true } : {}) } },
     }
   })
+  if (trekket2.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar } = trekket2
 
   let bevis: unknown = undefined
   if (svar.alleFerdig && !okt.data.ferdig) {

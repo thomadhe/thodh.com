@@ -79,12 +79,17 @@ async function postJson(url: string, payload: unknown): Promise<Response> {
 const nettFeil = () =>
   new Error(lesSprak() === "en" ? "Slow or unstable connection. Try again." : "Tregt eller ustabilt nett. Prøv igjen.")
 
+/** How many times a move the server turned away as a conflict (`konflikt`) is sent again. */
+const KONFLIKT_FORSOK = 2
+
 /**
  * Shared fetch wrapper for the 8 server-judged daily games.
  * Transparently attaches the stored signed `okt` token (if present) and persists
  * any returned `okt` / `bevis` tokens without altering the game's own payload shape.
+ * A move the server could not store because the session changed at the same time (another move or device) comes
+ * back unjudged with `konflikt`; it is sent again with the newest token, and the server judges it on the stored state.
  */
-export async function spillSpor<T>(spillId: ServerSpillId, url: string, body: Record<string, unknown>): Promise<T> {
+export async function spillSpor<T>(spillId: ServerSpillId, url: string, body: Record<string, unknown>, konflikter = 0): Promise<T> {
   const dato = typeof body.dato === "string" ? body.dato : null
   const okt = dato ? lesKlientOkt(spillId, dato) : null
   const payload = okt ? { ...body, okt } : body
@@ -102,6 +107,10 @@ export async function spillSpor<T>(spillId: ServerSpillId, url: string, body: Re
     }
   }
   const data = (await svar.json().catch(() => ({}))) as Record<string, unknown>
+  if (svar.status === 409 && data.konflikt === true && konflikter < KONFLIKT_FORSOK) {
+    await new Promise((r) => setTimeout(r, 100 + Math.random() * 200 * (konflikter + 1)))
+    return spillSpor<T>(spillId, url, body, konflikter + 1)
+  }
   if (!svar.ok) {
     // Routes may send `meldingEn` next to `melding`; the thrown message follows the reader's language.
     const sprak = lesSprak()

@@ -2,7 +2,7 @@ import { en, enAv, heltall, objekt, signert, tekst, type Sjekk } from "@/lib/sje
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { hintTekst } from "@/features/spill/lib/emovi"
 import { dagensFilm, erRiktigFilm, plakat } from "@/features/spill/lib/server/emovi"
-import { fullforServerSpill, spillTrekk, type NesteOkt, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk, type NesteOkt, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
 
 const LIV = 3
 const foresporsel = enAv(
@@ -57,10 +57,12 @@ export async function POST(request: Request) {
   const data: unknown = await request.json().catch(() => null)
   if (!foresporsel(data) || !kanSpilles(data.dato)) return Response.json({ melding: "Ugyldig forespørsel.", meldingEn: "Invalid request." }, { status: 400 })
   const film = dagensFilm(data.dato)
-  const { okt, nyOkt, svar } = await spillTrekk(request, "emovi", data.dato, data.okt, (o) => {
+  const trekket = await spillTrekk(request, "emovi", data.dato, data.okt, (o) => {
     const u = utfall(data, film, o)
     return { svar: u.ferdig, neste: u.neste }
   })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar } = trekket
   const { bevis } = svar ? await fullforServerSpill(okt, { spillId: "emovi", dato: data.dato, ...svar }) : { bevis: undefined }
   const signert = { ...(nyOkt ? { okt: nyOkt } : {}), ...(bevis ? { bevis } : {}) }
 

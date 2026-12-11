@@ -1,7 +1,7 @@
 import { en, enAv, objekt, signert, tekst, valgfri } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { erSangKategori, SANG_KATEGORIER, TRINN } from "@/features/spill/lib/sanglos"
-import { fullforServerSpill, spillTrekk, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk, type SamletOkt } from "@/features/spill/lib/server/okt-lagring"
 import { dagensSang, finnSang, slaOpp, sokKatalog, vurderGjett } from "@/features/spill/lib/server/sanglos"
 
 const foresporsel = enAv(
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       const artist = kjent?.artist ?? data.artist
       if (!tittel || !artist) return Response.json({ melding: "Ukjent sang.", meldingEn: "Unknown song." }, { status: 400 })
       const dom = kjent?.id === sang.id ? { riktig: true, sammeArtist: false } : vurderGjett(sang, tittel, artist)
-      const { okt, nyOkt, svar } = await spillTrekk(request, "sanglos", data.dato, data.okt, (o) => {
+      const trekket = await spillTrekk(request, "sanglos", data.dato, data.okt, (o) => {
         const kat = lesKat(o.data)
         const rad = kat[data.kategori] ?? { f: 0 }
         const f = Math.min(TRINN.length, rad.f + 1)
@@ -97,16 +97,20 @@ export async function POST(request: Request) {
         const forsok = o.forsok + 1
         return { svar: { kat, forsok }, neste: { forsok, hint: 0, data: { kat, ...(ferdigeKategorier(kat) ? { ferdig: true } : {}) } } }
       })
+      if (trekket.konflikt) return oktKonflikt()
+      const { okt, nyOkt, svar } = trekket
       const bevis = await fullfor(okt, data.dato, svar.kat, svar.forsok)
       return Response.json({ ...dom, okt: nyOkt, ...(bevis ? { bevis } : {}) })
     }
     case "fasit": {
-      const { okt, nyOkt, svar: kat } = await spillTrekk(request, "sanglos", data.dato, data.okt, (o) => {
+      const trekket2 = await spillTrekk(request, "sanglos", data.dato, data.okt, (o) => {
         const kat = lesKat(o.data)
         const rad = kat[data.kategori] ?? { f: 0 }
         if (rad.s !== "v") kat[data.kategori] = { f: rad.f, s: "t", fh: true }
         return { svar: kat, neste: { forsok: o.forsok, hint: 0, data: { kat, ...(ferdigeKategorier(kat) ? { ferdig: true } : {}) } } }
       })
+      if (trekket2.konflikt) return oktKonflikt()
+      const { okt, nyOkt, svar: kat } = trekket2
       const bevis = await fullfor(okt, data.dato, kat, okt.forsok)
       const oppslag = await slaOpp(sang.trackId).catch(() => null)
       return Response.json({

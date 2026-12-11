@@ -1,7 +1,7 @@
 import { objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { avstand, landEtterId, naerhet, retning } from "@/features/spill/lib/geografi-svar"
-import { fullforServerSpill, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensOmriss } from "@/features/spill/lib/server/omriss"
 
 const FORSOK = 6
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const retningDeg = riktig ? 0 : Math.round(retning(gjettLand, fasit))
   const naerhetPct = riktig ? 100 : naerhet(km)
 
-  const { okt, nyOkt, svar } = await spillTrekk(request, "omriss", dato, klientOkt, (o): Trekk<Utfall> => {
+  const trekket = await spillTrekk(request, "omriss", dato, klientOkt, (o): Trekk<Utfall> => {
     if (o.data.ferdig) return { svar: { type: "ferdig" } }
     const tidligere = lesGjetninger(o.data.g)
     if (tidligere.includes(gjett)) return { svar: { type: "gjentatt" } }
@@ -45,6 +45,8 @@ export async function POST(request: Request) {
       neste: { forsok, hint: 0, data: { g: gjetninger, ...(ferdig ? { ferdig: true } : {}) } },
     }
   })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar } = trekket
   if (svar.type === "ferdig") return Response.json({ melding: "Dagens runde er allerede ferdig.", fasitId }, { status: 409 })
   if (svar.type === "gjentatt") return Response.json({ melding: `Du har allerede gjettet ${gjettLand.navn}.` }, { status: 400 })
   const { forsok, ferdig } = svar

@@ -1,7 +1,7 @@
 import { en, enAv, heltall, objekt, signert, tekst } from "@/lib/sjekk"
 import { etikettFor, HJELPEMIDLER, STEG, statusFor } from "@/features/spill/lib/stigen"
 import { brukHjelp, harSporsmal, kanSpillesStigen, lesHjelp, lesValg, ovelseFor, svarPa, tilstandFor } from "@/features/spill/lib/server/stigen"
-import { fullforServerSpill, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
 
 const foresporsel = enAv(
   // The run so far and the current question: for a new run, a reload, or another device.
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     return Response.json({ melding: "Dagens spørsmål er ikke klare ennå.", meldingEn: "Today's questions aren't ready yet." }, { status: 503 })
   }
 
-  const { okt, nyOkt, svar } = await spillTrekk(request, "stigen", dato, data.okt, (o): Trekk<Utfall> => {
+  const trekket = await spillTrekk(request, "stigen", dato, data.okt, (o): Trekk<Utfall> => {
     const tidligere = lesValg(dato, o.data.v)
     const hjelp = lesHjelp(dato, tidligere, o.data.h)
     const brukt = Object.keys(hjelp).filter((k) => k !== "bom").length
@@ -64,6 +64,8 @@ export async function POST(request: Request) {
       }
     }
   })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar } = trekket
 
   if ("ovelse" in svar) {
     if (!svar.ovelse) {

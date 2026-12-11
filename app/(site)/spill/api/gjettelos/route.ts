@@ -9,7 +9,7 @@ import {
   kanSpillesGjettelos,
   vurder,
 } from "@/features/spill/lib/server/gjettelos"
-import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const gjett: Sjekk<number> = (x): x is number => typeof x === "number" && x > 0 && x <= 1e30
 
@@ -47,12 +47,14 @@ export async function POST(request: Request) {
   const { dato, nr, gjett: g, okt: klientOkt } = body
   const res = vurder(dato, nr, g)
 
-  const { okt, nyOkt, svar: ferdigPoeng } = await spillTrekk(request, "gjettelos", dato, klientOkt, (o) => {
+  const trekket = await spillTrekk(request, "gjettelos", dato, klientOkt, (o) => {
     const s = lesPoengKart(o.data.s)
     if (s[String(nr)] === undefined) s[String(nr)] = res.poeng
     const alle = Array.from({ length: ANTALL }, (_, i) => s[String(i)] !== undefined).every(Boolean)
     return { svar: alle ? s : null, neste: { forsok: Object.keys(s).length, hint: 0, data: { s, ...(alle ? { ferdig: true } : {}) } } }
   })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar: ferdigPoeng } = trekket
   if (ferdigPoeng && !okt.data.ferdig) {
     const poeng = summer(Array.from({ length: ANTALL }, (_, i) => ferdigPoeng[String(i)]))
     const { bevis } = await fullforServerSpill(okt, {

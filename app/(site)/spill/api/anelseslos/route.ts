@@ -1,7 +1,7 @@
 import { ellerNull, en, enAv, heltall, liste, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { fasit, gjett, hint } from "@/features/spill/lib/server/anelseslos"
-import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const foresporsel = enAv(
   objekt({ type: en("gjett"), dato: tekst(), ord: tekst(40), okt: signert }),
@@ -24,10 +24,12 @@ export async function POST(request: Request) {
       if (!res.ok) return Response.json(res)
       const vunnet = res.avstand === 1
       // One database round trip for a logged-in guess whose token matches the stored row; see `spillTrekk`.
-      const { okt, nyOkt } = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
+      const trekket = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
         svar: null,
         neste: { forsok: o.forsok + 1, hint: o.hint, data: vunnet ? { ...o.data, vunnet: true } : o.data },
       }))
+      if (trekket.konflikt) return oktKonflikt()
+      const { okt, nyOkt } = trekket
       const forsok = okt.forsok + 1
       if (vunnet && !okt.data.vunnet) {
         const { bevis } = await fullforServerSpill(okt, {
@@ -49,18 +51,22 @@ export async function POST(request: Request) {
     case "hint": {
       const h = hint(data.dato, data.beste, data.gjettet)
       if (!h) return Response.json({ melding: "Du er så nær at det ikke finnes flere hint." }, { status: 409 })
-      const { nyOkt } = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
+      const trekket2 = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
         svar: null,
         neste: { forsok: o.forsok, hint: o.hint + 1 },
       }))
+      if (trekket2.konflikt) return oktKonflikt()
+      const { nyOkt } = trekket2
       return Response.json({ ...h, okt: nyOkt })
     }
     case "fasit": {
       // Only requested after the player wins or gives up; the client never receives it otherwise.
-      const { okt, nyOkt } = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
+      const trekket3 = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
         svar: null,
         neste: o.data.vunnet ? undefined : { forsok: o.forsok, hint: o.hint, fasitHentet: true, data: { ...o.data, tapt: true } },
       }))
+      if (trekket3.konflikt) return oktKonflikt()
+      const { okt, nyOkt } = trekket3
       if (!nyOkt) return Response.json(fasit(data.dato))
       const { bevis } = await fullforServerSpill(okt, {
         spillId: "anelseslos",
