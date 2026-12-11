@@ -198,3 +198,13 @@ test("økt uten radlesing: tokenet alene gir samme økt som fletting med raden d
     assert.deepEqual({ ...flettOkt(token, null, MEG, "gjettelos", DATO, NA), n: token!.n }, medRad)
   }
 })
+
+test("dagsspill uten proxy: hver side som nås gjennom /spill/d/ avviser dager som ikke er kommet", () => {
+  const utenProxy: string[] = JSON.parse(readFileSync("features/spill/components/dagsspill-uten-proxy.json", "utf8"))
+  assert.ok(utenProxy.includes("67-stegern"))
+  for (const id of utenProxy) {
+    const side = readFileSync(`app/(site)/spill/${id}/[dag]/page.tsx`, "utf8")
+    assert.ok(side.includes(`dagForSpillside("${id}"`), `${id} må bruke dagForSpillside`)
+    assert.ok(!/\bdagForSide\(/.test(side), `${id} må ikke bruke dagForSide, som svarer 404 (cachet) for dager som kommer`)
+  }
+})

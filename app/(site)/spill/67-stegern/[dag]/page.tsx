@@ -4,9 +4,9 @@ import { SpillRamme } from "@/features/spill/components/spill-ramme"
 import { Stegern } from "@/features/spill/components/stegern"
 import { stegernSkrift } from "@/features/spill/components/stegern-skrift"
 import { forhandsbygdeDager } from "@/features/spill/lib/ruting"
-import { dagForSide } from "@/features/spill/lib/server/side"
 import { bankVersjon, dagensSporsmal, dagensSporsmalEn, erRepris } from "@/features/spill/lib/server/stegern"
 import { FINALE_FAKTOR, GJENTA_DM, hoppDm, meter, NIVAAER, SEKUNDER, type Nivaa } from "@/features/spill/lib/stegern"
+import { dagForSpillside } from "../../dag-for-side"
 
 export const metadata: Metadata = {
   title: "6/7-Stegern",
@@ -19,8 +19,8 @@ export function generateStaticParams() {
 }
 
 export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag]">) {
-  const { dato, iDag } = dagForSide("67-stegern", (await params).dag)
-  // Days before the game existed (spill.ts `start`) never get here: Proxy sends them to today's page.
+  // Days to come throw before the bank is read; days before the game existed (spill.ts `start`) are a 404.
+  const { dato, iDag } = dagForSpillside("67-stegern", (await params).dag)
   return (
     <SpillRamme
       spillId="67-stegern"

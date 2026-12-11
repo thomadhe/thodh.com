@@ -12,8 +12,8 @@ import { dagSegment, forsteDag, lesDagSegment } from "../lib/ruting"
 import type { SpillId } from "../lib/spill"
 import utenProxy from "./dagsspill-uten-proxy.json"
 
-// Games whose per-date page guards itself against days to come (next.config.ts rewrites exactly these). 6/7-Stegern's
-// page does not yet, so it keeps Proxy. A game missing here simply keeps its public address.
+// Games whose per-date page guards itself against days to come (next.config.ts rewrites exactly these). A game
+// missing here simply keeps its public address.
 const DAGSSPILL_UTEN_PROXY = new Set<string>(utenProxy)
 
 const ALIAS = "/spill/d/"
