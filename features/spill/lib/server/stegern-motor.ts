@@ -2791,6 +2791,8 @@ export const harKvittering = (dato: string, nr: number, svar: string, k: unknown
 
 /** How many days back the page re-judges saved answers (stegern.tsx `RETT_DAGER`), with a day's margin. */
 export const VERSJON_DAGER = 8
+/** Raised to have every page send its saved answers of the last week again once (see `bankVersjon`). */
+const RETTERUNDE = "2"
 
 /**
  * A short fingerprint of what decides a verdict (the day lists, their English twins, the open extra names and the word
@@ -2816,6 +2818,9 @@ export function bankVersjon(dato?: string) {
     h.update(JSON.stringify([dager, enDager, ekstra]))
   }
   h.update(hentBank().ordbankAvtrykk())
+  // A new round of corrections without a list change: 11.12.2026 a correction of a session from before the first
+  // answers were kept was turned away, and the page had then marked the day as done.
+  h.update(RETTERUNDE)
   return h.digest("base64url").slice(0, 12)
 }
 
