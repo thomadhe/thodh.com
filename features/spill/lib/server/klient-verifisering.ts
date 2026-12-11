@@ -42,6 +42,8 @@ export async function verifiserKlientResultat(
   // 1. Server-judged game with a valid server-signed receipt (`bevis`): the values are the server's own.
   if (erServerSpill(spillId) && bevis) {
     const b = lesBevis(bevis)
+    // A receipt for a game another account played (a shared browser) belongs to that account: not saved here at all.
+    if (b?.u !== undefined && b.u !== userId) return null
     if (b && b.sp === spillId && b.d === dato) {
       const diska = spillId === "anelseslos" && b.hint > 0
       return {

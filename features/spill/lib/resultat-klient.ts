@@ -18,6 +18,10 @@ const BEVIS_PREFIX = "spill-bevis"
 // finished game again (each checked on the server, then dropped as a duplicate). A sign-in or sign-out clears it
 // (lib/auth/client.ts), so a new account still gets this browser's results.
 const SYNK_CACHE = "spill-synket-v3"
+// Which account each finished game (`spillId:dato`) was saved to, as the server named it (`konto`). Kept across
+// sign-ins: on a shared browser the next account must not get the previous one's results (the server skips an
+// entry whose `eier` is another account).
+const EIER = "spill-eier-v1"
 
 function lesJson<T>(key: string): T | null {
   try {
@@ -153,8 +157,11 @@ export function lagreKlientSpillResultat(spillId: SpillId, dato: string, tilstan
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ oppforinger: [{ spillId, dato, tilstand }] }),
   })
-    .then((r) => {
-      if (r.ok) markerSynket([nokkel])
+    .then(async (r) => {
+      if (!r.ok) return
+      markerSynket([nokkel])
+      const data = (await r.json().catch(() => null)) as { konto?: unknown } | null
+      merkEier([{ spillId, dato }], data?.konto)
     })
     .catch(() => undefined)
 }
@@ -164,6 +171,35 @@ type LokalOppforing = {
   dato: string
   tilstand?: unknown
   bevis?: KlientSignertPakke
+  eier?: string
+}
+
+function lesEiere(): Record<string, string> {
+  const v = lesJson<Record<string, unknown>>(EIER)
+  const ut: Record<string, string> = {}
+  if (v && typeof v === "object" && !Array.isArray(v)) for (const [k, id] of Object.entries(v)) if (typeof id === "string") ut[k] = id
+  return ut
+}
+
+/** The account a server game's receipt names (it was played signed in), if any. */
+function bevisKonto(bevis: KlientSignertPakke | undefined) {
+  try {
+    const u = bevis ? (JSON.parse(bevis.j) as { u?: unknown }).u : undefined
+    return typeof u === "string" ? u : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** Records that these games were saved to account `konto`, unless they already belong to one (or another's receipt). */
+function merkEier(oppforinger: { spillId: string; dato: string; bevis?: KlientSignertPakke }[], konto: unknown) {
+  if (typeof konto !== "string" || !konto) return
+  const eiere = lesEiere()
+  for (const o of oppforinger) {
+    const u = bevisKonto(o.bevis)
+    if (u === undefined || u === konto) eiere[`${o.spillId}:${o.dato}`] ??= konto
+  }
+  skrivJson(EIER, Object.fromEntries(Object.entries(eiere).slice(-2000)))
 }
 
 /** Scans localStorage for all finished daily games (plus any signed `bevis` receipts). */
@@ -207,7 +243,13 @@ export async function synkLokaleResultater(tving = false): Promise<{ lagret: num
   const alle = finnLokaleFerdigeResultater()
   if (!kanVaereInnlogget()) return { lagret: 0, totalt: alle.length, innlogget: false }
   const synket = tving ? new Set<string>() : lesSynkSett()
-  const nye = alle.filter((o) => !synket.has(`${o.spillId}:${o.dato}`))
+  const eiere = lesEiere()
+  const nye = alle
+    .filter((o) => !synket.has(`${o.spillId}:${o.dato}`))
+    .map((o) => {
+      const eier = eiere[`${o.spillId}:${o.dato}`]
+      return eier ? { ...o, eier } : o
+    })
   if (!nye.length) return { lagret: 0, totalt: alle.length, innlogget: true }
 
   let lagret = 0
@@ -230,8 +272,9 @@ export async function synkLokaleResultater(tving = false): Promise<{ lagret: num
           const enkelt = await send([o]).catch(() => null)
           if (enkelt?.status === 401) return { lagret, totalt: alle.length, innlogget: false }
           if (enkelt?.ok) {
-            const data = (await enkelt.json().catch(() => ({}))) as { lagret?: number }
+            const data = (await enkelt.json().catch(() => ({}))) as { lagret?: number; konto?: unknown }
             lagret += typeof data.lagret === "number" ? data.lagret : 0
+            merkEier([o], data.konto)
           }
         }
       }
@@ -239,9 +282,10 @@ export async function synkLokaleResultater(tving = false): Promise<{ lagret: num
       continue
     }
     if (!svar.ok) continue
-    const data = (await svar.json().catch(() => ({}))) as { lagret?: number }
+    const data = (await svar.json().catch(() => ({}))) as { lagret?: number; konto?: unknown }
     lagret += typeof data.lagret === "number" ? data.lagret : 0
     markerSynket(del.map((o) => `${o.spillId}:${o.dato}`))
+    merkEier(del, data.konto)
   }
   return { lagret, totalt: alle.length, innlogget: true }
 }
