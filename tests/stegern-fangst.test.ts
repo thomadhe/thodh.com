@@ -6,7 +6,6 @@ import { sp } from "../features/spill/data/stegern/typer"
 import type { EnSp } from "../features/spill/data/stegern/en-typer"
 import { leggTilDager } from "../features/spill/lib/dag"
 import {
-  brukTvillinger,
   byggOppgave,
   dagFor,
   engelskFor,
@@ -27,7 +26,6 @@ import {
   type Oppgave,
 } from "../features/spill/lib/server/stegern-logikk"
 import { STEGERN_START } from "../features/spill/lib/stegern"
-import { provetekster } from "./stegern-tvilling"
 
 // Catch-rate regressions: valid answers players type that used to be rejected, and wrong answers that must stay
 // rejected. Only synthetic prompts, days 1–27 (played before these rules were written) and the duel bank are used.
@@ -120,36 +118,8 @@ test("6/7-stegern fangst: vanlige feil svar avvises fortsatt", () => {
 
 const allePrompter = [...stegernDager.flatMap((d) => [...d.sporsmal, d.finale]), ...stegernDuellBank]
 
-test("6/7-stegern: norsk spill gir de samme svarene med og uten de engelske tvillingene", () => {
-  // Every Norwegian name, every English name of the twin, and typos and inflections of a spread of both.
-  const tekster = allePrompter.map((s) => provetekster(s, engelskFor(s), 2))
-  assert.ok(tekster.flat().length > 200_000, String(tekster.flat().length))
-  const kjor = () =>
-    allePrompter.map((s, n) => {
-      const o = oppgave(s)
-      // Suggestions ("Mente du") on every seventh text, which keeps the run short.
-      return tekster[n].map((t, k) => (k % 7 === 0 ? `${finnAlternativ(o, t)}|${forslagForOppgave(o, t).join("/")}` : finnAlternativ(o, t)))
-    })
-  // With the twins, the English side of every prompt is built first, so anything it could share is in place.
-  for (const s of allePrompter) finnAlternativ(oppgave(s, "en"), "qqq zzz")
-  assert.ok(engelskFor(allePrompter[0]))
-  const med = kjor()
-  let uten: ReturnType<typeof kjor>
-  try {
-    brukTvillinger(false)
-    assert.equal(engelskFor(allePrompter[0]), undefined)
-    uten = kjor()
-  } finally {
-    brukTvillinger(true)
-  }
-  const feil: string[] = []
-  med.forEach((liste, n) =>
-    liste.forEach((r, k) => {
-      if (r !== uten[n][k] && feil.length < 20) feil.push(`${allePrompter[n].tekst}: «${tekster[n][k]}» ${r} mot ${uten[n][k]}`)
-    }),
-  )
-  assert.deepEqual(feil, [])
-})
+// «Norsk spill gir de samme svarene med og uten de engelske tvillingene» is the slowest check; it lives in
+// stegern-tvilling-sammenlign.ts and runs in two halves (stegern-fangst-tvilling-1/2.test.ts) in parallel.
 
 const nivaa = (o: Oppgave, tekst: string) => {
   const i = finnAlternativ(o, tekst)
