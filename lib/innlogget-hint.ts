@@ -21,7 +21,9 @@ export const innloggetHintValg = {
 export function kanVaereInnlogget(): boolean {
   if (typeof document === "undefined") return true
   try {
-    return document.cookie.split(";").some((c) => c.trim().startsWith(`${INNLOGGET_HINT}=`))
+    // Only the value the server and the one-off check set. An emptied cookie (logout, or an expired hint the
+    // social menu cleared) means a guest.
+    return document.cookie.split(";").some((c) => c.trim() === `${INNLOGGET_HINT}=1`)
   } catch {
     return true
   }
