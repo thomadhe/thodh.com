@@ -42,3 +42,8 @@ next-env.d.ts
 
 # supabase cli cache
 /supabase/.temp/
+
+# 6/7-Stegern's key shards and their loader list: built from the answer lists by scripts/stegern-bygg-indeks.mjs
+# (before build, dev, typecheck and tests), so new answers never give a 27 MB diff
+/features/spill/lib/server/stegern-skar/
+/features/spill/lib/server/stegern-lastere.ts

@@ -1,7 +1,8 @@
 // Builds what 6/7-Stegern's server loads piece by piece (features/spill/lib/server/stegern-skar.ts): the key shards in
-// features/spill/lib/server/stegern-skar/ and the list of the bank's files in stegern-lastere.ts. Run it after changing
-// the answer lists (features/spill/data/stegern*, ekstra-svar.json, ordbank-boying.json, the country data), adding a
-// day file, or changing the matching code; a test fails until it is run. `npm run build` runs it first.
+// features/spill/lib/server/stegern-skar/ and the list of the bank's files in stegern-lastere.ts. Both are build output
+// and not in git (.gitignore): `npm run build`, `npm run dev`, `npm run typecheck` and scripts/test.mjs run this first.
+// Run it by hand after changing the answer lists (features/spill/data/stegern*, ekstra-svar.json, ordbank-boying.json,
+// the country data), adding a day file, or changing the matching code while a dev server is running.
 //
 //   node scripts/stegern-bygg-indeks.mjs
 

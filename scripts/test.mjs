@@ -29,6 +29,12 @@ if (!tester.length) throw new Error(`Fant ingen tester: ${valgt.join(", ")}`);
 const temporary = await mkdtemp(path.join(tmpdir(), "thodh-tests-"));
 try {
   const ts = tester.filter((f) => f.endsWith(".ts"));
+  // 6/7-Stegern's key shards and stegern-lastere.ts are build output, not in git. The bundle reaches them (through
+  // klient-verifisering.ts) and stegern-dager.test.ts checks them, so they are built fresh from the lists first.
+  if (ts.length) {
+    const skar = spawnSync(process.execPath, ["scripts/stegern-bygg-indeks.mjs"], { stdio: "inherit" });
+    if (skar.status !== 0) throw new Error("scripts/stegern-bygg-indeks.mjs feilet");
+  }
   await build({
     entryPoints: ts.map((f) => `tests/${f}`),
     outdir: temporary,
