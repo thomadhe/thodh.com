@@ -1,7 +1,7 @@
 import { en, heltall, objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { dagensRunder, KATEGORIER_PER_DAG, RUNDER_PER_KATEGORI } from "@/features/spill/lib/mer-eller-mindre-runder"
-import { fullforServerSpill, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk } from "@/features/spill/lib/server/okt-lagring"
 
 const TOTALT = KATEGORIER_PER_DAG * RUNDER_PER_KATEGORI
 const foresporsel = objekt({ dato: tekst(), nr: heltall(0, TOTALT - 1), valg: en(0, 1), okt: signert })
@@ -27,12 +27,14 @@ export async function POST(request: Request) {
     return Response.json({ melding: "Ugyldig runde.", meldingEn: "Invalid round." }, { status: 400 })
   }
 
-  const { okt, nyOkt, svar: s } = await spillTrekk(request, "mer-eller-mindre", dato, klientOkt, (o) => {
+  const trekket = await spillTrekk(request, "mer-eller-mindre", dato, klientOkt, (o) => {
     const s = lesSvarKart(o.data.s)
     if (s[String(nr)] === undefined) s[String(nr)] = valg
     const alle = runder.every((_, i) => s[String(i)] !== undefined)
     return { svar: s, neste: { forsok: Object.keys(s).length, hint: 0, data: { s, ...(alle ? { ferdig: true } : {}) } } }
   })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar: s } = trekket
   const alle = runder.every((_, i) => s[String(i)] !== undefined)
 
   if (alle && !okt.data.ferdig) {

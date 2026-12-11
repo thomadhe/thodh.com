@@ -4,13 +4,15 @@ import { verifiserKlientResultat } from "@/features/spill/lib/server/klient-veri
 import { signerResultatRad } from "@/features/spill/lib/server/resultat-signatur"
 import { DB_IKKE_KLAR, erDatabaseMangel, FEIL, hentBruker, jsonPrivat, melding } from "@/features/spill/lib/server/sosial-api"
 import { readJson, sameOrigin } from "@/lib/foresporsel"
-import { hvaSomHelst, liste, objekt, signert, tekst } from "@/lib/sjekk"
+import { hvaSomHelst, liste, objekt, signert, tekst, valgfri } from "@/lib/sjekk"
 
 const oppforingSkjema = objekt({
   spillId: (id: unknown): id is SpillId => typeof id === "string" && Boolean(spillEtterId(id)),
   dato: (d: unknown): d is string => tekst()(d) && /^\d{4}-\d{2}-\d{2}$/.test(d),
   tilstand: hvaSomHelst,
   bevis: signert,
+  // The account this browser already saved the result to (`konto` from an earlier upload), if any.
+  eier: valgfri(tekst(64)),
 })
 
 const lagreSkjema = objekt({ oppforinger: liste(oppforingSkjema, 40, 1) })
@@ -72,6 +74,8 @@ export async function POST(request: Request) {
   let lagret = 0
   let vurdert = 0
   for (const o of kropp.oppforinger) {
+    // A result this browser saved to another account (a shared device) stays with that account.
+    if (o.eier !== undefined && o.eier !== innlogget.user.id) continue
     const res = await verifiserKlientResultat(o.spillId, o.dato, o.tilstand, o.bevis, innlogget.user.id)
     if (!res) continue
     vurdert++
@@ -110,5 +114,6 @@ export async function POST(request: Request) {
     // 23505 (already saved for this game + day) is expected and silently skipped.
   }
 
-  return jsonPrivat({ lagret, totalt: vurdert, databaseKlar: true })
+  // `konto` lets the browser remember whose results these are, so the next account on it does not get them.
+  return jsonPrivat({ lagret, totalt: vurdert, databaseKlar: true, konto: innlogget.user.id })
 }

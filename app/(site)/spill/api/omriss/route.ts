@@ -1,7 +1,7 @@
 import { objekt, signert, tekst } from "@/lib/sjekk"
 import { kanSpilles } from "@/features/spill/lib/dag"
 import { avstand, landEtterId, naerhet, retning } from "@/features/spill/lib/geografi-svar"
-import { fullforServerSpill, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
+import { fullforServerSpill, oktKonflikt, spillTrekk, type Trekk } from "@/features/spill/lib/server/okt-lagring"
 import { dagensOmriss } from "@/features/spill/lib/server/omriss"
 
 const FORSOK = 6
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   const retningDeg = riktig ? 0 : Math.round(retning(gjettLand, fasit))
   const naerhetPct = riktig ? 100 : naerhet(km)
 
-  const { okt, nyOkt, svar } = await spillTrekk(request, "omriss", dato, klientOkt, (o): Trekk<Utfall> => {
+  const trekket = await spillTrekk(request, "omriss", dato, klientOkt, (o): Trekk<Utfall> => {
     if (o.data.ferdig) return { svar: { type: "ferdig" } }
     const tidligere = lesGjetninger(o.data.g)
     if (tidligere.includes(gjett)) return { svar: { type: "gjentatt" } }
@@ -45,7 +45,13 @@ export async function POST(request: Request) {
       neste: { forsok, hint: 0, data: { g: gjetninger, ...(ferdig ? { ferdig: true } : {}) } },
     }
   })
-  if (svar.type === "ferdig") return Response.json({ melding: "Dagens runde er allerede ferdig.", fasitId }, { status: 409 })
+  if (trekket.konflikt) return oktKonflikt()
+  const { okt, nyOkt, svar } = trekket
+  // The day's round is over for this session (another device, or "Play anyway"): the guess is judged for practice,
+  // with the answer the player has already seen, and nothing is stored or counted.
+  if (svar.type === "ferdig") {
+    return Response.json({ id: gjett, riktig, avstandKm, retningDeg, naerhetPct, fasitId: fasit.id, ovelse: true })
+  }
   if (svar.type === "gjentatt") return Response.json({ melding: `Du har allerede gjettet ${gjettLand.navn}.` }, { status: 400 })
   const { forsok, ferdig } = svar
 
@@ -67,6 +73,9 @@ export async function POST(request: Request) {
       avstandKm,
       retningDeg,
       naerhetPct,
+      // The server's count, which a page that played only part of the round (two devices) goes by.
+      forsok,
+      ferdig: true,
       fasitId: fasit.id,
       okt: nyOkt,
       ...(bevis ? { bevis } : {}),
@@ -79,6 +88,8 @@ export async function POST(request: Request) {
     avstandKm,
     retningDeg,
     naerhetPct,
+    forsok,
+    ferdig: false,
     okt: nyOkt,
   })
 }

@@ -70,7 +70,20 @@ type Gjetning = {
 type Tilstand = { v: 2; gjetninger: Gjetning[]; fasitId?: string; resultat: Resultat }
 const tom = (): Tilstand => ({ v: 2, gjetninger: [], resultat: { status: "pagar" } })
 
-type Svar = Gjetning & { fasitId?: string }
+/**
+ * `forsok` and `ferdig` are the server's count and whether this guess ended the round there, which a page that saw
+ * only part of the round (another device) goes by. `ovelse`: the round was already over on the server, so the guess
+ * was only judged ("Play anyway"); the page then counts its own guesses.
+ */
+type Svar = Gjetning & { fasitId?: string; forsok?: number; ferdig?: boolean; ovelse?: boolean }
+
+/** Whether this reply ends the round on this page, and the guess number it shows. */
+function omrissUtfall(svar: Svar, gjettetHer: number) {
+  const fraServer = !svar.ovelse && typeof svar.forsok === "number"
+  const n = fraServer ? Math.max(svar.forsok!, gjettetHer) : gjettetHer
+  const slutt = svar.riktig || n >= FORSOK || (fraServer && svar.ferdig === true)
+  return { n: Math.min(n, FORSOK), slutt }
+}
 
 export function Omriss({ dato, form, suveren }: { dato: string; form: string; suveren: boolean }) {
   const { verdi, lastet, oppdater } = useDagligTilstand<Tilstand>("omriss", dato, tom)
@@ -94,7 +107,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
     try {
       const svar = await spillSpor<Svar>("omriss", "/spill/api/omriss", { dato, gjett: l.id })
       if (svar.riktig) lyder.seier()
-      else if (verdi.gjetninger.length + 1 >= FORSOK) lyder.feil()
+      else if (omrissUtfall(svar, verdi.gjetninger.length + 1).slutt) lyder.feil()
       else lyder.naer(styrke(svar.naerhetPct))
 
       oppdater((t) => {
@@ -109,7 +122,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
             naerhetPct: svar.naerhetPct,
           },
         ]
-        const n = gjetninger.length
+        const { n, slutt } = omrissUtfall(svar, gjetninger.length)
         if (svar.riktig) {
           return {
             ...t,
@@ -118,7 +131,7 @@ export function Omriss({ dato, form, suveren }: { dato: string; form: string; su
             resultat: { status: "vunnet", etikett: `${n}/${FORSOK}`, poeng: FORSOK + 1 - n },
           }
         }
-        if (n >= FORSOK) {
+        if (slutt) {
           return {
             ...t,
             gjetninger,
