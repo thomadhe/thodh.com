@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { authInput, readJson, safeNext, sameOrigin, STANDARD_NESTE } from "../lib/auth/validation";
+import { authInput, safeNext, STANDARD_NESTE } from "../lib/auth/validation";
+import { readJson, sameOrigin } from "../lib/foresporsel";
 
 test("authentication validates input, blocks foreign origins and external redirects", async () => {
   assert.equal(STANDARD_NESTE, "/");
