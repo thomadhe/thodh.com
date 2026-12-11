@@ -15,6 +15,7 @@ import {
   kanSpillesStegern,
   kvittering,
   lesSprak,
+  normaliser,
   rettHopp,
   sjetteNr,
   stegernDuellDom,
@@ -82,14 +83,16 @@ const foresporsel = z.discriminatedUnion("type", [
   }),
 ])
 
-function lesDmKart(v: unknown): Record<string, number> {
+function lesKart<T>(v: unknown, er: (x: unknown) => x is T): Record<string, T> {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {}
-  const ut: Record<string, number> = {}
+  const ut: Record<string, T> = {}
   for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
-    if (typeof val === "number" && Number.isFinite(val)) ut[k] = val
+    if (er(val)) ut[k] = val
   }
   return ut
 }
+const erTall = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x)
+const erTekst = (x: unknown): x is string => typeof x === "string"
 
 // Error messages go out in both languages; the client shows `meldingEn` to English players.
 const feil = (melding: string, meldingEn: string, status: number) => Response.json({ melding, meldingEn }, { status })
@@ -126,7 +129,11 @@ export async function POST(request: Request) {
     return Response.json({ forslag: await forslagFor(data.dato, data.nr, data.tekst, lesSprak(data.sprak)) })
   }
   const okt = await lastOkt(request, "67-stegern", data.dato, data.okt)
-  const dm = lesDmKart(okt.data.dm)
+  const dm = lesKart(okt.data.dm, erTall)
+  // The first answer to each normal prompt, normalised. Only that answer has a receipt, and only it can be judged
+  // again by a correction: a later answer to the same prompt (which the reply's lists could have suggested) never counts.
+  const t = lesKart(okt.data.t, erTekst)
+  const erForsteSvar = (nr: number, svar: string) => t[String(nr)] === normaliser(svar)
 
   if (data.type === "svar") {
     if (data.nr === 6) {
@@ -161,21 +168,28 @@ export async function POST(request: Request) {
     const res = await vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
     // No word at all (a slip of the keyboard): nothing is recorded, and the player may try again while time lasts.
     if (res.nivaa === 0 && !data.tidUte && (await erIkkeOrd(data.svar))) return Response.json({ ikkeOrd: true })
-    if (dm[String(data.nr)] === undefined) dm[String(data.nr)] = hoppDm(res.nivaa)
+    // After the fifth answer, question 6 comes next: which earlier question it asks about goes along, saving a call.
+    const sjette = data.nr === NORMALE - 1 ? { sjette: sjetteNr(data.dato) } : {}
+    if (dm[String(data.nr)] !== undefined) {
+      // Answered already (a retry, or another tab): nothing changes, and only the first answer gets its receipt back.
+      return Response.json({ ...res, ...(erForsteSvar(data.nr, data.svar) ? { kvittering: kvittering(data.dato, data.nr, data.svar) } : {}), ...sjette })
+    }
+    dm[String(data.nr)] = hoppDm(res.nivaa)
+    t[String(data.nr)] = normaliser(data.svar)
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, {
       forsok: Object.keys(dm).length,
       hint: 0,
-      data: { ...okt.data, dm },
+      data: { ...okt.data, dm, t },
     })
-    // After the fifth answer, question 6 comes next: which earlier question it asks about goes along, saving a call.
-    const sjette = data.nr === NORMALE - 1 ? { sjette: sjetteNr(data.dato) } : {}
     return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt, ...sjette })
   }
 
   if (data.type === "sjette") return Response.json({ n: sjetteNr(data.dato) })
 
   if (data.type === "rettelse") {
-    const { dm: nyDm, endret } = await rettHopp(data.dato, dm, data.svar, lesSprak(data.sprak))
+    // Only the first answer to a prompt, judged again; a receipt for any other text is turned away.
+    const svar = data.svar.filter((s) => erForsteSvar(s.nr, s.svar))
+    const { dm: nyDm, endret } = await rettHopp(data.dato, dm, svar, lesSprak(data.sprak))
     if (!endret.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
     let bevis: unknown = undefined
@@ -194,14 +208,15 @@ export async function POST(request: Request) {
       }))
     }
     return Response.json({
-      endret: endret.map((e) => ({ nr: e.nr, ...e.vurdering, kvittering: kvittering(data.dato, e.nr, data.svar.find((s) => s.nr === e.nr)!.svar) })),
+      endret: endret.map((e) => ({ nr: e.nr, ...e.vurdering, kvittering: kvittering(data.dato, e.nr, svar.find((s) => s.nr === e.nr)!.svar) })),
       okt: nyOkt,
       ...(bevis ? { bevis } : {}),
     })
   }
 
   const nr = sjetteNr(data.dato) - 1
-  if (!harKvittering(data.dato, nr, data.tidligere, data.kvittering)) {
+  // Sessions from before the first answers were kept have no `t`; their receipt alone decides.
+  if (!harKvittering(data.dato, nr, data.tidligere, data.kvittering) || (t[String(nr)] !== undefined && !erForsteSvar(nr, data.tidligere))) {
     return feil(
       `Fant ikke svaret ditt på spørsmål ${nr + 1}. Svaret mangler kvittering fra serveren.`,
       `Couldn't find your answer to question ${nr + 1}. It has no receipt from the server.`,

@@ -20,6 +20,18 @@ const REPORTER = `export default async function* (kilde) {
 }
 `;
 
+// Route tests call the real API routes: `server-only` becomes an empty module, and the Supabase session and client
+// an in-memory stand-in (tests/fixtures/falsk-supabase.ts). No test reaches the real database.
+const FALSK_SUPABASE = path.resolve("tests/fixtures/falsk-supabase.ts");
+const rutetester = {
+  name: "rutetester",
+  setup(b) {
+    b.onResolve({ filter: /^server-only$/ }, () => ({ path: "server-only", namespace: "tom" }));
+    b.onLoad({ filter: /.*/, namespace: "tom" }, () => ({ contents: "", loader: "js" }));
+    b.onResolve({ filter: /^@\/lib\/supabase\/(innlogget|server)$/ }, () => ({ path: FALSK_SUPABASE }));
+  },
+};
+
 const TIDER = path.resolve("node_modules/.cache/thodh-tests/tider.json");
 // `node scripts/test.mjs tests/a.test.ts tests/b.test.mjs` runs only those files.
 const valgt = process.argv.slice(2).map((a) => path.basename(a));
@@ -44,6 +56,7 @@ try {
     platform: "node",
     format: "esm",
     logLevel: "warning",
+    plugins: [rutetester],
   });
   const fil = (f) => (f.endsWith(".ts") ? path.join(temporary, f.replace(/\.ts$/, ".mjs")) : path.join("tests", f));
   const tidligere = JSON.parse(await readFile(TIDER, "utf8").catch(() => "{}"));

@@ -18,6 +18,7 @@ export {
   kanSpillesStegern,
   kvittering,
   lesSprak,
+  normaliser,
   sjetteNr,
   stegernSum,
 } from "./stegern-motor"
