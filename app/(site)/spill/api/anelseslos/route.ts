@@ -9,6 +9,21 @@ const foresporsel = enAv(
   objekt({ type: en("fasit"), dato: tekst(), okt: signert }),
 )
 
+// The words already tried (guesses and hints), as the server read them: "cats" is "cat". Kept in the session as one
+// string, so a guess of a form of an earlier word is not counted again, just as the page shows it. Capped so the
+// signed token stays small; past the cap, a repeat of a word not kept is counted, as before.
+const MAKS_ORD_TEGN = 8000
+
+function lesOrd(v: unknown): string[] {
+  return typeof v === "string" && v ? v.split(" ") : []
+}
+
+function medOrd(v: unknown, ord: string) {
+  const s = typeof v === "string" ? v : ""
+  if (s.length + ord.length + 1 > MAKS_ORD_TEGN) return s
+  return s ? `${s} ${ord}` : ord
+}
+
 export async function POST(request: Request) {
   const data: unknown = await request.json().catch(() => null)
   if (!foresporsel(data)) return Response.json({ melding: "Ugyldig forespørsel." }, { status: 400 })
@@ -24,12 +39,17 @@ export async function POST(request: Request) {
       if (!res.ok) return Response.json(res)
       const vunnet = res.avstand === 1
       // One database round trip for a logged-in guess whose token matches the stored row; see `spillTrekk`.
-      const trekket = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
-        svar: null,
-        neste: { forsok: o.forsok + 1, hint: o.hint, data: vunnet ? { ...o.data, vunnet: true } : o.data },
-      }))
+      const trekket = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => {
+        // A form of a word already tried counts as nothing new: no guess is counted and the session is unchanged.
+        if (lesOrd(o.data.o).includes(res.ord)) return { svar: true }
+        return {
+          svar: false,
+          neste: { forsok: o.forsok + 1, hint: o.hint, data: { ...o.data, o: medOrd(o.data.o, res.ord), ...(vunnet ? { vunnet: true } : {}) } },
+        }
+      })
       if (trekket.konflikt) return oktKonflikt()
-      const { okt, nyOkt } = trekket
+      const { okt, nyOkt, svar: gjentatt } = trekket
+      if (gjentatt) return Response.json({ ...res, gjentatt: true })
       const forsok = okt.forsok + 1
       if (vunnet && !okt.data.vunnet) {
         const { bevis } = await fullforServerSpill(okt, {
@@ -53,7 +73,7 @@ export async function POST(request: Request) {
       if (!h) return Response.json({ melding: "Du er så nær at det ikke finnes flere hint." }, { status: 409 })
       const trekket2 = await spillTrekk(request, "anelseslos", data.dato, data.okt, (o) => ({
         svar: null,
-        neste: { forsok: o.forsok, hint: o.hint + 1 },
+        neste: { forsok: o.forsok, hint: o.hint + 1, data: { ...o.data, o: medOrd(o.data.o, h.ord) } },
       }))
       if (trekket2.konflikt) return oktKonflikt()
       const { nyOkt } = trekket2
