@@ -65,6 +65,17 @@ function erGyldigRad(spillId: ServerSpillId, r: RaTavleRad, krevSignatur: boolea
   )
 }
 
+/** First day on which time and guesses break each other's ties in places and placement points (see `sekundarMetrikk`). */
+export const SKILL_FRA = "2026-12-12"
+
+/** The value that splits a tie on `metrikk`: guesses after time in Anelsesløs, time after tries in Omriss, and the reverse. */
+function sekundarMetrikk(spillId: ServerSpillId, metrikk: TavleMetrikk): "snittTidSek" | "snittForsok" | null {
+  if (spillId !== "anelseslos" && spillId !== "omriss") return null
+  if (metrikk === "tid") return "snittForsok"
+  if (metrikk === "forsok") return "snittTidSek"
+  return null
+}
+
 export function aggregerLedertavle(
   spillId: ServerSpillId,
   rader: RaTavleRad[],
@@ -271,10 +282,25 @@ export function aggregerLedertavle(
     })
   }
 
+  // Anelsesløs and Omriss: from SKILL_FRA on, the other of time and guesses splits a tie on the chosen one, so only
+  // runs equal on both share a place. Boards that reach back before that day keep the old shared places.
+  const sekundar = sekundarMetrikk(spillId, valgtMetrikk)
+  const forsteDato = rader.reduce<string | null>((min, r) => {
+    const d = String(r.dato).slice(0, 10)
+    return min === null || d < min ? d : min
+  }, null)
+  const skill = sekundar !== null && forsteDato !== null && forsteDato >= SKILL_FRA
+  const likt = (a: Kandidat, b: Kandidat) => a.sortVerdi === b.sortVerdi && (!skill || a[sekundar!] === b[sekundar!])
+
   const hoyestBest = valgtMetrikk === "lost" || valgtMetrikk === "poeng"
   kandidater.sort((a, b) => {
     const primar = hoyestBest ? b.sortVerdi - a.sortVerdi : a.sortVerdi - b.sortVerdi
     if (primar !== 0) return primar
+    if (skill) {
+      const x = a[sekundar!]
+      const y = b[sekundar!]
+      if (x !== null && y !== null && x !== y) return x - y
+    }
     // Secondary tie-breaker: more solved days, then faster time (for Anelsesløs) or fewer hints/time, then fewer guesses, then display name.
     if (b.lost !== a.lost) return b.lost - a.lost
     if (spillId !== "anelseslos" && a.snittHint !== null && b.snittHint !== null && a.snittHint !== b.snittHint) {
@@ -286,7 +312,7 @@ export function aggregerLedertavle(
   })
 
   const rangert: TavleOppforing[] = kandidater.map((k, i) => {
-    const forste = kandidater.findIndex((x) => x.sortVerdi === k.sortVerdi)
+    const forste = kandidater.findIndex((x) => likt(x, k))
     const { sortVerdi: _, ...rest } = k
     void _
     return { ...rest, plass: forste >= 0 ? forste + 1 : i + 1 }

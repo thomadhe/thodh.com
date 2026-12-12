@@ -50,8 +50,8 @@ function PoengsystemSlide() {
   const spillRegler: { id: (typeof SEIERHERRE_SPILL)[number]; tekst: string; tekstEn: string }[] = [
     {
       id: "anelseslos",
-      tekst: "Raskest tid avgjør (antall gjett vises ved siden av). Bruk av hint disker deg fra dagens ledertavle.",
-      tekstEn: "Fastest time wins (your guess count is shown next to it). Using a hint knocks you off that day's leaderboard.",
+      tekst: "Raskest tid avgjør, og færrest gjett skiller ved lik tid. Bruk av hint disker deg fra dagens ledertavle.",
+      tekstEn: "Fastest time wins, and fewer guesses break a tie on time. Using a hint knocks you off that day's leaderboard.",
     },
     { id: "67-stegern", tekst: "Lengste totale hopplengde i meter.", tekstEn: "Longest total jump distance in metres." },
     {

@@ -469,3 +469,38 @@ test("day leaderboard lists unsolved Omriss runs at the bottom, without placemen
   assert.equal(alleTapt.rader.length, 0)
   assert.equal(alleTapt.spillVinnere.length, 0)
 })
+
+test("from 12.12.2026, guesses split a tie on time in Anelsesløs (and time a tie on tries in Omriss); earlier days still share", () => {
+  const rad = (bruker: string, dato: string, forsok: number, tid: number): RaTavleRad => ({
+    bruker_id: bruker,
+    visningsnavn: bruker,
+    dato,
+    status: "vunnet",
+    poeng: 1,
+    forsok,
+    hint_antall: 0,
+    tid_sek: tid,
+    signatur: null,
+  })
+  const plasser = (t: ReturnType<typeof aggregerLedertavle>) => t.map((r) => [r.visningsnavn, r.plass])
+
+  const iDag = [rad("Brølern", "2026-12-12", 38, 74), rad("Thomas", "2026-12-12", 32, 74), rad("Diskern", "2026-12-12", 32, 82)]
+  assert.deepEqual(plasser(aggregerLedertavle("anelseslos", iDag, null, "tid", false, true)), [["Thomas", 1], ["Brølern", 2], ["Diskern", 3]])
+  // On the guesses tab, time splits Thomas and Diskern.
+  assert.deepEqual(plasser(aggregerLedertavle("anelseslos", iDag, null, "forsok", false, true)), [["Thomas", 1], ["Diskern", 2], ["Brølern", 3]])
+  const dag = aggregerSeierherre({ anelseslos: iDag }, null, false, "2026-12-12")
+  assert.deepEqual(dag.rader.map((r) => [r.visningsnavn, r.poeng]), [["Thomas", 4], ["Brølern", 2], ["Diskern", 1]])
+  assert.equal(dag.spillVinnere[0].vinnere.length, 1)
+
+  // Equal on both still shares.
+  const helt = [rad("A", "2026-12-13", 30, 60), rad("B", "2026-12-13", 30, 60)]
+  assert.deepEqual(plasser(aggregerLedertavle("anelseslos", helt, null, "tid", false)), [["A", 1], ["B", 1]])
+
+  // Omriss: equal tries, faster time wins.
+  const omriss = [rad("Treg", "2026-12-12", 3, 50), rad("Rask", "2026-12-12", 3, 40)]
+  assert.deepEqual(plasser(aggregerLedertavle("omriss", omriss, null, "forsok", false)), [["Rask", 1], ["Treg", 2]])
+
+  // Days before the change keep their shared places.
+  const tidligere = iDag.map((r) => ({ ...r, dato: "2026-12-11" }))
+  assert.deepEqual(plasser(aggregerLedertavle("anelseslos", tidligere, null, "tid", false)), [["Thomas", 1], ["Brølern", 1], ["Diskern", 3]])
+})
