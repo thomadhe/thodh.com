@@ -4,7 +4,8 @@ import assert from "node:assert/strict"
 import { beforeEach, test } from "node:test"
 import { POST } from "../app/(site)/spill/api/67-stegern/route"
 import { iDagOslo } from "../features/spill/lib/dag"
-import { kvittering, sjetteNr } from "../features/spill/lib/server/stegern"
+import { erIkkeOrd, kvittering, normaliser, sjetteNr, vurderSvar } from "../features/spill/lib/server/stegern"
+import { MAKS_BOM } from "../features/spill/lib/stegern"
 import { lesOktRad, signerOktRad } from "../features/spill/lib/server/resultat-signatur"
 import { db, post, sesjon, tomDb } from "./fixtures/falsk-supabase"
 
@@ -93,4 +94,48 @@ test("6/7-Stegern: et nytt forsøk på spørsmål 6 etter et feil første svar g
   assert.equal(b.data.billett, undefined)
   assert.equal(b.data.finale, undefined)
   assert.equal(lagretOkt()?.gjenta, false)
+})
+
+/** A real word that is no answer to prompt `nr` today. */
+async function bomOrd(nr: number) {
+  for (const w of ["kanskje", "dessverre", "hvorfor", "altså", "imidlertid", "nettopp"]) {
+    if ((await vurderSvar(dato, nr, w)).nivaa === 0 && !(await erIkkeOrd(w))) return w
+  }
+  throw new Error("fant ikke noe bom-ord")
+}
+
+test("6/7-Stegern: et ekte ord som ikke står på lista, gir nytt forsøk uten svarlister, og etter MAKS_BOM teller det", async () => {
+  const ord = await bomOrd(0)
+  let okt: unknown
+  for (let i = 1; i <= MAKS_BOM; i++) {
+    const r = await send({ type: "svar", nr: 0, svar: ord, ...(okt ? { okt } : {}) })
+    assert.equal(r.status, 200)
+    assert.deepEqual(Object.keys(r.data).sort(), ["bom", "igjen", "okt"], "ingen lister eller kvittering ved bom")
+    assert.equal(r.data.igjen, MAKS_BOM - i)
+    assert.equal(lagretOkt()?.dm?.["0"], undefined, "bommen er ikke lagret som svar")
+    okt = r.data.okt
+  }
+  const teller = await send({ type: "svar", nr: 0, svar: ord, okt })
+  assert.equal(teller.data.nivaa, 0)
+  assert.ok(teller.data.kvittering)
+  assert.equal(typeof lagretOkt()?.dm?.["0"], "number")
+})
+
+test("6/7-Stegern: et riktig svar etter en bom teller som første svar, og tomt felt eller tiden ute teller med en gang", async () => {
+  const ord = await bomOrd(1)
+  const bom = await send({ type: "svar", nr: 1, svar: ord })
+  assert.equal(bom.data.bom, true)
+  const riktig: string = (await vurderSvar(dato, 1, ord)).vanligste[0]
+  const r = await send({ type: "svar", nr: 1, svar: riktig, okt: bom.data.okt })
+  assert.ok(r.data.nivaa > 0)
+  assert.equal(r.data.kvittering, kvittering(dato, 1, riktig))
+  assert.equal(lagretOkt()?.t?.["1"], normaliser(riktig))
+
+  const tomt = await send({ type: "svar", nr: 2, svar: "", okt: r.data.okt })
+  assert.equal(tomt.data.nivaa, 0)
+  assert.equal(typeof lagretOkt()?.dm?.["2"], "number")
+
+  const ute = await send({ type: "svar", nr: 3, svar: await bomOrd(3), tidUte: true, okt: tomt.data.okt })
+  assert.equal(ute.data.nivaa, 0)
+  assert.equal(typeof lagretOkt()?.dm?.["3"], "number")
 })

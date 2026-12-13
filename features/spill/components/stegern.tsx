@@ -8,7 +8,7 @@ import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
 import { lesLagret, skrivLagret, useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
 import { spillSpor } from "../lib/resultat-klient"
-import { GJENTA_DM, hoppDm, MAKS_DM, meter, NIVAAER, nivaaNavn, NORMALE, SEKUNDER, STEGERN_START, type Nivaa, type Vurdering } from "../lib/stegern"
+import { GJENTA_DM, hoppDm, MAKS_DM, meter, NIVAAER, nivaaNavn, NORMALE, SEKUNDER, STEGERN_START, STRAFF_SEK, type Nivaa, type Vurdering } from "../lib/stegern"
 import { Bane, tidTilLanding, type Hopp } from "./stegern-bane"
 import { Avsloring, DelKnapp, DuellInngang, Klokke, NivaaMerke } from "./stegern-ui"
 
@@ -354,7 +354,9 @@ export function Stegern({
         })
       } else {
         const nr = t.nr
-        const v = await spor<(Vurdering & { kvittering?: string; sjette?: number; ikkeOrd?: undefined }) | { ikkeOrd: true }>({
+        const v = await spor<
+          (Vurdering & { kvittering?: string; sjette?: number; ikkeOrd?: undefined; bom?: undefined }) | { ikkeOrd: true; bom?: undefined } | { bom: true; igjen: number; ikkeOrd?: undefined }
+        >({
           type: "svar",
           dato,
           nr,
@@ -370,6 +372,22 @@ export function Stegern({
           felt.current?.focus({ preventScroll: true })
           // The clock ran out while this was on its way: the text counts as it is, a miss.
           if (t.frist && Date.now() >= t.frist) window.setTimeout(() => void sendRef.current(felt.current?.value ?? svarTekst, true), 0)
+          return
+        }
+        if (v.bom) {
+          // A word, but no answer: not counted, and it costs STRAFF_SEK seconds. Should that empty the clock, the clock
+          // sends the field as it is, and then it counts.
+          const sist = v.igjen === 0 ? tr(" Neste bom teller.", " The next miss counts.") : ""
+          setMelding(
+            t.frist
+              ? tr(`«${svarTekst}» står ikke på lista. −${STRAFF_SEK} s, prøv et annet ord.`, `“${svarTekst}” isn't on the list. −${STRAFF_SEK} s, try another word.`) + sist
+              : tr(`«${svarTekst}» står ikke på lista. Prøv et annet ord.`, `“${svarTekst}” isn't on the list. Try another word.`) + sist,
+          )
+          oppdater((x) => (x.nr === nr && x.apen && x.frist ? { ...x, frist: x.frist - STRAFF_SEK * 1000 } : x))
+          setNa(Date.now())
+          lyder.naer(0.2)
+          felt.current?.focus({ preventScroll: true })
+          felt.current?.select()
           return
         }
         const lyd = v.nivaa === 0 ? lyder.feil : v.nivaa >= 4 ? lyder.seier : v.nivaa >= 2 ? lyder.riktig : () => lyder.naer(0.4)

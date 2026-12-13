@@ -22,7 +22,7 @@ import {
   stegernSum,
   vurderSvar,
 } from "@/features/spill/lib/server/stegern"
-import { GJENTA_DM, hoppDm, meter, NORMALE } from "@/features/spill/lib/stegern"
+import { GJENTA_DM, hoppDm, MAKS_BOM, meter, NORMALE } from "@/features/spill/lib/stegern"
 
 const tekst = z.string().max(80)
 const signatur = z.string().max(100)
@@ -136,10 +136,26 @@ export async function POST(request: Request) {
   const erForsteSvar = (nr: number, svar: string) => t[String(nr)] === normaliser(svar)
 
   if (data.type === "svar") {
+    // A miss sent before the clock ran out, on a question not yet answered, is turned away to be tried again: no word
+    // at all (a slip of the keyboard) for free, a real word that is no answer at the cost of STRAFF_SEK seconds on the
+    // page. Only MAKS_BOM words per question, counted here; the next one counts. Nothing about the lists goes back.
+    // `null` when the answer counts as sent (a blank field is a skip, and counts).
+    const provIgjen = async (nivaa: number) => {
+      const nr = String(data.nr)
+      if (nivaa !== 0 || data.tidUte || !data.svar.trim() || dm[nr] !== undefined) return null
+      if (await erIkkeOrd(data.svar)) return Response.json({ ikkeOrd: true })
+      const bom = lesKart(okt.data.b, erTall)
+      const n = (bom[nr] ?? 0) + 1
+      if (n > MAKS_BOM) return null
+      const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, b: { ...bom, [nr]: n } } })
+      if (!nyOkt) return oktKonflikt()
+      return Response.json({ bom: true, igjen: MAKS_BOM - n, okt: nyOkt })
+    }
     if (data.nr === 6) {
       if (!harFinaleBillett(data.dato, data.billett)) return feil("Finalen er ikke låst opp.", "The final isn't unlocked.", 403)
       const res = await vurderSvar(data.dato, 6, data.svar, lesSprak(data.sprak))
-      if (res.nivaa === 0 && !data.tidUte && (await erIkkeOrd(data.svar))) return Response.json({ ikkeOrd: true })
+      const igjen = await provIgjen(res.nivaa)
+      if (igjen) return igjen
       if (dm["6"] === undefined) dm["6"] = hoppDm(res.nivaa, true)
       const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
       const ferdig = harAlleFem && okt.data.gjenta === true
@@ -167,8 +183,8 @@ export async function POST(request: Request) {
       return Response.json({ ...res, okt: nyOkt })
     }
     const res = await vurderSvar(data.dato, data.nr, data.svar, lesSprak(data.sprak))
-    // No word at all (a slip of the keyboard): nothing is recorded, and the player may try again while time lasts.
-    if (res.nivaa === 0 && !data.tidUte && (await erIkkeOrd(data.svar))) return Response.json({ ikkeOrd: true })
+    const igjen = await provIgjen(res.nivaa)
+    if (igjen) return igjen
     // After the fifth answer, question 6 comes next: which earlier question it asks about goes along, saving a call.
     const sjette = data.nr === NORMALE - 1 ? { sjette: sjetteNr(data.dato) } : {}
     if (dm[String(data.nr)] !== undefined) {
