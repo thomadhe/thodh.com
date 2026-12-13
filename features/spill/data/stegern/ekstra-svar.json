@@ -42388,7 +42388,7 @@
       "SUV",
       "jeep",
       "terrengbil",
-      "bobil",
+      "bobil/campingbil/motorhome",
       "veteranbil",
       "racerbil",
       "formel 1-bil",
@@ -42397,8 +42397,8 @@
       "gaffeltruck/truck",
       "palletjekk",
       "pariserhjul",
-      "vannmølle",
-      "spinnerokk",
+      "vannmølle/vannhjul/møllehjul",
+      "spinnerokk/rokk",
       "rullebord/trillebord",
       "tevogn/serveringsvogn",
       "lekebil",
@@ -42417,7 +42417,7 @@
       "robotstøvsuger",
       "gressklipper/plenklipper",
       "snøfreser",
-      "ambulansebåre",
+      "ambulansebåre/båre/stretcher",
       "flygel",
       "søppeldunk/søppelkasse",
       "bagasjetralle",
@@ -42440,7 +42440,7 @@
       "kranbil",
       "pennyboard",
       "hjulsko/heelys",
-      "ATV/firehjuling",
+      "ATV/firehjuling/quad/firhjuling",
       "sidevogn",
       "traktorgraver",
       "kran",
@@ -42507,7 +42507,17 @@
       "Sedan",
       "Minivan",
       "Kassebil",
-      "Skrivebordsstol"
+      "Skrivebordsstol",
+      "tandemsparkesykkel/tandem-sparkesykkel",
+      "jekk/garasjejekk/trillejekk/hjuljekk/gulvjekk/verkstedjekk",
+      "onewheel",
+      "beltevogn",
+      "militærkjøretøy/militærbil",
+      "tannhjulsbane",
+      "girkasse",
+      "urverk",
+      "talje",
+      "rulletrapp"
     ],
     "alias": {
       "trikk": [
@@ -42541,6 +42551,45 @@
         "sportsvogn",
         "trillevogn",
         "tvillingvogn"
+      ],
+      "tandem": [
+        "tandemsykkel",
+        "tandem-sykkel"
+      ],
+      "rullestol": [
+        "elektrisk rullestol",
+        "el-rullestol",
+        "permobil"
+      ],
+      "elsparkesykkel": [
+        "elscooter",
+        "el-scooter"
+      ],
+      "hoverboard": [
+        "gyroboard"
+      ],
+      "ladcykkel": [
+        "christianiasykkel",
+        "christiania-sykkel"
+      ],
+      "feltkanon": [
+        "kanonvogn"
+      ],
+      "stridsvogn": [
+        "tanks"
+      ],
+      "panservogn": [
+        "pansret kjøretøy"
+      ],
+      "sidevogn": [
+        "sidevognsmotorsykkel"
+      ],
+      "gokart": [
+        "karting",
+        "gocart"
+      ],
+      "kontorstol": [
+        "gamingstol"
       ]
     }
   },
