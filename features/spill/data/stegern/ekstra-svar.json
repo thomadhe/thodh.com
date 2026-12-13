@@ -42235,7 +42235,6 @@
       "derbyanparakitt",
       "gullparakitt/golden conure",
       "parakitt",
-      "papegøye",
       "grå jako",
       "kubaara",
       "parrotlet",
@@ -50657,7 +50656,6 @@
   },
   "Nevn en type pannekake": {
     "ekstra": [
-      "pannekaker",
       "flapjacks",
       "pannenkoeken",
       "Pfannkuchen",
@@ -69575,7 +69573,7 @@
       "hjortedyr",
       "kvegdyr",
       "partåede hovdyr/klovdyr/partåede/klauvdyr",
-      "upartåede hovdyr/upartåede/hovdyr"
+      "upartåede hovdyr/upartåede"
     ],
     "alias": {
       "moskus": [
@@ -70179,7 +70177,6 @@
       "svømmeand/svømmeender/gressand",
       "sjøand/sjøender",
       "fiskand/fiskender",
-      "andefugler",
       "Anatidae",
       "Anseriformes"
     ],
@@ -71216,8 +71213,7 @@
       "myna/maina",
       "ortolan",
       "songbird/sangfugl/sangfugler",
-      "perching bird",
-      "passerine/Passeriformes/spurvefugler"
+      "perching bird"
     ],
     "alias": {
       "rodstrupe": [
@@ -72475,8 +72471,7 @@
   },
   "Nevn en flatfisk": {
     "ekstra": [
-      "hirame",
-      "flatfisker/flatfisk"
+      "hirame"
     ],
     "alias": {
       "flyndre": [
@@ -99083,7 +99078,6 @@
   },
   "Nevn en type tau eller tråd": {
     "ekstra": [
-      "tau",
       "tråd",
       "line",
       "fortøyningsline",
@@ -99895,7 +99889,6 @@
   },
   "Nevn en type maling eller kunstmateriell": {
     "ekstra": [
-      "maling",
       "grafitt",
       "grafittstift",
       "sølvstift",
@@ -111490,7 +111483,7 @@
       "sur nedbør/sur regn",
       "syreregn",
       "batterisyre",
-      "LSD/lysergsyre/syre",
+      "LSD/lysergsyre",
       "supersyre",
       "fluorantimonsyre",
       "karboransyre",
@@ -132125,7 +132118,6 @@
       "kvernepølse",
       "servelatpølse",
       "rullepølse av lam",
-      "kjøttpålegg",
       "kalkunfilet",
       "kylling/kyllingfilet",
       "speket lam",
@@ -134512,7 +134504,6 @@
       "maisflak",
       "granola-musli",
       "havremüsli/birchermüsli/knasende müsli/sprø müsli",
-      "frokostblanding/kornblanding/cerealer",
       "lettkokte havregryn/store havregryn/havre",
       "Kellogg's Krave",
       "Kellogg's Miel Pops",
@@ -135105,7 +135096,6 @@
       "rosinkake",
       "kjeks",
       "sirupssnipp",
-      "bolle",
       "krembolle",
       "syltetøybolle",
       "munker/munk",
@@ -137946,7 +137936,6 @@
       "nisselandsby/julebyen",
       "kunstsnø/vattsnø/snøspray/bomullssnø/bomull/bomullsdotter",
       "gavepapir/gaver/julegaver/pakker",
-      "juletrepynt",
       "julepynt",
       "julelue",
       "filtfigurer",
@@ -144560,7 +144549,6 @@
       "Englandsbåten/Englandsferja",
       "Newcastle-båten",
       "Hurtigbåt/snøggbåt",
-      "kystbåt/lokalbåt/rutebåt/ferje/ferja/ferga/bilferje/bilferja/ferjesamband",
       "øyferje",
       "BDS",
       "NFDS",
@@ -146820,7 +146808,7 @@
       "mikrofiber",
       "metalltråd",
       "planker",
-      "materialer/trelast",
+      "trelast",
       "bambusfiber",
       "sisal",
       "palmeblader",
@@ -147365,7 +147353,6 @@
       "kremost",
       "Philadelphia",
       "Boursin",
-      "dipp/dip",
       "holiday dip",
       "blue cheese",
       "satay-saus",
@@ -253728,7 +253715,6 @@
   },
   "Nevn en type motorsykkel eller moped": {
     "ekstra": [
-      "motorsykkel/MC",
       "hypersport",
       "supersport",
       "muscle bike",
