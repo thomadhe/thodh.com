@@ -1,6 +1,6 @@
 "use client"
 
-import { Lock, LockOpen, Timer, TimerOff } from "lucide-react"
+import { Lock, LockOpen, Timer } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { flushSync } from "react-dom"
 import { useSprak, useT, type Sprak } from "@/lib/sprak"
@@ -32,12 +32,11 @@ type Svar = { t: string; n: Nivaa; treff: string | null; v: string[]; s: string[
 type Tilstand = {
   v: 1
   startet: boolean
-  klokke: boolean
   /** The question on screen: 0–4 normal, 5 the repeat, 6 the final. */
   nr: number
   /** Whether that question is waiting for an answer. */
   apen: boolean
-  /** When the open question's time runs out (epoch ms), 0 without the clock. */
+  /** When the open question's time runs out (epoch ms), 0 while none is open. The clock is always on. */
   frist: number
   svar: Svar[]
   /** Which earlier question (1–5) number 6 asks about; 0 until it comes up. */
@@ -60,7 +59,6 @@ type Tilstand = {
 const tom = (): Tilstand => ({
   v: 1,
   startet: false,
-  klokke: true,
   nr: 0,
   apen: false,
   frist: 0,
@@ -378,11 +376,7 @@ export function Stegern({
           // A word, but no answer: not counted, and it costs STRAFF_SEK seconds. Should that empty the clock, the clock
           // sends the field as it is, and then it counts.
           const sist = v.igjen === 0 ? tr(" Neste bom teller.", " The next miss counts.") : ""
-          setMelding(
-            t.frist
-              ? tr(`«${svarTekst}» står ikke på lista. −${STRAFF_SEK} s, prøv et annet ord.`, `“${svarTekst}” isn't on the list. −${STRAFF_SEK} s, try another word.`) + sist
-              : tr(`«${svarTekst}» står ikke på lista. Prøv et annet ord.`, `“${svarTekst}” isn't on the list. Try another word.`) + sist,
-          )
+          setMelding(tr(`«${svarTekst}» står ikke på lista. −${STRAFF_SEK} s, prøv et annet ord.`, `“${svarTekst}” isn't on the list. −${STRAFF_SEK} s, try another word.`) + sist)
           oppdater((x) => (x.nr === nr && x.apen && x.frist ? { ...x, frist: x.frist - STRAFF_SEK * 1000 } : x))
           setNa(Date.now())
           lyder.naer(0.2)
@@ -417,12 +411,12 @@ export function Stegern({
 
   const neste = async () => {
     setMelding(null)
-    const frist = t.klokke ? Date.now() + SEKUNDER * 1000 : 0
+    const frist = Date.now() + SEKUNDER * 1000
     if (t.nr === 4 && !t.sjetteNr) {
       setOpptatt(true)
       try {
         const { n } = await spor<{ n: number }>({ type: "sjette", dato })
-        oppdater((x) => (x.nr === 4 && !x.apen ? { ...x, nr: 5, apen: true, frist: x.klokke ? Date.now() + SEKUNDER * 1000 : 0, sjetteNr: n } : x))
+        oppdater((x) => (x.nr === 4 && !x.apen ? { ...x, nr: 5, apen: true, frist: Date.now() + SEKUNDER * 1000, sjetteNr: n } : x))
       } catch (e) {
         setMelding((e as Error).message)
       } finally {
@@ -446,7 +440,7 @@ export function Stegern({
     lyder.velg()
     // The reader's language now becomes the game's for the rest of the day.
     flushSync(() =>
-      oppdater((x) => (x.startet ? x : { ...x, startet: true, nr: 0, apen: true, frist: x.klokke ? Date.now() + SEKUNDER * 1000 : 0, ...(sprak === "en" ? { sprak: "en" as const } : {}) })),
+      oppdater((x) => (x.startet ? x : { ...x, startet: true, nr: 0, apen: true, frist: Date.now() + SEKUNDER * 1000, ...(sprak === "en" ? { sprak: "en" as const } : {}) })),
     )
     felt.current?.focus({ preventScroll: true })
   }
@@ -589,16 +583,10 @@ export function Stegern({
               </li>
             </ul>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => oppdater((x) => ({ ...x, klokke: !x.klokke }))}
-                aria-pressed={t.klokke}
-                title={t.klokke ? tr(`${SEKUNDER} sekunder per spørsmål`, `${SEKUNDER} seconds per question`) : tr("Ingen tidsfrist", "No time limit")}
-                className="px-knapp px-knapp-mork px-knapp-liten"
-              >
-                {t.klokke ? <Timer className="h-4 w-4" /> : <TimerOff className="h-4 w-4" />}
-                {t.klokke ? tr(`Klokke ${SEKUNDER} s`, `Clock ${SEKUNDER} s`) : tr("Uten klokke", "No clock")}
-              </button>
+              <span className="flex items-center gap-1.5 text-sm text-[#b9c3ea]">
+                <Timer className="h-4 w-4" aria-hidden="true" />
+                {tr(`${SEKUNDER} sekunder per spørsmål`, `${SEKUNDER} seconds per question`)}
+              </span>
               <button type="button" className="px-knapp min-w-[132px]" onClick={start}>
                 {tr("Start ▶", "Start ▶")}
               </button>
