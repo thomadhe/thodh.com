@@ -24,7 +24,7 @@ export const kropp = [
     ["spytt", 2, "Hvor mange liter spytt lager kroppen i løpet av et døgn?", "liter", 1, "University of Miami Health System", { ca: true, info: "Mellom en halv og halvannen liter." }],
     ["blodtapping", 3, "Hvor mange ganger ble det tappet blod fra blodgivere i Norge i 2021?", "tappinger", 183600, "Direktoratet for medisinske produkter", { per: "2021", ca: true, info: "En blodgiver gir i snitt rundt to ganger i året." }],
     ["fedme", 2, "Hvor mange voksne i verden hadde fedme i 2022?", "voksne", 890e6, "WHO", { per: "2022", info: "2,5 milliarder var overvektige, og fedmen er mer enn doblet siden 1990." }],
-    ["naersynte", 3, "Hvor mange mennesker vil være nærsynte i 2050, ifølge en stor studie fra 2016?", "mennesker", 4.8e9, "Holden mfl., Ophthalmology (2016)", { ca: true, info: "Rundt halvparten av jordas befolkning. I 2000 var det 1,4 milliarder." }],
+    ["naersynte", 3, "Hvor mange mennesker vil være nærsynte i 2050, ifølge en stor studie fra 2016?", "mennesker", 4.8e9, "Holden mfl., Ophthalmology (2016)", { omfang: "verden", ca: true, info: "Rundt halvparten av jordas befolkning. I 2000 var det 1,4 milliarder." }],
     ["venstrehendte", 2, "Hvor mange prosent av menneskene er venstrehendte?", "prosent", 10.6, "Papadatou-Pastou mfl., Psychological Bulletin (2020)", { info: "Studien samlet data om 2,4 millioner mennesker." }],
     ["royking", 2, "Hvor mange prosent av nordmenn mellom 16 og 79 år røyker daglig?", "prosent", 8, "SSB", { per: "2024", info: "Ytterligere 9 prosent røyker av og til." }],
     ["organer", 3, "Hvor mange organer ble transplantert i Norge i 2025?", "organer", 429, "Helsedirektoratet", { per: "2025", info: "Det var 119 organdonasjoner fra avdøde samme år." }],

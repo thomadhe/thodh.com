@@ -20,7 +20,7 @@ export const kultur = [
     ["bibelspraak", 3, "Hvor mange språk har en hel bibeloversettelse?", "språk", 777, "Wycliffe og ProgressBible", { per: "2025", info: "Det nye testamentet finnes på rundt 1 800 språk til." }],
     ["bibeloversettelser", 3, "Hvor mange nye oversettelser av Bibelen eller Det nye testamentet ble ferdige i året fram til september 2025?", "oversettelser", 118, "Wycliffe", { per: "2025", info: "Rekord: 23 hele bibler og 95 nye testamenter." }],
     ["rubik-salg", 2, "Hvor mange Rubiks kuber er solgt i verden?", "kuber", 500e6, "Spin Master", { per: "2024", ca: true, info: "Verdens mestselgende puslespill." }],
-    ["bokutlan", 2, "Hvor mange bøker lånte nordmenn fra folkebibliotekene i 2025?", "utlån", 14.07e6, "SSB", { per: "2025", ca: true, info: "Fem prosent flere enn året før." }],
+    ["bokutlan", 2, "Hvor mange bøker lånte nordmenn til sammen fra folkebibliotekene i 2025?", "utlån", 14.07e6, "SSB", { omfang: "norge", per: "2025", ca: true, info: "Fem prosent flere enn året før." }],
     ["magic-kingdom", 2, "Hvor mange besøkte Disneys Magic Kingdom i Florida, verdens mest besøkte fornøyelsespark, i 2024?", "besøkende", 17.8e6, "TEA Global Experience Index", { per: "2024", ca: true }],
     ["squid-game", 2, "Hvor mange visninger fikk første sesong av «Squid Game» på Netflix?", "visninger", 265.2e6, "Netflix", { info: "Den mest sette serien på Netflix noensinne." }],
     ["kinoinntekter", 3, "Hvor mange dollar spilte kinoene i hele verden inn i 2024?", "dollar", 30e9, "Gower Street Analytics", { per: "2024", ca: true, info: "I 2025 ble det 33,6 milliarder." }],

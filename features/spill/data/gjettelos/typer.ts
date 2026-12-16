@@ -1,4 +1,4 @@
-import type { Kategori, Vansk } from "../../lib/gjettelos"
+import type { Kategori, Omfang, Vansk } from "../../lib/gjettelos"
 
 /**
  * "anslag": a number you reason your way to (how many, how much, how often, per day or per year), the main
@@ -27,9 +27,11 @@ export type GjSporsmal = {
   kilde: string
   /** A short extra fact shown with the answer. */
   info?: string
+  /** Whose number it is (the world, Norway, one person), only where a player could read it either way. */
+  omfang?: Omfang
 }
 
-type Ekstra = { ca?: boolean; per?: string; info?: string }
+type Ekstra = { ca?: boolean; per?: string; info?: string; omfang?: Omfang }
 /** [slug, difficulty, question, unit, answer, source, extras]. A unit of "årstall" makes it a year question. */
 export type Rad = [slug: string, vansk: Vansk, tekst: string, enhet: string, fasit: number, kilde: string, ekstra?: Ekstra]
 
@@ -47,5 +49,6 @@ export function lag(kategori: Kategori, stil: Stil, rader: Rad[]): GjSporsmal[] 
     ...(ekstra.per ? { per: ekstra.per } : {}),
     kilde,
     ...(ekstra.info ? { info: ekstra.info } : {}),
+    ...(ekstra.omfang ? { omfang: ekstra.omfang } : {}),
   }))
 }

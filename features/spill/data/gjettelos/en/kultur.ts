@@ -16,7 +16,7 @@ export const en: GjEnBank = {
   "kultur:bibelspraak": { tekst: "In how many languages is there a complete Bible translation?", enhet: "languages", info: "The New Testament exists in around 1,800 more languages." },
   "kultur:bibeloversettelser": { tekst: "How many new translations of the Bible or the New Testament were completed in the year up to September 2025?", enhet: "translations", info: "A record: 23 complete Bibles and 95 New Testaments." },
   "kultur:rubik-salg": { tekst: "How many Rubik's Cubes have been sold worldwide?", enhet: "cubes", info: "The best-selling puzzle in the world." },
-  "kultur:bokutlan": { tekst: "How many books did Norwegians borrow from public libraries in 2025?", enhet: "loans", info: "Five percent more than the year before." },
+  "kultur:bokutlan": { tekst: "How many books did Norwegians borrow in total from public libraries in 2025?", enhet: "loans", info: "Five percent more than the year before." },
   "kultur:magic-kingdom": { tekst: "How many people visited Disney's Magic Kingdom in Florida, the world's most visited theme park, in 2024?", enhet: "visitors" },
   "kultur:squid-game": { tekst: "How many views did the first season of \"Squid Game\" get on Netflix?", enhet: "views", info: "The most watched series on Netflix ever." },
   "kultur:kinoinntekter": { tekst: "How many dollars did cinemas around the world take in during 2024?", enhet: "dollars", info: "In 2025 it was 33.6 billion." },

@@ -12,7 +12,7 @@ export const en: GjEnBank = {
   "norge:dode-ar": { tekst: "How many people died in Norway during 2024?", enhet: "people", info: "Almost 10,000 more people were born than died that year." },
   "norge:hytter": { tekst: "How many cabins and other holiday homes are there in Norway?", enhet: "holiday homes", info: "Ringsaker is the municipality with the most, around 7,500." },
   "norge:elbiler": { tekst: "How many electric cars were registered in Norway at the end of 2025?", enhet: "electric cars", info: "Almost one in three passenger cars. 2025 was the first year with more electric cars than both petrol and diesel cars." },
-  "norge:pant": { tekst: "How many bottles and cans did Norwegians return for deposit during 2023?", enhet: "bottles and cans", info: "Around 954 million cans and 590 million plastic bottles. More than nine in ten come back." },
+  "norge:pant": { tekst: "How many bottles and cans did Norwegians return for deposit in total during 2023?", enhet: "bottles and cans", info: "Around 954 million cans and 590 million plastic bottles. More than nine in ten come back." },
   "norge:sjomat": { tekst: "How many meals does the seafood Norway exports on an average day add up to?", enhet: "meals", info: "2.8 million tonnes of seafood during 2024, worth around 175 billion NOK." },
   "norge:ruter": { tekst: "How many times did someone board a Ruter bus, tram, metro or boat (Oslo's public transport) in 2024?", enhet: "boardings", info: "Over a million boardings every day." },
   "norge:t-bane": { tekst: "How many boardings did the Oslo Metro have in 2024?", enhet: "boardings" },

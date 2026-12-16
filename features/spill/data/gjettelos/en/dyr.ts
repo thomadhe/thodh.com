@@ -26,7 +26,7 @@ export const en: GjEnBank = {
   "dyr:tusenbein": { tekst: "How many legs does Eumillipes persephone, the animal with the most legs, have?", enhet: "legs", info: "The first millipede with more than a thousand legs. It was found 60 meters underground in Australia." },
   "dyr:kamskjell-oyne": { tekst: "How many eyes can a scallop have?", enhet: "eyes", info: "The eyes use a mirror instead of a lens, like a reflecting telescope." },
   "dyr:blahval-hjerte": { tekst: "How few times a minute can a blue whale's heart beat during a dive?", enhet: "beats", info: "During a normal dive it beats 4 to 8 times a minute." },
-  "dyr:laks-merder": { tekst: "On average, how many salmon were in the sea pens of Norwegian fish farms in 2025?", enhet: "salmon", info: "Around 80 salmon per Norwegian, just in the sea." },
+  "dyr:laks-merder": { tekst: "How many salmon were there in total in the sea pens of Norwegian fish farms, on average through 2025?", enhet: "salmon", info: "Around 80 salmon per Norwegian, just in the sea." },
   "dyr:laks-tapt": { tekst: "How many farmed salmon died or were lost at Norwegian fish farms in 2025?", enhet: "salmon", info: "Over 54 million of them died in the pens." },
   "dyr:kylling-norge": { tekst: "How many chickens were slaughtered in Norway in 2024?", enhet: "chickens", info: "Around 13 per person." },
   "dyr:kylling-verden": { tekst: "How many chickens were slaughtered worldwide in 2024?", enhet: "chickens", info: "Almost ten chickens per person, every year." },

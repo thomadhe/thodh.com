@@ -52,6 +52,7 @@ import { useDuellrom, type Romkontekst } from "./duell/bruk-duellrom"
 import { HarSvart, Lobby, Pall, Romlinje, Tilkoblingsmerke } from "./duell/duell-ui"
 import { Studio, type Studiospiller } from "./gjettelos-studio"
 import { Figur, type Stemning } from "./stegern-bane"
+import { OmfangMerke } from "./omfang-merke"
 import { DelKnapp, Klokke } from "./stegern-ui"
 
 // The Gjetteløs duel: up to six friends get the same number questions at once, each with a clock. Everyone's
@@ -486,6 +487,7 @@ export function GjettelosDuell({ kode, supabaseUrl, supabaseNokkel }: { kode: st
             {igjen !== null ? <p className={`px-skrift text-[22px] leading-none font-bold tabular-nums ${igjen <= 5 ? "text-[#ff4fd8]" : "text-white"}`}>{igjen}</p> : null}
           </div>
           <h2 className="mt-2 text-[22px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance text-white sm:text-[24px]">{sporsmalTekst(sporsmal, sprak)}</h2>
+          <OmfangMerke omfang={sporsmal.omfang} sprak={sprak} className="mt-2 border-white/20 text-[#c7d2fe]" />
           {igjenMs !== null ? (
             <div className="mt-3">
               <Klokke igjenMs={igjenMs} />

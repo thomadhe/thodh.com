@@ -145,3 +145,17 @@ test("Gjetteløs EN: hver kategori har et engelsk navn", () => {
   }
   assert.equal(kategoriInfo("noe-nytt", "en").navn, "Noe nytt")
 })
+
+test("Gjetteløs: omfang-merket er gyldig, sjeldent, og overlever lesGjStatus", () => {
+  const alle = [...gjettelosSporsmal, ...gjettelosDuellBank]
+  const merket = alle.filter((s) => s.omfang)
+  for (const s of merket) assert.ok(s.omfang === "verden" || s.omfang === "norge" || s.omfang === "person", s.id)
+  // Only where a player could read the scale either way, so a small share of the bank.
+  assert.ok(merket.length > 0 && merket.length < alle.length / 20, `${merket.length} merket`)
+  assert.equal(alle.find((s) => s.id === "teknologi:google")?.omfang, "verden")
+  const sporsmal = [{ dato: "2026-12-01", nr: 0, tekst: "x", enhet: "søk", kategori: "teknologi", aarstall: false, omfang: "verden" }]
+  const status = lesGjStatus({ runde: 0, v: 1, fase: "sporsmal", nr: 0, sporsmal, frister: [0], fasiter: {}, deltakere: [], svar: {} })
+  assert.equal(status?.sporsmal[0].omfang, "verden")
+  const feil = lesGjStatus({ runde: 0, v: 1, fase: "sporsmal", nr: 0, sporsmal: [{ ...sporsmal[0], omfang: "mars" }], frister: [0], fasiter: {}, deltakere: [], svar: {} })
+  assert.equal(feil?.sporsmal[0].omfang, undefined)
+})

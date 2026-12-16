@@ -9,7 +9,7 @@
 
 import { erHeltall, erNyere, erObjekt, erTall, erTekst, iTide, lesDeltakere, plasser, type Deltaker } from "./duell/rom"
 import { apne, lesSignert, type Signert } from "./duell/signatur"
-import { ANTALL, poengFor, summer, type SporsmalVisning } from "./gjettelos"
+import { ANTALL, erOmfang, poengFor, summer, type SporsmalVisning } from "./gjettelos"
 import { lesSvarKart, slaSammenSvar, type SvarKart } from "./stegern-duell"
 
 export const GJ_SEKUNDER = 30
@@ -141,7 +141,7 @@ export function lesGjStatus(x: unknown): GjStatus | null {
     if (!erObjekt(s) || !erTekst(s.dato, 10) || !erHeltall(s.nr, 0, 9999) || !erTekst(s.tekst, 300) || !erTekst(s.enhet, 60) || !erTekst(s.kategori, 40) || typeof s.aarstall !== "boolean") return null
     // The English words are optional: a host on an older page sends none, and the Norwegian then shows.
     const en = erObjekt(s.en) && erTekst(s.en.tekst, 400) && erTekst(s.en.enhet, 60) ? { tekst: s.en.tekst, enhet: s.en.enhet } : null
-    sp.push({ dato: s.dato, nr: s.nr, tekst: s.tekst, enhet: s.enhet, kategori: s.kategori, aarstall: s.aarstall, ...(en ? { en } : {}) })
+    sp.push({ dato: s.dato, nr: s.nr, tekst: s.tekst, enhet: s.enhet, kategori: s.kategori, aarstall: s.aarstall, ...(erOmfang(s.omfang) ? { omfang: s.omfang } : {}), ...(en ? { en } : {}) })
   }
   if (fase !== "lobby" && (sp.length < 1 || nr >= sp.length)) return null
   if (!frister.every((f) => erHeltall(f, 0, 1e14))) return null

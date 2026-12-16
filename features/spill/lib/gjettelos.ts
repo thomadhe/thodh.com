@@ -84,12 +84,27 @@ export function kategoriInfo(k: Kategori, sprak: Sprak = "no"): { navn: string; 
 
 export type Vansk = 1 | 2 | 3
 
+/**
+ * Whose number it is, marked only where a player could read it either way: everyone in the world together, everyone
+ * in Norway together, or one person.
+ */
+export type Omfang = "verden" | "norge" | "person"
+export const erOmfang = (x: unknown): x is Omfang => x === "verden" || x === "norge" || x === "person"
+/** The mark as the reader says it. */
+export function omfangTekst(o: Omfang, sprak: Sprak) {
+  if (o === "verden") return sprak === "en" ? "Whole world, combined" : "Hele verden til sammen"
+  if (o === "norge") return sprak === "en" ? "All of Norway, combined" : "Hele Norge til sammen"
+  return sprak === "en" ? "Per person" : "Per person"
+}
+
 /** What the page gets for each of the day's questions: never the answer, its source or its difficulty. */
 export type SporsmalVisning = {
   tekst: string
   enhet: string
   kategori: Kategori
   aarstall: boolean
+  /** Whose number it is, on the few questions that need saying. */
+  omfang?: Omfang
   /** The question in English, when it has a twin (data/gjettelos/en). The page picks by the reader's language. */
   en?: { tekst: string; enhet: string }
 }

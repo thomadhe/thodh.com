@@ -17,7 +17,7 @@ export const okonomi = [
     ["oljefondet-land", 3, "I hvor mange land eide oljefondet aksjer ved utgangen av 2024?", "land", 70, "NBIM", { per: "2024" }],
     ["valutaer", 2, "Hvor mange ulike valutaer er i bruk i verden?", "valutaer", 180, "ISO 4217", { ca: true }],
     ["dollar-andel", 2, "I hvor mange prosent av all valutahandel i verden er amerikanske dollar på den ene siden?", "prosent", 89, "BIS", { ca: true, per: "2025" }],
-    ["valutahandel", 2, "Hvor mange dollar handles det for i valutamarkedet på en gjennomsnittlig dag?", "dollar", 9.6e12, "BIS", { ca: true, per: "2025" }],
+    ["valutahandel", 2, "Hvor mange dollar handles det for i valutamarkedet i hele verden på en gjennomsnittlig dag?", "dollar", 9.6e12, "BIS", { omfang: "verden", ca: true, per: "2025" }],
     ["kina-eksport", 2, "Hvor mange dollar eksporterte Kina varer for i 2024, mest av alle land?", "dollar", 3.58e12, "Kinas tolletat", { ca: true, per: "2024" }],
     ["black-monday", 3, "Hvor mange prosent falt Dow Jones-indeksen på «svarte mandag» 19. oktober 1987, det største fallet på én dag?", "prosent", 22.6, "Britannica"],
     ["zimbabwe", 3, "Zimbabwe trykket i 2008 en seddel med svært mange nuller. Hvor mange dollar sto det på den?", "dollar", 1e14, "Reserve Bank of Zimbabwe", { info: "Hundre billioner dollar. Pengene var nesten verdiløse på grunn av hyperinflasjon." }],

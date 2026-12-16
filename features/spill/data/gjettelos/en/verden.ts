@@ -26,7 +26,7 @@ export const en: GjEnBank = {
   "verden:jakarta": { tekst: "How many people live in Jakarta, which the UN now counts as the world's largest city?", enhet: "people", info: "Dhaka has almost 40 million and Tokyo 33 million." },
   "verden:by-andel": { tekst: "What percentage of the world's population lives in cities, under the UN's new definition?", enhet: "percent" },
   "verden:antarktis": { tekst: "How many tourists visited Antarctica in the 2024–25 season?", enhet: "tourists", info: "The season before, 122,072 came." },
-  "verden:cruise": { tekst: "How many people went on an ocean cruise during 2024?", enhet: "cruise passengers", info: "Over 40 percent sailed in the Caribbean." },
+  "verden:cruise": { tekst: "How many people worldwide went on an ocean cruise during 2024?", enhet: "cruise passengers", info: "Over 40 percent sailed in the Caribbean." },
   "verden:sykler": { tekst: "How many bicycles are there in the Netherlands?", enhet: "bicycles", info: "1.3 bicycles per person." },
   "verden:sult": { tekst: "How many people in the world lived with hunger in 2024, according to the UN?", enhet: "people", info: "8.2 percent of the world's population, slightly fewer than the year before." },
   "verden:utenfor-skolen": { tekst: "How many children and young people in the world are out of school?", enhet: "children and young people", info: "Around 78 million of them are of primary school age." },

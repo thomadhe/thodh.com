@@ -16,7 +16,7 @@ export const okonomi = [
     ["billy", 2, "Hvor mange Billy-bokhyller hadde IKEA solgt fram til 2023?", "bokhyller", 140e6, "IKEA", { per: "2023", ca: true, info: "IKEA anslår at det selges én hvert femte sekund." }],
     ["sveitsiske-ur", 3, "Hvor mange armbåndsur eksporterte Sveits i 2024?", "ur", 15.3e6, "Den sveitsiske urindustriens forbund (FH)", { per: "2024", ca: true, info: "Verdt rundt 25 milliarder sveitsiske franc." }],
     ["visa", 3, "Hvor mange betalinger gikk gjennom Visa-nettet på en gjennomsnittlig dag i 2024?", "betalinger", 640e6, "Visa", { per: "2024", ca: true, info: "233,8 milliarder i løpet av regnskapsåret." }],
-    ["pengeoverforinger", 3, "Hvor mange dollar sendte innvandrere hjem til familien i fattige land og mellominntektsland i 2024?", "dollar", 685e9, "Verdensbanken", { per: "2024", ca: true, info: "India fikk mest, 129 milliarder." }],
+    ["pengeoverforinger", 3, "Hvor mange dollar sendte innvandrere i hele verden til sammen hjem til familien i fattige land og mellominntektsland i 2024?", "dollar", 685e9, "Verdensbanken", { omfang: "verden", per: "2024", ca: true, info: "India fikk mest, 129 milliarder." }],
     ["turistforbruk", 3, "Hvor mange dollar brukte internasjonale turister i verden i 2024?", "dollar", 1.6e12, "UN Tourism", { per: "2024", ca: true }],
     ["starbucks", 2, "Hvor mange Starbucks-kaféer finnes det i verden?", "kaféer", 40990, "Starbucks", { per: "2025", info: "Rundt 16 900 i USA og 8 000 i Kina." }],
     ["mcdonalds", 2, "Hvor mange McDonald's-restauranter fantes det i verden ved utgangen av 2024?", "restauranter", 43477, "McDonald's", { per: "2024" }],

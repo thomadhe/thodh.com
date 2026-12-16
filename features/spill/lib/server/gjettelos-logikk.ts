@@ -54,7 +54,14 @@ export function erRepris(dato: string) {
 /** What a page may show of a question: its words in both languages, never the answer, source or difficulty. */
 function visning(s: GjSporsmal): SporsmalVisning {
   const en = engelskFor(s.id)
-  return { tekst: s.tekst, enhet: s.enhet, kategori: s.kategori, aarstall: s.aarstall, ...(en ? { en: { tekst: en.tekst, enhet: en.enhet } } : {}) }
+  return {
+    tekst: s.tekst,
+    enhet: s.enhet,
+    kategori: s.kategori,
+    aarstall: s.aarstall,
+    ...(s.omfang ? { omfang: s.omfang } : {}),
+    ...(en ? { en: { tekst: en.tekst, enhet: en.enhet } } : {}),
+  }
 }
 
 /** The English `info`, only where the Norwegian question has one (it goes out with the answer, never before). */

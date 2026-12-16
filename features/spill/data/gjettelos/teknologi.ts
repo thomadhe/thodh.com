@@ -6,7 +6,7 @@ import { lag } from "./typer"
 export const teknologi = [
   ...lag("teknologi", "anslag", [
     ["minecraft", 3, "Hvor mange eksemplarer hadde Minecraft solgt i oktober 2023?", "eksemplarer", 300000000, "Mojang", { per: "2023" }],
-    ["google", 2, "Hvor mange søk gjør folk på Google på en gjennomsnittlig dag?", "søk", 14e9, "Google", { per: "2025", ca: true, info: "Google oppgir over 5 billioner søk i året, rundt 160 000 i sekundet." }],
+    ["google", 2, "Hvor mange Google-søk gjøres til sammen i hele verden på en gjennomsnittlig dag?", "søk", 14e9, "Google", { omfang: "verden", per: "2025", ca: true, info: "Google oppgir over 5 billioner søk i året, rundt 160 000 i sekundet." }],
     ["epost", 2, "Hvor mange e-poster blir sendt og mottatt i verden på en gjennomsnittlig dag?", "e-poster", 361e9, "The Radicati Group", { per: "2024", ca: true, info: "Rundt 4,5 milliarder mennesker har e-post." }],
     ["youtube", 2, "Hvor mange timer video lastes opp til YouTube hvert minutt?", "timer", 500, "YouTube", { per: "2022", ca: true, info: "Det blir 30 000 timer video i timen." }],
     ["internett", 1, "Hvor mange mennesker i verden bruker internett?", "mennesker", 6e9, "ITU (FNs telekombyrå)", { per: "2025", ca: true, info: "74 prosent av verdens befolkning. Rundt 2,2 milliarder er fortsatt ikke på nett." }],
@@ -18,7 +18,7 @@ export const teknologi = [
     ["datasentre", 3, "Hvor mange terawattimer strøm brukte verdens datasentre i 2024?", "TWh", 415, "IEA", { per: "2024", ca: true, info: "Rundt 1,5 prosent av all strøm i verden, og rundt tre ganger så mye som hele Norge bruker." }],
     ["elbilsalg", 2, "Hvor mange elbiler ble solgt i verden i 2024?", "elbiler", 17e6, "IEA Global EV Outlook 2025", { per: "2024", ca: true, info: "Over 11 millioner av dem i Kina." }],
     ["elbiler-verden", 2, "Hvor mange elbiler fantes det i verden ved utgangen av 2024?", "elbiler", 58e6, "IEA Global EV Outlook 2025", { per: "2024", ca: true }],
-    ["whatsapp-meldinger", 2, "Hvor mange meldinger sendes på WhatsApp på en vanlig dag?", "meldinger", 100e9, "Meta (Mark Zuckerberg)", { per: "2020", ca: true }],
+    ["whatsapp-meldinger", 2, "Hvor mange meldinger sendes på WhatsApp på en vanlig dag?", "meldinger", 100e9, "Meta (Mark Zuckerberg)", { omfang: "verden", per: "2020", ca: true }],
     ["sjokabler", 3, "Hvor mange sjøkabler for internett og telefoni var i drift i verden i februar 2025?", "kabler", 570, "TeleGeography", { per: "2025", ca: true, info: "Kablene frakter det aller meste av internettrafikken mellom kontinentene." }],
     ["wikipedia", 2, "Hvor mange artikler hadde engelsk Wikipedia da den rundet en milepæl i mai 2025?", "artikler", 7e6, "Wikipedia", { per: "2025" }],
     ["chatgpt-brukere", 2, "Hvor mange mennesker brukte ChatGPT hver uke i oktober 2025?", "brukere", 800e6, "OpenAI (Sam Altman)", { per: "2025", ca: true, info: "Fra 500 millioner i mars samme år." }],

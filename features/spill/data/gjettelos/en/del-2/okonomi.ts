@@ -12,7 +12,7 @@ export const en: GjEnBank = {
   "okonomi:oljefondet-land": { tekst: "In how many countries did Norway's oil fund own shares at the end of 2024?", enhet: "countries" },
   "okonomi:valutaer": { tekst: "How many different currencies are in use in the world?", enhet: "currencies" },
   "okonomi:dollar-andel": { tekst: "In what percentage of all currency trades in the world is the US dollar on one side?", enhet: "percent" },
-  "okonomi:valutahandel": { tekst: "How many dollars are traded on the currency market on an average day?", enhet: "dollars" },
+  "okonomi:valutahandel": { tekst: "How many dollars are traded on the world's currency markets in total on an average day?", enhet: "dollars" },
   "okonomi:kina-eksport": { tekst: "How many dollars' worth of goods did China export in 2024, more than any other country?", enhet: "dollars" },
   "okonomi:black-monday": { tekst: "By what percentage did the Dow Jones fall on Black Monday, 19 October 1987, the biggest one-day drop ever?", enhet: "percent" },
   "okonomi:zimbabwe": { tekst: "In 2008 Zimbabwe printed a banknote with an awful lot of zeros. How many dollars did it say?", enhet: "dollars", info: "A hundred trillion dollars. The money was almost worthless because of hyperinflation." },

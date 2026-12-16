@@ -57,6 +57,7 @@ import {
 import { useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
 import { spillSpor } from "../lib/resultat-klient"
+import { OmfangMerke } from "./omfang-merke"
 import { DelKnapp } from "./spill-ramme"
 
 // Gjetteløs: five number questions a day. The page only has the questions; each guess goes to the server,
@@ -549,6 +550,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
 
             <div className="mt-6">
               <h2 className="text-[1.05rem] leading-snug font-medium text-neutral-800">{sporsmalTekst(s, sprak)}</h2>
+              <OmfangMerke omfang={s.omfang} sprak={sprak} className="mt-2 border-neutral-300 text-neutral-600" />
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/[0.07] pt-4">
@@ -587,6 +589,7 @@ export function Gjettelos({ dato, sporsmal, repris = false }: { dato: string; sp
           <section key={`${aktivNr}-sporsmal`} className={`${FLATE} mel-inn p-5 sm:p-6`}>
             <Topplinje s={s} nr={aktivNr} repris={repris} />
             <h2 className="mt-6 text-[clamp(1.4rem,6vw,1.75rem)] leading-[1.2] font-semibold tracking-[-0.015em] text-neutral-950">{sporsmalTekst(s, sprak)}</h2>
+            <OmfangMerke omfang={s.omfang} sprak={sprak} className="mt-3 border-neutral-300 text-neutral-700" />
 
             <label className="mt-6 flex h-16 items-center gap-3 rounded-2xl border border-white/10 bg-[rgb(0_0_0/0.24)] px-4 transition focus-within:border-white/35 focus-within:bg-[rgb(0_0_0/0.34)]">
               <input

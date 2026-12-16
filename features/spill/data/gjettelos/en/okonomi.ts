@@ -12,7 +12,7 @@ export const en: GjEnBank = {
   "okonomi:billy": { tekst: "How many Billy bookcases had IKEA sold up to 2023?", enhet: "bookcases", info: "IKEA estimates that one is sold every five seconds." },
   "okonomi:sveitsiske-ur": { tekst: "How many wristwatches did Switzerland export in 2024?", enhet: "watches", info: "Worth around 25 billion Swiss francs." },
   "okonomi:visa": { tekst: "How many payments went through the Visa network on an average day in 2024?", enhet: "payments", info: "233.8 billion over the financial year." },
-  "okonomi:pengeoverforinger": { tekst: "How many dollars did migrants send home to their families in low- and middle-income countries in 2024?", enhet: "dollars", info: "India received the most, 129 billion." },
+  "okonomi:pengeoverforinger": { tekst: "How many dollars did migrants worldwide send home in total to their families in low- and middle-income countries in 2024?", enhet: "dollars", info: "India received the most, 129 billion." },
   "okonomi:turistforbruk": { tekst: "How many dollars did international tourists spend around the world in 2024?", enhet: "dollars" },
   "okonomi:starbucks": { tekst: "How many Starbucks coffee shops are there in the world?", enhet: "coffee shops", info: "Around 16,900 in the US and 8,000 in China." },
   "okonomi:mcdonalds": { tekst: "How many McDonald's restaurants were there in the world at the end of 2024?", enhet: "restaurants" },

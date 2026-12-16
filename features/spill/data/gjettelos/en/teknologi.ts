@@ -2,7 +2,7 @@ import type { GjEnBank } from "../en-typer"
 
 export const en: GjEnBank = {
   "teknologi:minecraft": { tekst: "How many copies had Minecraft sold by October 2023?", enhet: "copies" },
-  "teknologi:google": { tekst: "How many searches do people make on Google on an average day?", enhet: "searches", info: "Google reports over 5 trillion searches a year, around 160,000 a second." },
+  "teknologi:google": { tekst: "How many Google searches are made worldwide in total on an average day?", enhet: "searches", info: "Google reports over 5 trillion searches a year, around 160,000 a second." },
   "teknologi:epost": { tekst: "How many emails are sent and received around the world on an average day?", enhet: "emails", info: "Around 4.5 billion people have email." },
   "teknologi:youtube": { tekst: "How many hours of video are uploaded to YouTube every minute?", enhet: "hours", info: "That's 30,000 hours of video an hour." },
   "teknologi:internett": { tekst: "How many people in the world use the internet?", enhet: "people", info: "74 percent of the world's population. Around 2.2 billion are still offline." },

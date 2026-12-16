@@ -1501,7 +1501,8 @@ test("Gjetteløs: dagens spørsmål, repris og skjult fasit", () => {
     assert.deepEqual(gjettelosDag(dato), dag, "deterministisk")
     // The page never gets the answer or the source.
     for (const s of dag) {
-      assert.deepEqual(Object.keys(s).sort(), ["aarstall", "en", "enhet", "kategori", "tekst"])
+      // `omfang` (whose number it is) is a word too, and only on the few questions that need it.
+      assert.deepEqual(Object.keys(s).filter((k) => k !== "omfang").sort(), ["aarstall", "en", "enhet", "kategori", "tekst"])
       // The English twin carries only words, never the answer.
       assert.deepEqual(Object.keys(s.en ?? {}).sort(), ["enhet", "tekst"])
     }
