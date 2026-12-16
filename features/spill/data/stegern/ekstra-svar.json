@@ -43950,21 +43950,21 @@
       "Grand Marnier",
       "Tia Maria",
       "Cointreau",
-      "akevitt",
+      "akevitt/aquavit",
       "melkeskum",
       "vaniljeis",
       "nellik",
       "stjerneanis",
-      "vanilje",
+      "vanilje/vaniljeekstrakt/vaniljepulver",
       "marshmallows",
       "strøssel",
-      "karamell",
+      "karamell/saltkaramell/salt karamell",
       "dulce de leche",
       "brunt sukker",
       "farin",
       "rørsukker",
       "kandissukker",
-      "lønnesirup",
+      "lønnesirup/maple syrup/maplesirup",
       "agavesirup",
       "stevia",
       "sukrin",
@@ -43976,17 +43976,17 @@
       "proteinpulver",
       "kaffeost/leipäjuusto",
       "ghee",
-      "chai-krydder",
+      "chai-krydder/chai/chai-sirup/dirty chai",
       "gurkemeie",
       "tonic",
-      "mynte",
+      "mynte/mint",
       "lakris",
       "Nutella",
       "peanøttsmør",
       "Galliano",
       "Licor 43",
       "grappa",
-      "sitron",
+      "sitron/sitronsaft",
       "sitronskall",
       "kaffelikør",
       "Vodka",
@@ -43996,7 +43996,39 @@
       "Vaniljesukker",
       "Kokosfløte",
       "Melkepulver",
-      "Coffee-mate/kaffekremer/kaffepulverfløte"
+      "Coffee-mate/kaffekremer/kaffepulverfløte",
+      "espresso/espressoshot/ekstra shot",
+      "cola/brus",
+      "energidrikk/Red Bull",
+      "appelsinjuice/juice",
+      "lime",
+      "brunost/geitost",
+      "kjeks/kaffekjeks/biscotti",
+      "hasselnøtt/hasselnøttsirup",
+      "mandel/mandler/mandelsirup",
+      "pepper/svart pepper",
+      "kakaonibs",
+      "pepperkakekrydder/julekrydder/pepperkake/speculoos",
+      "bourbon",
+      "brandy",
+      "Jägermeister",
+      "kremlikør",
+      "eggelikør/advocaat/eggnog",
+      "lavendel/lavendelsirup",
+      "rosevann",
+      "safran",
+      "pistasj/pistasjsirup",
+      "ertemelk",
+      "hampmelk",
+      "sodavann/sprudlevann/mineralvann/Farris/kullsyre",
+      "chaga/løvemanke/soppkaffe/sopp",
+      "matcha",
+      "melasse",
+      "kokossukker",
+      "dadler/dadelsirup",
+      "kokos/kokosflak/kokossirup",
+      "kokosvann",
+      "tequila"
     ],
     "alias": {
       "kremflote": [
@@ -44013,7 +44045,9 @@
         "laktosefri melk",
         "lettmelk",
         "helmelk",
-        "skummet melk"
+        "skummet melk",
+        "ekstra lett melk",
+        "mellommelk"
       ],
       "whisky": [
         "irsk whiskey",
@@ -44024,20 +44058,34 @@
         "Baileys Irish Cream"
       ],
       "kanel": [
-        "kanelstang"
+        "kanelstang",
+        "kanelpulver"
       ],
       "kakao": [
-        "sjokoladepulver"
+        "sjokoladepulver",
+        "kakaopulver",
+        "O'boy",
+        "Nesquik",
+        "sjokolademelk",
+        "kakaomelk"
       ],
       "sukker": [
         "sukkerbit",
         "sukkerbiter"
       ],
       "is": [
-        "isbiter"
+        "isbiter",
+        "isbit",
+        "iskuber",
+        "iskube",
+        "iskrem",
+        "softis"
       ],
       "flote": [
-        "fløyte"
+        "fløyte",
+        "kaffefløte",
+        "matfløte",
+        "kaffekrem"
       ],
       "sotstoff": [
         "Canderel",
@@ -44054,6 +44102,37 @@
       ],
       "kokosmelk": [
         "kokosdrikk"
+      ],
+      "sjokolade": [
+        "sjokoladebiter",
+        "sjokoladesaus",
+        "hvit sjokolade",
+        "mørk sjokolade",
+        "melkesjokolade"
+      ],
+      "karamellsirup": [
+        "karamellsaus"
+      ],
+      "gresskarkrydder": [
+        "gresskar",
+        "gresskarsirup",
+        "pumpkin spice sirup",
+        "pumpkin spice-sirup",
+        "pumpkin spice syrup"
+      ],
+      "eggeplomme": [
+        "eggedosis"
+      ],
+      "appelsinskall": [
+        "appelsin",
+        "mandarin"
+      ],
+      "ingefaer": [
+        "ingefærsirup",
+        "ingefærshot"
+      ],
+      "lakrispulver": [
+        "lakrissirup"
       ]
     }
   },

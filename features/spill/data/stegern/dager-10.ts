@@ -100,7 +100,7 @@ export const dager10 = [
   dag(
     sp(
       "Nevn noe du kan ha i kaffen",
-      "melk, sukker, fløte, havremelk | kanel, sirup/vaniljesirup, karamellsirup, honning, kakao, sjokolade, kardemomme, søtstoff, kremfløte/krem | salt, smør, is, whisky, likør, konjakk | karsk/hjemmebrent, kondensert melk, eggeplomme/egg, muskat, ingefær, appelsinskall, mandelmelk, soyamelk, havrefløte, kokosmelk, gresskarkrydder/pumpkin spice | baileys, amaretto, kahlúa, rom, peppermynte, chili, lakrispulver, mascarpone, kokosolje, MCT-olje, gløgg, cognac, sambuca, kollagen, vaniljestang",
+      "melk, sukker, fløte, havremelk | kanel, sirup/vaniljesirup, karamellsirup, honning, kakao, sjokolade, kardemomme, søtstoff, kremfløte/krem | salt, smør, is, vann/varmt vann/kokende vann/kaldt vann, whisky, likør, konjakk | karsk/hjemmebrent, kondensert melk, eggeplomme/egg, muskat, ingefær, appelsinskall, mandelmelk, soyamelk, havrefløte, kokosmelk, gresskarkrydder/pumpkin spice | baileys, amaretto, kahlúa, rom, peppermynte, chili, lakrispulver, mascarpone, kokosolje, MCT-olje, gløgg, cognac, sambuca, kollagen, vaniljestang",
     ),
     sp("Nevn et land som grenser til Colombia", "#VE, #BR | #EC, #PE | #PA | | @naboer:CO"),
     sp(
