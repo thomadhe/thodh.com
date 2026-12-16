@@ -137,7 +137,7 @@ export async function POST(request: Request) {
 
   if (data.type === "svar") {
     // A miss sent before the clock ran out, on a question not yet answered, is turned away to be tried again: no word
-    // at all (a slip of the keyboard) for free, a real word that is no answer at the cost of STRAFF_SEK seconds on the
+    // at all (a slip of the keyboard) for free, a real word that is no answer too, while the clock runs on the
     // page. Only MAKS_BOM words per question, counted here; the next one counts. Nothing about the lists goes back.
     // `null` when the answer counts as sent (a blank field is a skip, and counts).
     const provIgjen = async (nivaa: number) => {

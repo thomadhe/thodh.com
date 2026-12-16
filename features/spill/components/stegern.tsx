@@ -8,7 +8,7 @@ import { formaterDato, iDagOslo, leggTilDager } from "../lib/dag"
 import { lesLagret, skrivLagret, useDagligTilstand, useResultater, type Resultat } from "../lib/lagring"
 import { lyder } from "../lib/lyd"
 import { spillSpor } from "../lib/resultat-klient"
-import { GJENTA_DM, hoppDm, MAKS_DM, meter, NIVAAER, nivaaNavn, NORMALE, SEKUNDER, STEGERN_START, STRAFF_SEK, type Nivaa, type Vurdering } from "../lib/stegern"
+import { GJENTA_DM, hoppDm, MAKS_DM, meter, NIVAAER, nivaaNavn, NORMALE, SEKUNDER, STEGERN_START, type Nivaa, type Vurdering } from "../lib/stegern"
 import { Bane, tidTilLanding, type Hopp } from "./stegern-bane"
 import { Avsloring, DelKnapp, DuellInngang, Klokke, NivaaMerke } from "./stegern-ui"
 
@@ -373,12 +373,9 @@ export function Stegern({
           return
         }
         if (v.bom) {
-          // A word, but no answer: not counted, and it costs STRAFF_SEK seconds. Should that empty the clock, the clock
-          // sends the field as it is, and then it counts.
+          // A word, but no answer: not counted, and the clock runs on. When it runs out, the field counts as it is.
           const sist = v.igjen === 0 ? tr(" Neste bom teller.", " The next miss counts.") : ""
-          setMelding(tr(`«${svarTekst}» står ikke på lista. −${STRAFF_SEK} s, prøv et annet ord.`, `“${svarTekst}” isn't on the list. −${STRAFF_SEK} s, try another word.`) + sist)
-          oppdater((x) => (x.nr === nr && x.apen && x.frist ? { ...x, frist: x.frist - STRAFF_SEK * 1000 } : x))
-          setNa(Date.now())
+          setMelding(tr(`«${svarTekst}» står ikke på lista. Prøv et annet ord.`, `“${svarTekst}” isn't on the list. Try another word.`) + sist)
           lyder.naer(0.2)
           felt.current?.focus({ preventScroll: true })
           felt.current?.select()

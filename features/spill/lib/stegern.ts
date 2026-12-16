@@ -5,9 +5,8 @@ export const STEGERN_START = "2026-11-02"
 export const NORMALE = 5
 /** Seconds per question when the clock is on. */
 export const SEKUNDER = 30
-/** A real word that is no answer is turned away to be tried again, and costs this many seconds off the clock. */
-export const STRAFF_SEK = 5
-/** Words turned away per question; the next one counts as a miss. With the clock on, they take about all of it. */
+/** A real word that is no answer is turned away to be tried again, at most this many times per question; the next one
+ * counts as a miss. */
 export const MAKS_BOM = 5
 
 export type Nivaa = 0 | 1 | 2 | 3 | 4 | 5
