@@ -22702,6 +22702,12 @@
       ],
       "norsjo": [
         "Norsjøen"
+      ],
+      "tinnsja": [
+        "Tinnsjø"
+      ],
+      "storele": [
+        "Stora Le"
       ]
     },
     "ekstra": [
@@ -22753,7 +22759,6 @@
       "Eldrevatnet",
       "Engeren",
       "Engervannet",
-      "Farris",
       "Feforvatnet",
       "Fellvatnet",
       "Feragen",
@@ -22978,7 +22983,39 @@
       "Hålandsvatnet",
       "Orrevatnet",
       "Vråvatn",
-      "Breiavatnet"
+      "Breiavatnet",
+      "Russvatnet",
+      "Tryvann",
+      "Kolbotnvannet",
+      "Harestuvannet",
+      "Mylla",
+      "Hersjøen",
+      "Ottavatnet",
+      "Rondvatnet",
+      "Espedalsvatnet",
+      "Aurdalsfjorden",
+      "Nedre Heimdalsvatn",
+      "Vingersjøen",
+      "Varaldsjøen",
+      "Toke",
+      "Borrevannet",
+      "Tunevannet",
+      "Fiskumvannet",
+      "Rødungen",
+      "Strandavatnet",
+      "Brusdalsvatnet",
+      "Styggevatnet",
+      "Vatnedalsvatnet",
+      "Svartevatnet",
+      "Kyvatnet",
+      "Stugusjøen",
+      "Nesjø",
+      "Essandsjøen",
+      "Unkervatnet",
+      "Tustervatnet",
+      "Linnévatnet",
+      "Kongressvatnet",
+      "Ellasjøen"
     ]
   },
   "Nevn en norsk konge": {
@@ -25235,6 +25272,9 @@
   },
   "Nevn en Queen-låt": {
     "alias": {
+      "39": [
+        "Thirty-Nine"
+      ],
       "bodylanguage": [
         "Body Language av Queen"
       ],
@@ -25282,13 +25322,25 @@
       ],
       "thesearethedaysofourlives": [
         "Days of Our Lives"
+      ],
+      "bicyclerace": [
+        "I Want to Ride My Bicycle",
+        "Bicycle"
+      ],
+      "laspalabrasdeamor": [
+        "The Words of Love"
+      ],
+      "teotorriatte": [
+        "Let Us Cling Together"
+      ],
+      "noonebutyou": [
+        "Only the Good Die Young"
       ]
     },
     "ekstra": [
       "Face It Alone",
       "Flick of the Wrist",
       "I Can't Live with You",
-      "I Was Born to Love You",
       "Let Me in Your Heart Again",
       "Need Your Loving Tonight",
       "One Year of Love",
@@ -25297,13 +25349,11 @@
       "Scandal av Queen/Scandal",
       "The Invisible Man",
       "You Don't Fool Me",
-      "Thank God It's Christmas",
       "A Winter's Tale",
       "Doing All Right",
       "The March of the Black Queen",
       "Lily of the Valley",
-      "In the Lap of the Gods",
-      "I'm in Love with My Car",
+      "In the Lap of the Gods/In the Lap of the Gods Revisited",
       "Sweet Lady",
       "Seaside Rendezvous",
       "Good Company",
@@ -25317,12 +25367,12 @@
       "Jealousy",
       "Dreamer's Ball",
       "Sail Away Sweet Sister",
-      "Rock It (Prime Jive)",
+      "Rock It (Prime Jive)/Rock It",
       "Staying Power",
       "Put Out the Fire",
       "Life Is Real",
       "Cool Cat",
-      "Machines (or 'Back to Humans')",
+      "Machines (or 'Back to Humans')/Machines/Back to Humans",
       "Man on the Prowl",
       "Tear It Up",
       "Is This the World We Created...?",
@@ -25339,7 +25389,7 @@
       "Don't Try So Hard",
       "The Hitman",
       "It's a Beautiful Day",
-      "Vultan's Theme",
+      "Vultan's Theme/Attack of the Hawk Men",
       "Mad the Swine",
       "See What a Fool I've Been",
       "Soul Brother",
@@ -25348,7 +25398,7 @@
       "Battle Theme",
       "Great King Rat",
       "Son and Daughter",
-      "White Queen (As It Began)",
+      "White Queen (As It Began)/White Queen",
       "Some Day One Day",
       "The Loser in the End",
       "Funny How Love Is",
@@ -25356,7 +25406,7 @@
       "Tenement Funster",
       "Dear Friends",
       "Misfire",
-      "She Makes Me (Stormtrooper in Stilettoes)",
+      "She Makes Me (Stormtrooper in Stilettoes)/She Makes Me/Stormtrooper in Stilettoes",
       "Fight from the Inside",
       "Sleeping on the Sidewalk",
       "Who Needs You",
@@ -25381,7 +25431,30 @@
       "My Life Has Been Saved",
       "Keep Passing the Open Windows",
       "Dancer",
-      "Drowse"
+      "Drowse",
+      "The Night Comes Down",
+      "Modern Times Rock 'n' Roll",
+      "Jesus",
+      "The Fairy Feller's Master-Stroke",
+      "You and I",
+      "Action This Day",
+      "I Go Crazy",
+      "Blurred Vision",
+      "Ming's Theme",
+      "The Ring",
+      "In the Space Capsule",
+      "In the Death Cell",
+      "Execution of Flash",
+      "The Kiss",
+      "Arboria",
+      "Escape from the Swamp",
+      "Flash to the Rescue",
+      "The Wedding March",
+      "Marriage of Dale and Ming",
+      "Crash Dive on Mingo City",
+      "Love Kills",
+      "There Must Be More to Life Than This",
+      "C-lebrity"
     ]
   },
   "Nevn en rapper eller en rapgruppe": {
@@ -37101,7 +37174,7 @@
     "ekstra": [
       "etasjere",
       "hylleseksjon",
-      "servant",
+      "servant/vaskeservant",
       "skuffeseksjon",
       "talerstol",
       "toalettkommode",
@@ -37111,15 +37184,15 @@
       "pult/kontorpult",
       "skolepult",
       "sprinkelseng/babyseng",
-      "barneseng",
+      "barneseng/juniorseng",
       "futon",
       "ørelappstol",
       "loveseat",
-      "hvilestol/recliner",
+      "hvilestol/recliner/relaxstol/TV-stol",
       "massasjestol",
       "gamingstol",
       "regissørstol",
-      "fluktstol",
+      "fluktstol/strandstol",
       "dekkstol",
       "hagestol",
       "baderomsskap",
@@ -37127,22 +37200,21 @@
       "paraplystativ",
       "stumtjener",
       "arkivskap",
-      "hurtsj",
+      "hurtsj/skuffehurtsj/hurts",
       "rundt bord",
       "kirkebenk",
       "Egget",
       "Stressless",
       "Tripp Trapp",
-      "tevogn",
+      "tevogn/trillebord/serveringsvogn",
       "barvogn",
       "CD-hylle",
       "veggskap",
       "høvelbenk",
       "sofagruppe",
-      "kjøkkenstol",
       "sengebenk",
       "skrivebordsstol",
-      "ståpult",
+      "ståpult/hev-senk-bord",
       "resepsjonsdisk",
       "bardisk",
       "hems",
@@ -37155,7 +37227,7 @@
       "solstol",
       "piknikbord",
       "benkebord",
-      "daybed",
+      "daybed/dagseng",
       "sjeselongsofa",
       "Egg-stolen",
       "Svanen",
@@ -37168,34 +37240,77 @@
       "tronstol",
       "trone",
       "prekestol",
-      "Lesestol"
+      "Lesestol",
+      "kontinentalseng",
+      "vannseng",
+      "loftseng",
+      "feltseng",
+      "rammeseng",
+      "modulsofa",
+      "hattehylle",
+      "skoskap",
+      "kjøkkenskap",
+      "bokskap",
+      "barskap",
+      "linneskap",
+      "medisinskap",
+      "høyskap",
+      "nøkkelskap",
+      "våpenskap",
+      "skatoll",
+      "sybord",
+      "tegnebord",
+      "settbord",
+      "spillebord",
+      "hjørnebord",
+      "hjørnebenk",
+      "pianokrakk",
+      "campingstol",
+      "hagebord",
+      "hagesofa",
+      "hagebenk",
+      "parkbenk",
+      "hagegynge",
+      "knestol",
+      "Maurstolen",
+      "Syveren",
+      "kafébord",
+      "barbord"
     ],
     "alias": {
       "salongbord": [
-        "sofabord"
+        "sofabord",
+        "kaffebord"
       ],
       "garderobeskap": [
         "klesskap",
         "garderobe"
       ],
       "saccosekk": [
-        "sittesekk"
+        "sittesekk",
+        "beanbag"
       ],
       "nattbord": [
         "sengebord",
         "nattbordskap"
       ],
       "vitrineskap": [
-        "vitrine"
+        "vitrine",
+        "glasskap"
       ],
       "tvbenk": [
-        "TV-møbel"
+        "TV-møbel",
+        "TV-bord",
+        "mediabenk"
       ],
       "lenestol": [
-        "godstol"
+        "godstol",
+        "armstol"
       ],
       "skammel": [
-        "fotskammel"
+        "fotskammel",
+        "fotpall",
+        "fotbenk"
       ],
       "skrivebord": [
         "skrivepult"
@@ -37205,6 +37320,67 @@
       ],
       "barstol": [
         "barkrakk"
+      ],
+      "spisebord": [
+        "kjøkkenbord",
+        "spisestuebord",
+        "middagsbord"
+      ],
+      "kjokkenstol": [
+        "spisestol"
+      ],
+      "seng": [
+        "dobbeltseng",
+        "enkeltseng"
+      ],
+      "sofa": [
+        "kanapé",
+        "couch",
+        "toseter",
+        "treseter"
+      ],
+      "bokhylle": [
+        "Billy"
+      ],
+      "sovesofa": [
+        "sofaseng"
+      ],
+      "sjeselong": [
+        "chaiselong",
+        "chaise longue"
+      ],
+      "skjenk": [
+        "sideboard"
+      ],
+      "sidebord": [
+        "avlastningsbord",
+        "lampebord"
+      ],
+      "konsollbord": [
+        "entrébord"
+      ],
+      "hengekoye": [
+        "hammock"
+      ],
+      "reol": [
+        "bokreol"
+      ],
+      "krakk": [
+        "pall"
+      ],
+      "puff": [
+        "pouf",
+        "sittepuff"
+      ],
+      "benk": [
+        "sittebenk"
+      ],
+      "vinskap": [
+        "vinreol",
+        "vinstativ"
+      ],
+      "klappstol": [
+        "sammenleggbar stol"
       ]
     }
   },
@@ -44734,20 +44910,18 @@
       "sjokoladeis",
       "hvit sjokolade",
       "dulce de leche",
-      "Lotus/speculoospålegg",
+      "Lotus/speculoospålegg/Biscoff/Lotus Biscoff/speculoos",
       "farin",
       "brunt sukker",
       "mandler",
       "hasselnøtter",
-      "strøssel",
-      "blåbær",
-      "bringebær",
+      "strøssel/sjokoladestrøssel/sprinkles",
       "kiwi",
       "mango",
       "fersken",
       "pære",
       "eple",
-      "kirsebær",
+      "kirsebær/moreller",
       "bjørnebær",
       "solbær",
       "kompott",
@@ -44800,30 +44974,65 @@
       "Spekepølse",
       "Solbærsyltetøy",
       "Rips",
-      "Stikkelsbær"
+      "Stikkelsbær",
+      "multesyltetøy",
+      "rabarbrasyltetøy",
+      "plommesyltetøy",
+      "kirsebærsyltetøy",
+      "bjørnebærsyltetøy",
+      "ripssyltetøy",
+      "stikkelsbærsyltetøy",
+      "margarin",
+      "pølse",
+      "perlesukker",
+      "agavesirup",
+      "tranebær",
+      "plomme",
+      "ananas",
+      "nektarin",
+      "pasjonsfrukt",
+      "granateple",
+      "rosiner",
+      "valnøtter",
+      "pekannøtter",
+      "mandelsmør",
+      "pistasjkrem",
+      "kondensert melk",
+      "granola",
+      "chèvre",
+      "Snøfrisk",
+      "brie"
     ],
     "alias": {
       "krem": [
         "pisket krem",
         "pisket fløte",
-        "kremfløte pisket"
+        "kremfløte pisket",
+        "spraykrem",
+        "vispet krem"
       ],
       "is": [
         "iskrem"
       ],
       "sjokoladepalegg": [
-        "sjokopålegg"
+        "sjokopålegg",
+        "hasselnøttkrem"
       ],
       "romme": [
         "seterrømme",
-        "rømme naturell"
+        "rømme naturell",
+        "lettrømme",
+        "sour cream"
       ],
       "kylling": [
         "fried chicken",
         "stekt kylling"
       ],
       "brunost": [
-        "geitost"
+        "geitost",
+        "Gudbrandsdalsost",
+        "fløtemysost",
+        "mysost"
       ],
       "sjokolade": [
         "smeltet sjokolade"
@@ -44831,6 +45040,79 @@
       "kanelsukker": [
         "sukker og kanel",
         "kanel og sukker"
+      ],
+      "syltetoy": [
+        "jam",
+        "bærsyltetøy"
+      ],
+      "smor": [
+        "meierismør"
+      ],
+      "sukker": [
+        "strøsukker"
+      ],
+      "sirup": [
+        "lys sirup",
+        "mørk sirup",
+        "golden syrup"
+      ],
+      "lonnesirup": [
+        "maple syrup",
+        "maplesirup"
+      ],
+      "ost": [
+        "hvitost",
+        "Norvegia",
+        "Jarlsberg"
+      ],
+      "egg": [
+        "speilegg",
+        "stekt egg",
+        "kokt egg"
+      ],
+      "kremost": [
+        "Philadelphia"
+      ],
+      "yoghurt": [
+        "gresk yoghurt",
+        "vaniljeyoghurt"
+      ],
+      "lemoncurd": [
+        "sitronkrem"
+      ],
+      "karamellsaus": [
+        "karamell",
+        "saltkaramell",
+        "saltkaramellsaus"
+      ],
+      "kokos": [
+        "kokosmasse",
+        "kokosflak"
+      ],
+      "marshmallows": [
+        "marshmallowkrem",
+        "Fluff"
+      ],
+      "peanottsmor": [
+        "peanut butter"
+      ],
+      "tyttebaer": [
+        "rørte tyttebær"
+      ],
+      "baer": [
+        "rørte bær"
+      ],
+      "jordbaer": [
+        "markjordbær"
+      ],
+      "skinke": [
+        "kokt skinke"
+      ],
+      "sjokoladesaus": [
+        "sjokoladesirup"
+      ],
+      "fruktsalat": [
+        "fruktcocktail"
       ]
     }
   },
@@ -44848,38 +45130,33 @@
       "kilebein i foten",
       "trapesoidbein",
       "brystvirvel",
-      "lendevirvel",
+      "lendevirvel/korsryggvirvel",
       "nesemusling",
       "hørselsbein/øreknokler",
-      "halsvirvel",
+      "halsvirvel/nakkevirvel",
       "trapezoideum",
-      "kjeveben",
-      "overkjevebein",
-      "ryggsøyle",
-      "ribbe",
       "halsvirvler",
-      "os zygomaticum",
       "concha nasalis inferior",
-      "carpalbein",
-      "os cuboideum",
-      "os naviculare",
-      "os cuneiforme",
-      "os sesamoideum"
+      "underarmsbein"
     ],
     "alias": {
       "kjeve": [
         "mandibula",
-        "underkjevebein"
+        "underkjevebein",
+        "mandibel",
+        "kjeveben"
       ],
       "tannvirvel": [
         "aksis"
       ],
       "kragebein": [
-        "clavicula"
+        "clavicula",
+        "kravebein"
       ],
       "setebein": [
         "sittebein",
-        "os ischii"
+        "os ischii",
+        "ischium"
       ],
       "plogbein": [
         "plogskjærbein",
@@ -44907,17 +45184,21 @@
       ],
       "kinnbein": [
         "zygoma",
-        "zygomatisk bein"
+        "zygomatisk bein",
+        "os zygomaticum"
       ],
       "batbein": [
         "navikulare",
-        "scaphoideum"
+        "scaphoideum",
+        "os naviculare"
       ],
       "terningbein": [
-        "kuboid"
+        "kuboid",
+        "os cuboideum"
       ],
       "kileformedebein": [
-        "kuneiforme"
+        "kuneiforme",
+        "os cuneiforme"
       ],
       "manebein": [
         "lunatum"
@@ -44933,7 +45214,8 @@
       ],
       "fingerbein": [
         "falanger",
-        "phalanger"
+        "phalanger",
+        "phalanx"
       ],
       "mellomhandsbein": [
         "metakarpaler"
@@ -44942,25 +45224,32 @@
         "metatarsaler"
       ],
       "kneskal": [
-        "kneskjell"
+        "kneskjell",
+        "patella"
       ],
       "korsbein": [
-        "os sacrum"
+        "os sacrum",
+        "sacrum"
       ],
       "tarmbein": [
-        "os ilium"
+        "os ilium",
+        "ilium"
       ],
       "skambein": [
-        "os pubis"
+        "os pubis",
+        "pubis"
       ],
       "tungebein": [
-        "os hyoideum"
+        "os hyoideum",
+        "hyoid"
       ],
       "kilebein": [
-        "os sphenoidale"
+        "os sphenoidale",
+        "sphenoid"
       ],
       "silbein": [
-        "os ethmoidale"
+        "os ethmoidale",
+        "ethmoid"
       ],
       "nesebein": [
         "os nasale"
@@ -44972,18 +45261,68 @@
         "os palatinum"
       ],
       "ribbein": [
-        "costae"
+        "costae",
+        "ribbe",
+        "costa"
       ],
       "hoftebein": [
         "os coxae"
       ],
       "handrotsbein": [
         "carpalia",
-        "karpalbein"
+        "karpalbein",
+        "carpalbein"
       ],
       "fotrotsbein": [
         "tarsalia",
         "tarsalbein"
+      ],
+      "larbein": [
+        "os femoris"
+      ],
+      "brystbein": [
+        "sternum"
+      ],
+      "bekken": [
+        "pelvis"
+      ],
+      "haelbein": [
+        "calcaneus"
+      ],
+      "sprangbein": [
+        "ankelbein"
+      ],
+      "halebein": [
+        "coccyx",
+        "os coccygis"
+      ],
+      "overkjeve": [
+        "maxilla",
+        "overkjevebein"
+      ],
+      "ryggvirvel": [
+        "vertebra"
+      ],
+      "skulderblad": [
+        "scapula"
+      ],
+      "hammeren": [
+        "malleus"
+      ],
+      "ambolten": [
+        "incus"
+      ],
+      "stigboylen": [
+        "stapes"
+      ],
+      "trapesbein": [
+        "trapezium"
+      ],
+      "trekantbein": [
+        "triquetrum"
+      ],
+      "sesambein": [
+        "os sesamoideum"
       ]
     }
   },

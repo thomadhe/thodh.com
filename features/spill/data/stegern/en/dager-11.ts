@@ -55,7 +55,7 @@ export const enDager11: EnDag[] = [
           "multer": "cloudberries", "tyttebær": "lingonberries", "eplemos": "apple sauce/applesauce", "ost": "cheese", "skinke": "ham", "kremost": "cream cheese",
           "vaniljekrem": "vanilla cream/crème pâtissière", "vaniljesaus": "custard/vanilla sauce", "kesam": "quark", "yoghurt": "yogurt", "smørkaramell": "butterscotch",
           "fløtekaramell": "toffee/cream caramel", "kylling": "chicken", "fruktsalat": "fruit salad", "frukt": "fruit", "nøtter": "nuts", "kokos": "coconut",
-          "pålegg": "cold cuts/sandwich toppings", "gravlaks": "gravlax", "rekesalat": "prawn salad/shrimp salad", "sylte": "brawn/head cheese",
+          "gravlaks": "gravlax", "rekesalat": "prawn salad/shrimp salad", "sylte": "brawn/head cheese",
           "fårepølse": "mutton sausage",
         },
       },
