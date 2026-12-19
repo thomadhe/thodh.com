@@ -72,7 +72,18 @@
       "Case Closed on Silver Shore",
       "Bumblebee",
       "Forest for the Trees",
-      "A Fine Blue Line"
+      "A Fine Blue Line",
+      "I Call Your Name",
+      "The Way We Talk",
+      "As If",
+      "Between the Halo and the Horn",
+      "Bluest of Blue",
+      "Make Me Understand",
+      "You Have What It Takes",
+      "Summer Rain",
+      "Oh My Word",
+      "This Is Our Home",
+      "A Break in the Clouds"
     ],
     "alias": {
       "butterflybutterfly": [
@@ -2150,6 +2161,15 @@
       ],
       "saintmalo": [
         "St. Malo"
+      ],
+      "clermontferrand": [
+        "Clermont"
+      ],
+      "nice": [
+        "Nizza"
+      ],
+      "lepuyenvelay": [
+        "Le Puy"
       ]
     },
     "ekstra": [
@@ -2399,7 +2419,42 @@
       "Hossegor",
       "Lacanau",
       "Propriano",
-      "L'Île-Rousse"
+      "L'Île-Rousse",
+      "Trouville/Trouville-sur-Mer",
+      "Saint-Gervais/Saint-Gervais-les-Bains",
+      "Papeete",
+      "Nouméa",
+      "Pointe-à-Pitre",
+      "Chablis",
+      "Montignac",
+      "Châteauneuf-du-Pape",
+      "Cancale",
+      "Kaysersberg",
+      "Eguisheim",
+      "Obernai",
+      "Arromanches/Arromanches-les-Bains",
+      "Sainte-Mère-Église",
+      "Vézelay",
+      "Cluny",
+      "Vaison-la-Romaine",
+      "Lourmarin",
+      "Guingamp",
+      "Sochaux",
+      "Oyonnax",
+      "Roscoff",
+      "Senlis",
+      "Provins",
+      "Auvers-sur-Oise",
+      "Barbizon",
+      "Font-Romeu",
+      "Saint-Martin-de-Ré",
+      "Les Arcs",
+      "La Plagne",
+      "Les Gets",
+      "Flaine",
+      "La Clusaz",
+      "Serre Chevalier",
+      "Cap Ferret/Lège-Cap-Ferret"
     ]
   },
   "Nevn en by i Hellas": {
@@ -25026,7 +25081,10 @@
   "Nevn en pizza": {
     "alias": {
       "hawaii": [
-        "Hawaiian pizza"
+        "Hawaiian pizza",
+        "ananas",
+        "ananaspizza",
+        "pizza med ananas"
       ],
       "pizzabianca": [
         "Kvit pizza",
@@ -25067,10 +25125,18 @@
         "kebab"
       ],
       "bigone": [
-        "Big One Classic"
+        "Big One Classic",
+        "Big One Pepperoni",
+        "Big One Original"
       ],
       "grandiosa": [
-        "Grandiosa Original"
+        "Grandiosa Original",
+        "Grandiosa Pepperoni",
+        "Grandiosa Kebab",
+        "Grandiosa Bacon",
+        "Grandiosa Snackpizza",
+        "Grandiosa Lett",
+        "Grandis"
       ],
       "flammekueche": [
         "flammkuchen",
@@ -25085,7 +25151,8 @@
       ],
       "funghi": [
         "sopp-pizza",
-        "soppizza"
+        "soppizza",
+        "sopp"
       ],
       "tonno": [
         "tunfiskpizza"
@@ -25102,6 +25169,32 @@
       "quattrostagioni": [
         "fire årstider",
         "four seasons"
+      ],
+      "tacopizza": [
+        "taco"
+      ],
+      "skinkepizza": [
+        "skinke"
+      ],
+      "ostepizza": [
+        "ost",
+        "cheese",
+        "cheese pizza"
+      ],
+      "biffpizza": [
+        "biff"
+      ],
+      "kjottdeigpizza": [
+        "kjøttdeig"
+      ],
+      "bbqkylling": [
+        "BBQ",
+        "barbecue",
+        "kylling",
+        "BBQ-pizza"
+      ],
+      "veganpizza": [
+        "vegansk"
       ]
     },
     "ekstra": [
@@ -25114,7 +25207,7 @@
       "jumbo slice",
       "matzah pizza",
       "Pizza bagel",
-      "pizza by the slice",
+      "pizza by the slice/pizzaslice/pizzastykke",
       "pizza cake",
       "Pizza Rossini",
       "pizzetta",
@@ -25140,7 +25233,7 @@
       "pepperoni og ananas",
       "Billys",
       "pizza med reker",
-      "rekepizza",
+      "rekepizza/reker",
       "laksepizza",
       "hvitløkspizza",
       "pesto-pizza",
@@ -25152,7 +25245,13 @@
       "Langpannepizza",
       "Hjemmelaget pizza",
       "Steinovnspizza",
-      "Vedfyrt pizza"
+      "Vedfyrt pizza",
+      "panzerotti",
+      "pizza fiorentina/fiorentina",
+      "tandooripizza/tandoori",
+      "chorizopizza/chorizo",
+      "baconpizza/bacon",
+      "tynnbunnspizza/thin crust/tynn bunn"
     ]
   },
   "Nevn en pølsetype": {
@@ -33165,7 +33264,8 @@
       ],
       "teide": [
         "Pico del Teide",
-        "El Teide"
+        "El Teide",
+        "Tenerife"
       ],
       "kilimanjaro": [
         "Kibo"
@@ -33208,6 +33308,23 @@
       ],
       "mountshasta": [
         "Shasta"
+      ],
+      "beerenberg": [
+        "Jan Mayen"
+      ],
+      "cumbrevieja": [
+        "La Palma"
+      ],
+      "eldfell": [
+        "Heimaey"
+      ],
+      "soufrierehills": [
+        "Montserrat"
+      ],
+      "sundhnukur": [
+        "Sundhnúksgígar",
+        "Sundhnukagigar",
+        "Grindavík"
       ]
     },
     "ekstra": [
@@ -33254,7 +33371,7 @@
       "Dukono",
       "Dzenzurskij/Dzenzursky",
       "El Chichón",
-      "Epomeo/Mount Epomeo",
+      "Epomeo/Mount Epomeo/Ischia",
       "Erciyes/Mount Erciyes",
       "Esjufjöll",
       "Española Island",
@@ -33417,7 +33534,7 @@
       "Nyamuragira",
       "Mount Meru",
       "Pico",
-      "Timanfaya",
+      "Timanfaya/Lanzarote",
       "Fogo",
       "Tristan da Cunha",
       "Big Ben/Heard",
@@ -33501,7 +33618,13 @@
       "Pu'u 'Ō'ō",
       "Thrihnukagigur",
       "Holuhraun",
-      "Geldingadalir"
+      "Geldingadalir",
+      "Bouvetøya/Bouvet",
+      "Peter I Øy",
+      "Ruang",
+      "Lewotobi/Lewotobi Laki-laki",
+      "Marapi",
+      "Lipari"
     ]
   },
   "Nevn en ølstil eller øltype": {
@@ -45336,7 +45459,7 @@
       "diakon",
       "resepsjonist",
       "kontorfullmektig",
-      "kantinemedarbeider",
+      "kantinemedarbeider/kantinearbeider",
       "pasientvert",
       "vekter/sikkerhetsvakt",
       "tolk",
@@ -45344,17 +45467,17 @@
       "helsesykepleier",
       "miljøterapeut",
       "vernepleier",
-      "AMK-operatør",
+      "AMK-operatør/AMK",
       "tannlege",
       "kirurgisk assistent",
       "anestesitekniker",
       "forsker",
       "professor",
-      "spesialist",
+      "spesialist/legespesialist",
       "kjøkkenassistent",
       "sosialarbeider",
       "familieterapeut",
-      "pedagog/sykehuslærer",
+      "pedagog/sykehuslærer/lærer",
       "sykepleiekoordinator",
       "fostermedisiner",
       "genetiker",
@@ -45364,8 +45487,16 @@
       "patologtekniker",
       "obdusent",
       "Pasientombud",
-      "Pleieassistent",
-      "Infeksjonsmedisiner/infeksjonslege"
+      "Pleieassistent/pleier",
+      "Infeksjonsmedisiner/infeksjonslege",
+      "elektriker",
+      "driftstekniker/driftsoperatør",
+      "rørlegger",
+      "snekker/tømrer",
+      "økonom/controller",
+      "jurist",
+      "innkjøper",
+      "lagermedarbeider"
     ],
     "alias": {
       "helsesekretaer": [
@@ -45387,10 +45518,14 @@
         "vaskepersonale"
       ],
       "ambulansearbeider": [
-        "ambulansesjåfør"
+        "ambulansesjåfør",
+        "paramedisiner",
+        "ambulansepersonell"
       ],
       "administrerendedirektor": [
-        "sykehusdirektør"
+        "sykehusdirektør",
+        "direktør",
+        "sykehussjef"
       ],
       "lege": [
         "doktor",
@@ -45440,6 +45575,22 @@
       ],
       "intensivsykepleier": [
         "spesialsykepleier"
+      ],
+      "radiograf": [
+        "røntgentekniker"
+      ],
+      "laborant": [
+        "labtekniker",
+        "laboratorietekniker"
+      ],
+      "kliniskernaeringsfysiolog": [
+        "dietist"
+      ],
+      "sykehusprest": [
+        "kapellan"
+      ],
+      "sykehusklovn": [
+        "klovn"
       ]
     }
   },
@@ -277620,6 +277771,21 @@
       ],
       "loosehead": [
         "loosehead prop"
+      ]
+    }
+  },
+  "Nevn et land som begynner på E": {
+    "ekstra": [
+      "Emiratene/De forente arabiske emirater/Forente arabiske emirater/Emirates",
+      "East Timor",
+      "España",
+      "Eesti",
+      "Éire/Eire",
+      "Ellada"
+    ],
+    "alias": {
+      "egypt": [
+        "Egypten"
       ]
     }
   }
