@@ -190,10 +190,10 @@ export const enDager12: EnDag[] = [
         alias: {
           "monstera": "monstera/Swiss cheese plant", "kaktus": "cactus", "orkidé": "orchid", "fredslilje": "peace lily", "gullranke": "pothos/devil's ivy/golden pothos",
           "svigermors tunge": "snake plant/mother-in-law's tongue", "sukkulent": "succulent/succulents", "gummiplante": "rubber plant/rubber tree",
-          "fiolin-fiken": "fiddle-leaf fig/fiddle leaf fig", "pengetre": "money tree/money plant", "julestjerne": "poinsettia", "palme": "palm", "bregne": "fern",
+          "fiolin-fiken": "fiddle-leaf fig/fiddle leaf fig", "pengetre": "money tree/money plant/jade plant/crassula", "julestjerne": "poinsettia", "palme": "palm", "bregne": "fern",
           "grønnrenner": "spider plant", "dracena": "dracaena/dragon tree", "zamioculcas": "ZZ plant/zamioculcas", "hoya": "hoya/wax plant", "julekaktus": "Christmas cactus",
           "anthurium": "anthurium/flamingo flower", "alokasia": "alocasia/elephant ear", "pilea": "Chinese money plant/pancake plant", "tradescantia": "tradescantia/inch plant",
-          "eføy": "ivy/English ivy", "fikus": "ficus/weeping fig", "krassula": "jade plant/crassula", "kokospalme": "coconut palm", "dvergpalme": "dwarf palm",
+          "eføy": "ivy/English ivy", "fikus": "ficus/weeping fig", "kokospalme": "coconut palm", "dvergpalme": "dwarf palm",
           "elefantfot": "ponytail palm/elephant's foot", "strelitzia": "bird of paradise/strelitzia", "kjøttetende plante": "carnivorous plant/Venus flytrap",
           "marant": "prayer plant/maranta", "kaffeplante": "coffee plant", "sitrontre": "lemon tree", "avokadoplante": "avocado plant", "tillandsia": "air plant/tillandsia",
           "bromelia": "bromeliad", "nepenthes": "pitcher plant/nepenthes", "soldogg": "sundew", "kroton": "croton", "schefflera": "umbrella plant/schefflera",

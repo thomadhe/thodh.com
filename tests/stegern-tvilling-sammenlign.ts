@@ -6,10 +6,10 @@ import { brukTvillinger, engelskFor, finnAlternativ, forslagForOppgave, oppgave 
 import { provetekster } from "./stegern-tvilling"
 
 // The slowest 6/7-stegern check, split by prompt so its parts run in parallel test files
-// (stegern-fangst-tvilling-1.test.ts and -2.test.ts). Prompt n belongs to part n % DELER; together the parts check
+// (stegern-fangst-tvilling-1.test.ts to -3.test.ts). Prompt n belongs to part n % DELER; together the parts check
 // every prompt and every text exactly as one run did.
 
-export const DELER = 2
+export const DELER = 3
 
 const allePrompter = [...stegernDager.flatMap((d) => [...d.sporsmal, d.finale]), ...stegernDuellBank]
 
