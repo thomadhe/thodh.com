@@ -19,6 +19,9 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // From 9.1.2027: the listed word with its category word.
+    "3.1: mozzarellaost → mozzarella",
+    "29.1: lagerol → lager",
     // From 10.1.2027: the Taylor Swift song, one letter group from One.
     "248.7: the1 → One",
     // From the lists of 4.1 and 6.1.2027: the listed word with its category word.
