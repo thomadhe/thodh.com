@@ -63,6 +63,42 @@ test("6/7-stegern fangst: sammensatte ord som ender på et svar", () => {
   assert.equal(vis(o, "pensel"), null)
 })
 
+test("6/7-stegern fangst: et ord banken kjenner fra et annet spørsmål, er fortsatt samme ord i en annen form", () => {
+  // "hunden", "legg" and "soldat" are answers of their own elsewhere; the list has the same word with another ending.
+  assert.equal(vis(syn("Test", "hund | | | | "), "hunden"), "hund")
+  assert.equal(vis(syn("Test", "legger | | | | "), "legg"), "legger")
+  assert.equal(vis(syn("Test", "soldater | | | | "), "soldat"), "soldater")
+  // Another word, or the same letters only without æ, ø and å, stays wrong.
+  assert.equal(vis(syn("Test", "fisker | | | | "), "fisk"), null)
+  assert.equal(vis(syn("Test", "skåler | | | | "), "skal"), null)
+  assert.equal(vis(syn("Test", "ale | | | | "), "alene"), null)
+  assert.equal(vis(syn("Test", "bar | | | | "), "bare"), null)
+})
+
+test("6/7-stegern fangst: en sammensetning som er eget svar på et nært spørsmål, er fortsatt en slags av svaret", () => {
+  const dom = (tekst: string, inn: string) => {
+    const s = allePrompter.find((x) => x.tekst === tekst)
+    assert.ok(s, `fant ikke ${tekst}`)
+    return vis(byggOppgave(s), inn)
+  }
+  for (const [tekst, inn, svar] of [
+    ["Nevn et dyr som legger egg", "vannsalamander", "salamander"],
+    ["Nevn et dyr som legger egg", "giftslange", "slange"],
+    ["Nevn en trekkfugl", "polarterne", "terne"],
+    ["Nevn et vinterplagg", "skiskjerf", "skjerf"],
+  ])
+    assert.ok([svar, inn].includes(dom(tekst, inn) ?? ""), `${tekst}: ${inn}`)
+  // The bank never has these beside their last part, or only on prompts far from this one.
+  for (const [tekst, inn] of [
+    ["Nevn en italiensk rett", "tannpasta"],
+    ["Nevn et rovdyr", "koalabjørn"],
+    ["Nevn et melkeprodukt", "solkrem"],
+    ["Nevn en idrett i sommer-OL", "utforsykling"],
+    ["Nevn et dyr man kan ha som kjæledyr", "flodhest"],
+  ])
+    assert.equal(dom(tekst, inn), null, `${tekst}: ${inn}`)
+})
+
 test("6/7-stegern fangst: kategoriordet i spørsmålet kan henge på svaret", () => {
   assert.equal(vis(syn("Nevn en slange", "boa, kobra | | | | "), "boaslange"), "boa")
   // An example no list has: a word listed elsewhere (sjakkspill, on a cabin since 7.1.2027) is only taken where it is written.

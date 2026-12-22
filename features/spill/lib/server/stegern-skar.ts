@@ -17,10 +17,10 @@ export type SprakPost = { f: number; h?: number[]; a?: [string[], string[]] }
 /**
  * Everything the bank knows about one key: per language (`no`, `en`), the raa flags (`r`, see `R`) for a key with æ, ø
  * or å, whether it is a bank word (`b`), its Ordbøkene headwords (`o`) and whether it is one (`l`). The bank prompts
- * related to a bank prompt (`beslektede`) sit under `PROMPT + its text` (`p`), its open-data extras under
- * `EKSTRA + its text` (`x`). `s` is what the reserve has under it (stegern-reserve-bygg.ts).
+ * related to a bank prompt (`beslektede`) sit under `PROMPT + its text` (`p`), the close ones among them (`naere`,
+ * Norwegian only) beside them (`n`), its open-data extras under `EKSTRA + its text` (`x`). `s` is what the reserve has under it (stegern-reserve-bygg.ts).
  */
-export type Post = { no?: SprakPost; en?: SprakPost; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; x?: EkstraSvar; s?: ReservePost[] }
+export type Post = { no?: SprakPost; en?: SprakPost; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; n?: number[]; x?: EkstraSvar; s?: ReservePost[] }
 export type Skar = Record<string, Post>
 
 export const F = { ord: 1, egen: 2, vanlige: 4, geo: 8, navneord: 16 }
@@ -145,6 +145,7 @@ export function latBank(k: Kilde): LatBank {
   const raa = (bit: number): Har => ({ has: (n) => ((post(n)?.r ?? 0) & bit) !== 0 })
   const kjente = (sprak: Sprak): Kjente => {
     const beslektede = new WeakMap<Oppgave, ReadonlySet<number>>()
+    const naere = new WeakMap<Oppgave, ReadonlySet<number>>()
     return {
       ord: flagg(sprak, F.ord),
       egen: flagg(sprak, F.egen),
@@ -160,6 +161,11 @@ export function latBank(k: Kilde): LatBank {
         let b = beslektede.get(o)
         if (!b) beslektede.set(o, (b = new Set(post(PROMPT + o.tekst)?.p?.[sprak] ?? [])))
         return b
+      },
+      naere(o) {
+        let n = naere.get(o)
+        if (!n) naere.set(o, (n = new Set(post(PROMPT + o.tekst)?.n ?? [])))
+        return n
       },
     }
   }
