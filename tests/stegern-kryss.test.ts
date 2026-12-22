@@ -19,6 +19,21 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // From the lists of 28.12.2026 to 2.1.2027: the listed word with its category word.
+    "2.3: hakkespettfugl → hakkespett",
+    "3.1: primost → prim",
+    "22.1: kvikklunsjsjokolade → Kvikk Lunsj",
+    "24.7: norsksprak → norsk",
+    "24.7: russisksprak → russisk",
+    "24.7: dansksprak → dansk",
+    "34.1: safarikjeks → Safari",
+    "34.1: tuckjeks → TUC",
+    "34.1: tomogjerrykjeks → Tom og Jerry",
+    "34.1: marylandcookies → Maryland",
+    "38.1: rakostsalat → råkost",
+    "62.3: duefugl → ringdue",
+    "99.7: russisksprak → russisk",
+    "110.1: kyllingterte → kyllingpai",
     // From the lists of 29. and 30.12.2026: the listed word with its category word.
     "3.1: norvegiaost → norvegia",
     "3.1: jarlsbergost → jarlsberg",
