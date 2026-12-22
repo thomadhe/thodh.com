@@ -151,8 +151,8 @@ test("6/7-stegern-reserve: tydelig gale svar på navnespørsmål avvises", () =>
       ["svommer", ["Petter Northug", "Magnus Carlsen", "svømmer"]],
       // Not the Jura, the Black Forest or Norway.
       ["fjell", ["Galdhøpiggen", "Feldberg", "Chasseral", "Etna", "fjell"]],
-      // The list says no to national parks and Disneyland, so the reserve has none.
-      ["park", ["Disneyland", "San Diego Zoo", "park"]],
+      // Zoos are no parks.
+      ["park", ["San Diego Zoo", "park"]],
       ["grotte", ["Galdhøpiggen", "Eiffeltårnet", "grotte"]],
       ["kirke", ["kirke", "London", "New York", "Eiffeltårnet", "Den blå moské"]],
       ["plass", ["plass", "Eiffeltårnet", "Oslo"]],

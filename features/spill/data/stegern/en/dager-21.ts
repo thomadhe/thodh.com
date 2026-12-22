@@ -425,7 +425,7 @@ export const enDager21: EnDag[] = [
           "śledź": "śledź/herring",
           karp: "carp",
         },
-        nei: "pelmeni, goulash, vodka, solyanka",
+        nei: "pelmeni, vodka, solyanka",
       },
       { tekst: "Name a country where English is an official language", nei: "Norway, Sweden, Denmark, Iceland, Germany, Cyprus, France" },
       {

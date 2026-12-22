@@ -62,7 +62,7 @@ export const enDager30: EnDag[] = [
         },
         nei: "Le Mans, Dakar, Monaco Grand Prix",
       },
-      { tekst: "Name a country music artist", nei: "Elvis Presley, Michael Jackson, Madonna, Metallica, Eminem" },
+      { tekst: "Name a country music artist", nei: "Michael Jackson, Madonna, Metallica, Eminem" },
       { tekst: "Name a film by James Cameron", nei: "Jaws, Alien, Star Wars, Jurassic Park, Gladiator" },
       {
         tekst: "Name a film by Lars von Trier",

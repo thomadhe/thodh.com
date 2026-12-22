@@ -72,7 +72,7 @@ export const dager23 = [
     ),
     sp(
       "Nevn et sted man må ha billett for å komme inn",
-      "kino, konsert, teater, fotballkamp, museum | opera/operaen, fly, tog, buss, båt/ferje, dyrepark/dyrehage/zoo, akvarium, fornøyelsespark/tivoli, festival, stadion, badeland/svømmehall/vannpark, sirkus, utstilling/kunstutstilling, Tusenfryd | standup/show/revy, ballett, musikal, ishall/skøytebane, alpinanlegg/skiheis/heis, planetarium, vitensenter, klatrepark, lekeland, trampolinepark, ishockeykamp/hockeykamp, håndballkamp, t-bane/trikk, Disneyland, slott, konserthus, idrettsarena/arena/idrettshall, nattklubb/discotek/diskotek/klubb/utested, cruise, Colosseum, OL, foredrag, parkeringshus | galleri, bowlinghall, gondol/Fløibanen, Holmenkollen, Nasjonalmuseet, Munchmuseet/Munch, Hurtigruten, messe, Louvre, Eiffeltårnet, Legoland, Liseberg, spa, Bø Sommarland/Sommarland | boksekamp",
+      "kino, konsert, teater, fotballkamp, museum | opera/operaen, fly, tog, buss, båt/ferje, dyrepark/dyrehage/zoo, akvarium, fornøyelsespark/tivoli, festival, stadion, badeland/svømmehall/vannpark, sirkus, utstilling/kunstutstilling, Tusenfryd | standup/show, ballett, musikal, ishall/skøytebane, alpinanlegg/skiheis/heis, planetarium, vitensenter, klatrepark, lekeland, trampolinepark, ishockeykamp/hockeykamp, håndballkamp, t-bane/trikk, Disneyland, slott, konserthus, idrettsarena/arena/idrettshall, nattklubb/discotek/diskotek/klubb/utested, cruise, Colosseum, OL, foredrag, parkeringshus | galleri, bowlinghall, gondol/Fløibanen, Holmenkollen, Nasjonalmuseet, Munchmuseet/Munch, Hurtigruten, messe, Louvre, Eiffeltårnet, Legoland, Liseberg, spa, Bø Sommarland/Sommarland | boksekamp",
       { nei: "kirke, bibliotek, park, skole, butikk" },
     ),
     sp(

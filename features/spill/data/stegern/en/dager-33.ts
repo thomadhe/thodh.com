@@ -260,7 +260,7 @@ export const enDager33: EnDag[] = [
           digoksin: "digoxin",
           nitroglyserin: "nitroglycerin/nitroglycerine",
         },
-        nei: "vitamin C, coffee, alcohol, sugar, vaccine",
+        nei: "vitamin C, coffee, alcohol, sugar",
       },
       { tekst: "Name a capital city that starts with T" },
       { tekst: "Name a well-known film starring Denzel Washington", nei: "Titanic, Forrest Gump, Top Gun, The Shawshank Redemption" },

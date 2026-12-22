@@ -133,7 +133,7 @@ export const enDager14: EnDag[] = [
         "Katarina Parr": "Catherine Parr", "Dronningmoren": "the Queen Mother/Queen Mother", "Mary av Teck": "Mary of Teck/Queen Mary",
         "Dronning Alexandra": "Queen Alexandra", "Eleanor av Aquitaine": "Eleanor of Aquitaine", "Dronning Charlotte": "Queen Charlotte",
       },
-      nei: "Oliver Cromwell, Cromwell, Diana, Princess Diana, William, Harry, King Arthur, Arthur, Maud, Queen Maud, Prince Philip, Philip",
+      nei: "Oliver Cromwell, Cromwell, Diana, Princess Diana, Harry, King Arthur, Arthur, Maud, Queen Maud, Prince Philip, Philip",
     },
   },
   {

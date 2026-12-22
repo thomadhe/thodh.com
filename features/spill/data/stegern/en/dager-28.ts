@@ -583,7 +583,7 @@ export const enDager28: EnDag[] = [
           "Vladimir Majakovskij": "Vladimir Mayakovsky/Mayakovsky",
           "Marina Tsvetajeva": "Marina Tsvetaeva",
         },
-        nei: "Ibsen, Hamsun, Tolstoy, Dickens, J.K. Rowling",
+        nei: "Tolstoy, Dickens, J.K. Rowling",
       },
       {
         tekst: "Name a type of roof or roof shape",

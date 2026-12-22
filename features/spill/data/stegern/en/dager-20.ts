@@ -667,7 +667,7 @@ export const enDager20: EnDag[] = [
           feer: "fairies/fairy",
         },
       },
-      { tekst: "Name a city in Japan", nei: "Seoul, Beijing, Shanghai, Bangkok, Okinawa, Busan" },
+      { tekst: "Name a city in Japan", nei: "Seoul, Beijing, Shanghai, Bangkok, Busan" },
       {
         tekst: "Name a venomous or poisonous animal",
         alias: {

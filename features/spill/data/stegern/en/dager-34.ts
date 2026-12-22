@@ -444,7 +444,7 @@ export const enDager34: EnDag[] = [
           kabintrykk: "cabin pressure",
           skott: "bulkhead",
         },
-        nei: "keel, mast, sail, steering wheel, exhaust",
+        nei: "keel, mast, sail, exhaust",
       },
       {
         tekst: "Name a place in Hedmarken (Norway)",

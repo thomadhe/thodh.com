@@ -20,6 +20,32 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // J7 and B3: same thing under a longer name
+    "12.1: rodbetesuppe → rødbetsuppe",
+    "16.1: tiramisukake → tiramisu",
+    "26.1: arrabbiatasaus → arrabbiata",
+    "26.1: gochujangsaus → gochujang",
+    "26.1: vindaloosaus → vindaloo",
+    "26.1: tikkamasalasaus → tikka masala",
+    "26.1: kormasaus → korma",
+    "26.1: makhanisaus → butter chicken-saus",
+    "33.1: mokkais → kaffe",
+    "33.1: kaffesorbet → kaffe",
+    "36.1: assamte → assam",
+    "36.1: englishbreakfasttea → english breakfast",
+    "48.1: pizzagrandiosa → Grandiosa",
+    "50.1: guaranabrus → Guaraná",
+    "55.3: pasjonsfruktplante → passjonsblomst",
+    "55.3: bambusplante → bambus",
+    "55.3: sukkerrorplante → sukkerrør",
+    "106.1: ingefaerkrydder → ingefær",
+    "324.5: recklinghausenssykdom → recklinghausen",
+    "324.5: hortonssykdom → hortons hodepine",
+    "465.3: dalsoup → dal",
+    // J7: same dish or spice
+    "12.1: ramensuppe → ramen",
+    "12.1: buljongsuppe → buljong",
+    "106.1: currypulver → karri",
     // April til juni 2027: samme sted i ubestemt og bestemt form
     "51.3: alvundfjord → Ålvundfjorden",
     "51.7: singloy → Singløya",
