@@ -187,16 +187,51 @@ test("6/7-stegern: skårene og stegern-lastere.ts er bygd av dagens lister", () 
   for (let i = 0; i < ANTALL_SKAR; i++) assert.ok(les(`stegern-skar/${i}.json`) === JSON.stringify(skar[i]) + "\n", `${utdatert} (skår ${i})`)
 })
 
-test("6/7-stegern: banken lastet i biter dømmer som hele banken", async () => {
-  const kopi = (x: unknown) => JSON.parse(JSON.stringify(x))
-  const bit = latBank({
+/** The bank as the server loads it, from the shards. */
+const iBiter = () =>
+  latBank({
     dagFiler: stegernDagerFiler.map((fil, f) => ({ n: fil.length, no: async () => fil, en: async () => enStegernDagerFiler[f] })),
     duellFiler: stegernDuellFiler.map((fil, f) => ({ n: fil.length, no: async () => fil, en: async () => enStegernDuellFiler[f] })),
     antallSkar: ANTALL_SKAR,
-    skar: async (i) => kopi(skar[i]),
+    skar: async (i) => JSON.parse(JSON.stringify(skar[i])),
     ordbankAvtrykk: L.helBank.ordbankAvtrykk(),
     reserveAvtrykk: L.helBank.reserveAvtrykk(),
   })
+
+test("6/7-stegern: skårene pakkes ut til det samme som banken har, for hvert ord", async () => {
+  // The packing (`pakkAliaser`, `en: 1`, `F.alene`, `pakkReserve`) may leave out repeats, and nothing else.
+  const bit = iBiter()
+  const nokler = skar.flatMap((s) => Object.keys(s)).filter((k) => /^[a-zæøå0-9]/.test(k))
+  await bit.forbered(nokler)
+  const uten = (l: unknown[] | undefined) => JSON.stringify(l && [...new Set(l.map((x) => JSON.stringify(x)))])
+  const ulike: string[] = []
+  for (const sprak of ["no", "en"] as const) {
+    const [hele, biter] = [L.byggAliaser(sprak), bit.ferdige!.aliaser(sprak)]
+    const [kjente, bitKjente] = [L.byggKjente(sprak), bit.ferdige!.kjente(sprak)]
+    for (const k of nokler) {
+      const [a, b] = [hele.get(k), biter.get(k)]
+      if (uten(a?.egen) !== uten(b?.egen) || uten(a?.alias) !== uten(b?.alias)) ulike.push(`${sprak} navn: ${k}`)
+      if (JSON.stringify(kjente.hvor.get(k)) !== JSON.stringify(bitKjente.hvor.get(k))) ulike.push(`${sprak} hvor: ${k}`)
+      for (const f of ["ord", "egen", "vanlige", "geo"] as const) if (kjente[f].has(k) !== bitKjente[f].has(k)) ulike.push(`${sprak} ${f}: ${k}`)
+    }
+  }
+  for (const k of nokler) if (JSON.stringify(L.helBank.reserve(k)) !== JSON.stringify(bit.reserve(k))) ulike.push(`reserve: ${k}`)
+  assert.deepEqual(ulike.slice(0, 20), [])
+})
+
+test("6/7-stegern: beslektede spørsmål telt samlet er de samme som ett og ett", () => {
+  for (const sprak of ["no", "en"] as const) {
+    const alle = L.beslektedeAlle(sprak)
+    L.helBank.allePrompter!().forEach((s, i) => {
+      if (i % 29) return
+      const o = L.oppgave(s, sprak)
+      assert.deepEqual(alle[i], { beslektede: L.beslektede(o), naere: L.naere(o) }, `${sprak}: ${s.tekst}`)
+    })
+  }
+})
+
+test("6/7-stegern: banken lastet i biter dømmer som hele banken", async () => {
+  const bit = iBiter()
   // Texts players type: each answer's names and near misses, and some real words, numbers and nonsense.
   const ekstra = ["sdgjk", "asdf", "norge", "Norway", "kong haral", "the beatles", "epler", "løver", "Lover", "Irak", "munk", "constructor", "1984", "ingenting", "hunden", "nektarin", "vannsalamander", "skiskjerf", "flyplassbuss"]
   const iDag = leggTilDager(STEGERN_START, 30)

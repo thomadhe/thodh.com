@@ -445,6 +445,9 @@ function ordKanon(s: string, tallord: Tallord = "alle") {
   return ferdig
 }
 
+/** What any rule of `fonetisk` changes: most names have none of it. */
+const LYDREGEL = /[chqxwzy]|skj|tj|gn|oe|ae|([a-z])\1/
+
 /**
  * Phonetic skeleton unifying common Norwegian/English/Italian spelling variants: sch/sh/skj/tj → sj, th → t,
  * c/ch/ck/q/qu → k, x → ks, ph → f, a silent h after r/g/k/d/b ("Rhodos", "Afghanistan", "Bhutan"), gn → nj
@@ -452,6 +455,7 @@ function ordKanon(s: string, tallord: Tallord = "alle") {
  * "kapucino" = "cappuccino", "njokki" = "gnocchi").
  */
 function fonetisk(s: string) {
+  if (!LYDREGEL.test(s)) return s
   return s
     .replace(/sch/g, "sj")
     .replace(/skj/g, "sj")
@@ -790,7 +794,7 @@ export function byggOppgave(s: StegernSporsmal, valg?: { utenEkstra?: boolean; s
     const hurtig = oppgaveCache[sprak].get(s)
     if (hurtig) return hurtig
   }
-  const oppgave = byggIndekser(s, medCache ? grunnFor(s, sprak) : byggGrunn(s, sprak, valg))
+  const oppgave = new SenOppgave(s, medCache ? grunnFor(s, sprak) : byggGrunn(s, sprak, valg))
   if (medCache) oppgaveCache[sprak].set(s, oppgave)
   return oppgave
 }
@@ -814,6 +818,9 @@ function grunnFor(s: StegernSporsmal, sprak: Sprak) {
   if (!g) grunnCache[sprak].set(s, (g = byggGrunn(s, sprak)))
   return g
 }
+
+/** The exact lookup of a bank prompt's answers, without building the costly looser ones (for the build of the shards). */
+export const noklerFor = (s: StegernSporsmal, sprak: Sprak): ReadonlyMap<string, number> => grunnFor(s, sprak).indeks
 
 const kuratertCache: Record<Sprak, WeakMap<StegernSporsmal, Grunn>> = { no: new WeakMap(), en: new WeakMap() }
 
@@ -1099,6 +1106,112 @@ function grunnNokler(alternativer: Alternativ[], forbokstav: string | null, nei:
   return { alternativer, navn, forbokstav, nei, sprak, egenListe, indeks, boyelige, boyeligeStammer, raaNokler, raaEgennavn }
 }
 
+/**
+ * A prompt whose looser lookups (`byggIndekser`, most of the work) are built the first time one is read. An answer
+ * that is on the list word for word, the usual one, needs none of them, in neither language.
+ */
+class SenOppgave implements Oppgave {
+  readonly tekst: string
+  readonly alternativer: Alternativ[]
+  readonly indeks: Map<string, number>
+  readonly raaNokler: Set<string>
+  readonly raaEgennavn: Set<string>
+  readonly boyelige: Map<string, number>
+  readonly boyeligeStammer: Map<string, number>
+  readonly forbokstav: boolean
+  readonly streng: boolean
+  readonly nei: Set<string>
+  readonly sprak: Sprak
+  readonly egenListe: boolean
+  private readonly bygg: () => Oppgave
+  private bygd: Oppgave | null = null
+
+  constructor(s: StegernSporsmal, g: Grunn) {
+    this.tekst = s.tekst
+    this.alternativer = g.alternativer
+    this.indeks = g.indeks
+    this.raaNokler = g.raaNokler
+    this.raaEgennavn = g.raaEgennavn
+    this.boyelige = g.boyelige
+    this.boyeligeStammer = g.boyeligeStammer
+    this.forbokstav = Boolean(g.forbokstav)
+    this.streng = s.streng ?? false
+    this.nei = g.nei
+    this.sprak = g.sprak
+    this.egenListe = g.egenListe
+    this.bygg = () => byggIndekser(s, g)
+  }
+
+  private get alt(): Oppgave {
+    return (this.bygd ??= this.bygg())
+  }
+  get kanonIndeks() {
+    return this.alt.kanonIndeks
+  }
+  get tittelIndeks() {
+    return this.alt.tittelIndeks
+  }
+  get loyseIndeks() {
+    return this.alt.loyseIndeks
+  }
+  get etternavnIndeks() {
+    return this.alt.etternavnIndeks
+  }
+  get fornavnIndeks() {
+    return this.alt.fornavnIndeks
+  }
+  get navnFonetisk() {
+    return this.alt.navnFonetisk
+  }
+  get ettordsNokler() {
+    return this.alt.ettordsNokler
+  }
+  get delOrd() {
+    return this.alt.delOrd
+  }
+  get navnOrd() {
+    return this.alt.navnOrd
+  }
+  get personNavn() {
+    return this.alt.personNavn
+  }
+  get sisteOrd() {
+    return this.alt.sisteOrd
+  }
+  get fonetiskIndeks() {
+    return this.alt.fonetiskIndeks
+  }
+  get katRegel() {
+    return this.alt.katRegel
+  }
+  get katStammer() {
+    return this.alt.katStammer
+  }
+  get tall() {
+    return this.alt.tall
+  }
+  get tallUtenOrd() {
+    return this.alt.tallUtenOrd
+  }
+  get kanonTall() {
+    return this.alt.kanonTall
+  }
+  get harTittel() {
+    return this.alt.harTittel
+  }
+}
+
+/** A name as `byggIndekser` reads it: its canonical words, their numbers (also without number words), and them as one text. */
+type LestNavn = { w: string[]; tall: string; tallUtenOrd: string; kk: string; /** `fonetisk(kk)`, once asked for. */ lyd?: string }
+function lesNavn(n: string): LestNavn {
+  const w = ordKanon(n)
+  const tall = tallAv(w)
+  // Without any number there is none without number words either.
+  return { w, tall, tallUtenOrd: tall && tallIOrd(n, "ingen"), kk: w.join("").replace(/aa/g, "a") }
+}
+/** The names read for a prompt in one language, kept until the other is built: most are the same in both. */
+const lesteNavn = new WeakMap<StegernSporsmal, Map<string, LestNavn>>()
+
 /** The lookups for one language's answers (see Oppgave). Norwegian builds exactly as before English came. */
 function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   const { alternativer, forbokstav, nei, sprak, indeks } = g
@@ -1119,6 +1232,13 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
   const delTreff = new Map<string, Set<number>>()
   const navnOrd: { i: number; ord: string[] }[] = []
   const streng = s.streng ?? false
+  const leste = lesteNavn.get(s) ?? new Map<string, LestNavn>()
+  if (!lesteNavn.delete(s)) lesteNavn.set(s, leste)
+  const les = (n: string) => {
+    let x = leste.get(n)
+    if (!x) leste.set(n, (x = lesNavn(n)))
+    return x
+  }
   // The answers that have a first or last name: a name only counts when one hand-written answer has it, or else
   // when only one answer has it at all (an open-data extra such as "Johann Ambrosius Bach" never steals "Bach").
   const merk = (kart: Map<string, Set<number>>, k: string, i: number) => {
@@ -1163,9 +1283,9 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
     loyseIndeks.set(lk, i)
   }
 
-  const leggTilFonetisk = (kk: string, tVal: string, i: number) => {
-    if (!kk || kk.length < 4 || forbokstav) return
-    const fk = `${fonetisk(kk)}|${tVal}`
+  const leggTilFonetisk = (lest: LestNavn, i: number) => {
+    if (lest.kk.length < 4 || forbokstav) return
+    const fk = `${(lest.lyd ??= fonetisk(lest.kk))}|${lest.tall}`
     if (!fonetiskIndeks.has(fk)) fonetiskIndeks.set(fk, i)
   }
 
@@ -1198,19 +1318,17 @@ function byggIndekser(s: StegernSporsmal, g: Grunn): Oppgave {
       const nokkelNr = j + 1
       // The answer that claimed the key (see `grunnNokler`) also gets its numbers and category stem.
       const eier = indeks.get(k) === i
-      // The name's canonical words, read once for both uses below.
-      const kanon = eier || !streng ? ordKanon(n) : []
       if (eier) {
-        tall.set(k, tallAv(kanon))
-        tallUtenOrd.set(k, tallIOrd(n, "ingen"))
+        const lest = les(n)
+        tall.set(k, lest.tall)
+        tallUtenOrd.set(k, lest.tallUtenOrd)
         leggTilKatStamme(k, i)
       }
       if (!streng) {
-        const w = kanon
-        const tVal = tallAv(w)
-        const kk = w.join("").replace(/aa/g, "a")
+        const lest = les(n)
+        const { w, tall: tVal, kk } = lest
         leggTilKanon(kk, tVal, i)
-        leggTilFonetisk(kk, tVal, i)
+        leggTilFonetisk(lest, i)
         // A hand-written one-word name ("Bach", "Stannis"), which a full name typed by a player may end or start with.
         if (w.length === 1 && !a.ekstra && kk.length >= 3 && !/^\d+$/.test(kk) && !nei.has(kk) && !ettordsNokler.has(kk)) ettordsNokler.set(kk, i)
         if (!forbokstav && w.length > 1) {
@@ -1520,9 +1638,9 @@ export function byggKjente(sprak: Sprak): ByggetKjente {
   return { ord, egen, vanlige, raa, raaEgen, hvor, prompter, prompt: (nr) => prompter[nr], geo }
 }
 
-const kuraterteNokler = new WeakMap<Oppgave, Set<string>>()
+const kuraterteNokler = new WeakMap<object, Set<string>>()
 /** A prompt's hand-written keys (no open-data extras). */
-function kuratert(o: Oppgave) {
+function kuratert(o: Pick<Oppgave, "indeks" | "alternativer">) {
   let k = kuraterteNokler.get(o)
   if (!k) {
     k = new Set<string>()
@@ -1572,6 +1690,44 @@ export function beslektede(o: Oppgave): number[] {
 export function naere(o: Oppgave, blant = beslektede(o)): number[] {
   const k = hentKjente(o.sprak)
   return blant.filter((nr) => beslektetMed(o, k, nr, NAER_SLEKT))
+}
+
+/**
+ * `beslektede` and `naere` of every bank prompt, in bank order. It counts what each prompt shares with the others word by word, not
+ * pair by pair (`beslektetMed`), and needs none of the looser lookups: seconds instead of half a minute.
+ */
+export function beslektedeAlle(sprak: Sprak): { beslektede: number[]; naere: number[] }[] {
+  const { prompter } = byggKjente(sprak)
+  const svar = new Map<string, number[]>()
+  const nei = new Map<string, number[]>()
+  const merk = (kart: Map<string, number[]>, k: string, nr: number) => {
+    const l = kart.get(k)
+    if (l) l.push(nr)
+    else kart.set(k, [nr])
+  }
+  prompter.forEach((p, nr) => {
+    for (const k of p.indeks.keys()) merk(svar, k, nr)
+    for (const k of p.nei) merk(nei, k, nr)
+  })
+  return allePrompter().map((s) => {
+    const o = grunnFor(s, sprak)
+    const egne = kuratert(o)
+    const delte = new Map<number, number>()
+    const tell = (l: number[] | undefined) => {
+      for (const nr of l ?? []) delte.set(nr, (delte.get(nr) ?? 0) + 1)
+    }
+    for (const x of o.nei) tell(svar.get(x))
+    for (const x of egne) {
+      tell(nei.get(x))
+      tell(svar.get(x))
+    }
+    const nok = (slekt: Slekt) =>
+      [...delte]
+        .filter(([nr, n]) => n >= Math.max(slekt.minDelte, slekt.minAndel * Math.min(egne.size, prompter[nr].indeks.size)))
+        .map(([nr]) => nr)
+        .sort((a, b) => a - b)
+    return { beslektede: nok(BESLEKTET), naere: nok(NAER_SLEKT) }
+  })
 }
 
 /**
