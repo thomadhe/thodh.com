@@ -108,7 +108,7 @@ export const dager19 = [
     ),
     sp(
       "Nevn en kjent kanal (en gravd vannvei)",
-      "Suezkanalen/Suez, Panamakanalen, Telemarkskanalen | Kielkanalen/Nord-Ostsee-kanalen, Göta kanal/Götakanalen, Canal Grande, Korintkanalen, Haldenkanalen, Eriekanalen, Canal du Midi, Keiserkanalen/Den store kanal, Manchester Ship Canal, Amsterdams kanaler/grachtene | Trollhätte kanal, Södertälje kanal, Kvitsjøkanalen/Belomorkanalen, Volga–Don-kanalen, Moskvakanalen, Main–Donau-kanalen/Rhinen–Main–Donau-kanalen, Mittellandkanal, Wellandkanalen, Rideaukanalen, Den kaledonske kanal/Caledonian Canal, Grand Union Canal, Dalslands kanal, Saimaakanalen, Nyhavn, Bridgewater Canal, Canal de Castilla, Karakumkanalen | |",
+      "Suezkanalen/Suez, Panamakanalen, Telemarkskanalen | Kielkanalen/Nord-Ostsee-kanalen, Göta kanal/Götakanalen, Canal Grande, Korintkanalen, Haldenkanalen, Eriekanalen, Canal du Midi, Keiserkanalen/Den store kanal, Manchester Ship Canal, Amsterdams kanaler/grachtene | Trollhätte kanal, Södertälje kanal, Kvitsjøkanalen/Belomorkanalen, Volga–Don-kanalen, Moskvakanalen, Main–Donau-kanalen/Rhinen–Main–Donau-kanalen, Mittellandkanal, Wellandkanalen, Rideaukanalen, Den kaledonske kanal/Caledonian Canal, Grand Union Canal, Dalslands kanal, Saimaakanalen, Nyhavn, Bridgewater Canal, Canal de Castilla, Karakumkanalen | Limfjordskanalen/Frederik VII's kanal, Odense kanal, Nicaraguakanalen | ",
       { nei: "Den engelske kanal, Bosporos, Gibraltarstredet, Øresund, Kattegat" },
     ),
   ),
@@ -121,7 +121,7 @@ export const dager19 = [
     sp("Nevn et land som grenser til Namibia", "#ZA, #BW | #AO | #ZM |  | @naboer:NA", { nei: "Zimbabwe, Mosambik, Lesotho" }),
     sp(
       "Nevn et dyr som begynner på S",
-      "sau, sel, slange, sebra, sjiraff, svane | skilpadde, spurv, sjimpanse, snegle, stork, struts, sardin, sild, sei, steinbit, sjøstjerne, sjøhest, sjøløve, sjøku, skjære, svale, stær, snøugle, snømus, sjakal, skunk, spekkhogger, springbukk, surikat, snøleopard, salamander, skorpion, sommerfugl, stokkand, svartbjørn, spissmus | sabeltanntiger, spermhval, sølvmåke, skrubbe/skrubbeflyndre, sverdfisk, sjøkreps, sjøpølse, sobel, steinbukk, skarv, stankelbein, silkeorm, skolopender, spyflue, sjøanemone, seihval, svin, storfe, sandløper, sjøorre, skogmus, skjeggagame, sølvrev, sitronsommerfugl, siamang, saiga, serval, sjøørret, sik, sjøpinnsvin, stingrokke, sandorm, skogsnegl, stjernemoll | |",
+      "sau, sel, slange, sebra, sjiraff, svane | skilpadde, spurv, sjimpanse, snegle, stork, struts, sardin, sild, sei, steinbit, sjøstjerne, sjøhest, sjøløve, sjøku, skjære, svale, stær, snøugle, snømus, sjakal, skunk, spekkhogger, springbukk, surikat, snøleopard, salamander, skorpion, sommerfugl, stokkand, svartbjørn, spissmus | sabeltanntiger, spermhval, sølvmåke, skrubbe/skrubbeflyndre, sverdfisk, sjøkreps, sjøpølse, sobel, steinbukk, skarv, stankelbein, silkeorm, skolopender, spyflue, sjøanemone, seihval, svin, storfe, sandløper, sjøorre, skogmus, skjeggagame, sølvrev, sitronsommerfugl, siamang, saiga, serval, sjøørret, sik, sjøpinnsvin, stingrokke, sandorm, skogsnegl, stjernemoll | Spove, Svart panter, Sumpgribb, Sjøoter/Havoter, Sommerfuglfisk | ",
       { nei: "giraff, kenguru" },
     ),
     sp(

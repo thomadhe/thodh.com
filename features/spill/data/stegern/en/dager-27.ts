@@ -245,7 +245,7 @@ export const enDager27: EnDag[] = [
         },
         nei: "car, bus, plane, bike, boat",
       },
-      { tekst: "Name a place in Grenland (Norway)", nei: "Kragerø, Notodden, Larvik, Sandefjord" },
+      { tekst: "Name a place in Grenland (Norway)", nei: "Notodden, Larvik, Sandefjord" },
       { tekst: "Name a country that has hosted the men's football World Cup" },
     ],
     finale: {

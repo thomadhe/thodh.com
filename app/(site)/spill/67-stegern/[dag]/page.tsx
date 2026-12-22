@@ -60,6 +60,12 @@ export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag
               en={`Capitals, accents and small typos don't matter. If you're just a couple of letters off an answer while typing, a suggestion pops up that you can tap or pick with Tab. With the clock on you get ${SEKUNDER} seconds per question, and whatever is in the field when time runs out gets sent. Answers in English and Norwegian both count; in English it can be a little harder.`}
             />
           </p>
+          <p className="font-mono text-[11px] text-neutral-400">
+            <T
+              no="Svarlistene bygger blant annet på stedsnavn fra Kartverket (CC BY 4.0), etternavn fra Statistisk sentralbyrå (CC BY 4.0) og Wikidata (CC0)."
+              en="The answer lists build on, among others, place names from Kartverket (CC BY 4.0), surnames from Statistics Norway (CC BY 4.0) and Wikidata (CC0)."
+            />
+          </p>
         </>
       }
     >

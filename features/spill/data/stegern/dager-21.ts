@@ -27,7 +27,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn en musikkfestival",
-      "Øyafestivalen/Øya, Roskilde/Roskilde-festivalen, Glastonbury, Coachella | Tomorrowland, Woodstock, Bergenfest, Tons of Rock, Palmesus, Piknik i Parken/PiP, Lollapalooza, Wacken/Wacken Open Air, Sziget, Pstereo, Slottsfjell, Kongsberg Jazzfestival, Moldejazz, Bukta, Trænafestivalen/Træna, Findings | Hovefestivalen/Hove, Quartfestivalen/Quart, Vinjerock, Utkant, Malakoff, Notodden Blues Festival/Notodden Blues, Førdefestivalen, Riddu Riđđu/Riddu Riddu, Rock in Rio, Primavera Sound/Primavera, Exit, Download, Reading, Leeds, Bonnaroo, Burning Man, Sweden Rock, Way Out West, Southside, Hurricane, Rock am Ring, Montreux Jazz Festival/Montreux Jazz, Ultra Music Festival/Ultra, Electric Daisy Carnival/EDC, Lowlands, Pinkpop, Pukkelpop, Rock Werchter, Hellfest | Norwegian Wood, by:Larm, Kalvøyafestivalen, Raumarock, Karmøygeddon, Inferno Metal Festival/Inferno, Beyond the Gates, Vossajazz, Olavsfestdagene, Festspillene i Bergen/Festspillene, Oslo Jazzfestival, Polarjazz, Nattjazz, Varangerfestivalen, Smukfest, Grøn Koncert, Tinderbox, NorthSide, Distortion, Flow Festival, Ruisrock, Peace & Love | ",
+      "Øyafestivalen/Øya, Roskilde/Roskilde-festivalen, Glastonbury, Coachella | Tomorrowland, Woodstock, Bergenfest, Tons of Rock, Palmesus, Piknik i Parken/PiP, Lollapalooza, Wacken/Wacken Open Air, Sziget, Pstereo, Slottsfjell, Kongsberg Jazzfestival, Moldejazz, Bukta, Trænafestivalen/Træna, Findings | Hovefestivalen/Hove, Quartfestivalen/Quart, Vinjerock, Utkant, Malakoff, Notodden Blues Festival/Notodden Blues, Førdefestivalen, Riddu Riđđu/Riddu Riddu, Rock in Rio, Primavera Sound/Primavera, Exit, Download, Reading, Leeds, Bonnaroo, Burning Man, Sweden Rock, Way Out West, Southside, Hurricane, Rock am Ring, Montreux Jazz Festival/Montreux Jazz, Ultra Music Festival/Ultra, Electric Daisy Carnival/EDC, Lowlands, Pinkpop, Pukkelpop, Rock Werchter, Hellfest | Norwegian Wood, by:Larm, Kalvøyafestivalen, Raumarock, Karmøygeddon, Inferno Metal Festival/Inferno, Beyond the Gates, Vossajazz, Olavsfestdagene, Festspillene i Bergen/Festspillene, Oslo Jazzfestival, Polarjazz, Nattjazz, Varangerfestivalen, Smukfest, Grøn Koncert, Tinderbox, NorthSide, Distortion, Flow Festival, Ruisrock, Peace & Love, Månefestivalen, Seljord Countryfestival/Seljordfestivalen/Seljord Country/Countryfestivalen i Seljord, Landstreffen, Landsfestivalen i gammaldansmusikk/Landsfestivalen, Mandalsfestivalen, Emmabodafestivalen/Emmaboda | ",
       { nei: "Eurovision, Melodi Grand Prix, Spellemann" },
     ),
   ),
@@ -40,7 +40,7 @@ export const dager21 = [
     sp("Nevn et land som grenser til Kamerun", "#NG | #TD, #CF, #GA | #CG, #GQ | | @naboer:CM", { nei: "Ghana, Benin, Niger, Sudan, Togo" }),
     sp(
       "Nevn en drøvtygger",
-      "ku/kyr/storfe, sau, geit, elg, reinsdyr/rein | hjort, rådyr, giraff, okse, antilope, bison, gnu, moskus/moskusfe/moskusokse, bøffel/vannbøffel/kafferbøffel, jak, kamel | gaselle, impala, kudu, oryks/oryx, springbukk, okapi, steinbukk, gemse, mufflon, dåhjort, kronhjort, wapiti, kalv, kje, lam, kvige, lama, dromedar, alpakka, urokse, vikunja, bukk | dikdik, eland/elandantilope, sabelantilope, tjukkhornsau/bighorn, villsau, hjortevilt, sitatunga, nyala, gaffelantilope/gaffelbukk, sebu/zebu, saiga, guanako, dådyr | ",
+      "ku/kyr/storfe, sau, geit, elg, reinsdyr/rein | hjort, rådyr, giraff, okse, antilope, bison, gnu, moskus/moskusfe/moskusokse, bøffel/vannbøffel/kafferbøffel, jak, kamel | gaselle, impala, kudu, oryks/oryx, springbukk, okapi, steinbukk, gemse, mufflon, dåhjort, kronhjort, wapiti, kalv, kje, lam, kvige, lama, dromedar, alpakka, urokse, vikunja, bukk | dikdik, eland/elandantilope, sabelantilope, tjukkhornsau/bighorn, villsau, hjortevilt, sitatunga, nyala, gaffelantilope/gaffelbukk, sebu/zebu, saiga, guanako, dådyr, gayal, Vannhjort | ",
       { nei: "hest, gris, kanin, elefant, neshorn, flodhest" },
     ),
     sp(
@@ -50,7 +50,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn et sted i Finnmark",
-      "Hammerfest, Alta, Kirkenes, Nordkapp, Vadsø, Vardø | Honningsvåg, Karasjok, Kautokeino, Tana/Deanu/Tana bru, Lakselv, Båtsfjord, Berlevåg, Mehamn, Sørøya, Magerøya, Porsanger, Sør-Varanger, Finnmarksvidda | Kjøllefjord, Havøysund, Hasvik, Loppa, Lebesby, Gamvik, Måsøy, Nesseby, Øksfjord, Bjørnevatn, Kvalsund, Skaidi, Neiden, Pasvik/Pasvikdalen, Grense Jakobselv, Ifjord, Vestertana, Seiland, Talvik, Varangerhalvøya, Varangerfjorden, Porsangerfjorden, Altafjorden, Knivskjellodden, Stabbursdalen, Masi, Hamningberg | Ekkerøy, Kiberg, Bugøynes, Svanvik, Kongsfjord, Gjesvær, Skarsvåg, Kamøyvær, Varangerbotn, Laksefjorden, Sennalandet, Rolvsøy, Repvåg | ",
+      "Hammerfest, Alta, Kirkenes, Nordkapp, Vadsø, Vardø | Honningsvåg, Karasjok, Kautokeino, Tana/Deanu/Tana bru, Lakselv, Båtsfjord, Berlevåg, Mehamn, Sørøya, Magerøya, Porsanger, Sør-Varanger, Finnmarksvidda | Kjøllefjord, Havøysund, Hasvik, Loppa, Lebesby, Gamvik, Måsøy, Nesseby, Øksfjord, Bjørnevatn, Kvalsund, Skaidi, Neiden, Pasvik/Pasvikdalen, Grense Jakobselv, Ifjord, Vestertana, Seiland, Talvik, Varangerhalvøya, Varangerfjorden, Porsangerfjorden, Altafjorden, Knivskjellodden, Stabbursdalen, Masi, Hamningberg | Ekkerøy, Kiberg, Bugøynes, Svanvik, Kongsfjord, Gjesvær, Skarsvåg, Kamøyvær, Varangerbotn, Laksefjorden, Sennalandet, Rolvsøy, Repvåg, Hasvåg | ",
       { nei: "Tromsø, Narvik, Harstad, Bodø, Lyngen, Skibotn, Senja, Kvænangen" },
     ),
     sp(
@@ -98,7 +98,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn et rovdyr",
-      "løve, tiger, ulv, bjørn, rev | gaupe, jerv, isbjørn, leopard, gepard, jaguar, puma, hyene, krokodille, hai, ørn, spekkhogger, brunbjørn, hund, edderkopp | katt, sel, oter, mår, røyskatt, snømus, mink, grevling, sjakal, prærieulv/coyote, dingo, villhund/afrikansk villhund, grizzly/grizzlybjørn, tasmansk djevel/pungdjevel, komodovaran, hauk, falk, ugle, kongeørn, havørn, snøleopard, fjellrev, piraja, vaskebjørn, gribb, panter/svart panter, pyton, hvithai, alligator, anakonda, hubro | ozelot, karakal, serval, honninggrevling, skunk, ilder, mårhund, mangust, gjedde, barrakuda, tyrannosaurus/T. rex, velociraptor, slange, kobra | øyenstikker, manet",
+      "løve, tiger, ulv, bjørn, rev | gaupe, jerv, isbjørn, leopard, gepard, jaguar, puma, hyene, krokodille, hai, ørn, spekkhogger, brunbjørn, edderkopp | katt, sel, oter, mår, røyskatt, snømus, mink, grevling, sjakal, prærieulv/coyote, dingo, villhund/afrikansk villhund, grizzly/grizzlybjørn, tasmansk djevel/pungdjevel, komodovaran, hauk, falk, ugle, kongeørn, havørn, snøleopard, fjellrev, piraja, vaskebjørn, gribb, panter/svart panter, pyton, hvithai, alligator, anakonda, hubro | ozelot, karakal, serval, honninggrevling, skunk, ilder, mårhund, mangust, gjedde, barrakuda, tyrannosaurus/T. rex, velociraptor, slange, kobra, hund, binturong/bjørnemår/Bjørnekatt | øyenstikker, manet",
     ),
     sp(
       "Nevn en skrekkfilm",

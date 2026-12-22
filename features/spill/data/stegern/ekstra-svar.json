@@ -19716,6 +19716,9 @@
       "zagros": [
         "Zagros Mountains",
         "Zagrosfjellene"
+      ],
+      "denskandinaviskefjellkjeden": [
+        "Skanderne"
       ]
     },
     "ekstra": [
@@ -19915,7 +19918,6 @@
       "Vestlige Sierra Madre/Sierra Madre Occidental",
       "Vindhyafjellene/Vindhyafjella/Vindhya Range",
       "Vinson Massif",
-      "Virungafjellene/Virunga Mountains",
       "Vogelsberg",
       "Wasatch Range",
       "Westerwald",
@@ -51418,7 +51420,8 @@
         "Näätämöjoki"
       ],
       "nidelva": [
-        "Nittelva"
+        "Nittelva",
+        "Arendalselva"
       ],
       "pasvikelva": [
         "Paatsjoki"
@@ -91934,6 +91937,15 @@
       ],
       "rijksmuseum": [
         "Rijks"
+      ],
+      "metropolitanmuseum": [
+        "Metropolitan"
+      ],
+      "pergamonmuseet": [
+        "Pergamon"
+      ],
+      "frammuseet": [
+        "Fram"
       ]
     },
     "ekstra": [
@@ -92025,7 +92037,6 @@
       "National Museum of Indonesia",
       "National Museum of the American Indian",
       "National Museum of Women in the Arts",
-      "National September 11 Memorial & Museum",
       "Neues Museum",
       "Neuschwanstein/Neuschwanstein Castle",
       "Nikola Tesla-museet/Nikola Tesla Museum, Belgrade, Serbia",
@@ -200832,7 +200843,7 @@
       "Anadyr",
       "Kerulen",
       "Onon",
-      "Songhua",
+      "Songhua/Sungari",
       "Liao",
       "Yalu",
       "Tumen",
@@ -200844,7 +200855,7 @@
       "Shinano",
       "Tone",
       "Kiso",
-      "Red River/Den røde elv",
+      "Red River/Den røde elv/Rødefloden/Den røde flod",
       "Song Hong",
       "Tonle Sap",
       "Kapuas",
@@ -201179,6 +201190,10 @@
       ],
       "amur": [
         "Heilongjiang"
+      ],
+      "guleelv": [
+        "Den gule flod",
+        "Gule flod"
       ]
     }
   },
@@ -201638,7 +201653,9 @@
     ],
     "alias": {
       "lipariskeoyer": [
-        "Liparøyene"
+        "Liparøyene",
+        "De liparisk øyer",
+        "Lipariøyene"
       ],
       "lofoten": [
         "Lofotøyene",
@@ -237358,7 +237375,8 @@
       "Nome",
       "Lunde",
       "Rognstranda",
-      "Rødmyr"
+      "Rødmyr",
+      "Kragerø"
     ],
     "alias": {
       "heroya": [
@@ -239901,7 +239919,9 @@
       "Olavskirken på Avaldsnes/Olavskirken",
       "Bukkøy",
       "Vikingegarden",
-      "Sauda"
+      "Sauda",
+      "Bømlo",
+      "Mosterhamn"
     ]
   },
   "Nevn en hinduistisk gud eller gudinne": {
@@ -240232,7 +240252,7 @@
       "Mies van der Rohe-paviljongen/Barcelona-paviljongen",
       "CaixaForum",
       "Palau Nacional",
-      "Plaça d'Espanya",
+      "Plaça d'Espanya/Plaza España",
       "Arenas/Las Arenas",
       "Montjuïc-kirkegården",
       "Jardí Botànic",
@@ -240270,7 +240290,7 @@
       "Mercat del Born/El Born CCM",
       "Passeig del Born",
       "Museu de la Xocolata/Sjokolademuseet",
-      "Zoo de Barcelona/Barcelona Zoo",
+      "Zoo de Barcelona/Barcelona Zoo/Dyrehagen",
       "Parlament de Catalunya",
       "Castell dels Tres Dragons",
       "Cascada Monumental",
@@ -240367,7 +240387,8 @@
       "Sant Martí",
       "El Clot",
       "Fundació Antoni Tàpies",
-      "Moco Museum"
+      "Moco Museum",
+      "El Corte Inglés"
     ],
     "alias": {
       "campnou": [
@@ -240397,16 +240418,27 @@
         "Estadi Lluís Companys"
       ],
       "columbusmonumentet": [
-        "Mirador de Colom"
+        "Mirador de Colom",
+        "Columbus-statuen"
       ],
       "barrigotic": [
-        "Gothic Quarter"
+        "Gothic Quarter",
+        "Gotiske kvarter"
       ],
       "picassomuseet": [
         "Museu Picasso"
       ],
       "katedralen": [
         "Catedral de Barcelona"
+      ],
+      "arcdetriomf": [
+        "Triumfbuen"
+      ],
+      "mirostiftelsen": [
+        "Joan Miró-museet"
+      ],
+      "aquarium": [
+        "Akvariet"
       ]
     }
   },
@@ -241740,7 +241772,8 @@
       "Båly",
       "Norges sørligste punkt/Norges sørspiss",
       "Noregs sørlegaste punkt",
-      "Lindesnes-halvøya"
+      "Lindesnes-halvøya",
+      "Kvavik"
     ],
     "alias": {
       "underrestauranten": [
@@ -249644,7 +249677,9 @@
       ],
       "vmilandeveissykling": [
         "sykkel-VM",
-        "landeveis-VM"
+        "landeveis-VM",
+        "VM på sykkel",
+        "VM i sykling"
       ],
       "tourdesuisse": [
         "Sveits rundt"
@@ -249665,7 +249700,8 @@
         "San Sebastián"
       ],
       "omloophetnieuwsblad": [
-        "Omloop"
+        "Omloop",
+        "Het Volk"
       ],
       "kuurnebrusselkuurne": [
         "Kuurne"
@@ -257325,7 +257361,6 @@
       "Vaskerelven",
       "Sydneshaugen",
       "Muséplassen",
-      "Universitetet i Bergen/UiB",
       "Haukeland sykehus/Haukeland",
       "Ulriken Panorama",
       "Isdalen",
@@ -257481,6 +257516,9 @@
       ],
       "floyen": [
         "Fløien"
+      ],
+      "fantoftstavkirke": [
+        "Fantoft"
       ]
     }
   },
@@ -258287,7 +258325,8 @@
       "Råkvåg kirke",
       "Mosvik",
       "Storfosna",
-      "Kråkvåg"
+      "Kråkvåg",
+      "Rørvik"
     ],
     "alias": {
       "austratt": [
@@ -259885,7 +259924,8 @@
       "boblefisk",
       "bananedderkopp",
       "boremusling",
-      "blåringet blekksprut"
+      "blåringet blekksprut",
+      "Buskmeis"
     ],
     "alias": {
       "blekksprut": [
@@ -259893,7 +259933,8 @@
       ],
       "boa": [
         "boa constrictor",
-        "boaslange"
+        "boaslange",
+        "Boakvelerslange"
       ],
       "boffel": [
         "buffalo"
@@ -302356,7 +302397,7 @@
       "Garonnekanalen/Canal latéral à la Garonne",
       "Canal Saint-Martin",
       "Canal de l'Ourcq",
-      "Amsterdam-Rijnkanaal",
+      "Amsterdam-Rijnkanaal/Amsterdam-Rhinen-kanalen",
       "Noordzeekanaal",
       "Nieuwe Waterweg",
       "Singel",
@@ -302475,6 +302516,16 @@
       ],
       "kvitsjokanalen": [
         "Hvitehavskanalen"
+      ],
+      "mittellandkanal": [
+        "Midtlandskanalen",
+        "Midland Canal"
+      ],
+      "canalgrande": [
+        "Den store kanalen"
+      ],
+      "kielkanalen": [
+        "Kiel"
       ]
     }
   },
@@ -305598,7 +305649,6 @@
       "Film4",
       "BBC Films",
       "Heyday Films",
-      "Eon Productions",
       "EuropaCorp",
       "Bavaria Film",
       "X Filme",
@@ -305656,7 +305706,6 @@
       "Lucasfilm Animation",
       "DC Studios",
       "New Regency",
-      "Regency Enterprises",
       "Imagine Entertainment",
       "Happy Madison",
       "Point Grey Pictures",
@@ -311708,7 +311757,6 @@
       "pelssau",
       "killing",
       "moskushjort",
-      "gayal",
       "saola",
       "kob",
       "serow",
@@ -313814,7 +313862,6 @@
       "rovfugl",
       "tasmansk tiger",
       "panda",
-      "binturong/bjørnemår",
       "fiskemår",
       "frett",
       "stinkdyr",
@@ -313889,6 +313936,9 @@
       ],
       "leopard": [
         "tåkeleopard"
+      ],
+      "pyton": [
+        "Pytonslange"
       ]
     }
   },
@@ -318695,7 +318745,6 @@
       "Edge",
       "Trinity Church",
       "Federal Hall",
-      "New York Stock Exchange/NYSE",
       "Fearless Girl",
       "City Hall",
       "Brooklyn Heights Promenade",
@@ -318949,6 +318998,9 @@
       ],
       "intrepidmuseum": [
         "Intrepid Sea, Air & Space Museum"
+      ],
+      "thedakota": [
+        "Dakota Building"
       ]
     }
   },
@@ -324677,7 +324729,6 @@
       "Syncom",
       "Intelsat",
       "Thor-satellitten",
-      "NorSat",
       "Kepler-romteleskopet",
       "Spitzer-teleskopet",
       "Chandra-teleskopet",
@@ -324746,6 +324797,12 @@
       ],
       "sojuz": [
         "Sojuz-kapselen"
+      ],
+      "artemis": [
+        "Artemis 1"
+      ],
+      "viking1": [
+        "Viking"
       ]
     }
   },
@@ -325709,7 +325766,6 @@
       "Sofiero",
       "Glimmingehus",
       "Örebro slott",
-      "Vaxholm festning",
       "Borgholm slottsruin",
       "Koldinghus",
       "Nyborg slott",
@@ -325720,7 +325776,6 @@
       "Spøttrup",
       "Hammershus",
       "Olavinlinna/Nyslott",
-      "Åbo slott",
       "Tavastehus slott",
       "Sveaborg/Suomenlinna",
       "Blenheim Palace",
@@ -325986,7 +326041,10 @@
         "Château de Chenonceau"
       ],
       "prahaborg": [
-        "Hradschin"
+        "Hradschin",
+        "Prahaborgen",
+        "Praha-borgen",
+        "Praha slott"
       ],
       "penapalasset": [
         "Pena National Palace"
@@ -326005,6 +326063,9 @@
       ],
       "charlottenburg": [
         "Schloss Charlottenburg"
+      ],
+      "heidelbergslott": [
+        "Heidelberg"
       ]
     }
   },
@@ -326385,7 +326446,6 @@
       "David Brin",
       "John Scalzi",
       "Pierce Brown",
-      "Brødrene Strugatskij/Arkadij og Boris Strugatskij",
       "Karin Boye",
       "Harry Martinson",
       "E.E. Smith",
@@ -335594,7 +335654,9 @@
       ],
       "louvre": [
         "Louvre-pyramiden",
-        "Louvre-museet"
+        "Louvre-museet",
+        "Glasspyramiden",
+        "Pyramiden"
       ],
       "eiffeltarnet": [
         "Tour Eiffel",
@@ -335611,6 +335673,9 @@
       ],
       "tourmontparnasse": [
         "Montparnasse-tårnet"
+      ],
+      "tuileriene": [
+        "Tuileriehagen"
       ]
     }
   },
@@ -337789,7 +337854,8 @@
       "Folla",
       "Renaelva/Rena elv",
       "Opphus",
-      "Jordet"
+      "Jordet",
+      "Braskereidfoss"
     ]
   },
   "Nevn en låt av Usher": {
