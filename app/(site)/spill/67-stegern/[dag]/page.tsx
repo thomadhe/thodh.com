@@ -62,8 +62,8 @@ export default async function Page({ params }: PageProps<"/spill/67-stegern/[dag
           </p>
           <p className="font-mono text-[11px] text-neutral-400">
             <T
-              no="Svarlistene bygger blant annet på stedsnavn fra Kartverket (CC BY 4.0), etternavn fra Statistisk sentralbyrå (CC BY 4.0) og Wikidata (CC0)."
-              en="The answer lists build on, among others, place names from Kartverket (CC BY 4.0), surnames from Statistics Norway (CC BY 4.0) and Wikidata (CC0)."
+              no="Svarlistene bygger blant annet på stedsnavn fra Kartverket (CC BY 4.0), etternavn fra Statistisk sentralbyrå (CC BY 4.0), byer fra GeoNames (CC BY 4.0), veier fra Statens vegvesen (NLOD) og Wikidata (CC0)."
+              en="The answer lists build on, among others, place names from Kartverket (CC BY 4.0), surnames from Statistics Norway (CC BY 4.0), towns from GeoNames (CC BY 4.0), roads from the Norwegian Public Roads Administration (NLOD) and Wikidata (CC0)."
             />
           </p>
         </>

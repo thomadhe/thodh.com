@@ -151,7 +151,7 @@ export const enDager35: EnDag[] = [
           "Haga parken": "Haga Park",
           "Kristiansand Dyrepark": "Kristiansand Zoo",
         },
-        nei: "Yellowstone, Grand Canyon, Disneyland, Jotunheimen, Hardangervidda, Serengeti",
+        nei: "Disneyland",
       },
       {
         tekst: "Name a cable or connector",

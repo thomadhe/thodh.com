@@ -417,7 +417,7 @@ export const enDager32: EnDag[] = [
           Bastillen: "the Bastille/Place de la Bastille",
           "Montparnasse-tårnet": "Montparnasse Tower/Tour Montparnasse",
         },
-        nei: "Big Ben, Colosseum, Statue of Liberty, Brandenburg Gate, Sagrada Família",
+        nei: "Big Ben, Colosseum, Brandenburg Gate, Sagrada Família",
       },
       { tekst: "Name a character from Skam (Norwegian teen drama)", nei: "Eleven, Sheldon, Jon Snow, Walter White" },
       {

@@ -3,8 +3,12 @@
 // the server.
 
 import barnebokforfatter from "../../data/stegern-reserve/barnebokforfatter.json"
+import basketballspiller from "../../data/stegern-reserve/basketballspiller.json"
 import bilmodell from "../../data/stegern-reserve/bilmodell.json"
+import biolog from "../../data/stegern-reserve/biolog.json"
 import bokser from "../../data/stegern-reserve/bokser.json"
+import bukt from "../../data/stegern-reserve/bukt.json"
+import by from "../../data/stegern-reserve/by.json"
 import countryartist from "../../data/stegern-reserve/countryartist.json"
 import dyr from "../../data/stegern-reserve/dyr.json"
 import elektroniskArtist from "../../data/stegern-reserve/elektronisk-artist.json"
@@ -14,6 +18,7 @@ import etternavn from "../../data/stegern-reserve/etternavn.json"
 import fantasyForfatter from "../../data/stegern-reserve/fantasy-forfatter.json"
 import filmkomponist from "../../data/stegern-reserve/filmkomponist.json"
 import filmselskap from "../../data/stegern-reserve/filmselskap.json"
+import fjell from "../../data/stegern-reserve/fjell.json"
 import fjellkjede from "../../data/stegern-reserve/fjellkjede.json"
 import flyplass from "../../data/stegern-reserve/flyplass.json"
 import flyselskap from "../../data/stegern-reserve/flyselskap.json"
@@ -21,12 +26,20 @@ import flytype from "../../data/stegern-reserve/flytype.json"
 import fornoyelsespark from "../../data/stegern-reserve/fornoyelsespark.json"
 import foss from "../../data/stegern-reserve/foss.json"
 import fotballklubb from "../../data/stegern-reserve/fotballklubb.json"
+import fotballtrener from "../../data/stegern-reserve/fotballtrener.json"
 import friidrettsutover from "../../data/stegern-reserve/friidrettsutover.json"
+import fysiker from "../../data/stegern-reserve/fysiker.json"
+import gate from "../../data/stegern-reserve/gate.json"
 import golfspiller from "../../data/stegern-reserve/golfspiller.json"
+import grotte from "../../data/stegern-reserve/grotte.json"
 import innsjo from "../../data/stegern-reserve/innsjo.json"
+import ishockeyspiller from "../../data/stegern-reserve/ishockeyspiller.json"
 import jazzmusiker from "../../data/stegern-reserve/jazzmusiker.json"
 import kanal from "../../data/stegern-reserve/kanal.json"
+import kirke from "../../data/stegern-reserve/kirke.json"
+import kjemiker from "../../data/stegern-reserve/kjemiker.json"
 import magasin from "../../data/stegern-reserve/magasin.json"
+import matematiker from "../../data/stegern-reserve/matematiker.json"
 import motorsykkelmerke from "../../data/stegern-reserve/motorsykkelmerke.json"
 import museum from "../../data/stegern-reserve/museum.json"
 import musikkfestival from "../../data/stegern-reserve/musikkfestival.json"
@@ -35,21 +48,32 @@ import norskFotballspiller from "../../data/stegern-reserve/norsk-fotballspiller
 import norskHandballspiller from "../../data/stegern-reserve/norsk-handballspiller.json"
 import norskSelskap from "../../data/stegern-reserve/norsk-selskap.json"
 import norskSted from "../../data/stegern-reserve/norsk-sted.json"
+import oy from "../../data/stegern-reserve/oy.json"
 import oygruppe from "../../data/stegern-reserve/oygruppe.json"
+import park from "../../data/stegern-reserve/park.json"
+import plass from "../../data/stegern-reserve/plass.json"
+import polfarer from "../../data/stegern-reserve/polfarer.json"
 import rapper from "../../data/stegern-reserve/rapper.json"
 import romfartoy from "../../data/stegern-reserve/romfartoy.json"
 import severdighet from "../../data/stegern-reserve/severdighet.json"
 import skip from "../../data/stegern-reserve/skip.json"
+import skyskraper from "../../data/stegern-reserve/skyskraper.json"
 import slott from "../../data/stegern-reserve/slott.json"
 import stadion from "../../data/stegern-reserve/stadion.json"
+import stedIsland from "../../data/stegern-reserve/sted-island.json"
+import sund from "../../data/stegern-reserve/sund.json"
 import svenskArtist from "../../data/stegern-reserve/svensk-artist.json"
+import svommer from "../../data/stegern-reserve/svommer.json"
 import sykkelritt from "../../data/stegern-reserve/sykkelritt.json"
 import syklist from "../../data/stegern-reserve/syklist.json"
+import tegneserieskaper from "../../data/stegern-reserve/tegneserieskaper.json"
 import tennisspiller from "../../data/stegern-reserve/tennisspiller.json"
+import universitet from "../../data/stegern-reserve/universitet.json"
 import utenlandskFotballspiller from "../../data/stegern-reserve/utenlandsk-fotballspiller.json"
+import vokalgruppe from "../../data/stegern-reserve/vokalgruppe.json"
 import { omrader } from "../geografi"
 import { byggKjente, engelskFor, kanoniser, noklerFor, normaliser, type Bank, type ReservePost } from "./stegern-motor"
-import { SLAG, type Slag } from "./stegern-slag"
+import { SLAG, stedsform, type Slag } from "./stegern-slag"
 
 /** [shown name, English name if another, how many Wikipedias have it, other names, places it serves, tags], "|" between names. */
 type Rad = [string, string, number, string, string, string?]
@@ -99,6 +123,30 @@ const DATA = {
   syklist,
   tennisspiller,
   "utenlandsk-fotballspiller": utenlandskFotballspiller,
+  oy,
+  sund,
+  bukt,
+  fjell,
+  plass,
+  gate,
+  skyskraper,
+  kirke,
+  park,
+  universitet,
+  grotte,
+  fysiker,
+  kjemiker,
+  matematiker,
+  biolog,
+  polfarer,
+  tegneserieskaper,
+  svommer,
+  basketballspiller,
+  ishockeyspiller,
+  fotballtrener,
+  vokalgruppe,
+  "sted-island": stedIsland,
+  by,
 } as unknown as Record<string, Rad[]>
 
 const delt = (s: string) => (s ? s.split("|") : [])
@@ -170,9 +218,16 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
       const byer = merk(delt(steder), kjenthet, (_, k) => !landnavn.has(k))
       return { vis, en, egne, korte: [...korte, ...byer], nivaa: nivaaFor(slag, kjenthet, [...egne, ...byer].some(iBanken)) }
     })
+    // Other spellings of a place the lists have.
+    const former = new Map<string, string[]>()
+    if (slag.stedsnavn) for (const k of paLista) former.set(stedsform(k), [...(former.get(stedsform(k)) ?? []), k])
     const poster = ting.map((t, i): ReservePost | null => {
       if (!t) return null
-      const lista = [...t.egne, ...t.korte.filter((k) => eier.get(k)?.i === i)].filter((k) => paLista.has(k))
+      const sammeSted = slag.stedsnavn ? t.egne.flatMap((k) => former.get(stedsform(k)) ?? []) : []
+      const lista = [...new Set([...t.egne, ...t.korte.filter((k) => eier.get(k)?.i === i), ...sammeSted])].filter((k) => paLista.has(k))
+      // Its own name before a nickname: Stevenage is on the list before "The Boro", which is also Middlesbrough's.
+      const eget = normaliser(t.vis).slice(0, 5)
+      lista.sort((a, b) => Number(b.startsWith(eget)) - Number(a.startsWith(eget)))
       return [nr, t.vis, t.nivaa, lista.join(" "), t.en]
     })
     // What every one of these prompts has word for word is never looked up here (see `finnTreff`).

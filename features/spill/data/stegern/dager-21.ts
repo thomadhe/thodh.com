@@ -40,7 +40,7 @@ export const dager21 = [
     sp("Nevn et land som grenser til Kamerun", "#NG | #TD, #CF, #GA | #CG, #GQ | | @naboer:CM", { nei: "Ghana, Benin, Niger, Sudan, Togo" }),
     sp(
       "Nevn en drøvtygger",
-      "ku/kyr/storfe, sau, geit, elg, reinsdyr/rein | hjort, rådyr, giraff, okse, antilope, bison, gnu, moskus/moskusfe/moskusokse, bøffel/vannbøffel/kafferbøffel, jak, kamel | gaselle, impala, kudu, oryks/oryx, springbukk, okapi, steinbukk, gemse, mufflon, dåhjort, kronhjort, wapiti, kalv, kje, lam, kvige, lama, dromedar, alpakka, urokse, vikunja, bukk | dikdik, eland/elandantilope, sabelantilope, tjukkhornsau/bighorn, villsau, hjortevilt, sitatunga, nyala, gaffelantilope/gaffelbukk, sebu/zebu, saiga, guanako, dådyr, gayal, Vannhjort | ",
+      "ku/kyr/storfe, sau, geit, elg, reinsdyr/rein | hjort, rådyr, giraff, okse, antilope, bison, gnu, moskus/moskusfe/moskusokse, bøffel/vannbøffel/kafferbøffel, jak, kamel | gaselle, impala, kudu, oryks/oryx, springbukk, okapi, steinbukk, gemse, mufflon, dåhjort/dådyr, kronhjort, wapiti, kalv, kje, lam, kvige, lama, dromedar, alpakka, urokse, vikunja, bukk | dikdik, eland/elandantilope, sabelantilope, tjukkhornsau/bighorn, villsau, hjortevilt, sitatunga, nyala, gaffelantilope/gaffelbukk, sebu/zebu, saiga, guanako, gayal, Vannhjort | ",
       { nei: "hest, gris, kanin, elefant, neshorn, flodhest" },
     ),
     sp(

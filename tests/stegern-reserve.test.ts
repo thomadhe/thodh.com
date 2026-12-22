@@ -5,7 +5,7 @@ import type { StegernSporsmal } from "../features/spill/data/stegern/typer"
 import { leggTilDager } from "../features/spill/lib/dag"
 import * as L from "../features/spill/lib/server/stegern-logikk"
 import { nivaaFor } from "../features/spill/lib/server/stegern-reserve-bygg"
-import { SLAG, slagFor } from "../features/spill/lib/server/stegern-slag"
+import { SLAG, slagFor, stedsform } from "../features/spill/lib/server/stegern-slag"
 import { hoppDm, STEGERN_START } from "../features/spill/lib/stegern"
 
 // The reserve: names of a kind of thing (stadiums, airports …) the server knows beyond the prompt's own list.
@@ -40,6 +40,15 @@ test("6/7-stegern-reserve: et sted godtas bare der ledeteksten spør", () => {
       ["sted-grenland", ["Stridsklev"], ["Larvik"]],
       ["sted-stavanger", ["Boganes", "Dusavik"], ["Trondheim", "Bodø"]],
       ["sted-by-vestlandet", ["Kvernaland"], ["Oslo", "Hamar", "Bodø"]],
+      ["sted-nordmore", ["Todalen", "Torvikbukt"], ["Ålesund", "Hamar", "Molde sentrum"]],
+      ["sted-e6", ["Fauske", "Korgen"], ["Bergen", "Geilo", "Kristiansand"]],
+      ["sted-e39-e18", ["Knarvik", "Vikeså"], ["Hammerfest", "Røros", "Geilo"]],
+      ["sted-romerike", ["Rånåsfoss", "Bjørkelangen"], ["Hamar", "Drammen", "Bergen"]],
+      ["sted-valdres", ["Ryfoss", "Bagn"], ["Geilo", "Lillehammer", "Voss"]],
+      ["sted-tromso", ["Kroken", "Ersfjordbotn"], ["Bodø", "Alta", "Harstad"]],
+      ["sted-gate-oslo", ["Hegdehaugsveien", "Toftes gate"], ["Torgallmenningen", "Champs-Élysées"]],
+      ["sted-oy-oslofjorden", ["Lindøya", "Gressholmen"], ["Smøla", "Hitra", "Gotland"]],
+      ["sted-by-sorlandet", ["Tvedestrand"], ["Oslo", "Bergen", "Hamar"]],
     ] as [string, string[], string[]][]) {
       for (const n of ja) assert.equal(dom(forste(id), n, sprak)?.vis, n, `${id}: ${n}`)
       for (const n of nei) assert.equal(dom(forste(id), n, sprak), null, `${id}: ${n}`)
@@ -56,6 +65,35 @@ test("6/7-stegern-reserve: snevre ledetekster tar bare det som passer kravet", (
   for (const sprak of SPRAK) {
     for (const [id, ja, nei] of [
       ["elv-amerika", ["Pilcomayo", "Marañón"], ["Donau", "Mekong", "Glomma"]],
+      ["elv-asia", ["Kızılırmak", "Damodar"], ["Donau", "Nilen", "Glomma", "Mississippi"]],
+      ["elv-afrika", ["Ruzizi", "Lualaba"], ["Donau", "Mekong", "Glomma"]],
+      ["oy-storbritannia", ["Colonsay", "Lundy"], ["Gotland", "Kreta", "Irland"]],
+      ["oy-ostersjoen", ["Naissaar", "Fejø"], ["Kreta", "Orust", "Skye", "Visingsö"]],
+      ["oy-sverige", ["Resarö", "Kållandsö"], ["Bornholm", "Hitra", "Kreta"]],
+      ["oy-kroatia", ["Šipan", "Žirje"], ["Kreta", "Capri", "Gotland"]],
+      ["oy-italia", ["Montecristo", "Giglio"], ["Korfu", "Hvar", "Gotland"]],
+      ["oy-makaronesia", ["Alegranza", "Corvo"], ["Mallorca", "Kreta", "Skye"]],
+      ["oy-atlanterhavet", ["Surtsey", "Gough Island"], ["Kreta", "Bali", "Gotland", "Hvar"]],
+      ["klubb-nederland", ["Telstar", "Roda JC"], ["Celtic", "Rosenborg", "Porto"]],
+      ["klubb-england", ["Accrington Stanley", "Bury"], ["Arsenal", "Liverpool", "Celtic", "Rosenborg"]],
+      ["klubb-tyrkia-hellas-russland", ["Göztepe", "Panionios"], ["Celtic", "Porto", "Ajax"]],
+      ["klubb-frankrike", ["Guingamp", "Le Havre"], ["Ajax", "Porto", "Rosenborg"]],
+      ["klubb-portugal", ["Belenenses", "Estoril"], ["Ajax", "Real Madrid", "Santos"]],
+      ["klubb-brasil-argentina", ["Avaí", "Banfield"], ["Benfica", "Real Madrid", "Ajax"]],
+      ["by-andalucia", ["Lepe", "Priego de Córdoba"], ["Barcelona", "Valencia", "Lisboa"]],
+      ["by-ungarn-tsjekkia", ["Znojmo", "Baja"], ["Wien", "Bratislava", "Warszawa"]],
+      ["by-bayern", ["Dachau", "Weilheim"], ["Berlin", "Stuttgart", "Salzburg"]],
+      ["by-california", ["Lompoc", "Tulare"], ["Seattle", "Las Vegas", "Miami"]],
+      ["by-florida", ["Ocala", "Deltona"], ["Atlanta", "Los Angeles", "Houston"]],
+      ["by-russland", ["Tsjita", "Syktyvkar"], ["Kyiv", "Minsk", "Riga"]],
+      ["by-england", ["Whitby", "Kettering"], ["Edinburgh", "Cardiff", "Dublin"]],
+      ["by-skottland", ["Peebles", "Nairn"], ["London", "Belfast", "Manchester"]],
+      ["by-irland", ["Mallow", "Ballina"], ["Edinburgh", "London", "Cardiff"]],
+      ["by-toscana", ["Bibbiena", "Poppi"], ["Roma", "Milano", "Napoli"]],
+      ["by-midtosten", ["Hamadan", "Taiz"], ["Aten", "Casablanca", "Delhi"]],
+      ["by-balkan", ["Bitola", "Pleven"], ["Budapest", "Wien", "Roma"]],
+      ["by-thailand-vietnam", ["Udon Thani", "Vinh"], ["Singapore", "Manila", "Jakarta"]],
+      ["by-indonesia-filippinene", ["Pontianak", "Tacloban"], ["Bangkok", "Singapore", "Hanoi"]],
       ["elv-norge", ["Suldalslågen", "Gaula"], ["Donau", "Mississippi", "Torneträsk"]],
       ["elv-utenfor-europa", ["Pilcomayo", "Irtysj"], ["Donau", "Glomma", "Rhinen"]],
       ["klubb-spania", ["Real Unión", "Numancia"], ["Juventus", "Celtic", "Porto", "Rosenborg"]],
@@ -64,6 +102,10 @@ test("6/7-stegern-reserve: snevre ledetekster tar bare det som passer kravet", (
       ["klubb-alpene", ["Westerlo", "Xamax", "Admira"], ["Ajax", "Lille", "Freiburg"]],
       ["severdighet-paris", ["Pont Neuf", "Conciergerie"], ["Big Ben", "Sagrada Familia", "Times Square"]],
       ["severdighet-new-york", ["Carnegie Hall"], ["Eiffeltårnet", "Big Ben"]],
+      // Nobody goes to see an ordinary street or a tube station, and neither is a building.
+      ["severdighet-oslo", ["Grusomhetens Teater", "Sagene kirke"], ["Sannergata", "Eiffeltårnet"]],
+      ["bygning-oslo", ["Grusomhetens Teater", "Gimle kino"], ["Sannergata", "Ekraveien", "Eiffeltårnet"]],
+      ["severdighet-london", ["Loftus Road"], ["Alperton", "Eiffeltårnet"]],
       ["severdighet-bergen", ["Nykirken", "Korskirken"], ["Nidarosdomen", "Eiffeltårnet"]],
       ["dyr-s", ["Småspove", "Splitterne"], ["Hund", "Løve", "Solsikke"]],
       ["dyr-b", ["Bøksanger", "Brølape"], ["Katt", "Løve", "Bjørk"]],
@@ -99,6 +141,28 @@ test("6/7-stegern-reserve: tydelig gale svar på navnespørsmål avvises", () =>
       ["norsk-handballspiller", ["Petter Northug", "Mikkel Hansen"]],
       ["utenlandsk-fotballspiller", ["Erling Haaland", "Magnus Carlsen"]],
       ["eplesort", ["eple", "Banan", "Pære"]],
+      // Wikidata calls these physicists, chemists and so on too.
+      ["fysiker", ["Goethe", "Immanuel Kant", "Anton van Leeuwenhoek", "Magnus Carlsen"]],
+      ["kjemiker", ["Jokeren", "Dolph Lundgren", "Barbara McClintock"]],
+      ["matematiker", ["Professor Moriarty", "Karl Popper", "Petter Northug"]],
+      ["biolog", ["Charles Dickens", "Paul Walker", "Thom Yorke"]],
+      ["polfarer", ["Nansenpass", "Petter Northug", "Neil Armstrong"]],
+      ["tegneserieskaper", ["Donald Duck", "Magnus Carlsen", "Henrik Ibsen"]],
+      ["svommer", ["Petter Northug", "Magnus Carlsen", "svømmer"]],
+      // Not the Jura, the Black Forest or Norway.
+      ["fjell", ["Galdhøpiggen", "Feldberg", "Chasseral", "Etna", "fjell"]],
+      // The list says no to national parks and Disneyland, so the reserve has none.
+      ["park", ["Disneyland", "San Diego Zoo", "park"]],
+      ["grotte", ["Galdhøpiggen", "Eiffeltårnet", "grotte"]],
+      ["kirke", ["kirke", "London", "New York", "Eiffeltårnet", "Den blå moské"]],
+      ["plass", ["plass", "Eiffeltårnet", "Oslo"]],
+      ["gate", ["gate", "E6", "Eiffeltårnet"]],
+      ["skyskraper", ["bygning", "Eiffeltårnet", "Oslo"]],
+      ["universitet", ["skole", "Galtvort", "Norge"]],
+      ["vokalgruppe", ["Metallica", "Beyoncé", "Coldplay"]],
+      ["ishockeyspiller", ["Petter Northug", "Lionel Messi", "Magnus Carlsen"]],
+      ["fotballtrener", ["Magnus Carlsen", "Petter Northug", "trener"]],
+      ["basketballspiller", ["Lionel Messi", "Petter Northug", "Michael Phelps"]],
     ] as [string, string[]][]) for (const n of nei) assert.equal(dom(forste(id), n, sprak), null, `${sprak} ${id}: ${n}`)
   }
 })
@@ -132,10 +196,33 @@ test("6/7-stegern-reserve: kortformer gir svaret på lista med svarets nivå", (
   }
 })
 
+test("6/7-stegern-reserve: en kirke, en plass og et universitet kjennes igjen slik man sier dem på norsk", () => {
+  for (const sprak of SPRAK) {
+    for (const [id, former] of [
+      ["kirke", ["Vituskatedralen", "St. Vitus-katedralen"]],
+      ["kirke", ["Exeter", "domkirken i Exeter", "Exeterkatedralen", "Exeter Cathedral"]],
+      ["plass", ["Bastilleplassen", "Place de la Bastille"]],
+      ["universitet", ["Leeds", "Universitetet i Leeds", "University of Leeds"]],
+    ] as [string, string[]][]) {
+      const svar = former.map((n) => dom(forste(id), n, sprak))
+      for (const [i, n] of former.entries()) assert.ok(svar[i] && svar[i]!.vis === svar[0]!.vis, `${sprak} ${id}: ${n}`)
+    }
+    // A parish church is not its town.
+    assert.equal(dom(forste("kirke"), "Røros", sprak), null)
+  }
+})
+
 test("6/7-stegern-reserve: en kortform flere svar deler, går til det håndskrevne svaret eller til ingen av dem", () => {
   const s = (svar: string): StegernSporsmal => ({ ...forste("bilmodell"), svar })
   assert.equal(dom(s("Opel Zyxa|Ford Zyxa|Fiat Uno|Fiat Ducato|Fiat Doblo"), "Zyxa"), null)
   assert.equal(dom(s("Opel Zyxa|Ford Fiesta|Fiat Uno|Fiat Ducato|Fiat Doblo"), "Zyxa")?.vis, "Opel Zyxa")
+})
+
+test("6/7-stegern-reserve: en annen skrivemåte av et sted på lista er det samme stedet", () => {
+  for (const [a, b] of [["Oldervik", "Oldervika"], ["Nakholmen", "Nakkholmen"], ["Trøym", "Trøim"], ["Kverneland", "Kvernaland"], ["Vågslid", "Vågsli"], ["Møvik", "Møvig"], ["Vengsøya", "Vengsøy"]]) assert.equal(stedsform(L.normaliser(a)), stedsform(L.normaliser(b)), `${a} og ${b}`)
+  for (const [a, b] of [["Haga", "Hagan"], ["Sand", "Sande"], ["Berg", "Berge"], ["Strøm", "Strømmen"], ["Moen", "Mo"], ["Nes", "Neset"]]) assert.notEqual(stedsform(L.normaliser(a)), stedsform(L.normaliser(b)), `${a} og ${b}`)
+  const s = prompter("sted-tromso")[0]
+  assert.equal(L.finnTreff(s, "Oldervika")?.vis, "Oldervik")
 })
 
 test("6/7-stegern-reserve: et reservenavn for et svar på lista får aldri egne poeng", () => {
@@ -157,13 +244,14 @@ test("6/7-stegern-reserve: et reservenavn for et svar på lista får aldri egne 
 test("6/7-stegern-reserve: ord lista har som gale (nei), avvises fortsatt, også med et annet navn", () => {
   const nei = (x?: string) => (x ?? "").split(",").map((n) => n.trim()).filter(Boolean)
   let andreNavn = 0
+  // The reserve's other names for something a list says itself, by kind: [name, what the list calls it].
+  const perSlag = new Map<number, [string, string[]][]>()
+  for (const [k, poster] of L.reserve()) for (const [slag, , , lista] of poster) if (lista) perSlag.set(slag, [...(perSlag.get(slag) ?? []), [k, lista.split(" ")]])
   for (const s of alle.filter((x) => slagFor(x.tekst) >= 0)) {
     const sperret = new Set([...nei(s.nei), ...nei(L.engelskFor(s)?.nei)].map(L.normaliser))
     for (const n of nei(s.nei)) assert.equal(dom(s, n), null, `${s.tekst}: ${n}`)
-    // The reserve's other names for the same thing.
-    for (const [k, poster] of L.reserve()) {
-      const post = poster.find((p) => p[0] === slagFor(s.tekst))
-      if (!post?.[3].split(" ").some((x) => sperret.has(x)) || L.finnSvar(s, k) !== null) continue
+    for (const [k, lista] of perSlag.get(slagFor(s.tekst)) ?? []) {
+      if (!lista.some((x) => sperret.has(x)) || L.finnSvar(s, k) !== null) continue
       andreNavn++
       assert.equal(dom(s, k), null, `${s.tekst}: ${k}`)
     }

@@ -20,6 +20,12 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // April til juni 2027: samme sted i ubestemt og bestemt form
+    "51.3: alvundfjord → Ålvundfjorden",
+    "51.7: singloy → Singløya",
+    "51.7: torgersoy → Torgersøya",
+    "51.7: grytoy → Grytøya",
+    "436.1: svinoy → Svinøya",
     // verk og figurer juli til september (C3) og J6
     "26.1: sataysaus → satay",
     "29.1: sourbeer → sour",

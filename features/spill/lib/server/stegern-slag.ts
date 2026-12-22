@@ -48,7 +48,25 @@ export type Slag = {
   bareNorsk?: true
   /** Rows in the data that are no answer here, by the name shown. */
   ikke?: string[]
+  /** Norwegian place names: "Oldervika" is the list's Oldervik, and "Nakkholmen" its Nakholmen (see `stedsform`). */
+  stedsnavn?: true
 }
+
+/**
+ * A place name's key without what its spellings differ in: definite or not ("Oldervik", "Oldervika"), double letters
+ * ("Nakholmen", "Nakkholmen"), "øi" for "øy", and the vowel before the last part ("Kverneland", "Kvernaland").
+ */
+export const stedsform = (k: string) =>
+  k
+    .replace(/aa/g, "a")
+    .replace(/w/g, "v")
+    .replace(/oi/g, "oy")
+    .replace(/th/g, "t")
+    .replace(/vig(?=en|a|$)/, "vik")
+    .replace(/([a-z])\1/g, "$1")
+    .replace(/(?<=.{2})(vik|oy|bygd|vatn|fjord|dal|myr|strand|bukt|sund|eid|holm|lid?)(?:a|en|et|i)?$/, "$1")
+    .replace(/(?<=.{3})lid$/, "li")
+    .replace(/(?<=.{3})[aeiu](?=(?:land|vatn|fjord|dal|stad|bygd|vik|stranda?)$)/, "e")
 
 /** `navn` without what `re` matches, when that leaves something else. */
 function uten(navn: string, re: RegExp) {
@@ -106,10 +124,12 @@ function flynavn(n: string) {
 const skip = (n: string) => uten(n, /^(?:[MSDRT]\/?[STKFVY]|M\/[SFTY]|MV|MF|HMS|HMCS|HMAS|HNLMS|HNoMS|KNM|USS|USCGC|RMS|RRS|RV|SMS|S\/Y|M\/Y|D\/S|INS|ORP|TCG|KRI|ARA|HDMS|HSwMS|ARM|USNS|LNG|MSC(?= ))\s+/u)
 
 /** The place names of a district (Kartverket). How well known is their importance, 1 to 13: a village is 8 or more, a farm 5 or 7. */
-const sted = (id: string, passer: RegExp): Slag => ({ id: `sted-${id}`, data: "norsk-sted", krav: [id], passer, reserve: true, nivaa: { snedig: 9, sjelden: null }, hverdagsord: 8 })
+const sted = (id: string, passer: RegExp): Slag => ({ id: `sted-${id}`, data: "norsk-sted", krav: [id], passer, stedsnavn: true, reserve: true, nivaa: { snedig: 9, sjelden: null }, hverdagsord: 8 })
 
+// "svømmer" is not Summer McIntosh.
+const YRKE = /^(?:fysiker|fysikk|kjemiker|kjemi|matematiker|matematikk|biolog|biologi|naturforsker|forsker|polfarer|tegneserie|tegneserieskaper|tegner|svommer|svomming|basketball|basketballspiller|ishockey|ishockeyspiller|hockey|spiller|trener|fotballtrener)$/
 /** People: found by their last name too. */
-const person = (id: string, passer: RegExp, snedig: number, sjelden: number): Slag => ({ id, passer, kort: etternavn, etternavn: true, reserve: true, nivaa: { snedig, sjelden }, hverdagsord: snedig })
+const person = (id: string, passer: RegExp, snedig: number, sjelden: number): Slag => ({ id, passer, kort: etternavn, etternavn: true, aldri: YRKE, reserve: true, nivaa: { snedig, sjelden }, hverdagsord: snedig })
 
 /** One of these words on its own, for `uten`. */
 const ord = (o: string) => new RegExp(`(?<![\\p{L}])(?:${o})(?![\\p{L}])`, "giu")
@@ -123,11 +143,72 @@ function museum(n: string) {
     ...(egen ? [egen] : []),
   ]
 }
+const slottsnavn = (n: string) => uten(n, ord("slott|slottet|castle|palace|palass|palasset|palassene|château de|château|chateau|schloss|burg|palazzo|palais|palácio|palacio|castello|castillo|borg|festning"))
 /** "Lake Victoria" is said as "Victoria", "Loch Ness" as "Ness". */
 const innsjo = (n: string) => uten(n, ord("lake|lago di|lago de|lago|lac de|lac du|lac|loch|lough|laguna|see|the"))
 const elveslag = (id: string, krav: string, passer: RegExp): Omit<Slag, "nivaa"> => ({ id, data: "elv", krav: [krav], passer, kort: elv, aldri: /^(?:elv|elva|elven|bekk|river)$/, ikkeLand: true, reserve: true, hverdagsord: 25 })
 const fotballklubb = (id: string, krav: string[], passer: RegExp): Slag => ({ id: `klubb-${id}`, data: "fotballklubb", krav, passer, kort: klubb, aldri: /^(?:klubb|klubben|fotballklubb|fotball|hamburger|munchen|munich)$/, reserve: true, nivaa: { snedig: 45, sjelden: 22 }, hverdagsord: 200 })
 const severdighet = (by: string, passer: RegExp, snedig: number, sjelden: number | null): Slag => ({ id: `severdighet-${by}`, data: "severdighet", krav: [by], passer, kort: utenThe, kallenavn: true, aldri: /^(?:museum|kirke|park|slott|bygning|statue|bro|torg)$/, reserve: true, nivaa: { snedig, sjelden }, hverdagsord: 25 })
+
+/** An island in a country or a sea: "Arran" for Isle of Arran. */
+const oy = (id: string, passer: RegExp): Slag => ({
+  id: `oy-${id}`,
+  data: "oy",
+  krav: [id],
+  passer,
+  kort: (n) => [...uten(n, ord("isle of|island of|island|isla de|isla|isola di|isola del|isola|ilha de|ilha|île de|île d'|otok|øy|øya|ön|the")), ...uten(n, / (?:i|in) .+$/u)],
+  kallenavn: true,
+  aldri: /^(?:øy|øya|øyer|holme|skjær|main|hoved)$/,
+  reserve: true,
+  nivaa: { snedig: 45, sjelden: 20 },
+  hverdagsord: 25,
+})
+/** A town in a country or region, by what the lists' own answers of each tier are known by there. */
+const by = (id: string, passer: RegExp, snedig = 70, sjelden = 40): Slag => ({ id: `by-${id}`, data: "by", krav: [id], passer, aldri: /^(?:by|byen|bygd|tettsted|hovedstad)$/, reserve: true, nivaa: { snedig, sjelden }, hverdagsord: 40 })
+/** A place in the world of one kind ("en kjent plass"), without the word for the kind. */
+const verdenssted = (id: string, passer: RegExp, artsord: string, aldri: RegExp, snedig = 25, sjelden: number | null = 12): Slag => ({ id, passer, kort: (n) => uten(n, ord(artsord)), kortBareReserve: true, kallenavn: true, aldri, reserve: true, nivaa: { snedig, sjelden }, hverdagsord: 25 })
+
+const GROTTE = "grott(?:en|a|e|ene|or|orna|an)|gr[øo]tta|hul(?:en|a|e|ene)|hol(?:a|e|en|ene)?|caves?|caverns?|grotto(?:es)?|höhle"
+/** "Batuhulene", "Batu-grottene" and "Batu" for Batu Caves: Norwegian puts the word for the kind last, in many forms. */
+const grottenavn = (n: string) => {
+  const rot = n
+    .replace(new RegExp(`(?<![\\p{L}])(?:${GROTTE}|grott[ae] d(?:i|el|ella|es|e)|grottes? d(?:e|es|u)|cuevas? de(?: las| los| la|l)?|gruta d[aeo]s?|the|national park|nasjonalpark)(?![\\p{L}])`, "giu"), " ")
+    .replace(new RegExp(`(?<=\\p{L}{3})-?(?:${GROTTE})$`, "iu"), "")
+    .replace(/\s+/g, " ")
+    .trim()
+  // "Blue" alone is not the Blue Grotto.
+  if (rot.length < 4 || /^(?:den |det |de )?(?:blue?|blå|white|black|crystal|wind|deer|great|stor|store|sea|ice|is|marble|paradise|painted|jewel|horse|cross)$/i.test(rot)) return []
+  return [...(rot === n ? [] : [rot]), ...["grotten", "grottene", "grotta", "hulen", "hulene", "hula", "hola"].map((x) => `${rot} ${x}`)]
+}
+
+const HELGEN = /^(?:sankta?|saint|sainte|st\.?|san|santa|santo|sant|são|sint|szent|sveti|sveta|hl\.) /i
+/**
+ * A church by its place or saint, as said in Norwegian: "Vituskatedralen" for St. Vitus-katedralen and "domkirken i Lincoln"
+ * for Lincoln Cathedral. A town alone is its cathedral (the lists have "Köln"), never one of its parish churches.
+ */
+const kirkenavn = (n: string) => {
+  const dom = /katedral|domkir|cathedral|cattedrale|catedral|cathédrale|\bdom\b|domen\b|duomo|\bminster|münster|dómkirk|tuomiokirkko/iu
+  const rot = n
+    .replace(/(?<![\p{L}])(?:(?:katedralen|domkirken|kirken|basilikaen|klosteret) i|(?:cathedral|church|basilica|abbey|duomo|cattedrale|catedral|cathédrale|basilique|église|iglesia|chiesa|dom) (?:of|di|de|du|des|del|della|zu|van)(?: the| la| los| las)?|katedralen?|domkirken?|domkirke|kirken?|kirke|cathedral|church|basilica|basilikaen|basilika|abbey|minster|münster|duomo|dom|domen|the)(?![\p{L}])/giu, " ")
+    .replace(/(?<=\p{L}{3})-?(?:katedralen?|domkirken?|domen|kirken?|kirche|basilikaen?|kyrkan?)$/iu, "")
+    .replace(/\s+/g, " ")
+    .replace(/^[\s-]+|[\s,-]+$/g, "")
+  if (rot === n || rot.length < 3) return []
+  const uten = rot.replace(HELGEN, "")
+  const roter = [...new Set([rot, uten])]
+  if (dom.test(n)) return [rot, ...roter.flatMap((x) => ["katedralen", "katedral", "domkirke", "domkirken", "domen", "dom", "cathedral"].map((e) => `${x} ${e}`)), ...["katedralen i", "domkirken i", "cathedral of"].map((e) => `${e} ${rot}`)]
+  return [...(HELGEN.test(rot) || /\s/.test(rot) ? [rot] : []), ...roter.flatMap((x) => [`${x}kirken`, `${x} kirke`, ...(/basili/i.test(n) ? [`${x} basilika`, `${x} basilikaen`] : [])])]
+}
+/** "Bastilleplassen" for Place de la Bastille, "Sukkertorget" for Sukkertorvet. */
+const plassnavn = (n: string) => {
+  const rot = [n, ...uten(n, ord("plassen|plass|torget|torg|square|place des|place de la|place de|place du|place d'|place|piazza di|piazza del|piazza della|piazza dei|piazza|plaza de la|plaza de|plaza del|plaza|plaça de|plaça|platz|praça do|praça da|praça de|praça|tér|the"))]
+    .flatMap((x) => [x, x.replace(/(?<=\p{L}{3})(?:platz|plassen|torget|torvet|plein|tér)$/iu, "")])
+    .filter((x) => x !== n && x.length > 2)
+  return [...new Set(rot)].flatMap((x) => [x, `${x} plassen`, `${x} plass`, `${x} torget`])
+}
+/** A university by its town, as people say it ("Leeds", "Universitetet i Leeds"). */
+const universitetsnavn = (n: string) =>
+  uten(n, ord("universitetet i|universitetet|universitet|university of|university|universität|université de|université|universidad de|universidad|universidade de|università di|università degli studi di|universiteit|college|the")).flatMap((x) => [x, `universitetet i ${x}`, `${x} universitet`, `${x} universitetet`, `university of ${x}`, `${x} university`])
 
 /** Animals of a group, and those that begin with a letter. */
 const dyr = (bokstav: string, gruppe: string, passer: RegExp): Slag => ({
@@ -246,7 +327,7 @@ export const SLAG: readonly Slag[] = [
   {
     id: "slott",
     passer: /^Nevn et kjent slott eller palass$/,
-    kort: (n) => uten(n, ord("slott|slottet|castle|palace|palass|palasset|palassene|château de|château|chateau|schloss|burg|palazzo|palais|palácio|palacio|castello|castillo|borg|festning")),
+    kort: slottsnavn,
     kortBareReserve: true,
     kallenavn: true,
     aldri: /^(?:slott|slottet|palass|palasset|borg|borgen|festning)$/,
@@ -308,7 +389,7 @@ export const SLAG: readonly Slag[] = [
     nivaa: { snedig: 45, sjelden: 22 },
     hverdagsord: 25,
   },
-  { id: "innsjo", passer: /^Nevn en innsjø utenfor Norge$/, kort: innsjo, ikkeLand: true, aldri: /^(?:innsjø|innsjøen|vann|vannet|sjø|sjøen|tjern)$/, reserve: true, nivaa: { snedig: 45, sjelden: 22 }, hverdagsord: 25 },
+  { id: "innsjo", krav: ["utland"], passer: /^Nevn en innsjø utenfor Norge$/, kort: innsjo, ikkeLand: true, aldri: /^(?:innsjø|innsjøen|vann|vannet|sjø|sjøen|tjern)$/, reserve: true, nivaa: { snedig: 45, sjelden: 22 }, hverdagsord: 25 },
   { ...elveslag("elv-utenfor-europa", "utenfor-europa", /^Nevn en elv utenfor Europa$/), nivaa: { snedig: 45, sjelden: 25 } },
   { ...elveslag("elv-amerika", "amerika", /^Nevn en elv i Amerika$/), nivaa: { snedig: 40, sjelden: 22 } },
   { ...elveslag("elv-norge", "norge", /^Nevn en norsk elv$/), nivaa: { snedig: 14, sjelden: null } },
@@ -343,8 +424,8 @@ export const SLAG: readonly Slag[] = [
   { id: "magasin", passer: /^Nevn et ukeblad eller magasin$/, kort: (n) => uten(n, ord("magazine|magasin|magasinet|bladet|the")), kortBareReserve: true, aldri: /^(?:blad|bladet|magasin|magasinet|ukeblad|avis)$/, reserve: true, nivaa: { snedig: 30, sjelden: 14 }, hverdagsord: 4 },
   { id: "sykkelritt", passer: /^Nevn et sykkelritt$/, kort: utenThe, aldri: /^(?:sykkelritt|ritt|rittet|sykling)$/, reserve: true, nivaa: { snedig: 20, sjelden: 11 }, hverdagsord: 10 },
   { id: "eplesort", passer: /^Nevn en eplesort$/, kort: (n) => uten(n, ord("eple|eplet|apple|äpple|æble")), aldri: /^(?:eple|eplet|epler|frukt)$/, reserve: true, nivaa: { snedig: 10, sjelden: null }, hverdagsord: 3 },
-  severdighet("new-york", /^Nevn en severdighet i New York$/, 40, 20),
-  severdighet("paris", /^Nevn en severdighet i Paris$/, 40, 20),
+  severdighet("new-york", /^Nevn (?:en severdighet|noe man kan se) i New York$/, 40, 20),
+  severdighet("paris", /^Nevn (?:en severdighet|noe man kan se) i Paris$/, 40, 20),
   severdighet("barcelona", /^Nevn noe man kan se i Barcelona$/, 25, 12),
   severdighet("bergen", /^Nevn noe man kan se i Bergen$/, 8, null),
   { id: "skip", passer: /^Nevn et kjent skip$/, kort: skip, aldri: /^(?:skip|skipet|båt|båten)$/, reserve: true, nivaa: { snedig: 25, sjelden: 14 }, hverdagsord: 25 },
@@ -354,6 +435,111 @@ export const SLAG: readonly Slag[] = [
   dyr("", "drovtygger", /^Nevn en drøvtygger$/),
   dyr("", "andefugl", /^Nevn en and eller gås$/),
   { id: "flyselskap", passer: /^Nevn et flyselskap$/, kort: (n) => uten(n, ord("airlines|airline|airways|air lines|aviation|the")), kortBareReserve: true, aldri: /^(?:fly|flyselskap|airline|airlines)$/, reserve: true, nivaa: { snedig: 25, sjelden: 10 }, hverdagsord: 10 },
+  // April to June 2027.
+  sted("nordmore", /^Nevn et sted på Nordmøre$/),
+  sted("e6", /^Nevn et sted langs E6$/),
+  sted("e39-e18", /^Nevn et sted langs E39 eller E18$/),
+  sted("sunnfjord", /^Nevn et sted i Sunnfjord$/),
+  sted("by-sorlandet", /^Nevn en by på Sørlandet$/),
+  sted("by-ostlandet", /^Nevn en by på Østlandet$/),
+  sted("hedmarken", /^Nevn et sted på Hedmarken$/),
+  sted("kristiansand", /^Nevn et sted, en bydel eller et strøk i Kristiansand$/),
+  sted("tromso", /^Nevn et sted, en bydel eller et strøk i Tromsø$/),
+  sted("vest-telemark", /^Nevn et sted i Vest-Telemark$/),
+  sted("jaren", /^Nevn et sted på Jæren$/),
+  sted("gate-oslo", /^Nevn en gate i Oslo$/),
+  sted("oslomarka", /^Nevn et sted i Nordmarka eller Oslomarka$/),
+  sted("valdres", /^Nevn et sted i Valdres$/),
+  sted("gauldal-orkdal", /^Nevn et sted i Gauldal eller Orkdal$/),
+  sted("oy-oslofjorden", /^Nevn en øy i Oslofjorden$/),
+  sted("follo-indre-ostfold", /^Nevn et sted i Indre Østfold eller Follo$/),
+  sted("oygruppe", /^Nevn en norsk øygruppe eller skjærgård$/),
+  sted("sogn", /^Nevn et sted i Sogn$/),
+  sted("hadeland-toten", /^Nevn et sted på Hadeland eller Toten$/),
+  sted("hallingdal", /^Nevn et sted i Hallingdal$/),
+  sted("numedal", /^Nevn et sted i Numedal$/),
+  sted("innherred", /^Nevn et sted i Innherred$/),
+  sted("ryfylke", /^Nevn et sted i Ryfylke$/),
+  sted("romerike", /^Nevn et sted på Romerike$/),
+  oy("storbritannia", /^Nevn en øy i Skottland eller Storbritannia$/),
+  oy("ostersjoen", /^Nevn en øy i Østersjøen$/),
+  oy("sverige", /^Nevn en øy i Sverige$/),
+  oy("kroatia", /^Nevn en øy i Kroatia$/),
+  oy("atlanterhavet", /^Nevn en øy i Atlanterhavet$/),
+  oy("makaronesia", /^Nevn en øy i Kanariøyene, Azorene eller Madeira$/),
+  oy("italia", /^Nevn en øy i Italia$/),
+  verdenssted("sund", /^Nevn et sund eller et stred$/, "stredet|strædet|strait|strait of|sundet|sund|channel|passage|the", /^(?:sund|sundet|stred|stredet|kanal|kanalen|hav|havet)$/, 45, 22),
+  verdenssted("bukt", /^Nevn en bukt eller en golf$/, "bukt|bukta|bukten|bay|bay of|gulf|gulf of|golfen|golfo de|golfo di|golfe de|baie de|bahía de|baía de|the", /^(?:bukt|bukta|bukten|golf|golfen|vik|vika|viken|fjord|hav)$/, 45, 25),
+  { ...elveslag("elv-asia", "asia", /^Nevn en elv i Asia$/), nivaa: { snedig: 45, sjelden: 25 } },
+  { ...elveslag("elv-afrika", "afrika", /^Nevn en elv i Afrika$/), nivaa: { snedig: 45, sjelden: 25 } },
+  { id: "innsjo-europa", data: "innsjo", krav: ["europa"], passer: /^Nevn et kjent vann eller en innsjø i Europa$/, kort: innsjo, ikkeLand: true, aldri: /^(?:innsjø|innsjøen|vann|vannet|sjø|sjøen|tjern)$/, reserve: true, nivaa: { snedig: 35, sjelden: 18 }, hverdagsord: 25 },
+  verdenssted("fjell", /^Nevn et kjent fjell i Alpene$/, "mont|monte|mount|piz|pizzo|punta|cima|aiguille|aiguille de|aiguille du|pic|dent|le|la|les|the", /^(?:fjell|fjellet|topp|toppen|alpene|tind)$/, 30, 14),
+  { ...verdenssted("plass", /^Nevn en kjent plass eller et torg i verden$/, "", /^(?:plass|plassen|torg|torget|square|marked)$/), kort: plassnavn },
+  verdenssted("gate", /^Nevn en kjent gate i verden$/, "gate|gata|gaten|street|avenue|road|boulevard|rue de|rue|via|straße|strasse|the", /^(?:gate|gata|gaten|vei|veien|street|avenue|boulevard)$/),
+  verdenssted("skyskraper", /^Nevn en skyskraper$/, "tower|towers|tårn|building|center|centre|the|tårnet", /^(?:skyskraper|bygning|tårn|tårnet|hotell|høyhus|blokk)$/),
+  { ...verdenssted("kirke", /^Nevn en katedral eller en kjent kirke i verden$/, "", /^(?:kirke|kirken|kirka|katedral|katedralen|domkirke|domkirken|kapell|basilika|london|newyork|new york|superb)$/, 40, 20), kort: kirkenavn, kortBareReserve: undefined },
+  verdenssted("park", /^Nevn en kjent park i verden$/, "nasjonalparken|nasjonalpark|national park|parken|park|gardens|garden|hagen|parque|parc|jardin des|jardin du|the", /^(?:park|parken|hage|hagen|nasjonalpark|nasjonalparken|garden|lekeplass)$/, 40, 20),
+  { ...verdenssted("universitet", /^Nevn et universitet i verden$/, "", /^(?:universitet|universitetet|høyskole|høgskole|skole|college|university|new|royal|nacional)$/, 45, 25), kort: universitetsnavn, kortBareReserve: undefined, ikkeLand: true },
+  { ...verdenssted("grotte", /^Nevn en kjent grotte eller hule$/, "", /^(?:grotte|grotten|grotta|hule|hula|hulen|gruve|grop|tunnel)$/, 25, 10), kort: grottenavn, kortBareReserve: undefined },
+  fotballklubb("tyrkia-hellas-russland", ["tyrkia", "hellas", "russland"], /^Nevn en klubb i Tyrkia, Hellas eller Russland$/),
+  fotballklubb("nederland", ["nederland"], /^Nevn en fotballklubb i Nederland$/),
+  fotballklubb("england", ["england"], /^Nevn en klubb i Championship eller lavere i England$/),
+  fotballklubb("frankrike", ["frankrike"], /^Nevn en fotballklubb i Frankrike$/),
+  fotballklubb("portugal", ["portugal"], /^Nevn en fotballklubb i Portugal$/),
+  fotballklubb("brasil-argentina", ["brasil", "argentina"], /^Nevn en klubb i Brasil eller Argentina$/),
+  {
+    id: "slott-europa",
+    data: "slott",
+    krav: ["europa"],
+    passer: /^Nevn et slott eller en borg i Europa$/,
+    kort: slottsnavn,
+    kortBareReserve: true,
+    kallenavn: true,
+    aldri: /^(?:slott|slottet|palass|palasset|borg|borgen|festning)$/,
+    reserve: true,
+    nivaa: { snedig: 40, sjelden: 20 },
+    hverdagsord: 25,
+  },
+  // What Wikidata calls someone too, but nobody else does.
+  { ...person("fysiker", /^Nevn en fysiker$/, 80, 45), ikke: ["Johann Wolfgang von Goethe", "Ole Worm", "Anton van Leeuwenhoek"] },
+  { ...person("kjemiker", /^Nevn en kjemiker$/, 70, 40), ikke: ["Barbara McClintock"] },
+  person("matematiker", /^Nevn en matematiker$/, 80, 45),
+  { ...person("biolog", /^Nevn en biolog eller naturforsker$/, 70, 35), ikke: ["Carl Størmer"] },
+  person("polfarer", /^Nevn en polfarer$/, 30, 10),
+  person("tegneserieskaper", /^Nevn en tegneserieskaper$/, 35, 18),
+  person("svommer", /^Nevn en kjent svømmer$/, 35, 20),
+  person("basketballspiller", /^Nevn en kjent basketballspiller$/, 45, 25),
+  person("ishockeyspiller", /^Nevn en kjent ishockeyspiller$/, 30, 16),
+  person("fotballtrener", /^Nevn en kjent fotballtrener$/, 60, 35),
+  { id: "vokalgruppe", passer: /^Nevn et kjent boyband eller girlband$/, kort: utenThe, aldri: /^(?:band|bandet|boyband|girlband|gruppe)$/, reserve: true, nivaa: { snedig: 30, sjelden: 14 }, hverdagsord: 25 },
+  verdenssted("sted-island", /^Nevn et sted på Island$/, "nasjonalpark|island", /^(?:island|by|geysir i|varm kilde)$/, 40, null),
+  severdighet("berlin", /^Nevn noe man kan se i Berlin$/, 40, 20),
+  severdighet("london", /^Nevn noe man kan se i London$/, 40, 20),
+  severdighet("stockholm", /^Nevn noe man kan se i Stockholm$/, 25, 12),
+  severdighet("roma", /^Nevn noe man kan se i Roma$/, 40, 20),
+  severdighet("kobenhavn", /^Nevn noe man kan se i København$/, 20, 10),
+  severdighet("oslo", /^Nevn noe man kan se i Oslo$/, 8, null),
+  by("andalucia", /^Nevn en by i Andalucía$/),
+  by("ungarn-tsjekkia", /^Nevn en by i Ungarn eller Tsjekkia$/, 90, 45),
+  by("bayern", /^Nevn en by i Bayern$/, 60, 38),
+  by("california", /^Nevn en by i California$/, 85, 55),
+  by("sor-afrika", /^Nevn en by i Sør-Afrika$/, 75, 45),
+  by("ukraina", /^Nevn en by i Ukraina$/, 95, 60),
+  by("indonesia-filippinene", /^Nevn en by i Indonesia eller Filippinene$/, 85, 45),
+  by("midtosten", /^Nevn en by i Midtøsten$/, 130, 80),
+  by("provence", /^Nevn en by i Provence eller på Rivieraen$/, 75, 45),
+  by("thailand-vietnam", /^Nevn en by i Thailand eller Vietnam$/, 75, 40),
+  by("russland", /^Nevn en by i Russland$/, 125, 90),
+  by("balkan", /^Nevn en by på Balkan$/, 100, 50),
+  by("england", /^Nevn en by i England$/, 100, 60),
+  by("irland", /^Nevn en by i Irland$/, 60, 30),
+  by("nord-afrika", /^Nevn en by i Egypt eller Nord-Afrika$/, 85, 45),
+  by("skottland", /^Nevn en by i Skottland$/, 58, 28),
+  by("toscana", /^Nevn en by i Toscana$/),
+  by("island-faeroyene", /^Nevn en by i Island eller på Færøyene$/),
+  by("florida", /^Nevn en by i Florida$/, 75, 45),
+  // No streets, parks or lakes.
+  { ...severdighet("oslo", /^Nevn en kjent bygning i Oslo$/, 8, null), id: "bygning-oslo", krav: ["bygning-oslo"] },
 ]
 
 /** The number of the kind a prompt asks for, or -1. */
