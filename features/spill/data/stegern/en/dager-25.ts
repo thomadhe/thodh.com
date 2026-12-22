@@ -447,7 +447,6 @@ export const enDager25: EnDag[] = [
           vadmel: "homespun wool/wadmal",
           "Aud den djupaudga": "Aud the Deep-Minded",
         },
-        nei: "horned helmet, horned helmets",
       },
       {
         tekst: "Name something that has buttons",

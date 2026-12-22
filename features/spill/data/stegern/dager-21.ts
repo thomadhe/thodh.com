@@ -5,7 +5,7 @@ export const dager21 = [
   dag(
     sp(
       "Nevn noe du kan ha på pølsa",
-      "sennep, ketchup, sprøstekt løk/stekt løk, rå løk/løk | rekesalat, potetsalat, agurksalat, ost/revet ost, bacon, majones/majo/mayo, remulade, sylteagurk/agurk, relish, chilisaus/chili, hvitløksdressing/dressing | surkål/sauerkraut, jalapeños/jalapeño, rødløk, reker, coleslaw/kålsalat, karrisaus/currysaus/curryketchup, BBQ-saus/barbecuesaus/grillsaus, salsa, ostesaus/cheddarsaus, tomat, salat, potetmos/mos, rømmedressing, sweet chili/sweet chilisaus | sriracha, guacamole, pesto, persille, chili con carne, tzatziki, ananas, mais | smør, trøffelmajones",
+      "sennep, ketchup, sprøstekt løk/stekt løk, rå løk/løk | rekesalat, potetsalat, agurksalat, ost/revet ost, bacon, majones/majo/mayo, remulade, sylteagurk/agurk, relish, chilisaus/chili, hvitløksdressing/dressing, brød/loff, lompe, pølsebrød | surkål/sauerkraut, jalapeños/jalapeño, rødløk, reker, coleslaw/kålsalat, karrisaus/currysaus/curryketchup, BBQ-saus/barbecuesaus/grillsaus, salsa, ostesaus/cheddarsaus, tomat, salat, potetmos/mos, rømmedressing, sweet chili/sweet chilisaus, cheddar/cheddarost, agurkmiks/bostongurka, eggerøre/egg, aioli/hvitløksmajones, chilimajones/chilimajo, hamburgerdressing/burgersaus, tacosaus, potetgull, dijonsennep, italiensk salat, paprika, brunost, rømme, Tabasco, baconsurret, pommes frites | sriracha, guacamole, pesto, persille, chili con carne, tzatziki, ananas, mais, kål/nykål, salt, syltetøy/jordbærsyltetøy, baconkrydder, maissalat, grillkrydder, ertestuing, chips, stekt egg | smør, trøffelmajones",
     ),
     sp(
       "Nevn et land som slutter på «-stan»",
@@ -23,7 +23,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn et sted man kan overnatte",
-      "hotell, hytte, telt, camping/campingplass | motell, vandrerhjem/hostel, Airbnb, pensjonat/gjestehus, bed and breakfast/B&B, ferieleilighet/leilighet, bobil, campingvogn, hos venner, hos besteforeldre, fjellstue, turisthytte/DNT-hytte, lavvo, gapahuk, sofa | hengekøye, båt/seilbåt, sovevogn/nattog, lugar/ferge, cruiseskip, snøhule, iglo, ishotell/snøhotell, trehytte/tretopphytte, rorbu, seter/støl, koie, internat, hybel/studenthjem, glamping, campinghytte, flyplasshotell, kapselhotell, ryokan, under åpen himmel | sykehus, fengsel, kloster, bivuakk | ",
+      "hotell, hytte, telt, camping/campingplass | motell, vandrerhjem/hostel, Airbnb, pensjonat/gjestehus, bed and breakfast/B&B, ferieleilighet/leilighet, bobil, campingvogn, hos venner, hos besteforeldre, fjellstue, turisthytte/DNT-hytte, lavvo, gapahuk, sofa, bilen/bil, slott, hjemme, tog, flyplass, husbåt | hengekøye, båt/seilbåt, sovevogn/nattog, lugar/ferge, cruiseskip, snøhule, iglo, ishotell/snøhotell, trehytte/tretopphytte, rorbu, seter/støl, koie, internat, hybel/studenthjem, glamping, campinghytte, flyplasshotell, kapselhotell, ryokan, under åpen himmel, benk, stranden/strand, kro/vertshus, seng, trehus, sovesal, resort, hos kjæresten, herberge, krisesenter, leirskole | sykehus, fengsel, kloster, bivuakk, fly, kolonihage | ",
     ),
     sp(
       "Nevn en musikkfestival",
@@ -40,7 +40,7 @@ export const dager21 = [
     sp("Nevn et land som grenser til Kamerun", "#NG | #TD, #CF, #GA | #CG, #GQ | | @naboer:CM", { nei: "Ghana, Benin, Niger, Sudan, Togo" }),
     sp(
       "Nevn en drøvtygger",
-      "ku/kyr/storfe, sau, geit, elg, reinsdyr/rein | hjort, rådyr, giraff, okse, antilope, bison, gnu, moskus/moskusfe/moskusokse, bøffel/vannbøffel/kafferbøffel, jak | gaselle, impala, kudu, oryks/oryx, springbukk, okapi, steinbukk, gemse, mufflon, dåhjort, kronhjort, wapiti, kalv, kje, lam | dikdik, eland/elandantilope, sabelantilope, tjukkhornsau/bighorn, villsau, hjortevilt, sitatunga, nyala | kamel, lama, alpakka",
+      "ku/kyr/storfe, sau, geit, elg, reinsdyr/rein | hjort, rådyr, giraff, okse, antilope, bison, gnu, moskus/moskusfe/moskusokse, bøffel/vannbøffel/kafferbøffel, jak, kamel | gaselle, impala, kudu, oryks/oryx, springbukk, okapi, steinbukk, gemse, mufflon, dåhjort, kronhjort, wapiti, kalv, kje, lam, kvige, lama, dromedar, alpakka, urokse, vikunja, bukk | dikdik, eland/elandantilope, sabelantilope, tjukkhornsau/bighorn, villsau, hjortevilt, sitatunga, nyala, gaffelantilope/gaffelbukk, sebu/zebu, saiga, guanako, dådyr | ",
       { nei: "hest, gris, kanin, elefant, neshorn, flodhest" },
     ),
     sp(
@@ -62,12 +62,12 @@ export const dager21 = [
   dag(
     sp(
       "Nevn en type spisested",
-      "restaurant, kafé/café, gatekjøkken, pizzeria, kantine | bistro, pub, bar, kebabsjappe/kebabsted, sushirestaurant, burgerrestaurant/hamburgerrestaurant/burgersjappe, food truck/matbil, kiosk, bakeri, konditori, buffet, veikro/kro, kafeteria, mathall, drive-in/drive-through/drive-thru | brasserie, trattoria, osteria, taverna, tapasbar, vinbar, ølhall/ølstue, pølsebod/pølsevogn, tehus, nudelbar, diner, steakhouse, fiskerestaurant/sjømatrestaurant, spisesal, messe, gastropub, lunsjbar/lunsjkafé, salatbar, juicebar, kaffebar, isbar, Kaffistova, restaurantvogn, food court, bensinstasjon, street food | bodega, izakaya, dim sum-restaurant, pop-up-restaurant, fjellstue, serveringssted | ",
+      "restaurant, kafé/café, gatekjøkken, pizzeria, kantine | bistro, pub, bar, kebabsjappe/kebabsted, sushirestaurant, burgerrestaurant/hamburgerrestaurant/burgersjappe, food truck/matbil, kiosk, bakeri, konditori, buffet, veikro/kro, kafeteria, mathall, drive-in/drive-through/drive-thru | brasserie, trattoria, osteria, taverna, tapasbar, vinbar, ølhall/ølstue, pølsebod/pølsevogn, tehus, nudelbar, diner, steakhouse, fiskerestaurant/sjømatrestaurant, spisesal, messe, gastropub, lunsjbar/lunsjkafé, salatbar, juicebar, kaffebar, isbar, Kaffistova, restaurantvogn, food court, bensinstasjon, street food, vertshus, matmarked | bodega, izakaya, dim sum-restaurant, pop-up-restaurant, fjellstue, serveringssted, mikrobryggeri, crêperie, matbod, fast food | ",
     ),
     sp("Nevn et land som grenser til Tsjad", "#LY, #SD | #NG, #CM, #NE | #CF | | @naboer:TD", { nei: "Mali, Egypt, Algerie, Sør-Sudan, Etiopia" }),
     sp(
       "Nevn en kroppsdel som dyr kan ha, men ikke mennesker",
-      "hale, horn, vinger, fjær, snabel | gevir, hov/hover, nebb, finne, gjeller, manke, skjell, pigger, skall, poter/pote, snute | klør/klo, støttenner/støttann, tentakler/tentakkel, følehorn/antenner, pung, pukkel, morrhår/værhår, brodd | sugekopper, hanekam/kam, svømmehud, luffer, fasettøyne, ryggfinne, halefinne | kloakk, kråse, spinnvorter, blekkpose, strupesekk, eggtann, lysorgan",
+      "hale, horn, vinger, fjær, snabel | gevir, hov/hover, nebb, finne, gjeller, manke, skjell, pigger, skall, poter/pote, snute, mule, pels/ragg, vinge/vingespenn, labb, tryne | klør/klo, støttenner/støttann, tentakler/tentakkel, følehorn/antenner, pung, pukkel, morrhår/værhår, brodd, huggtenner/hoggtenner/hoggtann, jur/spener/spene/yver/juret, knurrhår, halefjær/halsfjær, spinnvorter, sporer, bust, klover, fangarmer | sugekopper, hanekam/kam, svømmehud, luffer, fasettøyne, ryggfinne, halefinne, rangle/rasle/raslehale, forbein/frambein | kloakk, kråse, blekkpose, strupesekk, eggtann, lysorgan",
       { nei: "hår, negler, tenner, øyne, ører, nese, tunge" },
     ),
     sp(
@@ -77,7 +77,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn noe du forbinder med fastelavn eller karneval",
-      "fastelavnsbolle/bolle/boller/semla, fastelavnsris/ris, kostyme/utkledning, maske, krem/pisket krem | samba, Rio/Rio de Janeiro/karnevalet i Rio, Venezia/karnevalet i Venezia, opptog/parade/karnevalstog, fjær, konfetti, dans, ansiktsmaling/sminke, faste, askeonsdag, fetetirsdag/Mardi Gras, flormelis/melis, vaniljekrem | Notting Hill Carnival/Notting Hill, Köln/karnevalet i Köln, New Orleans, sambaskole, Brasil, klovn, prinsesse, pirat, superhelt, slå katten av tønnen/katten av tønnen, tønne, sambadronning, Fasching/Fastnacht, Trinidad | påske, syltetøy, Basel, Tenerife, gjøgler, ballonger, serpentin | ",
+      "fastelavnsbolle/bolle/boller/semla, fastelavnsris/ris, kostyme/utkledning, maske, krem/pisket krem | samba, Rio/Rio de Janeiro/karnevalet i Rio, Venezia/karnevalet i Venezia, opptog/parade/karnevalstog, fjær, konfetti, dans, ansiktsmaling/sminke, faste, askeonsdag, fetetirsdag/Mardi Gras, flormelis/melis, vaniljekrem, barn, godteri, februar, karneval, fest | Notting Hill Carnival/Notting Hill, Köln/karnevalet i Köln, New Orleans, sambaskole, Brasil, klovn, prinsesse, pirat, superhelt, slå katten av tønnen/katten av tønnen, tønne, sambadronning, Fasching/Fastnacht, Trinidad, farger, skole, glitter, musikk, fjærboa, parykk, Spiderman, trommer | påske, syltetøy, Basel, Tenerife, gjøgler, ballonger, serpentin, barnehage, slå katta av tønna/katta i tønna, maskerade | ",
     ),
     sp(
       "Nevn en by i Tyrkia",
@@ -88,7 +88,7 @@ export const dager21 = [
   dag(
     sp(
       "Nevn en polsk rett",
-      "pierogi/pirogi, kiełbasa/kielbasa/polsk pølse, bigos, żurek | gołąbki/golabki/kålruletter, barszcz/borsjtsj/borscht, placki ziemniaczane/placki, pączki, kotlet schabowy/schabowy | rosół/rosol, zapiekanka, oscypek, flaki, sernik, makowiec, kaszanka, krokiety, kluski śląskie/kluski, kopytka, łazanki, pyzy, faworki/chrust, mizeria, smalec, golonka, kapuśniak, kotlet mielony, chłodnik, naleśniki, racuchy, szarlotka, pierniki | fasolka po bretońsku, kisiel, budyń, kompot, obwarzanek, kremówka, krupnik, zupa ogórkowa, zupa grzybowa, gzik, pasztet, śledź, karp | czernina, prażucha, proziaki",
+      "pierogi/pirogi, kiełbasa/kielbasa/polsk pølse, bigos, żurek | gołąbki/golabki/kålruletter, barszcz/borsjtsj/borscht, placki ziemniaczane/placki, pączki, kotlet schabowy/schabowy | rosół/rosol, zapiekanka, oscypek, flaki, sernik, makowiec, kaszanka, krokiety, kluski śląskie/kluski, kopytka, łazanki, pyzy, faworki/chrust, mizeria, smalec, golonka, kapuśniak, kotlet mielony, chłodnik, naleśniki, racuchy, szarlotka, pierniki, gulasz, kapusta kiszona/surkål/kapusta | fasolka po bretońsku, kisiel, budyń, kompot, obwarzanek, kremówka, krupnik, zupa ogórkowa, zupa grzybowa, gzik, pasztet, śledź, karp, śledzie w śmietanie/śledzie/sild i fløte/sild/sildesalat/silde i olje, zupa, polsk skinke, rugbrød, pulpety/kjøttboller, leverpølse, kabanosy/kabanos, pierogi leniwe/leniwe, zrazy, twaróg, kaczka z jabłkami/and med epler | czernina, prażucha, proziaki",
       { nei: "pelmeni, gulasj, vodka, solyanka" },
     ),
     sp(
@@ -98,7 +98,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn et rovdyr",
-      "løve, tiger, ulv, bjørn, rev | gaupe, jerv, isbjørn, leopard, gepard, jaguar, puma, hyene, krokodille, hai, ørn, spekkhogger, brunbjørn | katt, sel, oter, mår, røyskatt, snømus, mink, grevling, sjakal, prærieulv/coyote, dingo, villhund/afrikansk villhund, grizzly/grizzlybjørn, tasmansk djevel/pungdjevel, komodovaran, hauk, falk, ugle, kongeørn, havørn, snøleopard, fjellrev, piraja, vaskebjørn | ozelot, karakal, serval, honninggrevling, skunk, ilder, mårhund, mangust, gjedde, barrakuda, tyrannosaurus/T. rex, velociraptor, slange, kobra | edderkopp, øyenstikker, manet",
+      "løve, tiger, ulv, bjørn, rev | gaupe, jerv, isbjørn, leopard, gepard, jaguar, puma, hyene, krokodille, hai, ørn, spekkhogger, brunbjørn, hund, edderkopp | katt, sel, oter, mår, røyskatt, snømus, mink, grevling, sjakal, prærieulv/coyote, dingo, villhund/afrikansk villhund, grizzly/grizzlybjørn, tasmansk djevel/pungdjevel, komodovaran, hauk, falk, ugle, kongeørn, havørn, snøleopard, fjellrev, piraja, vaskebjørn, gribb, panter/svart panter, pyton, hvithai, alligator, anakonda, hubro | ozelot, karakal, serval, honninggrevling, skunk, ilder, mårhund, mangust, gjedde, barrakuda, tyrannosaurus/T. rex, velociraptor, slange, kobra | øyenstikker, manet",
     ),
     sp(
       "Nevn en skrekkfilm",
@@ -106,23 +106,23 @@ export const dager21 = [
     ),
     sp(
       "Nevn noe man kan oppbevare ting i",
-      "eske/esker, boks/bokser, skap, skuff, kasse | pose/poser, sekk, koffert, kiste, krukke, flaske, kurv, bøtte, glass/syltetøyglass, matboks, plastboks/tupperware, beholder, lomme, veske | container, lagerrom/lager, bod/kjellerbod, kjeller, loft, garasje, safe/pengeskap, skrin/smykkeskrin, lommebok/pung, tønne, tank, silo, låve, fryser, kjøleskap, kommode, garderobe, klesskap, kopp, vase, ringperm/perm/mappe, konvolutt, pennal, etui, termos, kanne, dunk, verktøykasse, brødboks, kakeboks, skål, sparegris/sparebøsse, medisinskap | skyen, minnepinne/USB-pinne, harddisk | ",
+      "eske/esker, boks/bokser, skap, skuff, kasse | pose/poser, sekk, koffert, kiste, krukke, flaske, kurv, bøtte, glass/syltetøyglass, matboks, plastboks/tupperware, beholder, lomme, veske, hylle/hattehylle/krydderhylle/hanskehylle | container, lagerrom/lager, bod/kjellerbod, kjeller, loft, garasje, safe/pengeskap, skrin/smykkeskrin, lommebok/pung, tønne, tank, silo, låve, fryser, kjøleskap, kommode, garderobe, klesskap, kopp, vase, ringperm/perm/mappe, konvolutt, pennal, etui, termos, kanne, dunk, verktøykasse, brødboks, kakeboks, skål, sparegris/sparebøsse, medisinskap, bokhylle/bokreol, stabbur | skyen, minnepinne/USB-pinne, harddisk, bankboks, kum, bur | ",
     ),
     sp(
       "Nevn et språk som snakkes i Asia",
-      "kinesisk/mandarin, japansk, koreansk, hindi, arabisk | thai/thailandsk, vietnamesisk, indonesisk/bahasa indonesia, urdu, persisk/farsi, tyrkisk, russisk, bengali/bangla, kantonesisk, tagalog/filipino, malayisk/malay/bahasa malaysia, hebraisk, engelsk | punjabi, tamil, telugu, marathi, gujarati, kannada, malayalam, nepali, singalesisk/sinhala, burmesisk, khmer, laotisk/lao, mongolsk, tibetansk, uigurisk, kasakhisk, usbekisk, tadsjikisk, kirgisisk, turkmensk, aserbajdsjansk, georgisk, armensk, kurdisk, pashto, dari | javanesisk, sundanesisk, hmong, wu/shanghainesisk, hokkien, hakka, tetum, dzongkha, dhivehi, odia, assamesisk, sindhi, balutsji, aramaisk, ainu, portugisisk | sanskrit",
+      "kinesisk/mandarin, japansk, koreansk, hindi, arabisk | thai/thailandsk, vietnamesisk, indonesisk/bahasa indonesia, urdu, persisk/farsi, tyrkisk, russisk, bengali/bangla, kantonesisk, tagalog/filipino, malayisk/malay/bahasa malaysia, hebraisk, engelsk | punjabi, tamil, telugu, marathi, gujarati, kannada, malayalam, nepali, singalesisk/sinhala, burmesisk, khmer, laotisk/lao, mongolsk, tibetansk, uigurisk, kasakhisk, usbekisk, tadsjikisk, kirgisisk, turkmensk, aserbajdsjansk, georgisk, armensk, kurdisk, pashto, dari | javanesisk, sundanesisk, hmong, wu/shanghainesisk, hokkien, hakka, tetum, dzongkha, dhivehi, odia, assamesisk, sindhi, balutsji, aramaisk, ainu, portugisisk, Arameisk, Tsjuvasjisk/Chuvash | sanskrit",
       { nei: "swahili, spansk, polsk, latin" },
     ),
   ),
   dag(
     sp(
       "Nevn noe du kan finne i postkassen",
-      "brev, regning, reklame, avis/aviser, pakke | postkort/kort, julekort, ukeblad/blad/magasin, katalog, hentelapp/hentemelding, invitasjon, bursdagskort, takkekort, konvolutt/konvolutter, gratisavis, lokalavis, giro | kontoutskrift, valgkort, innkalling, bankkort, flygeblad/løpeseddel/flyer, lapp/beskjed, nøkler/nøkkel, frimerker, vareprøver/prøver, menighetsblad, sjekk, kjærlighetsbrev, skattemelding | edderkopp, snegl, vepsebol, fugleredet/fuglereir | ",
+      "brev, regning, reklame, avis/aviser, pakke | postkort/kort, julekort, ukeblad/blad/magasin, katalog, hentelapp/hentemelding, invitasjon, bursdagskort, takkekort, konvolutt/konvolutter, gratisavis, lokalavis, giro, brosjyre/brosjyrer | kontoutskrift, valgkort, innkalling, bankkort, flygeblad/løpeseddel/flyer, lapp/beskjed, nøkler/nøkkel, frimerker, vareprøver/prøver, menighetsblad, sjekk, kjærlighetsbrev, skattemelding, bot/bøter, Donald Duck & Co/donald duck/donald, inkassovarsel/inkasso/inkassokrav, purring/betalingsoppfordring, lodd, snø, pakkelapp, tidsskrift | edderkopp, snegl, vepsebol, fugleredet/fuglereir, informasjonsskriv/rundskriv, bombe, stemmeseddel/stemmesedler, valgbrosjyre/valgmateriell, kundeavis, donald-blad, veps | ",
     ),
     sp("Nevn et land som grenser til Niger", "#NG, #LY, #ML | #DZ, #TD, #BF | #BJ | | @naboer:NE", { nei: "Ghana, Sudan, Kamerun, Senegal, Togo" }),
     sp(
       "Nevn en tidsperiode i historien",
-      "steinalder, bronsealder, jernalder, vikingtid, middelalder | renessansen/renessanse, antikken/oldtiden, opplysningstiden, istid, den industrielle revolusjon/industrialiseringen, barokken, romantikken, reformasjonen, mellomkrigstiden, den kalde krigen/kalde krigen, andre verdenskrig/2. verdenskrig, første verdenskrig/1. verdenskrig | dansketiden/firehundreårsnatten, svensketiden/unionstiden, okkupasjonen/okkupasjonstiden, yngre steinalder/neolitikum, eldre steinalder/paleolitikum, mesolitikum, merovingertiden, folkevandringstiden, romertiden, belle époque, viktoriatiden, kolonitiden, korstogstiden/korstogene, høymiddelalderen, senmiddelalderen, senantikken, tidligmoderne tid, rokokko, informasjonsalderen, romalderen, atomalderen, Edo-perioden, den store depresjonen | ancien régime, svartedauden, gullalderen, juratiden/jura, krittiden/kritt, trias | ",
+      "steinalder, bronsealder, jernalder, vikingtid, middelalder | renessansen/renessanse, antikken/oldtiden, opplysningstiden, istid, den industrielle revolusjon/industrialiseringen, barokken, romantikken, reformasjonen, mellomkrigstiden, den kalde krigen/kalde krigen, andre verdenskrig/2. verdenskrig, første verdenskrig/1. verdenskrig, 80-tallet/åttitallet, 60-tallet/sekstitallet, 70-tallet/syttitallet, 90-tallet/nittitallet, moderne tid | dansketiden/firehundreårsnatten, svensketiden/unionstiden, okkupasjonen/okkupasjonstiden, yngre steinalder/neolitikum, eldre steinalder/paleolitikum, mesolitikum, merovingertiden, folkevandringstiden, romertiden, belle époque, viktoriatiden, kolonitiden, korstogstiden/korstogene, høymiddelalderen, senmiddelalderen, senantikken, tidligmoderne tid, rokokko, informasjonsalderen, romalderen, atomalderen, Edo-perioden, den store depresjonen, nyere tid/nytid, kobberalder/kalkolitikum/eneolittikum, etterkrigstiden/gjenreisningstiden, modernismen, urtiden, realismen, forhistorisk tid, nåtiden, klassisismen, napoleonskrigene, samtiden, eneveldet | ancien régime, svartedauden, gullalderen, juratiden/jura, krittiden/kritt, trias, 20-tallet/jazzalderen/brølende tjueårene/det glade 20-tall/de glade tjueårene/tjuetallet/de glade tyveårene, førkrigstiden, gotikken | ",
     ),
     sp(
       "Nevn et britisk band",
@@ -135,7 +135,7 @@ export const dager21 = [
     ),
     sp(
       "Nevn et alfabet eller skriftsystem",
-      "det latinske alfabetet/latinsk/latinske alfabetet, kyrillisk/det kyrilliske alfabetet, det greske alfabetet/gresk, arabisk, runer/runealfabetet/futhark | hieroglyfer/egyptiske hieroglyfer, kinesiske tegn/kinesisk skrift/hanzi, hebraisk, hangul/koreansk, hiragana, katakana, kanji, punktskrift/blindeskrift/braille, morsekode/morse, kileskrift, devanagari | thai/thailandsk skrift, armensk, georgisk, bengalsk, tamilsk, gurmukhi, etiopisk/ge'ez, tibetansk, mongolsk, khmer, burmesisk, laotisk, singalesisk, mayaskrift, ogham, glagolittisk, gotisk, fønikisk, aramaisk, syrisk, koptisk, tifinagh, cherokee, linear B, linear A | stenografi, pinyin, semafor, binærkode/binær | ",
+      "det latinske alfabetet/latinsk/latinske alfabetet, kyrillisk/det kyrilliske alfabetet, det greske alfabetet/gresk, arabisk, runer/runealfabetet/futhark | hieroglyfer/egyptiske hieroglyfer, kinesiske tegn/kinesisk skrift/hanzi, hebraisk, hangul/koreansk, hiragana, katakana, kanji, punktskrift/blindeskrift/braille, morsekode/morse, kileskrift, devanagari | thai/thailandsk skrift, armensk, georgisk, bengalsk, tamilsk, gurmukhi, etiopisk/ge'ez, tibetansk, mongolsk, khmer, burmesisk, laotisk, singalesisk, mayaskrift, ogham, glagolittisk, gotisk, fønikisk, aramaisk, syrisk, koptisk, tifinagh, cherokee, linear B, linear A | stenografi, pinyin, semafor, binærkode/binær, Arameisk, Klingon, Javanesisk, Balinesisk, Oraklebeinskrift | ",
     ),
   ),
 ]

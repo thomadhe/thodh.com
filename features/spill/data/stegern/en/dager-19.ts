@@ -14,7 +14,7 @@ export const enDager19: EnDag[] = [
           "çay": "Turkish tea/çay/chai",
           "kuzu tandır": "lamb tandir/kuzu tandır",
         },
-        nei: "gyro, gyros, souvlaki, moussaka, tzatziki",
+        nei: "gyro, gyros, souvlaki, tzatziki",
       },
       { tekst: "Name a country that borders the Democratic Republic of the Congo", nei: "Kenya, Cameroon, Gabon, Malawi, Mozambique, Nigeria" },
       {

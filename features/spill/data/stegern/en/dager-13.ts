@@ -273,7 +273,7 @@ export const enDager13: EnDag[] = [
           "vekslekontor": "currency exchange/bureau de change", "brannbil": "fire engine", "brøytebil": "snowplough/snowplow", "avisingsbil": "de-icing truck/de-icing",
           "tankbil": "fuel truck/refuelling truck", "trapp": "stairs/airstairs", "flybro": "jet bridge/air bridge", "hjertestarter": "defibrillator", "bønnerom": "prayer room",
           "røykerom": "smoking room", "lekerom": "play area/playroom", "bagasjetralle": "luggage trolley/baggage cart", "hittegods": "lost and found/lost property",
-          "skranke": "counter/desk", "metalldetektor": "metal detector", "røntgenmaskin": "X-ray machine/scanner/body scanner", "vindpølse": "windsock",
+          "skranke": "counter/desk", "metalldetektor": "metal detector", "røntgenmaskin": "X-ray machine/scanner", "vindpølse": "windsock",
           "landingslys": "runway lights/landing lights", "taksebane": "taxiway", "oppstillingsplass": "apron/stand", "catering-bil": "catering truck",
           "push-back-traktor": "pushback tug/tug",
         },
