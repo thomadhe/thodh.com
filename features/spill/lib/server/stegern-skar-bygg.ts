@@ -8,11 +8,11 @@ import { stegernDagerFiler } from "../../data/stegern"
 import ekstraSvarData from "../../data/stegern/ekstra-svar.json"
 import ordbankBoyingData from "../../data/stegern/ordbank-boying.json"
 import { stegernDuellFiler } from "../../data/stegern-duell"
-import { beslektede, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, naere, oppgave, reserve, type EkstraSvar } from "./stegern-logikk"
-import { EKSTRA, F, pakkAlias, PROMPT, R, skarFor, type Post, type Skar } from "./stegern-skar"
+import { beslektedeAlle, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, reserve, type EkstraSvar } from "./stegern-logikk"
+import { ALENE, EKSTRA, F, pakkAliaser, pakkReserve, PROMPT, R, skarFor, type Post, type Skar, type SprakPost } from "./stegern-skar"
 
 /** About 25 kB each: a request reads a handful. */
-export const ANTALL_SKAR = 1024
+export const ANTALL_SKAR = 2048
 
 export function lagSkar(): Skar[] {
   const poster = new Map<string, Post>()
@@ -21,7 +21,7 @@ export function lagSkar(): Skar[] {
     if (!p) poster.set(k, (p = {}))
     return p
   }
-  const sprakPost = (k: string, sprak: Sprak) => (post(k)[sprak] ??= { f: 0 })
+  const sprakPost = (k: string, sprak: Sprak) => (post(k)[sprak] ??= { f: 0 }) as SprakPost
   // Related prompts are stored by text (see `latBank`), which the bank never repeats.
   const prompter = helBank.allePrompter!()
   if (new Set(prompter.map((s) => s.tekst)).size !== prompter.length) throw new Error("To spørsmål i banken har samme tekst")
@@ -36,18 +36,22 @@ export function lagSkar(): Skar[] {
     ] as const
     for (const [sett, bit] of kinds) for (const n of sett) sprakPost(n, sprak).f |= bit
     for (const [n, h] of k.hvor) sprakPost(n, sprak).h = h
-    for (const [n, a] of byggAliaser(sprak)) sprakPost(n, sprak).a = pakkAlias(a)
+    for (const [n, p] of pakkAliaser(byggAliaser(sprak))) {
+      if (p === ALENE) sprakPost(n, sprak).f |= F.alene
+      else sprakPost(n, sprak).a = p
+    }
     // Only texts with æ, ø or å are asked about (see `erKjent`, `finnBoydKjent`).
     for (const n of k.raa) if (/[æøå]/.test(n)) post(n).r = (post(n).r ?? 0) | R[sprak].raa
     for (const n of k.raaEgen) if (/[æøå]/.test(n)) post(n).r = (post(n).r ?? 0) | R[sprak].raaEgen
-    for (const s of prompter) {
-      const o = oppgave(s, sprak)
-      const b = ((post(PROMPT + s.tekst).p ??= { no: [], en: [] })[sprak] = beslektede(o))
+    beslektedeAlle(sprak).forEach(({ beslektede, naere }, i) => {
+      const p = post(PROMPT + prompter[i].tekst)
+      ;(p.p ??= { no: [], en: [] })[sprak] = beslektede
       // Only Norwegian compounds ask for the close ones (`finnKjentSammensatt`).
-      const n = sprak === "no" ? naere(o, b) : []
-      if (n.length) post(PROMPT + s.tekst).n = n
-    }
+      if (sprak === "no" && naere.length) p.n = naere
+    })
   }
+  // Most keys are the same in both languages.
+  for (const p of poster.values()) if (p.no && JSON.stringify(p.no) === JSON.stringify(p.en)) p.en = 1
   for (const n of byggBankOrd()) post(n).b = 1
   const ordbank = ordbankBoyingData as Record<string, string | string[]>
   for (const [form, g] of Object.entries(ordbank)) {
@@ -55,7 +59,7 @@ export function lagSkar(): Skar[] {
     for (const x of typeof g === "string" ? [g] : g) post(x).l = 1
   }
   for (const [tekst, x] of Object.entries(ekstraSvarData as Record<string, EkstraSvar>)) post(EKSTRA + tekst).x = x
-  for (const [k, s] of reserve()) post(k).s = s
+  for (const [k, s] of reserve()) post(k).s = s.map(pakkReserve)
   const skar: Skar[] = Array.from({ length: ANTALL_SKAR }, () => ({}))
   for (const n of [...poster.keys()].sort()) skar[skarFor(n, ANTALL_SKAR)][n] = poster.get(n)!
   return skar

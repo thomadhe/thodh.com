@@ -11,19 +11,22 @@ import { Mangler, type AliasNavn, type Bank, type EkstraSvar, type Har, type Kje
 
 /**
  * One language's facts about a key: `f` its kinds (see `F`), `h` the bank prompts that have it, `a` its names elsewhere
- * (`AliasNavn`, see `pakkAlias`).
+ * (`AliasNavn`, see `pakkAliaser`).
  */
-export type SprakPost = { f: number; h?: number[]; a?: [string[], string[]] }
+export type SprakPost = { f: number; h?: number[]; a?: string }
+/** A reserve post without the empty texts it ends with (see `pakkReserve`). */
+export type PakketReserve = [slag: number, vis: string, nivaa: 3 | 4 | 5, lista?: string, en?: string]
 /**
- * Everything the bank knows about one key: per language (`no`, `en`), the raa flags (`r`, see `R`) for a key with æ, ø
+ * Everything the bank knows about one key: per language (`no`, `en`; `en` is 1 when it is the same as `no`), the raa flags (`r`, see `R`) for a key with æ, ø
  * or å, whether it is a bank word (`b`), its Ordbøkene headwords (`o`) and whether it is one (`l`). The bank prompts
  * related to a bank prompt (`beslektede`) sit under `PROMPT + its text` (`p`), the close ones among them (`naere`,
  * Norwegian only) beside them (`n`), its open-data extras under `EKSTRA + its text` (`x`). `s` is what the reserve has under it (stegern-reserve-bygg.ts).
  */
-export type Post = { no?: SprakPost; en?: SprakPost; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; n?: number[]; x?: EkstraSvar; s?: ReservePost[] }
+export type Post = { no?: SprakPost; en?: SprakPost | 1; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; n?: number[]; x?: EkstraSvar; s?: PakketReserve[] }
 export type Skar = Record<string, Post>
 
-export const F = { ord: 1, egen: 2, vanlige: 4, geo: 8, navneord: 16 }
+/** `alene`: answers show the key as their own name and have no other names, and it is no other answer's name. */
+export const F = { ord: 1, egen: 2, vanlige: 4, geo: 8, navneord: 16, alene: 32 }
 export const R = { no: { raa: 1, raaEgen: 2 }, en: { raa: 4, raaEgen: 8 } }
 // Normalised keys are letters and digits only, so these never clash with them.
 export const PROMPT = "\u0001"
@@ -32,17 +35,50 @@ export const EKSTRA = "\u0002"
 // Keys are letters and digits, so a list of them fits in one string, split by spaces: far smaller than JSON arrays.
 const liste = (s: string) => (s ? s.split(" ") : [])
 
+/** An answer whose names take more room than this is not repeated under each of them (see `pakkAlias`). */
+const LANG_GRUPPE = 160
+/** Each different answer that shows `k` as its own name, by its other keys. */
+const egneGrupper = (a: AliasNavn) => [...new Set(a.egen.map((n) => "=" + n.slice(1).join(" ")))]
+
 /**
- * `AliasNavn` of key `k`, packed: each answer showing `k` as its own name by its other keys (the first is `k`), and
- * each answer `k` is another name of by all its keys, marked "+" for a common noun.
+ * Every key's `AliasNavn` packed in one text split by "|": "=" and the other keys of each answer showing `k` as its own
+ * name, then each answer `k` is another name of by all its keys, "+" for a common noun and "-" for the rest, with "."
+ * for `k`. The same answer on many prompts is there once: the matching only asks whether any or all of them fit.
+ * An answer with many names (300 kinds of "lue") is only written out under the first; the others say where: "-@lue 2"
+ * is the third text of "lue". That shard is loaded if the matching asks.
  */
-export function pakkAlias(a: AliasNavn): [string[], string[]] {
-  return [a.egen.map((n) => n.slice(1).join(" ")), a.alias.map((x) => (x.vanlig ? "+" : "-") + x.nokler.join(" "))]
+export function pakkAliaser(kart: ReadonlyMap<string, AliasNavn>): Map<string, string> {
+  const egne = new Map([...kart].map(([k, a]) => [k, egneGrupper(a)]))
+  const ut = new Map<string, string>()
+  for (const [k, a] of kart) {
+    const alias = a.alias.map(({ nokler, vanlig }) => {
+      const tekst = nokler.map((n) => (n === k ? "." : n)).join(" ")
+      return (vanlig ? "+" : "-") + (tekst.length <= LANG_GRUPPE ? tekst : `@${nokler[0]} ${egne.get(nokler[0])!.indexOf("=" + nokler.slice(1).join(" "))}`)
+    })
+    ut.set(k, [...egne.get(k)!, ...new Set(alias)].join("|"))
+  }
+  return ut
 }
 
-function pakkUtAlias(k: string, [egen, alias]: [string[], string[]]): AliasNavn {
-  return { egen: egen.map((n) => [k, ...liste(n)]), alias: alias.map((x) => ({ nokler: liste(x.slice(1)), vanlig: x[0] === "+" })) }
+/** The packed names of a key with only itself, stored as `F.alene`. */
+export const ALENE = "="
+
+/** `pakket` is what `k` has; `hent` gives another key's. */
+function pakkUtAlias(k: string, pakket: string, hent: (k: string) => string): AliasNavn {
+  const ut: AliasNavn = { egen: [], alias: [] }
+  for (const x of pakket.split("|")) {
+    const navn = x.slice(1)
+    if (x[0] === "=") ut.egen.push([k, ...liste(navn)])
+    else if (navn[0] === "@") {
+      const [forste, nr] = navn.slice(1).split(" ")
+      ut.alias.push({ nokler: [forste, ...liste(hent(forste).split("|")[Number(nr)].slice(1))], vanlig: x[0] === "+" })
+    } else ut.alias.push({ nokler: liste(navn).map((n) => (n === "." ? k : n)), vanlig: x[0] === "+" })
+  }
+  return ut
 }
+
+export const pakkReserve = ([slag, vis, nivaa, lista, en]: ReservePost): PakketReserve => (en ? [slag, vis, nivaa, lista, en] : lista ? [slag, vis, nivaa, lista] : [slag, vis, nivaa])
+const pakkUtReserve = ([slag, vis, nivaa, lista = "", en = ""]: PakketReserve): ReservePost => [slag, vis, nivaa, lista, en]
 
 /** Which of `antall` shards a key is in (FNV-1a). */
 export function skarFor(nokkel: string, antall: number) {
@@ -141,7 +177,11 @@ export function latBank(k: Kilde): LatBank {
     const s = skar.hent(skarFor(nokkel, k.antallSkar))
     return Object.hasOwn(s, nokkel) ? s[nokkel] : undefined
   }
-  const flagg = (sprak: Sprak, bit: number): Har => ({ has: (n) => ((post(n)?.[sprak]?.f ?? 0) & bit) !== 0 })
+  const sprakPost = (nokkel: string, sprak: Sprak): SprakPost | undefined => {
+    const p = post(nokkel)
+    return sprak === "en" && p?.en !== 1 ? p?.en : p?.no
+  }
+  const flagg = (sprak: Sprak, bit: number): Har => ({ has: (n) => ((sprakPost(n, sprak)?.f ?? 0) & bit) !== 0 })
   const raa = (bit: number): Har => ({ has: (n) => ((post(n)?.r ?? 0) & bit) !== 0 })
   const kjente = (sprak: Sprak): Kjente => {
     const beslektede = new WeakMap<Oppgave, ReadonlySet<number>>()
@@ -153,7 +193,7 @@ export function latBank(k: Kilde): LatBank {
       geo: flagg(sprak, F.geo),
       raa: raa(R[sprak].raa),
       raaEgen: raa(R[sprak].raaEgen),
-      hvor: { get: (n) => post(n)?.[sprak]?.h },
+      hvor: { get: (n) => sprakPost(n, sprak)?.h },
       prompt() {
         throw new Error("6/7-Stegern: spørsmålenes lister er ikke lastet; bruk beslektede")
       },
@@ -185,17 +225,21 @@ export function latBank(k: Kilde): LatBank {
     boying: (t) => post(t)?.o,
     erLemma: (t) => post(t)?.l === 1,
     ordbankAvtrykk: () => k.ordbankAvtrykk,
-    reserve: (t) => post(t)?.s,
+    reserve: (t) => post(t)?.s?.map(pakkUtReserve),
     reserveAvtrykk: () => k.reserveAvtrykk,
     ferdige: {
       kjente,
       aliaser: (sprak) => {
         const kart = new Map<string, AliasNavn | undefined>()
+        const pakket = (n: string) => {
+          const p = sprakPost(n, sprak)
+          return p && p.f & F.alene ? ALENE : p?.a
+        }
         return {
           get(n) {
             if (!kart.has(n)) {
-              const a = post(n)?.[sprak]?.a
-              kart.set(n, a && pakkUtAlias(n, a))
+              const a = pakket(n)
+              kart.set(n, a === undefined ? undefined : pakkUtAlias(n, a, (x) => pakket(x)!))
             }
             return kart.get(n)
           },

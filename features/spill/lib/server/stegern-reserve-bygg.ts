@@ -48,7 +48,7 @@ import syklist from "../../data/stegern-reserve/syklist.json"
 import tennisspiller from "../../data/stegern-reserve/tennisspiller.json"
 import utenlandskFotballspiller from "../../data/stegern-reserve/utenlandsk-fotballspiller.json"
 import { omrader } from "../geografi"
-import { byggKjente, engelskFor, kanoniser, normaliser, oppgave, type Bank, type ReservePost } from "./stegern-motor"
+import { byggKjente, engelskFor, kanoniser, noklerFor, normaliser, type Bank, type ReservePost } from "./stegern-motor"
 import { SLAG, type Slag } from "./stegern-slag"
 
 /** [shown name, English name if another, how many Wikipedias have it, other names, places it serves, tags], "|" between names. */
@@ -137,7 +137,7 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
     const paLista = new Set<string>()
     const sporsmal = prompter.filter((x) => slag.passer.test(x.tekst))
     for (const s of sporsmal) {
-      for (const sprak of ["no", "en"] as const) for (const k of oppgave(s, sprak).indeks.keys()) paLista.add(k)
+      for (const sprak of ["no", "en"] as const) for (const k of noklerFor(s, sprak).keys()) paLista.add(k)
       for (const n of [s.nei, engelskFor(s)?.nei].flatMap((x) => (x ?? "").split(","))) if (normaliser(n)) paLista.add(normaliser(n))
     }
 
@@ -176,7 +176,7 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
       return [nr, t.vis, t.nivaa, lista.join(" "), t.en]
     })
     // What every one of these prompts has word for word is never looked up here (see `finnTreff`).
-    const lister = sporsmal.map((s) => oppgave(s, "no").indeks)
+    const lister = sporsmal.map((s) => noklerFor(s, "no"))
     for (const [k, { i }] of eier) {
       if (lister.every((l) => l.has(k))) continue
       const l = ut.get(k)

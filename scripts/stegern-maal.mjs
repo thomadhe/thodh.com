@@ -6,6 +6,10 @@
 //   node scripts/stegern-maal.mjs 5                   5 runs each
 //   node scripts/stegern-maal.mjs 3 <repo> [<repo>]   other copies of the repo (say, the last commit's), run in turns
 //
+// Windows counts CPU time in steps of 15.6 ms, so a small difference needs many runs of one scenario:
+//   SCENARIER=svar,duell node scripts/stegern-maal.mjs 30
+// DATO=2027-02-27 measures another day.
+//
 // JSON is loaded with JSON.parse, as Next's bundle does. Answer texts are made up from the day's answers; nothing from
 // the lists is printed.
 
@@ -20,7 +24,7 @@ const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const runder = Number(process.argv[2]) || 3
 const rotter = process.argv.length > 3 ? process.argv.slice(3).map((r) => path.resolve(r)) : [rot]
 const DATO = process.env.DATO || new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Oslo" }).format(new Date())
-const scenarier = ["svar", "bom", "forslag", "ikkeord", "sjette", "duell", "okt"]
+const scenarier = process.env.SCENARIER?.split(",") ?? ["svar", "bom", "forslag", "ikkeord", "sjette", "duell", "okt"]
 const mappe = await mkdtemp(path.join(tmpdir(), "stegern-maal-"))
 const sti = (...d) => path.join(...d).split(path.sep).join("/")
 
