@@ -145,3 +145,17 @@ test("6/7-stegern-reserve: finalen bruker den også", () => {
   assert.ok(L.vurderSvar(dato, 6, k).nivaa >= 3)
   assert.equal(L.rettAvviste(dato, { 6: hoppDm(0, true) }, { 6: [k] }).endret.length, 1)
 })
+
+test("6/7-stegern: en sammensetning av et rimord på lista rimer også, men er aldri Unikum", () => {
+  const sp = (rim: string) => stegernDager.flatMap((d) => [...d.sporsmal, d.finale]).find((s) => s.tekst === `Nevn et ord som rimer på «${rim}»`)!
+  const katt = sp("katt")
+  const sno = sp("snø")
+  for (const [s, svar] of [[katt, "trikkerabatt"], [katt, "Aftenskatt"], [sno, "kjøttkø"]] as const) {
+    const t = dom(s, svar)
+    assert.equal(t?.vis, svar.toLowerCase())
+    assert.equal(t?.nivaa, 4)
+  }
+  // Not a known first part, another ending, another letter, or a word the prompt has as wrong.
+  for (const [s, svar] of [[katt, "blablanatt"], [katt, "moderat"], [katt, "katten"], [sno, "disko"], [sno, "nysnø"]] as const) assert.equal(dom(s, svar), null, svar)
+  assert.equal(dom(katt, "hatt")?.nivaa, 1)
+})

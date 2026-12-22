@@ -2490,12 +2490,34 @@ function finnTreffUtenOrdvakt(s: StegernSporsmal, tekst: string, sprak: Sprak): 
   const o = oppgave(s, sprak)
   const annen = oppgave(s, sprak === "en" ? "no" : "en")
   const fraLista = (i: number | null): Treff | null => (i === null ? null : { ...o.alternativer[i], i })
-  if (slagFor(s.tekst) < 0) return fraLista(finnPaBegge(o, annen, tekst, nektet(s)))
+  if (slagFor(s.tekst) < 0) return fraLista(finnPaBegge(o, annen, tekst, nektet(s))) ?? (sprak === "no" ? finnSammensattRim(o, tekst) : null)
   const eksakt = finnEksakt(o, tekst) ?? finnPaAnnetSprak(o, annen, tekst, nektet(s))
   if (eksakt !== null) return fraLista(eksakt)
   const r = finnReserve(s, o, annen, tekst)
   if (r === undefined) return fraLista(finnPaBegge(o, annen, tekst, nektet(s)))
   return typeof r === "number" ? fraLista(r) : r
+}
+
+const RIM = /^Nevn et ord som rimer på «/
+/**
+ * A compound of a rhyme on the list: "flosshatt" and "julenatt" rhyme with "katt" as hatt and natt do, and no list has them
+ * all. The first part must be a word the bank or Ordbøkene knows (also with a linking s or e). Anyone can make one up, so
+ * it is never Unikum.
+ */
+function finnSammensattRim(o: Oppgave, tekst: string): Treff | null {
+  if (!RIM.test(o.tekst) || /\s/.test(tekst.trim())) return null
+  const vis = tekst.trim().toLowerCase()
+  const t = normaliser(tekst)
+  if (o.nei.has(t)) return null
+  const kjent = (w: string) => w.length > 1 && (hentBankOrd().has(w) || erLemma(w) || hentBank().boying(w) !== undefined)
+  for (let i = 2; i <= t.length - 2; i++) {
+    const rim = o.indeks.get(t.slice(i))
+    // Letters count here: "disko" does not end in "kø".
+    if (rim === undefined || !vis.endsWith(o.alternativer[rim].vis.toLowerCase())) continue
+    const forledd = t.slice(0, i)
+    if (kjent(forledd) || (i > 3 && /[se]$/.test(forledd) && kjent(forledd.slice(0, -1)))) return { vis, nivaa: 4, en: vis, i: null }
+  }
+  return null
 }
 
 /**
@@ -3064,8 +3086,10 @@ export function forslagFor(dato: string, nr: number, tekst: string, sprak: Sprak
   const annen = oppgave(s, sprak === "en" ? "no" : "en")
   if (finnEksakt(o, tekst) === null && finnPaAnnetSprak(o, annen, tekst, nektet(s)) !== null) return []
   const forslag = forslagForOppgave(o, tekst)
-  // A name the reserve knows is no typo. Only asked when there is something to suggest, so most calls load no more.
-  if (!forslag.length || slagFor(s.tekst) < 0) return forslag
+  // A name the reserve knows is no typo, nor is a compound rhyme. Only asked when there is something to suggest, so most
+  // calls load no more.
+  if (!forslag.length) return forslag
+  if (slagFor(s.tekst) < 0) return sprak === "no" && finnSammensattRim(o, tekst) ? [] : forslag
   return finnReserve(s, o, annen, tekst) === undefined ? forslag : []
 }
 

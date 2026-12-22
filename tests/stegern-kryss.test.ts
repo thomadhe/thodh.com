@@ -19,6 +19,9 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // The same plant
+    "22.3: orkideplante → orkidé",
+    "367.5: orkideplante → orkidé",
     // From 11.1.2027: the listed word with its category word.
     "4.3: flyndrefisk → flyndre",
     "16.1: bienenstichkake → bienenstich",
