@@ -43,7 +43,7 @@ export const enDager16: EnDag[] = [
           "bomullspinner": "cotton buds/Q-tips", "tanntråd": "dental floss/floss", "munnvann": "mouthwash", "neglesaks": "nail scissors/nail clippers/nail file",
           "pinsett": "tweezers", "rettetang": "straighteners/hair straightener/curling iron", "hårstrikk": "hair tie/scrunchie", "parfyme": "perfume",
           "skittentøykurv": "laundry basket/laundry hamper", "kran": "tap/faucet/mixer tap", "sluk": "drain/plughole", "fliser": "tiles", "badebombe": "bath bomb",
-          "gummiand": "rubber duck", "badekåpe": "bathrobe/dressing gown", "bind": "sanitary pads/tampons/pads", "tørkestativ": "drying rack/clothes airer",
+          "gummiand": "rubber duck", "badekåpe": "bathrobe/dressing gown", "bind": "sanitary pads/sanitary towels", "tørkestativ": "drying rack/clothes airer",
           "solkrem": "sunscreen", "hårspray": "hairspray/hair wax/hair gel", "luftfrisker": "air freshener", "toalettrens": "toilet cleaner", "bleier": "nappies/diapers",
           "potte": "potty", "dopapirholder": "toilet roll holder", "håndklestativ": "towel rail/towel rack/towel hook", "lampe": "lamp/light", "badstue": "sauna",
           "boblebad": "hot tub/jacuzzi/whirlpool bath", "klorin": "bleach", "stikkontakt": "socket/power outlet", "kontaktlinser": "contact lenses",
