@@ -10,7 +10,8 @@ import ordbankBoyingData from "../../data/stegern/ordbank-boying.json"
 import { stegernDuellBank, stegernDuellFiler } from "../../data/stegern-duell"
 import { enStegernDuellFiler } from "../../data/stegern-duell/en"
 import type { StegernSporsmal } from "../../data/stegern/typer"
-import { brukBank, type Bank, type EkstraSvar } from "./stegern-motor"
+import { brukBank, type Bank, type EkstraSvar, type ReservePost } from "./stegern-motor"
+import { byggReserve } from "./stegern-reserve-bygg"
 
 export * from "./stegern-motor"
 
@@ -49,6 +50,10 @@ function erLemma(t: string) {
 }
 
 let ordbankAvtrykk: string | null = null
+let reserveKart: Map<string, ReservePost[]> | null = null
+/** The whole reserve by key, built the first time it is asked. */
+export const reserve = () => (reserveKart ??= byggReserve(helBank))
+let reserveAvtrykk: string | null = null
 
 export const helBank: Bank = {
   antallDager: stegernDager.length,
@@ -60,6 +65,8 @@ export const helBank: Bank = {
   boying: (t) => (Object.hasOwn(ORDBANK_BOYING, t) ? ORDBANK_BOYING[t] : undefined),
   erLemma,
   ordbankAvtrykk: () => (ordbankAvtrykk ??= createHash("sha256").update(JSON.stringify(ordbankBoyingData)).digest("base64url")),
+  reserve: (k) => reserve().get(k),
+  reserveAvtrykk: () => (reserveAvtrykk ??= createHash("sha256").update(JSON.stringify([...reserve()])).digest("base64url").slice(0, 16)),
   allePrompter: () => [...stegernDager.flatMap((d) => [...d.sporsmal, d.finale]), ...stegernDuellBank],
   helhet: () => ({ dager: stegernDager, enDager: enStegernDagerFiler, duell: stegernDuellBank, enDuell: enStegernDuellFiler, ekstra: ekstraSvarData }),
 }

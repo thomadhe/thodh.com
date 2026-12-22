@@ -10,9 +10,15 @@ import { dagNummer, erGyldigDato, iDagOslo, iRotasjon, leggTilDager, tilfeldig }
 import { land, omrader, type Kontinent } from "../geografi"
 import { GJENTA_DM, hoppDm, NORMALE, STEGERN_START, type Nivaa, type Vurdering } from "../stegern"
 import { signer as signerDom } from "./duell-signatur"
+import { SLAG, slagFor } from "./stegern-slag"
 
 export type EkstraSvar = { alias?: Record<string, string[]>; ekstra?: string[] }
 export type Har = { has(k: string): boolean }
+/**
+ * A name in the reserve (stegern-slag.ts, stegern-reserve-bygg.ts): the number of its kind, the name shown, its tier, the
+ * keys of the same thing on the lists of the prompts that ask for the kind (split by spaces), and its English name.
+ */
+export type ReservePost = [slag: number, vis: string, nivaa: 3 | 4 | 5, lista: string, en: string]
 
 /**
  * The bank-wide word lists the matching asks about (see `Kjente`, `aliaser`, `hentVanligeNavneord`, `hentBankOrd`), when
@@ -44,6 +50,10 @@ export type Bank = {
   erLemma(t: string): boolean
   /** The fingerprint of Ordbøkene's table, for `bankVersjon`. */
   ordbankAvtrykk(): string
+  /** What the reserve has under a key, one entry per kind of thing. */
+  reserve(k: string): readonly ReservePost[] | undefined
+  /** The fingerprint of the reserve, for `bankVersjon`. */
+  reserveAvtrykk(): string
   ferdige?: FerdigeLister
   /** Every daily prompt (finals too) in order, then the duel bank. Only the whole bank. */
   allePrompter?(): StegernSporsmal[]
@@ -649,6 +659,8 @@ type Alternativ = {
   /** English answers only: an answer from the twin's own list (word play). */
   kunEn?: boolean
 }
+/** The answer a text is judged as: one on the prompt's list, or one from the reserve. */
+export type Treff = Pick<Alternativ, "vis" | "nivaa" | "en"> & { /** Its place on the list, null from the reserve. */ i: number | null }
 export type Oppgave = {
   tekst: string
   alternativer: Alternativ[]
@@ -1314,6 +1326,7 @@ export function engelskFor(s: StegernSporsmal): EnSp | undefined {
 /** Forgets everything built from the bank, for a new bank or for `brukTvillinger`. */
 function glem() {
   nektetCache = new WeakMap()
+  kortCache = new WeakMap()
   bankOrd = null
   for (const sprak of ["no", "en"] as const) {
     oppgaveCache[sprak] = new WeakMap()
@@ -2460,6 +2473,96 @@ export function finnPaBegge(o: Oppgave, annen: Oppgave, tekst: string, nei?: Set
 }
 
 /**
+ * What a text is judged as in a game played in `sprak`: `finnSvar`, and on a prompt that asks for a kind of thing with a
+ * reserve (stegern-slag.ts) also a short form of a name on the list ("Bodø" for Bodø lufthavn) and the reserve's names.
+ * Those come after the list's own names and before its looser rules and typos, so "Malmö Stadion" is itself and not a
+ * typo of Brann stadion.
+ */
+export function finnTreff(s: StegernSporsmal, tekst: string, sprak: Sprak = "no"): Treff | null {
+  const treff = finnTreffUtenOrdvakt(s, tekst, sprak)
+  return treff && ANNET_ORD[raaNokkel(tekst)] === treff.vis.toLowerCase() ? null : treff
+}
+
+/** Words that are no answer typed without its æ, ø or å: "hav" (sea) is not a "håv" (landing net), by the owner's ruling. */
+const ANNET_ORD: Record<string, string> = { hav: "håv" }
+
+function finnTreffUtenOrdvakt(s: StegernSporsmal, tekst: string, sprak: Sprak): Treff | null {
+  const o = oppgave(s, sprak)
+  const annen = oppgave(s, sprak === "en" ? "no" : "en")
+  const fraLista = (i: number | null): Treff | null => (i === null ? null : { ...o.alternativer[i], i })
+  if (slagFor(s.tekst) < 0) return fraLista(finnPaBegge(o, annen, tekst, nektet(s)))
+  const eksakt = finnEksakt(o, tekst) ?? finnPaAnnetSprak(o, annen, tekst, nektet(s))
+  if (eksakt !== null) return fraLista(eksakt)
+  const r = finnReserve(s, o, annen, tekst)
+  if (r === undefined) return fraLista(finnPaBegge(o, annen, tekst, nektet(s)))
+  return typeof r === "number" ? fraLista(r) : r
+}
+
+/**
+ * The short form or reserve name a text is (see `finnTreff`): an answer on the list by its index, with that answer's
+ * tier, or a reserve name with its own. `null` when the text names something the list has as wrong (`nei`), also by
+ * another name, or only the kind itself (`Slag.aldri`); undefined when it is neither.
+ */
+function finnReserve(s: StegernSporsmal, o: Oppgave, annen: Oppgave, tekst: string): Treff | number | null | undefined {
+  const nei = nektet(s)
+  const t = normaliser(tekst)
+  const nokler = [...new Set([t, kanoniser(tekst)])].filter(Boolean)
+  const slag = slagFor(s.tekst)
+  if (!nokler.length || nokler.some((k) => nei.has(k)) || SLAG[slag].aldri?.test(t)) return null
+  const korte = kortformer(s)
+  for (const k of nokler) {
+    const i = korte.get(k)
+    if (i !== undefined && i >= 0) return i
+  }
+  for (const k of nokler) {
+    const post = hentBank().reserve(k)?.find((x) => x[0] === slag)
+    if (!post) continue
+    const [, vis, nivaa, lista, en] = post
+    const paLista = lista ? lista.split(" ") : []
+    if (paLista.some((x) => nei.has(x))) return null
+    for (const x of paLista) {
+      const i = o.indeks.get(x)
+      if (i !== undefined) return i
+      const j = annen.indeks.get(x)
+      const samme = j === undefined ? null : sammeSvar(annen, j, o)
+      if (samme !== null) return samme
+    }
+    return { vis, nivaa, en: en || vis, i: null }
+  }
+  return undefined
+}
+
+let kortCache = new WeakMap<StegernSporsmal, Map<string, number>>()
+/**
+ * The short forms (`Slag.kort`) of the names on a prompt's list, in both languages, by answer; -1 when several answers
+ * share one. A hand-written answer goes before the open-data extras, as elsewhere.
+ */
+function kortformer(s: StegernSporsmal) {
+  let kart = kortCache.get(s)
+  if (!kart) {
+    kortCache.set(s, (kart = new Map()))
+    const { kort, kortBareReserve } = SLAG[slagFor(s.tekst)]
+    if (!kort || kortBareReserve) return kart
+    for (const ekstra of [false, true]) {
+      const nye = new Map<string, number>()
+      for (const sprak of ["no", "en"] as const) {
+        const g = grunnFor(s, sprak)
+        for (const [i, navn] of g.navn.entries()) {
+          if (!!g.alternativer[i].ekstra !== ekstra) continue
+          for (const k of new Set(navn.flatMap(kort).flatMap((n) => [normaliser(n), kanoniser(n)]))) {
+            if (k.length < 2 || kart.has(k)) continue
+            const j = nye.get(k)
+            nye.set(k, j === undefined || j === i ? i : -1)
+          }
+        }
+      }
+      for (const [k, i] of nye) kart.set(k, i)
+    }
+  }
+  return kart
+}
+
+/**
  * An English name with one typo in a Norwegian game ("pineaple", "strawbery", "watermellon"): plain letters, four or
  * more, the same first letter, one answer only, and a text neither language's bank knows as a word. Not on word
  * play, where the English list is a list of its own.
@@ -2718,17 +2821,15 @@ function avsloring(liste: Alternativ[], navn: (a: Alternativ) => string) {
 }
 
 /**
- * One answer judged for a game played in `sprak` (either language counts, see `finnSvar`), with the reveal in both
+ * One answer judged for a game played in `sprak` (either language counts, see `finnTreff`), with the reveal in both
  * languages (the reader may switch). The English reveal shows English names, and for word play the twin's own list.
  */
 function vurderOppgave(s: StegernSporsmal, tekst: string, sprak: Sprak): Vurdering {
   const no = oppgave(s, "no")
   const en = oppgave(s, "en")
-  const o = sprak === "en" ? en : no
-  const i = finnSvar(s, tekst, sprak)
-  const a = i === null ? null : o.alternativer[i]
+  const a = finnTreff(s, tekst, sprak)
   // A Norwegian answer keeps its place in the English answers, unless the twin has its own list.
-  const enNavn = i === null || !a ? null : sprak === "en" || en.egenListe ? (a.en ?? a.vis) : (en.alternativer[i]?.en ?? a.vis)
+  const enNavn = !a ? null : sprak === "en" || en.egenListe || a.i === null ? (a.en ?? a.vis) : (en.alternativer[a.i]?.en ?? a.vis)
   const norsk = avsloring(no.alternativer, (x) => x.vis)
   const engelsk = avsloring(en.alternativer, (x) => x.en ?? x.vis)
   return {
@@ -2811,11 +2912,13 @@ export function bankVersjon(dato?: string) {
       const dag = dagFor(d)
       for (const s of [...dag.sporsmal, dag.finale]) {
         h.update(JSON.stringify([s, hentBank().ekstra(s.tekst) ?? null, engelskFor(s) ?? null]))
+        if (slagFor(s.tekst) >= 0) h.update(hentBank().reserveAvtrykk())
       }
     }
   } else {
     const { dager, enDager, ekstra } = helhet()
     h.update(JSON.stringify([dager, enDager, ekstra]))
+    h.update(hentBank().reserveAvtrykk())
   }
   h.update(hentBank().ordbankAvtrykk())
   // A new round of corrections without a list change: 11.12.2026 a correction of a session from before the first
@@ -2951,15 +3054,19 @@ export function vurderSvar(dato: string, nr: number, tekst: string, sprak: Sprak
 
 /**
  * Live spelling suggestions for question `nr` (0–4 or 6) on `dato`, by the names of the language played. None for a
- * text the other language already accepts, which would otherwise be offered a different answer.
+ * text the other language or the reserve already accepts, which would otherwise be offered a different answer.
  */
 export function forslagFor(dato: string, nr: number, tekst: string, sprak: Sprak = "no"): string[] {
   const dag = dagFor(dato)
   const s = nr === 6 ? dag.finale : dag.sporsmal[nr]
   if (!s) return []
   const o = oppgave(s, sprak)
-  if (finnEksakt(o, tekst) === null && finnPaAnnetSprak(o, oppgave(s, sprak === "en" ? "no" : "en"), tekst, nektet(s)) !== null) return []
-  return forslagForOppgave(o, tekst)
+  const annen = oppgave(s, sprak === "en" ? "no" : "en")
+  if (finnEksakt(o, tekst) === null && finnPaAnnetSprak(o, annen, tekst, nektet(s)) !== null) return []
+  const forslag = forslagForOppgave(o, tekst)
+  // A name the reserve knows is no typo. Only asked when there is something to suggest, so most calls load no more.
+  if (!forslag.length || slagFor(s.tekst) < 0) return forslag
+  return finnReserve(s, o, annen, tekst) === undefined ? forslag : []
 }
 
 // What counts as saying "nothing" when the earlier answer was left blank.
@@ -2982,8 +3089,9 @@ export function erGjentatt(dato: string, tidligere: string, svar: string, sprak:
   const b = normaliser(svar)
   if (!a) return INGENTING[sprak].has(b) || INGENTING[sprak === "en" ? "no" : "en"].has(b)
   if (a === b) return true
-  const ia = finnSvar(s, tidligere, sprak)
-  if (ia !== null && ia === finnSvar(s, svar, sprak)) return true
+  const ta = finnTreff(s, tidligere, sprak)
+  const tb = ta && finnTreff(s, svar, sprak)
+  if (tb && ta.i === tb.i && ta.vis === tb.vis) return true
   return b[0] === a[0] && tallIOrd(tidligere) === tallIOrd(svar) && avstand(a, b, toleranse(a.length)) <= toleranse(a.length)
 }
 

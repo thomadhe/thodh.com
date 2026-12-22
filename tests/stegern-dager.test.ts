@@ -9,6 +9,7 @@ import { dagNummer, iDagOslo, leggTilDager } from "../features/spill/lib/dag"
 import * as L from "../features/spill/lib/server/stegern-logikk"
 import { byggOppgave, dagFor, duellDager, erRepris } from "../features/spill/lib/server/stegern-logikk"
 import { latBank } from "../features/spill/lib/server/stegern-skar"
+import { SLAG, slagFor } from "../features/spill/lib/server/stegern-slag"
 import { ANTALL_SKAR, lagLastere, lagSkar } from "../features/spill/lib/server/stegern-skar-bygg"
 import { STEGERN_START } from "../features/spill/lib/stegern"
 import { sjekkTvilling } from "./stegern-tvilling"
@@ -194,6 +195,7 @@ test("6/7-stegern: banken lastet i biter dømmer som hele banken", async () => {
     antallSkar: ANTALL_SKAR,
     skar: async (i) => kopi(skar[i]),
     ordbankAvtrykk: L.helBank.ordbankAvtrykk(),
+    reserveAvtrykk: L.helBank.reserveAvtrykk(),
   })
   // Texts players type: each answer's names and near misses, and some real words, numbers and nonsense.
   const ekstra = ["sdgjk", "asdf", "norge", "Norway", "kong haral", "the beatles", "epler", "løver", "Lover", "Irak", "munk", "constructor", "1984", "ingenting"]
@@ -213,6 +215,16 @@ test("6/7-stegern: banken lastet i biter dømmer som hele banken", async () => {
         }
         kall.push(() => L.erIkkeOrd(t))
       }
+    }
+  }
+  // The reserve (stegern-slag.ts): the first day that asks for each kind, with names and typos of names from it.
+  for (const [nummer, slag] of SLAG.entries()) {
+    const d = stegernDager.findIndex((x) => [...x.sporsmal, x.finale].some((s) => slagFor(s.tekst) === nummer))
+    if (d < 0) continue
+    const nr = [...stegernDager[d].sporsmal, null, stegernDager[d].finale].findIndex((s) => s && slagFor(s.tekst) === nummer)
+    const navn = [...L.reserve().values()].flatMap((p) => p.filter((x) => x[0] === nummer).map((x) => x[1])).filter((_, i) => i % 400 === 0)
+    for (const t of [...navn, ...navn.map((x) => x.slice(0, -1)), ...navn.map((x) => x.split(" ")[0]), "tribune", "Bodø", "Polo"]) {
+      for (const sprak of ["no", "en"] as const) kall.push(() => [slag.id, L.vurderSvar(leggTilDager(STEGERN_START, d), nr, t, sprak), L.forslagFor(leggTilDager(STEGERN_START, d), nr, t, sprak)])
     }
   }
   for (let runde = 0; runde < 4; runde++) {
