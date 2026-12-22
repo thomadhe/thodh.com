@@ -41,7 +41,7 @@ const sparql = async (query) =>
  */
 async function wikidata(hvor, ekstra) {
   const ut = {}
-  for (const x of await sparql(`SELECT DISTINCT ?x ?s WHERE { ${hvor} ?x wikibase:sitelinks ?s }`)) ut[x.x.value.split("/").pop()] = { s: Number(x.s.value), l: {}, a: [], e: [] }
+  for (const x of await sparql(`SELECT ?x ?s WHERE { { SELECT DISTINCT ?x WHERE { ${hvor} } } ?x wikibase:sitelinks ?s }`)) ut[x.x.value.split("/").pop()] = { s: Number(x.s.value), l: {}, a: [], e: [] }
   const id = Object.keys(ut)
   const spr = (v) => `FILTER(LANG(${v}) IN ("nb","nn","en","sv","mul"))`
   for (let i = 0; i < id.length; i += 500) {
@@ -61,7 +61,7 @@ async function wikidata(hvor, ekstra) {
 /** What each company is (English labels of its types), for `norskSelskap`. */
 async function typer(hvor) {
   const ut = {}
-  for (const r of await sparql(`SELECT DISTINCT ?x ?n WHERE { ${hvor} ?x wdt:P31 ?t . ?t rdfs:label ?n FILTER(LANG(?n) = "en") }`)) (ut[r.x.value.split("/").pop()] ??= []).push(r.n.value)
+  for (const r of await sparql(`SELECT ?x ?n WHERE { { SELECT DISTINCT ?x WHERE { ${hvor} } } ?x wdt:P31 ?t . ?t rdfs:label ?n FILTER(LANG(?n) = "en") }`)) (ut[r.x.value.split("/").pop()] ??= []).push(r.n.value)
   return ut
 }
 
