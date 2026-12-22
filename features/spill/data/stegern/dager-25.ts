@@ -44,7 +44,7 @@ export const dager25 = [
     ),
     sp(
       "Nevn et ord som rimer på «is»",
-      "gris, pris, ris, vis, avis | bris, dis, spis, Paris, hvis | tis, fis, mis, notis, kapris | kis, fernis | sparegris, julegris, marsipangris, softis, sjokoladeis",
+      "gris, pris, ris, vis, avis | bris, dis, spis, Paris, hvis | tis, fis, mis, notis, kapris, kompis | kis, fernis, gratis, Akropolis, Metropolis, Oasis, Elvis, Praksis, Bestis, Godis, Tjukkis, Høypris, Medlemspris, Kampanjepris, Villaservis, Middagsservis, Porselensservis, Krystallis, Tris | sparegris, julegris, marsipangris, softis, sjokoladeis",
       { streng: true, nei: "is, iskrem, iss" },
     ),
     sp(

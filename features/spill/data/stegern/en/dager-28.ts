@@ -105,7 +105,7 @@ export const enDager28: EnDag[] = [
       { tekst: "Name a municipality in Innlandet (Norway)", nei: "Røros, Oppdal, Hønefoss, Drammen, Eidsvoll, Hurdal, Lillestrøm" },
       { tekst: "Name a song by Dire Straits", nei: "Hotel California, Smoke on the Water, Layla, Stairway to Heaven" },
     ],
-    finale: { tekst: "Name a film starring Jackie Chan", nei: "Enter the Dragon, Kill Bill, The Matrix" },
+    finale: { tekst: "Name a film starring Jackie Chan", nei: "Kill Bill, The Matrix" },
   },
   {
     sporsmal: [
@@ -301,7 +301,7 @@ export const enDager28: EnDag[] = [
   {
     sporsmal: [
       { tekst: "Name a place on Haugalandet (western Norway)", nei: "Stavanger, Bergen, Odda, Bryne" },
-      { tekst: "Name a Hindu god or goddess", nei: "Buddha, Zeus, Odin, Allah, Ra, Jupiter" },
+      { tekst: "Name a Hindu god or goddess", nei: "Zeus, Odin, Allah, Ra, Jupiter" },
       {
         tekst: "Name a type of pot or pan",
         alias: {

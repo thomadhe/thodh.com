@@ -100,7 +100,7 @@ export const dager23 = [
     ),
     sp(
       "Nevn et ord som rimer på «bil»",
-      "smil, stil, pil, fil, mil | sil, hvil, krokodil, mobil, april, Brasil | profil, Nil, kil, fossil, reptil, stabil, tekstil | senil, steril, labil, fertil, projektil, subtil, automobil, livsstil | lastebil, elbil, brannbil, varebil, servil, volatil",
+      "smil, stil, pil, fil, mil | sil, hvil, krokodil, mobil, april, Brasil | profil, Nil, kil, fossil, reptil, stabil, tekstil | senil, steril, labil, fertil, projektil, subtil, automobil, livsstil, Barnebil, Motorbil, Brudebil, Stemmebil, Smartmobil, Forbikjøringsfil, Dartpil, Kompasspil, Hoppestil, Hvilestil | lastebil, elbil, brannbil, varebil, servil, volatil",
       { streng: true, nei: "bil, vil, til, ville, spill" },
     ),
     sp(
@@ -121,7 +121,7 @@ export const dager23 = [
     ),
     sp(
       "Nevn en kjent bjørn fra film, bok eller tegneserie",
-      "Ole Brumm/Winnie the Pooh/Brumm, Baloo, Paddington, Bamse | Yogi/Yogi Bear/Jogi, Fozzie/Fozzie Bjørn, Teddy, Lotso, Ted, Po, Rasmus Klump, Brumlemann | Iorek Byrnison/Iorek, Lille John, Kenai, Koda, Mishka/Misjka, Rupert/Rupert Bjørn, Care Bears, de tre bjørnene | Smokey Bear, Gummibjørnene/Gummi Bears, Boo Boo | Corduroy, Teddy Ruxpin, Bernard",
+      "Ole Brumm/Winnie the Pooh/Brumm, Baloo, Paddington, Bamse | Yogi/Yogi Bear/Jogi, Fozzie/Fozzie Bjørn, Teddy, Lotso, Ted, Po, Rasmus Klump, Brumlemann, Bamsefar/Bamsefar i Hakkebakkeskogen/Bjørnen i Hakkebakkeskogen/Teddy i Hakkebakkeskogen | Iorek Byrnison/Iorek, Lille John, Kenai, Koda, Mishka/Misjka, Rupert/Rupert Bjørn, Care Bears, de tre bjørnene, Bamse Brakar/Brakar/Brummelise/Brumlemor, Hvitebjørn kong Valemon/Kvitebjørn kong Valemon/Kong Valemon/Hvitebjørnen, Bjørnis/Brannbamsen Bjørnis/Brannbamsen | Smokey Bear, Gummibjørnene/Gummi Bears, Boo Boo, Brun Bjørn/Brunbjørn/Brune Bjørn, Bobo/Bubu, Gruffi/Gruffi Gummi, Cubbi/Cubbi Gummi, Zummi/Zummi Gummi, Sunni/Sunni Gummi, Grammi/Grammi Gummi, Tummi/Tummi Gummi, Bjørnen Rupert, Banjo/Banjo og Kazooie/Banjo-Kazooie, We Bare Bears/Vi bare bjørner, Humphrey/Bjørnen Humphrey/Humphrey the Bear, Isbjørn Lars/Isbjørnen Lars/Lars/Lars Isbjørn/Lars den lille isbjørnen, Freddy Fazbear/Freddy, Bruno/Bjørnen Bruno, Snorlax, Teddiursa, Ursaring, Andy Panda, Vincent/Bjørnen Vincent, Boog/Boog fra Vill villere villest, Monokuma, Tibbers, Volibear, Mei Mei/Mei Lee/Rød panda/Mei, Teddybjørn/Teddybjørnen/Teddy bjørn, Duffy/Duffy the Disney Bear, Bamsemums/Bamse Mums, Bjørnar, Brumle/Brummelman, Gullhårs bjørner/Goldilocks bjørnene/Bjørnene i Gullhår/Gullhår og de tre bjørnene, Norm/Norm of the North | Corduroy, Teddy Ruxpin, Bernard",
       { nei: "Tigergutt, Nasse Nøff, Ior, Kanin" },
     ),
     sp(

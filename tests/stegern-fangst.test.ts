@@ -414,7 +414,7 @@ test("6/7-stegern begge språk: ordlek bytter bare land som står på begge list
 // ---- Sequels: "Rocky V" is Rocky where the prompt lists Rocky, not each film by number ----
 
 test("6/7-stegern oppfølgere: et nummer etter svaret gir svaret det fortsetter", () => {
-  const stallone = syn("Nevn en film med Sylvester Stallone", "Rocky, Rambo, Cliffhanger, Rocky Balboa | | | | ")
+  const stallone = syn("Nevn en film med Stallone", "Rocky, Rambo, Cliffhanger, Rocky Balboa | | | | ")
   for (const t of ["Rocky 5", "Rocky V", "Rocky Five", "rocky fem", "Rocky Part 5", "Rocky 6"]) assert.equal(vis(stallone, t), "Rocky", t)
   for (const t of ["Rambo 2", "Rambo III", "Rambo: First Blood Part II"]) assert.equal(vis(stallone, t), t === "Rambo: First Blood Part II" ? null : "Rambo", t)
   // A listed film wins over the rule.
