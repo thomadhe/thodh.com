@@ -65,7 +65,8 @@ test("6/7-stegern fangst: sammensatte ord som ender på et svar", () => {
 
 test("6/7-stegern fangst: kategoriordet i spørsmålet kan henge på svaret", () => {
   assert.equal(vis(syn("Nevn en slange", "boa, kobra | | | | "), "boaslange"), "boa")
-  assert.equal(vis(syn("Nevn et brettspill", "sjakk, dam | | | | "), "sjakkspill"), "sjakk")
+  // An example no list has: a word listed elsewhere (sjakkspill, on a cabin since 7.1.2027) is only taken where it is written.
+  assert.equal(vis(syn("Nevn et brettspill", "othello, dam | | | | "), "othellospill"), "othello")
   assert.equal(vis(syn("Nevn et ølmerke eller et bryggeri", "Ringnes, Mack | | | | "), "Ringnes bryggeri"), "Ringnes")
   assert.equal(vis(syn("Nevn et ølmerke eller et bryggeri", "Ringnes, Mack | | | | "), "Mack øl"), "Mack")
   assert.equal(vis(syn("Nevn en sykdom", "Alzheimer | | | | "), "Alzheimers sykdom"), "Alzheimer")
