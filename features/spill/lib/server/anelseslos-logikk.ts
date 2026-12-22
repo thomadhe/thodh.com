@@ -368,6 +368,64 @@ export function gjettMot(hemmelig: number, input: string): GjettSvar {
   return { ok: true, ord: ekstra.ord, avstand: ekstraPlass(m, rangering(hemmelig), ekstra.vektor) }
 }
 
+// --- What the game shows by itself -----------------------------------------------------------------------------
+// Two lists read by hand decide what a hint and the ten closest words may show: hint-words.txt (everyday words only)
+// and rude-words.txt. Neither touches the ranking, and every word can still be guessed. They are read when first
+// needed, so a guess never waits for them.
+
+/** The vocabulary indices of the words in a one-word-per-line file. */
+function lesOrdliste(m: Modell, fil: string) {
+  const ut = new Set<number>()
+  for (const linje of linjer(fil)) {
+    if (!linje || linje.startsWith("#")) continue
+    const i = m.indeks.get(linje)
+    if (i === undefined) throw new Error(`Anelsesløs: «${linje}» i ${fil} er ikke et ord i ordlisten`)
+    ut.add(i)
+  }
+  return ut
+}
+
+let vanlige: Set<number> | null = null
+let grove: Set<number> | null = null
+export const vanligeOrd = () => (vanlige ??= lesOrdliste(lastModell(), "hint-words.txt"))
+export const groveOrd = () => (grove ??= lesOrdliste(lastModell(), "rude-words.txt"))
+
+/**
+ * The place of a hint with nothing guessed yet, and the farthest a hint aims. Players reach the 100 nearest words after
+ * a median of 14 guesses (#200 after 6, #500 after 2), about what a later hint saves them, and words around #100
+ * mostly share the answer's theme.
+ */
+export const FORSTE_HINT = 100
+
+/**
+ * The place of the hint word: an everyday word, never the answer and never one in `brukt` (vocabulary indices).
+ * - Best guess above 10: the usable word nearest to halfway between it and the answer (#100 at the farthest), closer
+ *   than the best but no closer than #10 unless nothing else is left.
+ * - Best guess 10 or better: the next usable word closer than it.
+ * - Every usable word closer than the best is taken: the nearest one that is left. Null only when none is.
+ */
+export function velgHint(r: Rangering, beste: number | null, brukt: ReadonlySet<number | undefined>): number | null {
+  const ord = vanligeOrd()
+  const siste = r.rekkefolge.length
+  const brukbar = (p: number) => ord.has(r.rekkefolge[p - 1]) && !brukt.has(r.rekkefolge[p - 1])
+  if (beste === null || beste > 10) {
+    const mal = Math.max(10, Math.min(FORSTE_HINT, beste === null ? FORSTE_HINT : Math.floor(beste / 2)))
+    const ytterst = beste === null ? siste : Math.min(beste - 1, siste)
+    for (let d = 0; mal - d >= 10 || mal + d <= ytterst; d++) {
+      if (mal - d >= 10 && brukbar(mal - d)) return mal - d
+      if (mal + d <= ytterst && brukbar(mal + d)) return mal + d
+    }
+  }
+  for (let p = Math.min(beste ?? 10, 10) - 1; p >= 2; p--) if (brukbar(p)) return p
+  for (let p = 2; p <= siste; p++) if (brukbar(p)) return p
+  return null
+}
+
+/** The ten words closest to the answer, nearest first. A rude one leaves «…» in its spot, so the others keep their place. */
+export function tiNaermeste(m: Modell, r: Rangering) {
+  return Array.from(r.rekkefolge.slice(1, 11), (i) => (groveOrd().has(i) ? "…" : m.ord[i]))
+}
+
 /** The place an extra word would take: right after the last vocabulary word that is closer (the answer is always closer). */
 export function ekstraPlass(m: Modell, r: Rangering, vektor: Float64Array) {
   let poeng = 0
