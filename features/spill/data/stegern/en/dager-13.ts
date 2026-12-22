@@ -17,7 +17,7 @@ export const enDager13: EnDag[] = [
           "bomullsdotter": "cotton balls", "sjokoladekuler": "chocolate baubles", "marsipangris": "marzipan pig", "tinnsoldater": "tin soldiers",
         },
       },
-      { tekst: "Name a country that has hosted the Winter Olympics", nei: "Sweden, Finland, Spain, Greece, Brazil" },
+      { tekst: "Name a country that has hosted the Winter Olympics", nei: "Sweden, Finland, Spain, Greece, Brazil, Soviet Union, USSR" },
       {
         tekst: "Name a comic book or comic strip",
         alias: {

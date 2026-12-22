@@ -51312,7 +51312,7 @@
       "cangrejo/krabbe/buey de mar/taskekrabbe/kreps/cangrejo de río",
       "centollo/spinnekrabbe",
       "nécoras/nécora",
-      "mariscada/skalldyr/marisco/skalldyrfat/parrillada de marisco/sjømat/mariscos",
+      "mariscada/marisco/skalldyrfat/parrillada de marisco/mariscos",
       "parrillada de carne/grillet kjøtt/parrillada/churrasco/asado",
       "papas con chocos/patatas con sepia",
       "sepia en su tinta",
@@ -51753,7 +51753,6 @@
       ],
       "serranoskinke": [
         "jamón",
-        "skinke",
         "spekeskinke",
         "spansk skinke",
         "spansk spekeskinke",
@@ -51773,7 +51772,6 @@
       "gambasalajillo": [
         "gambas pil pil",
         "gambas",
-        "reker",
         "scampi",
         "reker i hvitløk",
         "scampi i hvitløk",
@@ -51819,7 +51817,6 @@
         "bravas",
         "papas bravas",
         "patatas",
-        "poteter",
         "stekte poteter",
         "spanske poteter",
         "salsa brava",
@@ -51830,7 +51827,6 @@
       ],
       "chorizo": [
         "chorizopølse",
-        "pølse",
         "spansk pølse",
         "spekepølse",
         "chorizo ibérico",
@@ -51869,7 +51865,6 @@
       "manchego": [
         "spansk ost",
         "queso",
-        "ost",
         "quesos",
         "manchego med membrillo",
         "spanske oster"
@@ -51885,7 +51880,6 @@
         "fritura de pescado",
         "fritura malagueña",
         "pescado",
-        "fisk",
         "fritert sjømat",
         "fritura andaluza",
         "grillet fisk",
@@ -51966,7 +51960,6 @@
       ],
       "huevosrotos": [
         "egg og chips",
-        "egg",
         "huevos con patatas",
         "speilegg",
         "potet og egg",
@@ -108235,24 +108228,7 @@
       "kinabalusalangan",
       "kløverheifly",
       "kvit engmott",
-      "kvitbandnellikfly",
-      "kelpie/australsk kelpie",
-      "king charles spaniel/king charles",
-      "kerry blue terrier/kerry blue",
-      "karelsk bjørnehund",
-      "kaukasisk ovtsjarka/kaukasisk ovtcharka/kaukasisk gjeterhund",
-      "kooikerhund/kooiker/kooikerhondje",
-      "kleiner münsterländer",
-      "kretahund",
-      "katalansk gjeterhund",
-      "kanadisk eskimohund",
-      "karst gjeterhund",
-      "kishu",
-      "koreansk jindo",
-      "kleinspitz/klein spitz",
-      "korat",
-      "konik/konikhest",
-      "knabstrupper/knabstruper"
+      "kvitbandnellikfly"
     ],
     "alias": {
       "koala": [

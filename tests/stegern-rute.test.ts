@@ -220,3 +220,25 @@ test("6/7-Stegern: en finale bommet før ordene ble husket, rettes med sidens eg
   const rettelse = await send({ dato: gammel, type: "rettelse", svar: [], finale: skip })
   assert.deepEqual(rettelse.data.endret.map((e: { nr: number }) => e.nr), [6])
 })
+
+test("6/7-Stegern: et ord spilleren har fortalt om (21.12.2026), gir poengene i finalen, men bare hos den spilleren", async () => {
+  const dag = "2026-12-21"
+  const spillFerdig = async () => {
+    let okt: unknown
+    const kvitteringer: string[] = []
+    for (let nr = 0; nr < 5; nr++) {
+      const r = await send({ dato: dag, type: "svar", nr, svar: "qxzv", tidUte: true, ...(okt ? { okt } : {}) })
+      okt = r.data.okt
+      kvitteringer.push(r.data.kvittering)
+    }
+    const sjette = await send({ dato: dag, type: "gjenta", tidligere: "qxzv", kvittering: kvitteringer[sjetteNr(dag) - 1], svar: "qxzv", okt })
+    await send({ dato: dag, type: "svar", nr: 6, svar: "qxzv", tidUte: true, billett: sjette.data.billett, okt: sjette.data.okt })
+    return (await send({ dato: dag, type: "rettelse", svar: [] })).data.endret.map((e: { nr: number }) => e.nr)
+  }
+  tomDb()
+  sesjon.userId = "64c961b0-a5af-462a-b164-b384a86e685a"
+  assert.deepEqual(await spillFerdig(), [6])
+  tomDb()
+  sesjon.userId = BRUKER
+  assert.deepEqual(await spillFerdig(), [])
+})

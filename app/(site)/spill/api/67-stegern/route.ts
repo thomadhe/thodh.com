@@ -101,6 +101,11 @@ const erTekster = (x: unknown): x is string[] => Array.isArray(x) && x.every(erT
 /** From this day on every session keeps what was typed (`av`). Before it, the page's own copy of a missed final counts. */
 const HUSKER_FRA = "2026-12-23"
 
+/** Words turned away before they were kept, as the player told the owner: day, user id, prompt. Judged like any other. */
+const FORTALT: Record<string, Record<string, Record<string, string[]>>> = {
+  "2026-12-21": { "64c961b0-a5af-462a-b164-b384a86e685a": { "6": ["Jan Mayen"] } },
+}
+
 /** The player's texts on each prompt (`av` in the session), with `svar` added to those on `nr`. The one that counted always fits. */
 function husk(av: Record<string, string[]>, nr: number, svar: string, teller = false) {
   const s = svar.trim()
@@ -238,7 +243,8 @@ export async function POST(request: Request) {
     // Then everything typed on the prompt, also what was turned away, and also on the final.
     // A final missed before they were kept (21.12.2026, when the list of ships was short) has only the page's word for it.
     const gammelFinale: Record<string, string[]> = data.finale && data.dato < HUSKER_FRA && !av["6"] && dm["6"] === hoppDm(0, true) ? { "6": [data.finale] } : {}
-    const { dm: nyDm, endret: avviste } = await rettAvviste(data.dato, rettetDm, { ...av, ...gammelFinale }, lesSprak(data.sprak))
+    const fortalt = FORTALT[data.dato]?.[okt.innlogget?.user.id ?? ""]
+    const { dm: nyDm, endret: avviste } = await rettAvviste(data.dato, rettetDm, { ...av, ...gammelFinale, ...fortalt }, lesSprak(data.sprak))
     if (!endret.length && !avviste.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
     if (!nyOkt) return oktKonflikt()
