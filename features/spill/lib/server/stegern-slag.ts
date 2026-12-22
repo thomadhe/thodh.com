@@ -1,11 +1,16 @@
 // The kinds of thing 6/7-Stegern has a reserve of names for: which prompts ask for one, how its names are shortened, and
-// when a name is well known. The names are in data/stegern-reserve/<id>.json (scripts/stegern-reserve-hent.mjs) and
+// when a name is well known. The names are in data/stegern-reserve/<data>.json (scripts/stegern-reserve-hent.mjs) and
 // reach the server through the key shards (stegern-reserve-bygg.ts).
 //
-// To add one (ships, airlines …): its source in the script, an entry last in SLAG, and its file in stegern-reserve-bygg.ts.
+// To add one: its source in the script, an entry last in SLAG, and its file in stegern-reserve-bygg.ts. A narrow prompt
+// ("Nevn en elv i Amerika") is an entry of its own that shares the file and takes only the rows with its tag (`krav`).
 
 export type Slag = {
   id: string
+  /** The file its names are in, when not named after `id`. */
+  data?: string
+  /** Only the rows with one of these tags: what a narrow prompt asks for. */
+  krav?: string[]
   /** The prompts that ask for exactly this. A narrower one ("Nevn en flyplass i Norge") needs an entry of its own. */
   passer: RegExp
   /** Short forms of a name ("Bodø lufthavn" → "Bodø"), for the reserve and the prompt's own list. */
@@ -46,8 +51,9 @@ const MERKER =
   "Abarth|AC|Acura|Alfa Romeo|Alpine|Aston Martin|Audi|Austin-Healey|Austin|Bentley|BMW|Bugatti|Buick|BYD|Cadillac|Chery|Chevrolet|Chrysler|Citroën|Citroen|Cupra|Dacia|Daewoo|Daihatsu|Daimler|Datsun|DeSoto|Dodge|DS|Eagle|Ferrari|Fiat|Fisker|Ford|Geely|Genesis|GMC|Hillman|Holden|Honda|Hongqi|Hummer|Hyundai|Infiniti|Isuzu|Jaguar|Jeep|Kia|Koenigsegg|Lada|Lamborghini|Lancia|Land Rover|Lexus|Lincoln|Lotus|Lucid|Lynk & Co|Maserati|Maybach|Mazda|McLaren|Mercedes-AMG|Mercedes-Benz|Mercedes|Mercury|MG|MINI|Mini|Mitsubishi|Morgan|Morris|NIO|Nissan|Oldsmobile|Opel|Packard|Pagani|Peugeot|Plymouth|Polestar|Pontiac|Porsche|Ram|Renault|Rivian|Rolls-Royce|Rover|Saab|Saturn|Scion|Seat|SEAT|Škoda|Skoda|Smart|SsangYong|Studebaker|Subaru|Suzuki|Talbot|Tata|Tesla|Think|Toyota|Triumph|Vauxhall|Volkswagen|Volvo|VW|Xiaomi|XPeng|Xpeng|Zeekr"
 const MERKE = new RegExp(`^(?:${MERKER})(?=[\\s-])`, "u")
 
-/** A last name on its own (four letters or more). */
-const etternavn = (navn: string) => (/\s/.test(navn) ? [navn.split(/\s+/).pop()!].filter((x) => x.length >= 4) : [])
+/** A last name on its own (four letters or more), and with what belongs to it ("van der Poel"). */
+const etternavn = (navn: string) =>
+  /\s/.test(navn) ? [navn.split(/\s+/).pop()!, ...(navn.match(/(?<=\s)(?:van|von|de|del|della|di|da|dos|du|la|le|el|al|ter|ten|af|av|mac|st\.?)\s.+$/iu) ?? [])].filter((x) => x.length >= 4) : []
 
 // "flyplass" is not Kjeller flyplass.
 const BARE_FLYPLASS = /^(?:flyplass|flyplassen|lufthavn|lufthavnen|airport|terminal|terminalen)$/
@@ -56,6 +62,9 @@ const BARE_FLYPLASS = /^(?:flyplass|flyplassen|lufthavn|lufthavnen|airport|termi
 const dal = (navn: string) => (/dal$/.test(navn) ? [`${navn}en`] : /dalen$/.test(navn) ? [navn.slice(0, -2)] : [])
 
 const STADION = /(?<![\p{L}])(?:stadion|stadium|stadio|estadio|estádio|stade|arena)(?![\p{L}])/giu
+
+/** The place names of a district (Kartverket). How well known is their importance, 1 to 13: a village is 8 or more, a farm 5 or 7. */
+const sted = (id: string, passer: RegExp): Slag => ({ id: `sted-${id}`, data: "norsk-sted", krav: [id], passer, reserve: true, nivaa: { snedig: 9, sjelden: null }, hverdagsord: 8 })
 
 /** The place in this list is the kind's number in the shards. */
 export const SLAG: readonly Slag[] = [
@@ -113,6 +122,22 @@ export const SLAG: readonly Slag[] = [
     ],
   },
   { id: "norsk-dal", passer: /^Nevn en norsk dal$/, kort: dal, aldri: /^vandal$/, reserve: true, nivaa: { snedig: 2, sjelden: null }, hverdagsord: 25 },
+  sted("finnmark", /^Nevn et sted i Finnmark$/),
+  sted("lofoten", /^Nevn et sted i Lofoten$/),
+  sted("osterdalen", /^Nevn et sted i Østerdalen$/),
+  sted("hardanger", /^Nevn et sted i Hardanger$/),
+  sted("grenland", /^Nevn et sted i Grenland$/),
+  sted("namdalen", /^Nevn et sted i Namdalen$/),
+  sted("haugalandet", /^Nevn et sted på Haugalandet$/),
+  sted("lista", /^Nevn et sted på Lista eller i Lindesnes$/),
+  sted("stavanger", /^Nevn et sted, en bydel eller et strøk i Stavanger$/),
+  sted("gudbrandsdalen", /^Nevn et sted i Gudbrandsdalen$/),
+  sted("fosen", /^Nevn et sted på Fosen$/),
+  sted("solor", /^Nevn et sted i Solør eller Odalen$/),
+  sted("by-trondelag", /^Nevn en by i Trøndelag$/),
+  sted("by-vestlandet", /^Nevn en by på Vestlandet$/),
+  // How many people in Norway have the name.
+  { id: "etternavn", passer: /^Nevn et vanlig norsk etternavn$/, reserve: true, nivaa: { snedig: 5000, sjelden: null }, hverdagsord: 0, minst: 2 },
 ]
 
 /** The number of the kind a prompt asks for, or -1. */

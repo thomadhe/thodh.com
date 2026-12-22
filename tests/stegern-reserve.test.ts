@@ -31,6 +31,27 @@ test("6/7-stegern-reserve: hvert slag med navn treffer minst én ledetekst, og b
   for (const t of ["Nevn en italiensk bilmodell", "Nevn et stadion i England", "Nevn en flyplass i USA", "Nevn en norsk artist"]) assert.equal(slagFor(t), -1, t)
 })
 
+test("6/7-stegern-reserve: et sted godtas bare der ledeteksten spør", () => {
+  for (const sprak of SPRAK) {
+    for (const [id, ja, nei] of [
+      ["sted-lofoten", ["Raftsundet", "Sørland", "Vareid"], ["Alta", "Haugesund", "Sortland", "Elverum"]],
+      ["sted-osterdalen", ["Atnbrua", "Nordre Osen"], ["Bodø", "Sørland", "Magnor", "Røros"]],
+      ["sted-solor", ["Magnor", "Skotterud", "Vestmarka"], ["Elverum", "Stavanger", "Bodø"]],
+      ["sted-grenland", ["Stridsklev"], ["Kragerø", "Larvik"]],
+      ["sted-stavanger", ["Boganes", "Dusavik"], ["Trondheim", "Bodø"]],
+      ["sted-by-vestlandet", ["Kvernaland"], ["Oslo", "Hamar", "Bodø"]],
+    ] as [string, string[], string[]][]) {
+      for (const n of ja) assert.equal(dom(forste(id), n, sprak)?.vis, n, `${id}: ${n}`)
+      for (const n of nei) assert.equal(dom(forste(id), n, sprak), null, `${id}: ${n}`)
+    }
+    // Farms named after everyday things are no answer, and no village is Unikum.
+    for (const s of alle.filter((x) => slagFor(x.tekst) >= 0 && SLAG[slagFor(x.tekst)].data === "norsk-sted")) for (const t of ["hus", "hest", "gryte", "barn"]) assert.equal(dom(s, t, sprak), null, `${s.tekst}: ${t}`)
+    const navn = forste("etternavn")
+    for (const n of ["Husby", "Singh", "Mohamed"]) assert.ok(dom(navn, n, sprak), n)
+    for (const n of ["Kari", "Smithson", "Norge"]) assert.equal(dom(navn, n, sprak), null, n)
+  }
+})
+
 test("6/7-stegern-reserve: et navn i reserven er seg selv, ikke en skrivefeil av et annet navn på lista", () => {
   for (const sprak of SPRAK) {
     for (const s of prompter("stadion")) {
@@ -69,10 +90,11 @@ test("6/7-stegern-reserve: en kortform flere svar deler, går til det håndskrev
 test("6/7-stegern-reserve: et reservenavn for et svar på lista får aldri egne poeng", () => {
   // Every reserve name that shares a key with a list answer is that answer.
   const feil: string[] = []
+  const perSlag = SLAG.map((x) => prompter(x.id))
   for (const [k, poster] of L.reserve()) {
     for (const [slag, vis, , lista] of poster) {
       if (!lista) continue
-      for (const s of alle.filter((x) => slagFor(x.tekst) === slag)) {
+      for (const s of perSlag[slag]) {
         if (!lista.split(" ").some((x) => L.oppgave(s, "no").indeks.has(x))) continue
         if (dom(s, k)?.i === null) feil.push(`${s.tekst}: ${k} (${vis})`)
       }
@@ -115,7 +137,7 @@ test("6/7-stegern-reserve: bare lite kjente navn banken ikke nevner ellers, er U
   assert.equal(nivaaFor(slag, 0, false), 5)
   assert.equal(nivaaFor(slag, 0, true), 4)
   // Wikipedia does not say how known a valley or a firm is in Norway.
-  for (const id of ["norsk-dal", "norsk-selskap"]) assert.equal(nivaaFor(SLAG.find((x) => x.id === id)!, 0, false), 4, id)
+  for (const id of ["norsk-dal", "norsk-selskap", "sted-fosen", "etternavn"]) assert.equal(nivaaFor(SLAG.find((x) => x.id === id)!, 0, false), 4, id)
 })
 
 test("6/7-stegern-reserve: dagens spill, duellen, rettelser og «Mente du» er enige", () => {

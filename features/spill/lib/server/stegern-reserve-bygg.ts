@@ -3,18 +3,20 @@
 // the server.
 
 import bilmodell from "../../data/stegern-reserve/bilmodell.json"
+import etternavn from "../../data/stegern-reserve/etternavn.json"
 import flyplass from "../../data/stegern-reserve/flyplass.json"
 import norskDal from "../../data/stegern-reserve/norsk-dal.json"
 import norskFotballspiller from "../../data/stegern-reserve/norsk-fotballspiller.json"
 import norskSelskap from "../../data/stegern-reserve/norsk-selskap.json"
+import norskSted from "../../data/stegern-reserve/norsk-sted.json"
 import stadion from "../../data/stegern-reserve/stadion.json"
 import svenskArtist from "../../data/stegern-reserve/svensk-artist.json"
 import { omrader } from "../geografi"
 import { byggKjente, engelskFor, kanoniser, normaliser, oppgave, type Bank, type ReservePost } from "./stegern-motor"
 import { SLAG, type Slag } from "./stegern-slag"
 
-/** [shown name, English name if another, how many Wikipedias have it, other names, places it serves], "|" between names. */
-type Rad = [string, string, number, string, string]
+/** [shown name, English name if another, how many Wikipedias have it, other names, places it serves, tags], "|" between names. */
+type Rad = [string, string, number, string, string, string?]
 const DATA = {
   flyplass,
   stadion,
@@ -23,6 +25,8 @@ const DATA = {
   "svensk-artist": svenskArtist,
   "norsk-selskap": norskSelskap,
   "norsk-dal": norskDal,
+  "norsk-sted": norskSted,
+  etternavn,
 } as unknown as Record<string, Rad[]>
 
 const delt = (s: string) => (s ? s.split("|") : [])
@@ -59,14 +63,17 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
     if (!slag.reserve) return
     // What the lists of these prompts say themselves, right or wrong, in both languages.
     const paLista = new Set<string>()
-    for (const s of prompter.filter((x) => slag.passer.test(x.tekst))) {
+    const sporsmal = prompter.filter((x) => slag.passer.test(x.tekst))
+    for (const s of sporsmal) {
       for (const sprak of ["no", "en"] as const) for (const k of oppgave(s, sprak).indeks.keys()) paLista.add(k)
       for (const n of [s.nei, engelskFor(s)?.nei].flatMap((x) => (x ?? "").split(","))) if (normaliser(n)) paLista.add(normaliser(n))
     }
 
     // Every key's best owner: a name of its own before a short form or a town, then the best known.
     const eier = new Map<string, { i: number; rang: number }>()
-    const ting = DATA[slag.id].map(([vis, en, kjenthet, andre, steder], i) => {
+    const { krav } = slag
+    const data = krav ? DATA[slag.data ?? slag.id].filter((r) => delt(r[5] ?? "").some((m) => krav.includes(m))) : DATA[slag.data ?? slag.id]
+    const ting = data.map(([vis, en, kjenthet, andre, steder], i) => {
       const lov = (n: string, k: string) => k.length >= (slag.minst ?? 3) && !(hverdagsord(k) && kjenthet < slag.hverdagsord) && !slag.ikkeNavn?.test(n)
       const merk = (navn: string[], rang: number, ok: (n: string, k: string) => boolean = () => true) => {
         const egne = new Set<string>()
@@ -93,7 +100,10 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
       const lista = [...t.egne, ...t.korte.filter((k) => eier.get(k)?.i === i)].filter((k) => paLista.has(k))
       return [nr, t.vis, t.nivaa, lista.join(" "), t.en]
     })
+    // What every one of these prompts has word for word is never looked up here (see `finnTreff`).
+    const lister = sporsmal.map((s) => oppgave(s, "no").indeks)
     for (const [k, { i }] of eier) {
+      if (lister.every((l) => l.has(k))) continue
       const l = ut.get(k)
       if (l) l.push(poster[i]!)
       else ut.set(k, [poster[i]!])
