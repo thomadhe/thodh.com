@@ -16979,7 +16979,8 @@
         "gyrostallerken",
         "gresk kebab",
         "gyrosplate",
-        "gyros plate"
+        "gyros plate",
+        "kyllinggyros"
       ],
       "giouvetsi": [
         "youvetsi",
@@ -33619,7 +33620,8 @@
         "kungsmynte"
       ],
       "koriander": [
-        "korianderfrø"
+        "korianderfrø",
+        "korianderblader"
       ],
       "pimpinelle": [
         "blodtopp",
@@ -38493,7 +38495,8 @@
         "underground hip hop",
         "underground hip-hop",
         "underground hiphop",
-        "latin freestyle"
+        "latin freestyle",
+        "arabisk hiphop"
       ],
       "pop": [
         "listepop",
@@ -38863,7 +38866,7 @@
       "alternativ metal/alternative metal",
       "anarko-punk/anarcho-punk",
       "antifon/antiphon",
-      "arabisk musikk/Arabic music",
+      "arabisk musikk/Arabic music/arabisk",
       "Arioso",
       "Ars antiqua",
       "Ars nova",
@@ -65348,7 +65351,8 @@
         "AXA",
         "grøt i ovn",
         "grøt av havre",
-        "grøt til frokost"
+        "grøt til frokost",
+        "firkornsgrøt"
       ],
       "rugmelsgrot": [
         "ruggrøt",
@@ -88444,7 +88448,8 @@
         "Solo Sukkerfri",
         "Solo Light",
         "Solo uten sukker",
-        "Solo appelsinbrus"
+        "Solo appelsinbrus",
+        "Soloen"
       ],
       "urge": [
         "urge zero",
@@ -88691,6 +88696,22 @@
       ],
       "solosuper": [
         "Solo Super Zero"
+      ],
+      "farris": [
+        "Farris Lime",
+        "Farris Sitron",
+        "Farris Naturell",
+        "Farris vann"
+      ],
+      "nocco": [
+        "nocco bcaa"
+      ],
+      "olden": [
+        "olden sitron",
+        "Olden vann"
+      ],
+      "imsdal": [
+        "Imsdal vann"
       ]
     }
   },
@@ -94697,7 +94718,7 @@
       "Antofagasta/BAP Antofagasta",
       "Twin City Liner",
       "Brazilian ironclad Barroso",
-      "Brazilian ironclad Brasil",
+      "Brazilian ironclad Brasil/Brasil",
       "Brazilian monitor Pará",
       "Brazilian monitor Piauí",
       "Greek ironclad Vasilissa Olga",
@@ -114357,7 +114378,7 @@
       "ispinner/ispinnefigurer/ispinnestjerner",
       "kapsler/ølkapsler/flaskekorker/kaffekapsler",
       "vinkorker/korker/kork",
-      "ølbokser/bokser",
+      "ølbokser/bokser/ølboks",
       "småflasker/miniflasker/flasker/miniatyrflasker/spritflasker",
       "glasspynt/glassfigurer/glass/julepynt i glass/pynt i glass/munnblåst glass/vinglass/champagneglass/snapsglass",
       "glassdråper/dråper/dråpe",
@@ -114376,9 +114397,9 @@
       "diamanter/juveler/glimmer",
       "speil/speilbiter",
       "nøkler/nøkkel",
-      "suvenirer/reiseminner/minner/pynt fra utlandet/magneter/reiseminne",
+      "suvenirer/reiseminner/minner/pynt fra utlandet/magneter/reiseminne/souvenirer/souvenir",
       "nøkkelringer/nøkkelring",
-      "smokker/tåteflaske",
+      "smokker/tåteflaske/smokk",
       "babysko/barnesko/sko/minisko",
       "håndavtrykk/håndavtrykk i gips/fotavtrykk",
       "båter/båt/skip/seilbåt/vikingskip",
@@ -114410,7 +114431,7 @@
       "jordbær/jordbær i glass",
       "granatepler/granateple",
       "ananas",
-      "gulrøtter",
+      "gulrøtter/gulrot",
       "nellik/nellikspiker/nellikspikere",
       "stjerneanis/anis",
       "kastanjer",
@@ -114421,7 +114442,7 @@
       "troll/trollpynt",
       "alver/alv/feer/fe",
       "prinsesser",
-      "ballerinaer/ballettdansere/ballettsko/tåspissko",
+      "ballerinaer/ballettdansere/ballettsko/tåspissko/ballerina",
       "hekser/heks",
       "drager/drage",
       "romvesen/romvesener/astronaut/rakett/raketter/ufo/romferge",
@@ -114433,7 +114454,7 @@
       "mose/reinlav/lav",
       "bark/never/barkepynt/neverpynt",
       "kvister/greiner/pinner",
-      "blader/løv/eføy",
+      "blader/løv/eføy/høstblader",
       "naturmaterialer/ting fra naturen/pynt fra naturen/ting fra skogen",
       "ull/ullkuler/ullfigurer/tovet ull/lammeull",
       "garn/ullgarn/garnpynt/ulltråd/garnnøste/garnnøster",
@@ -114475,7 +114496,7 @@
       "tinnpynt/tinn/tinnfigurer",
       "Georg Jensen-pynt/Georg Jensen-uro",
       "perlebrett/Hama-perler/perleplater/perlebrikker/perlestjerner/rørperler/perlepynt",
-      "doruller/dorullnisser/doruller-nisser/dopapir/toalettruller",
+      "doruller/dorullnisser/doruller-nisser/dopapir/toalettruller/dorull",
       "piperensere/piperensere-figurer/chenille/piperenserfigurer",
       "tyll/tyllremser",
       "fløyel/silke/velur",
@@ -114506,7 +114527,7 @@
       "fikener/fiken/dadler/daddel",
       "modellkitt/modellkitt-figurer/Fimo",
       "perlefigurer/perledyr/figurer av perler",
-      "fyrstikkesker",
+      "fyrstikkesker/fyrstikkeske",
       "knapper/knapp",
       "binders/bindersrekke",
       "sugerør/sugerørstjerner",
@@ -114684,7 +114705,9 @@
         "leirehjerter",
         "stoffhjerter",
         "stoffhjerte",
-        "tinnhjerter"
+        "tinnhjerter",
+        "trehjerter",
+        "trehjerte"
       ],
       "glitter": [
         "glitterranke",
@@ -115220,7 +115243,7 @@
       "Kong Kylie/The Little King",
       "Kaptein Miki/Capitan Miki",
       "Davy Crockett/Blek/Il Grande Blek",
-      "Kaptein Sabeltann",
+      "Kaptein Sabeltann/Sabeltann",
       "Olsenbanden/Olsenbanden jr.",
       "Flåklypa/Solan og Ludvig/Reodor Felgen",
       "Phoebe og enhjørningen/Phoebe and Her Unicorn",
@@ -116444,7 +116467,8 @@
         "Donald Duck for 50 år siden",
         "The Carl Barks Collection",
         "Carl Barks Ekstra",
-        "Carl Barks samlade verk"
+        "Carl Barks samlade verk",
+        "Donald Duck Pocket"
       ],
       "asterix": [
         "Asterix og Obelix",
@@ -117457,7 +117481,8 @@
         "buffalo chicken",
         "buffalovinger",
         "buffalokylling",
-        "buffalo chicken wings"
+        "buffalo chicken wings",
+        "buffalo chicken dip"
       ],
       "kyllingburger": [
         "McChicken",
@@ -120246,7 +120271,8 @@
         "holocaust",
         "historiebruk",
         "historie vg2",
-        "middelalderhistorie"
+        "middelalderhistorie",
+        "krigshistorie"
       ],
       "historieogfilosofi": [
         "HIFI",
@@ -123062,6 +123088,9 @@
       ],
       "elsparkesykkel": [
         "Bolt"
+      ],
+      "slede": [
+        "spisslede"
       ]
     }
   },
@@ -127143,6 +127172,11 @@
       ],
       "gullabrador": [
         "labrador"
+      ],
+      "mcdonaldsm": [
+        "mcdonalds",
+        "mcdonald's",
+        "mc donalds"
       ]
     }
   },
@@ -128033,7 +128067,8 @@
         "sju verdensdeler",
         "sju kontinenter",
         "syv kontinenter",
-        "7 kontinenter"
+        "7 kontinenter",
+        "verdensdelene"
       ],
       "dodssynder": [
         "sju hovedsynder",
@@ -130842,7 +130877,7 @@
       "wrap",
       "sandwich",
       "pinnebrød/pinnebrøddeig/pinnebrørøre/pinnebrødrøre",
-      "pizza/pizzabiter",
+      "pizza/pizzabiter/kald pizza",
       "pizzasnurrer",
       "pizzabolle/pizzaboller",
       "pølsehorn",
@@ -132168,7 +132203,8 @@
         "lefser med smør",
         "lefseruller",
         "potetlefse",
-        "lefse med smør"
+        "lefse med smør",
+        "vestlandslefse"
       ],
       "kanelbolle": [
         "kanelsnurr",
@@ -132223,7 +132259,8 @@
         "kvikk lunsj xxl",
         "freia kvikk lunsj",
         "kvikklunsjer",
-        "turens sjokolade"
+        "turens sjokolade",
+        "appelsin og kvikk lunsj"
       ],
       "notter": [
         "peanøtter",
@@ -132369,7 +132406,8 @@
         "stikker",
         "fyrstikkesker",
         "nitedals",
-        "fyrstikkpakke"
+        "fyrstikkpakke",
+        "stormfyrstikker"
       ],
       "grill": [
         "bålgrill",
@@ -132777,7 +132815,8 @@
         "partytelt",
         "telt til overnatting",
         "fjelltelta",
-        "tomannstelta"
+        "tomannstelta",
+        "vintertelt"
       ],
       "sovepose": [
         "dunpose",
@@ -132828,6 +132867,10 @@
       ],
       "hund": [
         "en god hund"
+      ],
+      "kopp": [
+        "engangskopper",
+        "pappkopper"
       ]
     }
   },
@@ -137758,7 +137801,7 @@
       "veske/skulderveske/håndveske/bag/purse/strandveske/prosjektpose/strikkeveske til pinner/pinnefutteral/bøttebag/bunadsveske",
       "handlenett/nett/handlepose/bærenett/netpose/handlebag/tote bag/net/ballnett/nettveske/fruktnett/garnnett/nett til frukt",
       "julekuler/julekule/juletrekuler/juleballer/juleballene",
-      "nisse/nisser/julenisse/fjøsnisse/nissedukke/nissefigur/nissebarn",
+      "nisse/nisser/julenisse/fjøsnisse/nissedukke/nissefigur/nissebarn/nissen",
       "julestrømpe/julesokk/christmas stocking/strømpe til peisen/adventsstrømpe",
       "armvarmere",
       "benvarmere/beinvarmer",
@@ -137766,7 +137809,7 @@
       "strikket topp/topp/singlet strikk/crop top/tank top/toppen/sommertopp/tubetopp/camisole/halterneck/ermeløs topp/strandtopp/bandeau/trekanttopp",
       "elefanthue/elefanthette",
       "hjelmlue/tynn lue",
-      "kyse/bonnet/kysehette/kyselue/kyse til baby",
+      "kyse/bonnet/kysehette/kyselue/kyse til baby/dåpskyse",
       "Selbuvotter/Selbuvott/selbuvanter/Selburose/selburosevotter/selbustrikk/Selbu/selbumønster/selbuhansker",
       "Bluse/strikkebluse/ullbluse/skjortebluse",
       "Tunika/tunikaer/babytunika",
@@ -138329,7 +138372,8 @@
         "bananteppe",
         "bananpledd",
         "kaktusteppe",
-        "kaktuspledd"
+        "kaktuspledd",
+        "hvitt teppe"
       ],
       "sokker": [
         "strømper",
@@ -138596,7 +138640,8 @@
         "guttelue",
         "prinsesselue",
         "sjømannslue",
-        "stormlue"
+        "stormlue",
+        "duskelue"
       ],
       "votter": [
         "lovikkavotter",
@@ -140064,7 +140109,10 @@
         "vegansk chili"
       ],
       "sodd": [
-        "sodd fra trøndelag"
+        "sodd fra trøndelag",
+        "innherredssodd",
+        "trøndersodd",
+        "inderøysodd"
       ],
       "frikasse": [
         "kyllingfrikassé",
@@ -144468,7 +144516,8 @@
         "snølys",
         "lyslykt",
         "lanterne",
-        "lys i snø"
+        "lys i snø",
+        "snøballykt"
       ],
       "snoborg": [
         "borg av snø"
@@ -152569,7 +152618,8 @@
         "ostetost",
         "toast hawaii",
         "ham and cheese",
-        "tosti"
+        "tosti",
+        "parisertoast"
       ],
       "nachos": [
         "nachos med ost",
@@ -152968,7 +153018,9 @@
         "ostesnurr",
         "ostesnurre",
         "ost og skinkesnurrer",
-        "pestosnurrer med ost"
+        "pestosnurrer med ost",
+        "skinke- og ostehorn",
+        "skinke og ostehorn"
       ],
       "calzone": [
         "innbakt pizza",
@@ -153049,6 +153101,12 @@
         "ostevannbakkels",
         "ostevannbakkelser",
         "osteprofiteroles"
+      ],
+      "osteboller": [
+        "ostebolle"
+      ],
+      "ostepolser": [
+        "ostepølse"
       ]
     }
   },
