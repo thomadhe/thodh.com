@@ -2,6 +2,8 @@ import "server-only"
 
 // Secret words for Anelsesløs (English, common concrete nouns). Server-only so the answers never
 // reach the browser bundle.
+// This is only WHICH words are used. WHEN is in features/spill/data/anelseslos/day-order.txt: after adding or removing
+// a word, run `node scripts/anelseslos-dager.mjs <last day to keep>` (npm test reminds you).
 export const hemmeligeOrd = [
   "dog", "cat", "horse", "temple", "sheep", "pyramid", "compass", "kite", "umbrella", "anchor", "wolf", "bear", "envelope",
   "eagle", "owl", "stamp", "button", "goose", "fountain", "battery", "printer", "penguin", "microscope", "needle", "fish",

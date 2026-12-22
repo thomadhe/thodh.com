@@ -1,16 +1,15 @@
 import "server-only"
 
-import { dagNummer, iRotasjon } from "../dag"
-import { gjettMot, lastModell, normaliser, ordIndeks, rangering, tiNaermeste, velgHint, type GjettSvar } from "./anelseslos-logikk"
-import { hemmeligeOrd } from "./hemmelige-ord"
+import { dagNummer } from "../dag"
+import { dagensOrd, gjettMot, lastModell, normaliser, ordIndeks, rangering, tiNaermeste, velgHint, type GjettSvar } from "./anelseslos-logikk"
 
-// The word model, the ranking and the look-alike demotion live in ./anelseslos-logikk.ts; this file only knows
-// which word is secret on which day.
+// The word model, the ranking, the look-alike demotion and the order of the days live in ./anelseslos-logikk.ts; this
+// file only turns a date into its answer.
 export { normaliser, type GjettSvar }
 
 function hemmeligIndeks(dato: string) {
   const m = lastModell()
-  const ord = iRotasjon(hemmeligeOrd, dagNummer(dato), "anelseslos")
+  const ord = dagensOrd(dagNummer(dato))
   // The day's word may be a form that same-words.tsv has made part of another word; then that word is the answer.
   const i = ordIndeks(m, ord)
   if (i === undefined) throw new Error(`Anelsesløs: "${ord}" mangler i ordlisten`)

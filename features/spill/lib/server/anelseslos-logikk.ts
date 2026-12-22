@@ -366,6 +366,52 @@ export function ordIndeks(m: Modell, ord: string) {
   return m.indeks.get(ord) ?? m.former.get(ord)
 }
 
+// --- Which word on which day ----------------------------------------------------------------------------------
+
+/**
+ * The answers in day order, from START_DATO on: line n of day-order.txt is day n. The file is written by
+ * scripts/anelseslos-dager.mjs, which keeps every played day as it is, so a word added to or taken out of
+ * hemmelige-ord.ts never changes the answer of a day that has been. The words are base64, so nobody reads tomorrow's
+ * answer by opening the file or a diff.
+ */
+let rekke: string[] | null = null
+export function dagrekke() {
+  return (rekke ??= linjer("day-order.txt")
+    .filter((l) => l && !l.startsWith("#"))
+    .map((l) => Buffer.from(l, "base64").toString("utf8")))
+}
+
+/** The answer on day n (0 = START_DATO). After the last line the order starts again. */
+export function dagensOrd(n: number) {
+  const dager = dagrekke()
+  return dager[n % dager.length]
+}
+
+/** Two answers this many days apart or less must not be alike. */
+export const DAGER_MELLOM_LIKE = 14
+const LIKE_PLASS = 20
+
+/**
+ * For each word, the positions in `ord` of the words too like it to be the answer around the same time: one is among
+ * the other's 20 closest words, or they are of one word family.
+ */
+export function likeSvar(m: Modell, ord: string[]) {
+  const nr = ord.map((o) => ordIndeks(m, o)!)
+  const like = ord.map(() => new Set<number>())
+  nr.forEach((i, a) => {
+    const likhet = likheter(m, m.vektorer, i * DIM)
+    likhet[i] = -Infinity
+    const grense = Float64Array.from(likhet).sort()[likhet.length - LIKE_PLASS + 1]
+    nr.forEach((j, b) => {
+      if (a !== b && (likhet[j] >= grense || erSammeOrdfamilie(ord[a], ord[b]))) {
+        like[a].add(b)
+        like[b].add(a)
+      }
+    })
+  })
+  return like
+}
+
 export type GjettSvar =
   | { ok: true; ord: string; avstand: number }
   | { ok: false; feil: "ugyldig" | "ukjent"; melding: string }
