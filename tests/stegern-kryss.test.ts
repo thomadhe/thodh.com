@@ -20,6 +20,18 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // C4: samme dyr eller tre med «-fugl» eller «-tre» bak
+    "2.3: makefugl → måke",
+    "13.5: hasseltre → hassel",
+    "18.3: pingvinfugl → pingvin",
+    "18.3: dodofugl → dronte",
+    "62.3: makefugl → måke",
+    "62.3: rypefugl → lirype",
+    "62.3: hegrefugl → gråhegre",
+    "62.3: uglefugl → Spurveugle",
+    "62.3: gullfugl → måke",
+    "62.3: lerkefugl → sanglerke",
+    "62.3: skrikefugl → nøtteskrike",
     // J7 and B3: same thing under a longer name
     "12.1: rodbetesuppe → rødbetsuppe",
     "16.1: tiramisukake → tiramisu",
