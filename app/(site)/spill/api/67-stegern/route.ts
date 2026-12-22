@@ -16,13 +16,14 @@ import {
   kvittering,
   lesSprak,
   normaliser,
+  rettAvviste,
   rettHopp,
   sjetteNr,
   stegernDuellDom,
   stegernSum,
   vurderSvar,
 } from "@/features/spill/lib/server/stegern"
-import { GJENTA_DM, hoppDm, MAKS_BOM, meter, NORMALE } from "@/features/spill/lib/stegern"
+import { GJENTA_DM, hoppDm, MAKS_BOM, MAKS_HUSKET, meter, NORMALE } from "@/features/spill/lib/stegern"
 
 const tekst = z.string().max(80)
 const signatur = z.string().max(100)
@@ -93,6 +94,15 @@ function lesKart<T>(v: unknown, er: (x: unknown) => x is T): Record<string, T> {
 }
 const erTall = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x)
 const erTekst = (x: unknown): x is string => typeof x === "string"
+const erTekster = (x: unknown): x is string[] => Array.isArray(x) && x.every(erTekst)
+
+/** The player's texts on each prompt (`av` in the session), with `svar` added to those on `nr`. The one that counted always fits. */
+function husk(av: Record<string, string[]>, nr: number, svar: string, teller = false) {
+  const s = svar.trim()
+  const for_ = av[String(nr)] ?? []
+  if (!s || (!teller && for_.length >= MAKS_HUSKET) || for_.some((x) => normaliser(x) === normaliser(s))) return av
+  return { ...av, [String(nr)]: [...for_, s] }
+}
 
 // Error messages go out in both languages; the client shows `meldingEn` to English players.
 const feil = (melding: string, meldingEn: string, status: number) => Response.json({ melding, meldingEn }, { status })
@@ -134,6 +144,8 @@ export async function POST(request: Request) {
   // again by a correction: a later answer to the same prompt (which the reply's lists could have suggested) never counts.
   const t = lesKart(okt.data.t, erTekst)
   const erForsteSvar = (nr: number, svar: string) => t[String(nr)] === normaliser(svar)
+  // What was typed on each prompt, turned away or counted, so a correction of the lists can give the points back.
+  const av = lesKart(okt.data.av, erTekster)
 
   if (data.type === "svar") {
     // A miss sent before the clock ran out, on a question not yet answered, is turned away to be tried again: no word
@@ -143,11 +155,17 @@ export async function POST(request: Request) {
     const provIgjen = async (nivaa: number) => {
       const nr = String(data.nr)
       if (nivaa !== 0 || data.tidUte || !data.svar.trim() || dm[nr] !== undefined) return null
-      if (await erIkkeOrd(data.svar)) return Response.json({ ikkeOrd: true })
+      const medAv = husk(av, data.nr, data.svar)
+      if (await erIkkeOrd(data.svar)) {
+        // Names the dictionaries don't know ("Trollfjord") end up here too when a list lacks them, so they are kept
+        // as well. If that can't be stored, the player simply tries again.
+        const nyOkt = medAv === av ? null : await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, av: medAv } })
+        return Response.json({ ikkeOrd: true, ...(nyOkt ? { okt: nyOkt } : {}) })
+      }
       const bom = lesKart(okt.data.b, erTall)
       const n = (bom[nr] ?? 0) + 1
       if (n > MAKS_BOM) return null
-      const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, b: { ...bom, [nr]: n } } })
+      const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, av: medAv, b: { ...bom, [nr]: n } } })
       if (!nyOkt) return oktKonflikt()
       return Response.json({ bom: true, igjen: MAKS_BOM - n, okt: nyOkt })
     }
@@ -156,13 +174,14 @@ export async function POST(request: Request) {
       const res = await vurderSvar(data.dato, 6, data.svar, lesSprak(data.sprak))
       const igjen = await provIgjen(res.nivaa)
       if (igjen) return igjen
-      if (dm["6"] === undefined) dm["6"] = hoppDm(res.nivaa, true)
+      const forste = dm["6"] === undefined
+      if (forste) dm["6"] = hoppDm(res.nivaa, true)
       const harAlleFem = Array.from({ length: NORMALE }, (_, i) => dm[String(i)] !== undefined).every(Boolean)
       const ferdig = harAlleFem && okt.data.gjenta === true
       const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, {
         forsok: Math.max(okt.forsok, 7),
         hint: 0,
-        data: { ...okt.data, dm, ...(ferdig ? { ferdig: true } : {}) },
+        data: { ...okt.data, dm, ...(forste ? { av: husk(av, 6, data.svar, true) } : {}), ...(ferdig ? { ferdig: true } : {}) },
       })
       if (!nyOkt) return oktKonflikt()
       if (ferdig && !okt.data.ferdig) {
@@ -196,7 +215,7 @@ export async function POST(request: Request) {
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, {
       forsok: Object.keys(dm).length,
       hint: 0,
-      data: { ...okt.data, dm, t },
+      data: { ...okt.data, dm, t, av: husk(av, data.nr, data.svar, true) },
     })
     if (!nyOkt) return oktKonflikt()
     return Response.json({ ...res, kvittering: kvittering(data.dato, data.nr, data.svar), okt: nyOkt, ...sjette })
@@ -210,8 +229,10 @@ export async function POST(request: Request) {
     // played before that still gets its points when the lists are corrected.
     const utenForste = okt.data.t === undefined
     const svar = data.svar.filter((s) => utenForste || erForsteSvar(s.nr, s.svar))
-    const { dm: nyDm, endret } = await rettHopp(data.dato, dm, svar, lesSprak(data.sprak))
-    if (!endret.length) return Response.json({ endret })
+    const { dm: rettetDm, endret } = await rettHopp(data.dato, dm, svar, lesSprak(data.sprak))
+    // Then everything typed on the prompt, also what was turned away, and also on the final.
+    const { dm: nyDm, endret: avviste } = await rettAvviste(data.dato, rettetDm, av, lesSprak(data.sprak))
+    if (!endret.length && !avviste.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
     if (!nyOkt) return oktKonflikt()
     let bevis: unknown = undefined
@@ -230,7 +251,12 @@ export async function POST(request: Request) {
       }))
     }
     return Response.json({
-      endret: endret.map((e) => ({ nr: e.nr, ...e.vurdering, kvittering: kvittering(data.dato, e.nr, svar.find((s) => s.nr === e.nr)!.svar) })),
+      endret: [
+        ...endret
+          .filter((e) => !avviste.some((a) => a.nr === e.nr))
+          .map((e) => ({ nr: e.nr, ...e.vurdering, kvittering: kvittering(data.dato, e.nr, svar.find((s) => s.nr === e.nr)!.svar) })),
+        ...avviste.map((e) => ({ nr: e.nr, ...e.vurdering })),
+      ],
       okt: nyOkt,
       ...(bevis ? { bevis } : {}),
     })

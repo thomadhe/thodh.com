@@ -66,6 +66,8 @@ export const erGjentatt = (dato: string, tidligere: string, svar: string, sprak?
   med(dato, M.sjetteNr(dato) - 1, [...nokler(tidligere), ...nokler(svar)], () => M.erGjentatt(dato, tidligere, svar, sprak))
 export const rettHopp = (dato: string, dm: Readonly<Record<string, number>>, svar: readonly M.LagretSvar[], sprak?: Sprak) =>
   med(dato, null, svar.flatMap((s) => nokler(s.svar)), () => M.rettHopp(dato, dm, svar, sprak))
+export const rettAvviste = (dato: string, dm: Readonly<Record<string, number>>, avvist: Readonly<Record<string, readonly string[]>>, sprak?: Sprak) =>
+  med(dato, null, Object.values(avvist).flat().flatMap(nokler), () => M.rettAvviste(dato, dm, avvist, sprak))
 export const duellSporsmal = (kode: string, runde: number, antall?: number) => M.kjor(() => M.duellSporsmal(kode, runde, undefined, antall))
 export const erDuellSporsmal = (dato: string, nr: number) => M.erDuellSporsmal(dato, nr)
 export async function stegernDuellDom(p: Parameters<typeof M.stegernDuellDom>[0]) {

@@ -5,7 +5,7 @@ import { beforeEach, test } from "node:test"
 import { POST } from "../app/(site)/spill/api/67-stegern/route"
 import { iDagOslo } from "../features/spill/lib/dag"
 import { erIkkeOrd, kvittering, normaliser, sjetteNr, vurderSvar } from "../features/spill/lib/server/stegern"
-import { MAKS_BOM } from "../features/spill/lib/stegern"
+import { hoppDm, MAKS_BOM } from "../features/spill/lib/stegern"
 import { lesOktRad, signerOktRad } from "../features/spill/lib/server/resultat-signatur"
 import { db, post, sesjon, tomDb } from "./fixtures/falsk-supabase"
 
@@ -138,4 +138,61 @@ test("6/7-Stegern: et riktig svar etter en bom teller som første svar, og tomt 
   const ute = await send({ type: "svar", nr: 3, svar: await bomOrd(3), tidUte: true, okt: tomt.data.okt })
   assert.equal(ute.data.nivaa, 0)
   assert.equal(typeof lagretOkt()?.dm?.["3"], "number")
+})
+
+/** The stored row with its session data changed, signed as the server would have. */
+function endreOkt(endre: (x: Record<string, any>) => Record<string, any>) {
+  const { v: _v, t: _t, ...payload } = lesOktRad(db.spill_okter[0].data, BRUKER, "67-stegern", dato)!
+  db.spill_okter[0].data = signerOktRad({ ...payload, x: endre(payload.x as Record<string, any>) })
+}
+
+test("6/7-Stegern: avviste ord huskes, både ekte ord og navn ordbøkene ikke kjenner, men ikke etter at spørsmålet er besvart", async () => {
+  const ord = await bomOrd(0)
+  const bom = await send({ type: "svar", nr: 0, svar: ord })
+  const ikkeOrd = await send({ type: "svar", nr: 0, svar: "qxzvtrw", okt: bom.data.okt })
+  assert.equal(ikkeOrd.data.ikkeOrd, true)
+  assert.deepEqual(lagretOkt()?.av?.["0"], [ord, "qxzvtrw"])
+  const igjen = await send({ type: "svar", nr: 0, svar: "QXZVTRW", okt: ikkeOrd.data.okt })
+  assert.deepEqual(lagretOkt()?.av?.["0"], [ord, "qxzvtrw"], "samme ord huskes én gang")
+  const riktig: string = (await vurderSvar(dato, 0, ord)).vanligste[0]
+  const r = await send({ type: "svar", nr: 0, svar: riktig, okt: igjen.data.okt ?? ikkeOrd.data.okt })
+  assert.deepEqual(lagretOkt()?.av?.["0"], [ord, "qxzvtrw", riktig])
+  // The reply just showed the rarest answers; sending one now must not become points at the next correction.
+  await send({ type: "svar", nr: 0, svar: r.data.sjeldneste[0], okt: r.data.okt })
+  assert.deepEqual(lagretOkt()?.av?.["0"], [ord, "qxzvtrw", riktig])
+})
+
+test("6/7-Stegern: et avvist ord som lista godtar senere, gir poengene tilbake, også i finalen, og resultatet følger med", async () => {
+  let okt: unknown
+  const kvitteringer: string[] = []
+  for (let nr = 0; nr < 5; nr++) {
+    const r = await send({ type: "svar", nr, svar: "qxzv", tidUte: true, ...(okt ? { okt } : {}) })
+    okt = r.data.okt
+    kvitteringer.push(r.data.kvittering)
+  }
+  const nr6 = sjetteNr(dato) - 1
+  const sjette = await send({ type: "gjenta", tidligere: "qxzv", kvittering: kvitteringer[nr6], svar: "qxzv", okt })
+  const finale = await send({ type: "svar", nr: 6, svar: "qxzv", tidUte: true, billett: sjette.data.billett, okt: sjette.data.okt })
+  assert.equal(finale.data.nivaa, 0)
+  assert.deepEqual(lagretOkt()?.av?.["6"], ["qxzv"])
+  const for_ = Number(db.spill_resultater[0].poeng)
+
+  // Nothing to give while the lists still turn the texts away.
+  assert.deepEqual((await send({ type: "rettelse", svar: [] })).data.endret, [])
+
+  // As if these had been turned away before the lists were corrected: a common and a rare one on prompt 1, one in the final.
+  const v0 = await vurderSvar(dato, 0, "qxzv")
+  const v6 = await vurderSvar(dato, 6, "qxzv")
+  endreOkt((x) => ({ ...x, av: { ...x.av, "0": [v0.vanligste[0], v0.sjeldneste[0]], "6": [v6.sjeldneste[0]] } }))
+  const rettelse = await send({ type: "rettelse", svar: [] })
+  assert.deepEqual(rettelse.data.endret.map((e: { nr: number }) => e.nr), [0, 6])
+  const n0 = (await vurderSvar(dato, 0, v0.sjeldneste[0])).nivaa
+  const n6 = (await vurderSvar(dato, 6, v6.sjeldneste[0])).nivaa
+  assert.equal(lagretOkt()?.dm?.["0"], hoppDm(n0), "det beste av de avviste ordene teller")
+  assert.equal(lagretOkt()?.dm?.["6"], hoppDm(n6, true))
+  const vunnet = hoppDm(n0) - hoppDm(0) + hoppDm(n6, true) - hoppDm(0, true)
+  assert.equal(Math.round(Number(db.spill_resultater[0].poeng) * 10), Math.round(for_ * 10) + vunnet)
+
+  // Only once.
+  assert.deepEqual((await send({ type: "rettelse", svar: [] })).data.endret, [])
 })

@@ -2846,6 +2846,30 @@ export function rettHopp(dato: string, dm: Readonly<Record<string, number>>, sva
   return { dm: ny, endret }
 }
 
+/**
+ * The texts a player sent on each prompt that did not count, or counted for less than the rarest tier, judged again
+ * against today's lists. The server kept them itself in the signed session (`av`, by prompt; 6 is the final), so no
+ * receipt is needed. The best of them now accepted gives the prompt its jump, if it is longer than the one it got:
+ * had the list been right, the text would never have been turned away (21.12.2026, "Nevn et kjent skip").
+ */
+export function rettAvviste(dato: string, dm: Readonly<Record<string, number>>, avvist: Readonly<Record<string, readonly string[]>>, sprak: Sprak = "no") {
+  const ny: Record<string, number> = { ...dm }
+  const endret: { nr: number; svar: string; vurdering: Vurdering }[] = []
+  for (const nr of [0, 1, 2, 3, 4, 6]) {
+    const k = String(nr)
+    if (ny[k] === undefined) continue
+    let best: { svar: string; vurdering: Vurdering } | null = null
+    for (const svar of avvist[k] ?? []) {
+      const vurdering = vurderSvar(dato, nr, svar, sprak)
+      if (hoppDm(vurdering.nivaa, nr === 6) <= ny[k]) continue
+      ny[k] = hoppDm(vurdering.nivaa, nr === 6)
+      best = { svar, vurdering }
+    }
+    if (best) endret.push({ nr, ...best })
+  }
+  return { dm: ny, endret }
+}
+
 /** A finished run's length in decimetres: the five jumps, then question 6 and the final, or the little hop for a miss on 6. */
 export function stegernSum(dm: Readonly<Record<string, number>>, gjenta: boolean) {
   let sum = gjenta ? GJENTA_DM + (dm["6"] ?? 0) : hoppDm(0)

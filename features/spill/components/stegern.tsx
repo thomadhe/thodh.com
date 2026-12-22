@@ -88,12 +88,16 @@ const tilSvar = (t: string, v: Vurdering & { kvittering?: string }): Svar => ({
 
 type Rettelse = Vurdering & { nr: number; kvittering?: string }
 
-/** A day's state with answers judged again (see `rettLagredeDager`); a finished day gets its new length. */
+/**
+ * A day's state with answers judged again (see `rettLagredeDager`); a finished day gets its new length. The text and its
+ * receipt stay, as question 6 asks for them, also when the points came from a text that was turned away at the time.
+ */
 function medRettelser(t: Tilstand, endret: readonly Rettelse[]): Tilstand {
-  const ny = { ...t, svar: t.svar.map((s, i) => {
-    const e = endret.find((x) => x.nr === i)
-    return e ? tilSvar(s.t, e) : s
-  }) }
+  const rettet = (s: Svar, nr: number) => {
+    const e = endret.find((x) => x.nr === nr)
+    return e ? { ...tilSvar(s.t, e), k: e.kvittering ?? s.k } : s
+  }
+  const ny = { ...t, svar: t.svar.map(rettet), finaleSvar: t.finaleSvar && rettet(t.finaleSvar, 6) }
   return ny.resultat.status === "pagar" ? ny : ferdigResultat(ny)
 }
 
@@ -112,7 +116,8 @@ function lesRettet(): Record<string, string> {
 
 /**
  * After a fix to the answer lists (Pusur for Garfield, 9.12.2026), this device's answers from the last week (and the
- * day on screen) are sent back with their receipts and judged again. A better tier lengthens the jump, here and on the
+ * day on screen) are sent back with their receipts and judged again, along with everything the server turned away or
+ * counted for less than the rarest tier. A better tier lengthens the jump, here and on the
  * server, and a finished day's saved result follows. Once per day and bank version; nothing is asked otherwise.
  */
 async function rettLagredeDager(versjon: string, side: string, rettSiden: (endret: Rettelse[]) => void) {
@@ -127,7 +132,8 @@ async function rettLagredeDager(versjon: string, side: string, rettSiden: (endre
       .map((s, nr) => ({ nr, svar: s.t, kvittering: s.k, n: s.n }))
       .filter((s): s is { nr: number; svar: string; kvittering: string; n: Nivaa } => Boolean(s.kvittering && s.svar.trim()) && s.n < 5)
       .map(({ nr, svar, kvittering }) => ({ nr, svar, kvittering }))
-    if (svar.length) {
+    // Also with nothing to send: the server kept what it turned away, and what was answered in the final.
+    if (t.svar.some((s) => s.n < 5) || (t.finaleSvar && t.finaleSvar.n < 5)) {
       try {
         const r = await spor<{ endret?: Rettelse[] }>({ type: "rettelse", dato: d, svar, sprak: t.sprak ?? "no" })
         const endret = r.endret ?? []

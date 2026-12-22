@@ -8,6 +8,8 @@ export const SEKUNDER = 30
 /** A real word that is no answer is turned away to be tried again, at most this many times per question; the next one
  * counts as a miss. */
 export const MAKS_BOM = 5
+/** At most this many of a player's texts per question are kept to be judged again when a list is corrected. */
+export const MAKS_HUSKET = 12
 
 export type Nivaa = 0 | 1 | 2 | 3 | 4 | 5
 
