@@ -8,7 +8,7 @@ import { stegernDagerFiler } from "../../data/stegern"
 import ekstraSvarData from "../../data/stegern/ekstra-svar.json"
 import ordbankBoyingData from "../../data/stegern/ordbank-boying.json"
 import { stegernDuellFiler } from "../../data/stegern-duell"
-import { beslektede, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, oppgave, reserve, type EkstraSvar } from "./stegern-logikk"
+import { beslektede, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, naere, oppgave, reserve, type EkstraSvar } from "./stegern-logikk"
 import { EKSTRA, F, pakkAlias, PROMPT, R, skarFor, type Post, type Skar } from "./stegern-skar"
 
 /** About 25 kB each: a request reads a handful. */
@@ -40,7 +40,13 @@ export function lagSkar(): Skar[] {
     // Only texts with æ, ø or å are asked about (see `erKjent`, `finnBoydKjent`).
     for (const n of k.raa) if (/[æøå]/.test(n)) post(n).r = (post(n).r ?? 0) | R[sprak].raa
     for (const n of k.raaEgen) if (/[æøå]/.test(n)) post(n).r = (post(n).r ?? 0) | R[sprak].raaEgen
-    for (const s of prompter) (post(PROMPT + s.tekst).p ??= { no: [], en: [] })[sprak] = beslektede(oppgave(s, sprak))
+    for (const s of prompter) {
+      const o = oppgave(s, sprak)
+      const b = ((post(PROMPT + s.tekst).p ??= { no: [], en: [] })[sprak] = beslektede(o))
+      // Only Norwegian compounds ask for the close ones (`finnKjentSammensatt`).
+      const n = sprak === "no" ? naere(o, b) : []
+      if (n.length) post(PROMPT + s.tekst).n = n
+    }
   }
   for (const n of byggBankOrd()) post(n).b = 1
   const ordbank = ordbankBoyingData as Record<string, string | string[]>

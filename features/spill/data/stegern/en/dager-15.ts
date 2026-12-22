@@ -147,7 +147,7 @@ export const enDager15: EnDag[] = [
         },
         nei: "skunk, fox, raccoon, squirrel",
       },
-      { tekst: "Name a crime writer", alias: { "Sjöwall og Wahlöö": "Sjöwall and Wahlöö" }, nei: "J.K. Rowling, Roald Dahl, Henrik Ibsen" },
+      { tekst: "Name a crime writer", alias: { "Sjöwall og Wahlöö": "Sjöwall and Wahlöö" }, nei: "Roald Dahl, Henrik Ibsen" },
       {
         tekst: "Name something you'd find at a ski resort",
         alias: {
@@ -227,7 +227,7 @@ export const enDager15: EnDag[] = [
           "legefrakk": "lab coat/doctor's coat", "kokkelue": "chef's hat", "kjøleskap": "fridge", "toalett": "toilet", "porselen": "porcelain/china", "elfenben": "ivory",
           "perle": "pearl", "bein": "bones/skeleton/bone", "hvitløk": "garlic", "Det hvite hus": "the White House", "spøkelse": "ghost", "snøfnugg": "snowflake",
           "rimfrost": "frost/hoarfrost", "toalettpapir": "toilet paper/toilet roll", "vaskemaskin": "washing machine", "badekar": "bathtub/bath",
-          "hvitt flagg": "white flag", "kalk": "lime/whitewash", "gips": "plaster/gypsum",
+          "hvitt flagg": "white flag", "kalk": "lime/whitewash", "gips": "gypsum/plaster of paris",
         },
       },
     ],

@@ -9,6 +9,7 @@ import {
   finnViaAlias,
   kanoniser,
   kjentNaer,
+  kjentSammensatt,
   oppfolgerAv,
   tallIOrd,
 } from "../features/spill/lib/server/stegern-logikk"
@@ -19,6 +20,25 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // blindprøve J4 og bøyningsregelen
+    "3.1: manchegoost → manchego",
+    "3.1: snofriskost → snøfrisk",
+    "3.1: halloumiost → halloumi",
+    "3.1: danabluost → Danablu",
+    "3.3: samojedhund → samojed",
+    "3.3: puddelhund → puddel",
+    "4.1: ripsbaer → rips",
+    "11.1: kokosnotter → kokos",
+    "16.1: victoriaspongecake → victoria sponge",
+    "22.1: konghakonsjokolade → Kong Haakon",
+    "22.3: magnoliablomst → magnolia",
+    "26.1: sandefjordsmorsaus → sandefjordsmør",
+    "34.1: oreokjeks → Oreo",
+    "34.1: ritzkjeks → Ritz",
+    "93.1: chablisvin → Chablis",
+    "93.1: barolovin → Barolo",
+    "200.1: fireosterpasta → pasta quattro formaggi",
+    "367.5: magnoliablomst → magnolia",
     // The same bird, sauce, dish or spice
     "2.3: gjokfugl → gjøk",
     "2.3: alkefugl → alke",
@@ -504,20 +524,30 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   ])
   const g = krysstest()
   // 1. Related prompts (sharing answers, see `BESLEKTET`): a hand-written answer or wrong answer of one is never
-  // another's answer by accident. Every key of every related pair is tried.
+  // another's answer by accident. Every key of every related pair is tried. A compound of an answer that a close prompt
+  // has with it ("vannsalamander", see `finnKjentSammensatt`) is let through on purpose; about one in eight does not
+  // fit the prompt all the same, so they are counted and must stay few.
   const feil: string[] = []
+  const sammensatt = new Set<string>()
+  let provd = 0
   for (const [a, b] of g.par) {
     const { o, hvor } = g.alle[a]
     for (const k of [...g.kuraterte[b], ...g.alle[b].o.nei]) {
       if (o.indeks.has(k) || o.nei.has(k)) continue
+      provd++
       const i = finnAlternativ(o, k)
       if (i === null || g.bevisst(o, k, i)) continue
+      if (i === kjentSammensatt(o, k)) {
+        sammensatt.add(`${a}|${k}`)
+        continue
+      }
       const linje = `${hvor}: ${k} → ${o.alternativer[i].vis}`
       if (!godkjent.has(linje) && !feil.includes(linje)) feil.push(linje)
     }
   }
   assert.ok(g.par.length > 5000, `bare ${g.par.length} beslektede par`)
   assert.deepEqual(feil, [])
+  assert.ok(sammensatt.size / provd <= 0.004, `${sammensatt.size} av ${provd} sammensetninger godtatt`)
 })
 
 test("6/7-stegern: svar fra ubeslektede spørsmål godtas nesten aldri", () => {

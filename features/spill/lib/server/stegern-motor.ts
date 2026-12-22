@@ -102,6 +102,13 @@ export const PREFIKS_ANDEL = 0.6
  * is the strict variant (any shared answer). Elsewhere the word gets one typo at most (see `finnAlternativ`).
  */
 export const BESLEKTET = { minDelte: 2, minAndel: 0.04 }
+/**
+ * Prompts so alike that a kind of an answer in one is a kind of it in the other too ("giftslange" on egg-laying
+ * animals is a slange, see `finnKjentSammensatt`): the same measure as `BESLEKTET`, with a fifth of the shorter list.
+ */
+export const NAER_SLEKT = { minDelte: 2, minAndel: 0.2 }
+/** How many of the bank prompts that have a compound must also have its last part before it counts as a kind of it. */
+const HODE_ANDEL = 0.75
 /** A word in the names of hand-written answers in this many prompts or more is too common to name one answer alone. */
 export const VANLIG_NAVNEORD = 8
 
@@ -549,6 +556,8 @@ function erOmbytting(a: string, b: string) {
 // Plural and definite endings tried when the bare stem is a common noun in the list ("katter" → "katt",
 // "eplet" → "eple"). A single letter only comes off a stem of five letters or more.
 const ENDELSER = ["ene", "ane", "er", "ar", "en", "et", "r", "s", "e"]
+/** Endings that make one form of a common noun of another (`finnSammeOrd`). */
+const FORM_ENDELSER = ["ene", "ane", "er", "ar", "en", "et", "ne", "r", "n", "e", "a"]
 const FLERTALL_ENDELSER = ["ene", "ane", "er", "ar", "r"]
 
 // Subject-anchored category nouns players naturally append/prepend (or swap) in Norwegian compounds:
@@ -1437,6 +1446,8 @@ export type Kjente = {
   prompt(nr: number): KjentPrompt
   /** The bank prompts related to a bank prompt's answers (`beslektede`), when known ahead of time. */
   beslektede?(o: Oppgave): ReadonlySet<number> | undefined
+  /** The same for the close ones (`naere`). */
+  naere?(o: Oppgave): ReadonlySet<number> | undefined
   /** Countries and capitals. */
   geo: Har
 }
@@ -1521,16 +1532,21 @@ function kuratert(o: Oppgave) {
   return k
 }
 
-const delteCache = new WeakMap<Oppgave, Map<number, boolean>>()
+type Slekt = typeof BESLEKTET
+const delteCache = new Map<Slekt, WeakMap<Oppgave, Map<number, boolean>>>([
+  [BESLEKTET, new WeakMap()],
+  [NAER_SLEKT, new WeakMap()],
+])
 /** Whether bank prompt `nr` is related to this one (see `BESLEKTET`): it shares enough answers and wrong answers. */
-function beslektetMed(o: Oppgave, k: Kjente, nr: number) {
-  let cache = delteCache.get(o)
-  if (!cache) delteCache.set(o, (cache = new Map()))
+function beslektetMed(o: Oppgave, k: Kjente, nr: number, slekt: Slekt = BESLEKTET) {
+  const alle = delteCache.get(slekt)!
+  let cache = alle.get(o)
+  if (!cache) alle.set(o, (cache = new Map()))
   let svar = cache.get(nr)
   if (svar === undefined) {
     const egne = kuratert(o)
     const andre = k.prompt(nr)
-    const krav = Math.max(BESLEKTET.minDelte, BESLEKTET.minAndel * Math.min(egne.size, andre.indeks.size))
+    const krav = Math.max(slekt.minDelte, slekt.minAndel * Math.min(egne.size, andre.indeks.size))
     let n = 0
     for (const x of o.nei) if (andre.indeks.has(x)) n++
     for (const x of andre.nei) if (egne.has(x)) n++
@@ -1550,6 +1566,12 @@ export function beslektede(o: Oppgave): number[] {
   const kandidater = new Set<number>()
   for (const x of [...kuratert(o), ...o.nei]) for (const nr of k.hvor.get(x) ?? []) kandidater.add(nr)
   return [...kandidater].filter((nr) => beslektetMed(o, k, nr)).sort((a, b) => a - b)
+}
+
+/** The close ones among them (`NAER_SLEKT`). */
+export function naere(o: Oppgave, blant = beslektede(o)): number[] {
+  const k = hentKjente(o.sprak)
+  return blant.filter((nr) => beslektetMed(o, k, nr, NAER_SLEKT))
 }
 
 /**
@@ -1673,20 +1695,43 @@ function boying(t: string): readonly string[] {
 /**
  * A word the bank already knows only counts as an inflected common noun when Ordbøkene lists it as a form of
  * that noun and it is no headword of its own: "mandariner" is mandarin, but "Sveits" is no sveit, "morter" no mort.
- * Norwegian only.
+ * Then the listed word itself in another form (`finnSammeOrd`). Norwegian only.
  */
 export function finnBoydKjent(o: Oppgave, tekst: string, t: string): number | undefined {
   if (o.sprak !== "no") return undefined
   const k = hentKjente("no")
   const navn = /[æøå]/i.test(tekst) ? k.raaEgen.has(raaNokkel(tekst)) : k.egen.has(t)
-  if (navn || erLemma(t)) return undefined
-  for (const g of boying(t)) {
-    const i = o.boyelige.get(g)
-    if (i !== undefined) return i
+  if (!navn && !erLemma(t)) {
+    for (const g of boying(t)) {
+      const i = o.boyelige.get(g)
+      if (i !== undefined) return i
+    }
+  }
+  return finnSammeOrd(o, tekst, t)
+}
+
+/**
+ * A listed common noun with an ending on or off, letter for letter also in æ, ø and å, when Ordbøkene lists the
+ * longer one as a form of the shorter: "nektarin" where the list has "nektariner", "kaniner" where it has "kanin".
+ * Other prompts may have the text as an answer of their own; it is the same word all the same. A longer one that is
+ * a headword is another word ("fisker" is no fisk), and "rotte" is no "røtter".
+ */
+function finnSammeOrd(o: Oppgave, tekst: string, t: string): number | undefined {
+  if (t.length < 4) return undefined
+  const raa = raaNokkel(tekst)
+  for (const e of FORM_ENDELSER) {
+    const i = o.raaNokler.has(raa + e) ? o.boyelige.get(t + e) : undefined
+    if (i !== undefined && !erLemma(t + e) && boying(t + e).includes(t)) return i
+  }
+  for (const e of FORM_ENDELSER) {
+    if (!t.endsWith(e) || !o.raaNokler.has(raa.slice(0, -e.length))) continue
+    const st = t.slice(0, -e.length)
+    // Three letters are enough before "-en", "-et" and "-ene" only ("båten"; "alene", "bare" and "damer" are no ale, bar and dam).
+    const i = st.length >= (/^(?:en|et|ene)$/.test(e) ? 3 : 4) ? o.boyelige.get(st) : undefined
+    if (i !== undefined && !erLemma(t) && boying(t).includes(st)) return i
   }
   return undefined
 }
-
 
 /**
  * A common noun in the list inflected by Norwegian rules: plural and definite endings ("katter", "eplet",
@@ -1736,7 +1781,7 @@ function finnBoyd(o: Oppgave, t: string): number | undefined {
  * "dataingeniør" an ingeniør, "akustisk gitar" a gitar). The noun needs four letters or more and the first
  * part three or more; the longest such noun wins, and an inflected one counts too ("brannmaurene").
  */
-function finnSammensatt(o: Oppgave, t: string, tallene: TekstTall): number | undefined {
+function finnSammensatt(o: Oppgave, t: string, tallene: TekstTall, godta?: (hode: string, i: number) => boolean): number | undefined {
   for (let j = 3; j <= t.length - 4; j++) {
     const hode = t.slice(j)
     // "banan eple" is a list of two answers, not a kind of eple.
@@ -1745,10 +1790,32 @@ function finnSammensatt(o: Oppgave, t: string, tallene: TekstTall): number | und
     const fot = t.slice(0, j)
     if (o.indeks.has(fot) || o.kanonIndeks.has(fot) || ((fot.endsWith("s") || fot.endsWith("e")) && o.indeks.has(fot.slice(0, -1)))) continue
     const i = o.boyelige.get(hode) ?? (hode.length >= 6 ? finnBoyd(o, hode) : undefined)
-    if (i !== undefined && tallPasser(o, o.alternativer[i].nokler[0], tallene)) return i
+    if (i !== undefined && tallPasser(o, o.alternativer[i].nokler[0], tallene) && (!godta || godta(hode, i))) return i
   }
   return undefined
 }
+
+/**
+ * The same for a compound a related prompt has as an answer of its own, which else stops (`erBeslektet`). The bank must
+ * show both that it is a kind of its last part, by having the two on the same prompts ("vannsalamander" and "salamander",
+ * but not "tannpasta" and "pasta"), and that it belongs here, by one of those prompts being close to this one
+ * (`NAER_SLEKT`: "polarterne" is a terne among migrating birds).
+ */
+function finnKjentSammensatt(o: Oppgave, t: string, tallene: TekstTall): number | undefined {
+  if (o.sprak !== "no") return undefined
+  const k = hentKjente("no")
+  return finnSammensatt(o, t, tallene, (hode, i) => {
+    const med = k.hvor.get(t) ?? []
+    const hodet = new Set([...(k.hvor.get(hode) ?? []), ...(k.hvor.get(o.alternativer[i].nokler[0]) ?? [])])
+    const begge = med.filter((nr) => hodet.has(nr))
+    if (!begge.length || begge.length < HODE_ANDEL * med.length) return false
+    const ferdig = k.naere?.(o)
+    return begge.some((nr) => (ferdig ? ferdig.has(nr) : beslektetMed(o, k, nr, NAER_SLEKT)))
+  })
+}
+
+/** The answer a compound from a related prompt deliberately is here (`finnKjentSammensatt`). For the tests. */
+export const kjentSammensatt = (o: Oppgave, tekst: string) => finnKjentSammensatt(o, normaliser(tekst), tekstTall(tekst))
 
 // Words between a title and its number ("Rocky Part 5", "del 2").
 const DEL_ORD = new Set(["part", "del", "chapter", "kapittel"])
@@ -1973,14 +2040,15 @@ export function finnAlternativ(o: Oppgave, tekst: string): number | null {
   if (oppfolger !== undefined) return oppfolger
 
   // A real word from elsewhere in the bank: inflected by Ordbøkene, or the same thing by sound or a swapped letter
-  // pair (`finnKjentNaer`). Then it stops when a related prompt has it (`erBeslektet`: "Irak" on Iran's neighbours);
+  // pair (`finnKjentNaer`). Then it stops when a related prompt has it (`erBeslektet`: "Irak" on Iran's neighbours),
+  // unless the bank shows it is a kind of an answer here (`finnKjentSammensatt`: "vannsalamander" is a salamander);
   // elsewhere it is "lifted": one typo at most with the same first letter, a part of a name or the start of an
   // answer, but no guessed inflection, compound or sound-alike typo ("Jamie" is Jaime, "Leonardo" Leonardo DiCaprio).
   let loftet = false
   if (erKjent(o.sprak, tekst, t)) {
     const naer = finnBoydKjent(o, tekst, t) ?? finnKjentNaer(o, t, kt, tVal, tallene)
     if (naer !== undefined) return naer
-    if (erBeslektet(o, t)) return null
+    if (erBeslektet(o, t)) return finnKjentSammensatt(o, t, tallene) ?? null
     loftet = true
   }
 

@@ -198,7 +198,7 @@ test("6/7-stegern: banken lastet i biter dømmer som hele banken", async () => {
     reserveAvtrykk: L.helBank.reserveAvtrykk(),
   })
   // Texts players type: each answer's names and near misses, and some real words, numbers and nonsense.
-  const ekstra = ["sdgjk", "asdf", "norge", "Norway", "kong haral", "the beatles", "epler", "løver", "Lover", "Irak", "munk", "constructor", "1984", "ingenting"]
+  const ekstra = ["sdgjk", "asdf", "norge", "Norway", "kong haral", "the beatles", "epler", "løver", "Lover", "Irak", "munk", "constructor", "1984", "ingenting", "hunden", "nektarin", "vannsalamander", "skiskjerf", "flyplassbuss"]
   const iDag = leggTilDager(STEGERN_START, 30)
   const datoer = [0, 3, 17, 29, 30, 100, 250, 400, 468].map((n) => leggTilDager(STEGERN_START, n))
   const kall: (() => unknown)[] = []
