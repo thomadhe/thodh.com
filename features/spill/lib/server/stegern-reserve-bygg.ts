@@ -2,15 +2,51 @@
 // the shards are built (stegern-skar-bygg.ts), and in tests and scripts with the whole bank (stegern-logikk.ts), never on
 // the server.
 
+import barnebokforfatter from "../../data/stegern-reserve/barnebokforfatter.json"
 import bilmodell from "../../data/stegern-reserve/bilmodell.json"
+import bokser from "../../data/stegern-reserve/bokser.json"
+import countryartist from "../../data/stegern-reserve/countryartist.json"
+import dyr from "../../data/stegern-reserve/dyr.json"
+import elektroniskArtist from "../../data/stegern-reserve/elektronisk-artist.json"
+import elv from "../../data/stegern-reserve/elv.json"
+import eplesort from "../../data/stegern-reserve/eplesort.json"
 import etternavn from "../../data/stegern-reserve/etternavn.json"
+import fantasyForfatter from "../../data/stegern-reserve/fantasy-forfatter.json"
+import filmkomponist from "../../data/stegern-reserve/filmkomponist.json"
+import filmselskap from "../../data/stegern-reserve/filmselskap.json"
+import fjellkjede from "../../data/stegern-reserve/fjellkjede.json"
 import flyplass from "../../data/stegern-reserve/flyplass.json"
+import flyselskap from "../../data/stegern-reserve/flyselskap.json"
+import flytype from "../../data/stegern-reserve/flytype.json"
+import fornoyelsespark from "../../data/stegern-reserve/fornoyelsespark.json"
+import foss from "../../data/stegern-reserve/foss.json"
+import fotballklubb from "../../data/stegern-reserve/fotballklubb.json"
+import friidrettsutover from "../../data/stegern-reserve/friidrettsutover.json"
+import golfspiller from "../../data/stegern-reserve/golfspiller.json"
+import innsjo from "../../data/stegern-reserve/innsjo.json"
+import jazzmusiker from "../../data/stegern-reserve/jazzmusiker.json"
+import kanal from "../../data/stegern-reserve/kanal.json"
+import magasin from "../../data/stegern-reserve/magasin.json"
+import motorsykkelmerke from "../../data/stegern-reserve/motorsykkelmerke.json"
+import museum from "../../data/stegern-reserve/museum.json"
+import musikkfestival from "../../data/stegern-reserve/musikkfestival.json"
 import norskDal from "../../data/stegern-reserve/norsk-dal.json"
 import norskFotballspiller from "../../data/stegern-reserve/norsk-fotballspiller.json"
+import norskHandballspiller from "../../data/stegern-reserve/norsk-handballspiller.json"
 import norskSelskap from "../../data/stegern-reserve/norsk-selskap.json"
 import norskSted from "../../data/stegern-reserve/norsk-sted.json"
+import oygruppe from "../../data/stegern-reserve/oygruppe.json"
+import rapper from "../../data/stegern-reserve/rapper.json"
+import romfartoy from "../../data/stegern-reserve/romfartoy.json"
+import severdighet from "../../data/stegern-reserve/severdighet.json"
+import skip from "../../data/stegern-reserve/skip.json"
+import slott from "../../data/stegern-reserve/slott.json"
 import stadion from "../../data/stegern-reserve/stadion.json"
 import svenskArtist from "../../data/stegern-reserve/svensk-artist.json"
+import sykkelritt from "../../data/stegern-reserve/sykkelritt.json"
+import syklist from "../../data/stegern-reserve/syklist.json"
+import tennisspiller from "../../data/stegern-reserve/tennisspiller.json"
+import utenlandskFotballspiller from "../../data/stegern-reserve/utenlandsk-fotballspiller.json"
 import { omrader } from "../geografi"
 import { byggKjente, engelskFor, kanoniser, normaliser, oppgave, type Bank, type ReservePost } from "./stegern-motor"
 import { SLAG, type Slag } from "./stegern-slag"
@@ -27,6 +63,42 @@ const DATA = {
   "norsk-dal": norskDal,
   "norsk-sted": norskSted,
   etternavn,
+  barnebokforfatter,
+  bokser,
+  countryartist,
+  dyr,
+  "elektronisk-artist": elektroniskArtist,
+  elv,
+  eplesort,
+  "fantasy-forfatter": fantasyForfatter,
+  filmkomponist,
+  filmselskap,
+  fjellkjede,
+  flyselskap,
+  flytype,
+  fornoyelsespark,
+  foss,
+  fotballklubb,
+  friidrettsutover,
+  golfspiller,
+  innsjo,
+  jazzmusiker,
+  kanal,
+  magasin,
+  motorsykkelmerke,
+  museum,
+  musikkfestival,
+  "norsk-handballspiller": norskHandballspiller,
+  oygruppe,
+  rapper,
+  romfartoy,
+  severdighet,
+  skip,
+  slott,
+  sykkelritt,
+  syklist,
+  tennisspiller,
+  "utenlandsk-fotballspiller": utenlandskFotballspiller,
 } as unknown as Record<string, Rad[]>
 
 const delt = (s: string) => (s ? s.split("|") : [])
@@ -73,8 +145,10 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
     const eier = new Map<string, { i: number; rang: number }>()
     const { krav } = slag
     const data = krav ? DATA[slag.data ?? slag.id].filter((r) => delt(r[5] ?? "").some((m) => krav.includes(m))) : DATA[slag.data ?? slag.id]
-    const ting = data.map(([vis, en, kjenthet, andre, steder], i) => {
-      const lov = (n: string, k: string) => k.length >= (slag.minst ?? 3) && !(hverdagsord(k) && kjenthet < slag.hverdagsord) && !slag.ikkeNavn?.test(n)
+    const ting = data.map(([egentlig, en, kjenthet, andre, steder], i) => {
+      // An animal on S is shown by its name on S.
+      const vis = slag.bareNorsk ? ([egentlig, ...delt(andre)].find((n) => !slag.ikkeNavn?.test(n)) ?? "") : egentlig
+      const lov = (n: string, k: string) => k.length >= (slag.minst ?? 3) && !(hverdagsord(k) && kjenthet < slag.hverdagsord) && !slag.ikkeNavn?.test(n) && !(slag.ikkeLand && landnavn.has(k) && !paLista.has(k))
       const merk = (navn: string[], rang: number, ok: (n: string, k: string) => boolean = () => true) => {
         const egne = new Set<string>()
         for (const n of navn) for (const k of nokler(n)) if (lov(n, k) && ok(n, k)) egne.add(k)
@@ -85,12 +159,13 @@ export function byggReserve(bank: Bank): Map<string, ReservePost[]> {
         }
         return [...egne]
       }
-      if (slag.ikke?.includes(vis)) return null
-      const navn = [vis, en, ...delt(andre)].filter(Boolean)
+      if (!vis || slag.ikke?.includes(vis)) return null
+      const navn = [vis, slag.bareNorsk ? "" : en, ...delt(andre)].filter(Boolean)
       // A one-word nickname that is an everyday word, or that the bank has for something else, is too loose ("tribune" for
       // a stadium, "Discovery" for a firm).
-      const egne = merk(navn, EGET, (n, k) => n === vis || n === en || /\s/.test(n) || paLista.has(k) || !(iBanken(k) || hverdagsord(k)))
-      const korte = merk(navn.flatMap((n) => slag.kort?.(n) ?? []), kjenthet * FORSPRANG, (_, k) => !slag.kortBareReserve || paLista.has(k) || !(iBanken(k) || hverdagsord(k)))
+      const egne = merk(navn, EGET, (n, k) => n === vis || n === en || /\s/.test(n) || paLista.has(k) || !((iBanken(k) && !slag.kallenavn) || hverdagsord(k)))
+      const korte = merk((slag.etternavn ? [vis, en].filter(Boolean) : navn).flatMap((n) => slag.kort?.(n) ?? []), kjenthet * FORSPRANG, (_, k) =>
+        paLista.has(k) || slag.trygg?.test(k) || !(slag.kortBareReserve || (slag.etternavn && kjenthet < slag.nivaa.snedig)) || !(iBanken(k) || hverdagsord(k)))
       // A town for its airport ("Roma" for Fiumicino). Never a country (Monaco by Nice).
       const byer = merk(delt(steder), kjenthet, (_, k) => !landnavn.has(k))
       return { vis, en, egne, korte: [...korte, ...byer], nivaa: nivaaFor(slag, kjenthet, [...egne, ...byer].some(iBanken)) }

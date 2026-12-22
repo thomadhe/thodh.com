@@ -30,50 +30,124 @@ async function hentTekst(url, valg = {}, forsok = 4) {
     try {
       const r = await fetch(url, { ...valg, headers: { ...HODER, ...valg.headers }, signal: AbortSignal.timeout(60_000) })
       const t = await r.text()
-      if (!r.ok) throw new Error(`${r.status} ${t.slice(0, 300)}`)
+      if (!r.ok) throw Object.assign(new Error(`${r.status} ${t.slice(0, 300)}`), { vent: Number(r.headers.get("retry-after")) * 1000 })
       return t
     } catch (e) {
+      console.error(`  ${new URL(url).host}: ${String(e.message).replace(/\s+/g, " ").slice(0, 160)}`)
       if (n === forsok) throw e
-      await vent(5000 * n)
+      await vent(e.vent ? e.vent + 1000 : 5000 * n)
     }
   }
 }
 
-// Wikidata through QLever (University of Freiburg), which answers in a second what query.wikidata.org times out on. It
-// gives each client 600 seconds of query time an hour, so one query at a time, and none over all of Wikidata.
-const PREFIKS = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX schema: <http://schema.org/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> `
+// Wikidata answers from query.wikidata.org, and when that fails from QLever (University of Freiburg), which is faster but
+// gives each address 30 seconds of query time a minute and 600 an hour. Both want simple queries: what a thing is first,
+// then its names by id.
+const PREFIKS = `PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX schema: <http://schema.org/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX skos: <http://www.w3.org/2004/02/skos/core#> PREFIX bd: <http://www.bigdata.com/rdf#> PREFIX mwapi: <https://www.mediawiki.org/ontology#API/> `
 /** The rows of a query: ids without their address, texts without quotes and language. */
 async function sparql(query) {
-  await vent(1500)
-  const t = await hentTekst("https://qlever.dev/api/wikidata", { method: "POST", headers: { Accept: "text/tab-separated-values", "Content-Type": "application/sparql-query" }, body: PREFIKS + query })
+  await vent(1000)
+  const sporr = (adresse, forsok) => hentTekst(adresse, { method: "POST", headers: { Accept: "text/tab-separated-values", "Content-Type": "application/sparql-query" }, body: PREFIKS + query }, forsok)
+  let t = ""
+  for (let n = 0; !t; n++) {
+    try {
+      t = await sporr(n % 2 ? "https://qlever.dev/api/wikidata" : "https://query.wikidata.org/sparql", 1)
+    } catch (e) {
+      if (n === 15) throw e
+      await vent(n % 2 ? 5000 : e.vent || 1000)
+    }
+  }
   const verdi = (x) =>
     x.startsWith("<") ? x.slice(x.lastIndexOf("/") + 1, -1) : x.startsWith('"') ? x.slice(1, x.lastIndexOf('"')).replace(/\\(.)/g, (_, c) => (c === "t" || c === "n" ? " " : c)) : x
+  console.error(`  ${t.length >> 10} kB: ${query.slice(0, 90)}`)
   return t.trimEnd().split("\n").slice(1).map((l) => l.split("\t").map(verdi))
 }
 
+/** Query `hva` about each of these ids (?x), some at a time: asked together with what they are, it reads every label there is. */
+async function forHver(id, felt, hva) {
+  const svar = []
+  for (let i = 0; i < id.length; i += 1500) svar.push(...(await sparql(`SELECT DISTINCT ${felt} WHERE { VALUES ?x { ${id.slice(i, i + 1500).map((q) => `wd:${q}`).join(" ")} } ${hva} }`)))
+  return svar
+}
+
 const SPRAK = ["nb", "nn", "en", "sv", "mul"]
+/** The names (?n) a property gives, in those languages (?g). */
+const NAVN = (f) => `${f} ?n . BIND(LANG(?n) AS ?g) FILTER(?g IN (${SPRAK.map((g) => `"${g}"`).join(", ")}))`
 /**
- * Everything `hvor` binds to ?x that has a Norwegian article or at least `min` Wikipedias:
+ * Everything `hvor` binds to ?x that has a Norwegian article (and `fra` Wikipedias) or at least `min` Wikipedias:
  * { id: { s: Wikipedias, no: its Norwegian article, l: { language: label }, a: [[language, alias]], e, t } }, where `e`
  * holds the labels of what property path `ekstra` leads to (the town an airport serves) and `t` the ids of what `merker`
  * does (its country).
  */
-async function wikidata(hvor, { min = 0, ekstra, merker } = {}) {
-  const valgt = `{ SELECT DISTINCT ?x WHERE { ${hvor} } } ?x wikibase:sitelinks ?s . OPTIONAL { ?ar schema:about ?x ; schema:isPartOf <https://no.wikipedia.org/> ; schema:name ?no } ${min ? `FILTER(?s >= ${min} || BOUND(?no))` : ""}`
+async function wikidata(hvor, { min = 0, fra = min ? 2 : 0, ekstra, merker } = {}) {
   const ut = {}
-  for (const [x, s, no] of await sparql(`SELECT ?x ?s ?no WHERE { ${valgt} }`)) ut[x] = { s: Number(s), no: no || "", l: {}, a: [], e: [], t: [] }
-  const navn = (f, p) => SPRAK.map((g) => `{ ${f} @${g}@${p} ?n . BIND("${g}" AS ?g) }`).join(" UNION ")
-  for (const [x, n, g] of await sparql(`SELECT ?x ?n ?g WHERE { ${valgt} ${navn("?x", "rdfs:label")} }`)) if (ut[x]) ut[x].l[g] = n
-  for (const [x, n, g] of await sparql(`SELECT ?x ?n ?g WHERE { ${valgt} ${navn("?x", "skos:altLabel")} }`)) ut[x]?.a.push([g, n])
-  if (ekstra) for (const [x, n, g] of await sparql(`SELECT ?x ?n ?g WHERE { ${valgt} ?x ${ekstra} ?p . ${navn("?p", "rdfs:label")} }`)) ut[x]?.e.push([g, n])
-  if (merker) for (const [x, t] of await sparql(`SELECT DISTINCT ?x ?t WHERE { ${valgt} ?x ${merker} ?t }`)) ut[x]?.t.push(t)
+  const hent = (felt, hva) => forHver(Object.keys(ut), felt, hva)
+  for (const [x, s] of await sparql(`SELECT DISTINCT ?x ?s WHERE { ${hvor} ?x wikibase:sitelinks ?s ${fra ? `FILTER(?s >= ${fra})` : ""} }`)) ut[x] = { s: Number(s), no: "", l: {}, a: [], e: [], t: [] }
+  for (const [x, no] of await hent("?x ?no", "?ar schema:about ?x ; schema:isPartOf <https://no.wikipedia.org/> ; schema:name ?no")) ut[x].no = no
+  for (const [x, v] of Object.entries(ut)) if (v.s < min && !v.no) delete ut[x]
+  for (const [x, n, g] of await hent("?x ?n ?g", NAVN("?x rdfs:label"))) ut[x].l[g] = n
+  for (const [x, n, g] of await hent("?x ?n ?g", NAVN("?x skos:altLabel"))) ut[x].a.push([g, n])
+  if (ekstra) for (const [x, n, g] of await hent("?x ?n ?g", NAVN(`?x ${ekstra} ?p . ?p rdfs:label`))) ut[x].e.push([g, n])
+  if (merker) for (const [x, t] of await hent("?x ?t", `?x ${merker} ?t`)) ut[x].t.push(t)
+  return ut
+}
+
+/** What is in categories of the Norwegian Wikipedia, and in theirs `under` steps down, for what Wikidata has no type for. */
+async function kategori(navn, under = 0) {
+  const id = new Set()
+  for (let sett = navn; sett.length; under--) {
+    const neste = []
+    for (const k of sett)
+      for (const [x, tittel] of await sparql(`SELECT ?x ?t WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:endpoint "no.wikipedia.org" ; wikibase:api "Generator" ; mwapi:generator "categorymembers" ; mwapi:gcmtitle "Kategori:${k}" ; mwapi:gcmlimit "max" . ?x wikibase:apiOutputItem mwapi:item . ?t wikibase:apiOutput mwapi:title } }`))
+        if (tittel.startsWith("Kategori:")) neste.push(tittel.slice(9))
+        else if (x && !/^(?:Mal|Portal|Liste over)/.test(tittel)) id.add(x)
+    sett = under > 0 ? neste : []
+  }
+  const ut = await wikidata(`VALUES ?x { ${[...id].map((q) => `wd:${q}`).join(" ")} } `)
+  // Known enough here to be left in, as what is from Norway (see `kjent`).
+  for (const v of Object.values(ut)) v.t = [NORGE]
   return ut
 }
 
 /** What each company is (English labels of its types), for `norskSelskap`. */
 async function typer(hvor) {
   const ut = {}
-  for (const [x, n] of await sparql(`SELECT DISTINCT ?x ?n WHERE { { SELECT DISTINCT ?x WHERE { ${hvor} } } ?x wdt:P31 ?t . ?t @en@rdfs:label ?n }`)) (ut[x] ??= []).push(n)
+  for (const [x, n] of await sparql(`SELECT DISTINCT ?x ?n WHERE { ${hvor} ?x wdt:P31 ?t . ?t rdfs:label ?n FILTER(LANG(?n) = "en") }`)) (ut[x] ??= []).push(n)
+  return ut
+}
+
+/** [id, article] of the species and groups with a Norwegian article. */
+const norskeArter = () => sparql("SELECT ?x ?no WHERE { ?x wdt:P31 wd:Q16521 . ?ar schema:about ?x ; schema:isPartOf <https://no.wikipedia.org/> ; schema:name ?no }")
+/** Those whose article is not under the scientific name: as `wikidata`, with the scientific names of all they belong to as tags. */
+async function arter(norske) {
+  const latin = new Map()
+  const over = new Map()
+  let nye = norske.map(([x]) => x)
+  while (nye.length) {
+    for (const [x, n] of await forHver(nye, "?x ?n", "?x wdt:P225 ?n")) latin.set(x, n)
+    for (const [x, o] of await forHver(nye, "?x ?o", "?x wdt:P171 ?o")) over.set(x, [...(over.get(x) ?? []), o])
+    for (const x of nye) if (!over.has(x)) over.set(x, [])
+    nye = [...new Set(nye.flatMap((x) => over.get(x)))].filter((x) => !over.has(x))
+  }
+  const ut = {}
+  for (const [x, no] of norske) {
+    if (!latin.has(x) || no === latin.get(x)) continue
+    const t = new Set()
+    const ko = [x]
+    while (ko.length) {
+      for (const o of over.get(ko.pop()) ?? []) {
+        if (t.has(o)) continue
+        t.add(o)
+        ko.push(o)
+      }
+    }
+    ut[x] = { s: 1, no, l: {}, a: [], e: [], t: [...t].map((o) => latin.get(o)).filter(Boolean) }
+  }
+  const id = Object.keys(ut)
+  for (const [x, s] of await forHver(id, "?x ?s", "?x wikibase:sitelinks ?s")) ut[x].s = Number(s)
+  for (const [x, n, g] of await forHver(id, "?x ?n ?g", NAVN("?x rdfs:label"))) ut[x].l[g] = n
+  for (const [x, n, g] of await forHver(id, "?x ?n ?g", NAVN("?x skos:altLabel"))) ut[x].a.push([g, n])
+  for (const [x, n, g] of await forHver(id, "?x ?n ?g", `?x wdt:P1843 ?n . BIND(LANG(?n) AS ?g) FILTER(?g IN ("nb", "nn", "no"))`)) ut[x].a.push([g === "no" ? "nb" : g, n])
   return ut
 }
 
@@ -101,7 +175,7 @@ function daler() {
   return ut
 }
 
-const rens = (n) => n.replace(/\s*\([^)]*\)/g, "").replace(/,.*$/, "").replace(/\|/g, " ").trim()
+const rens = (n) => n.replace(/^(?:Category:|IMO ).*|^\d+ IPI$/, "").replace(/^«([^»]*)»$/, "$1").replace(/\s*\([^)]*\)/g, "").replace(/,.*$/, "").replace(/\|/g, " ").trim()
 /** Names in Latin letters only, without repeats (upper and lower case count as one). */
 function unike(navn, uten = []) {
   const sett = new Set(uten.map((n) => n.toLowerCase()))
@@ -130,6 +204,10 @@ const folk = (ting, valg) => rader(ting, { andre: ["nb", "nn", "mul"], ...valg }
 /** What of a source is known enough: `norsk` Wikipedias with a Norwegian article, `ellers` without, any from Norway. */
 const kjent = (ting, norsk, ellers) => Object.fromEntries(Object.entries(ting).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? norsk : ellers)))
 const NORGE = "Q20"
+/** A source without the things with such a name. */
+const utenNavn = (ting, re) => Object.fromEntries(Object.entries(ting).filter(([, v]) => !Object.values(v.l).some((n) => re.test(n))))
+/** One year's race or festival, and one stage. */
+const AAR = /\b(?:1[89]|20)\d\d\b|etappe|stage \d/i
 
 const SELSKAP = "VALUES ?l { wdt:P17 wdt:P495 } ?x ?l wd:Q20 ; wdt:P31/wdt:P279* wd:Q4830453 ."
 // A business by one of its types, and by none of these: Wikidata counts universities, dioceses and cups as enterprises.
@@ -224,18 +302,53 @@ function samlet(...kilder) {
   return ut
 }
 
-const yrke = (...q) => `VALUES ?o { ${q.map((x) => `wd:${x}`).join(" ")} } ?x wdt:P106 ?o .`
-const type = (...q) => `VALUES ?o { ${q.map((x) => `wd:${x}`).join(" ")} } ?x wdt:P31/wdt:P279* ?o .`
-const sjanger = (...q) => `VALUES ?o { ${q.map((x) => `wd:${x}`).join(" ")} } ?x wdt:P136 ?o . VALUES ?p { wd:Q5 wd:Q215380 wd:Q5741069 wd:Q9212979 wd:Q281643 wd:Q2088357 } ?x wdt:P31 ?p .`
+const enAv = (egenskap, q) => q.map((x) => `{ ?x ${egenskap} wd:${x} }`).join(" UNION ") + " "
+const yrke = (...q) => enAv("wdt:P106", q)
+const type = (...q) => enAv("wdt:P31/wdt:P279*", q)
+const sjanger = (...q) => `${enAv("wdt:P136", q)} VALUES ?p { wd:Q5 wd:Q215380 wd:Q5741069 wd:Q9212979 wd:Q281643 wd:Q2088357 } ?x wdt:P31 ?p .`
+/** Each artist's genres (English labels), for `iSjanger`. */
+async function sjangrene(...kilder) {
+  const ut = Object.fromEntries(kilder.flatMap((k) => Object.keys(k)).map((x) => [x, []]))
+  for (const [x, n] of await forHver(Object.keys(ut), "?x ?n", `?x wdt:P136 ?g . ?g rdfs:label ?n FILTER(LANG(?n) = "en")`)) ut[x].push(n)
+  return ut
+}
+/**
+ * The artists with a good part of their genres in `re`. One tag among eight is no answer: Wikidata has some EDM on Justin
+ * Bieber and some jazz on Madonna. Without any genre only `yrket` counts, for one with few other claims to fame.
+ */
+const iSjanger = (ting, sjangrer, re, yrket = {}, del = 0.34) =>
+  Object.fromEntries(
+    Object.entries(ting).filter(([x, v]) => {
+      const g = sjangrer[x] ?? []
+      return g.length ? g.filter((n) => re.test(n)).length / g.length >= del : v.t.includes(NORGE) || (yrket[x] && v.s < 30)
+    }),
+  )
+const HIPHOP = /hip.?hop|\brap\b|\btrap\b|rapping|drill|grime|crunk|g-funk/i
+const JAZZ = /jazz|swing|bop\b|big band|dixieland|bossa nova/i
+const COUNTRY = /country|rockabilly|bluegrass|americana|honky|outlaw|western|old-time/i
+const ELEKTRO = /electro|techno|house|trance|dubstep|drum and bass|edm|eurodance|ambient|synth|trip hop|downtempo|intelligent dance|breakbeat|big beat|industrial|jungle|garage|hardstyle|hardcore|rave|chill|disco|dance music|turntabl|bass|idm|new age/i
 // People by citizenship, things by country.
 const BORGER = "wdt:P27"
 const LAND = "wdt:P17"
 const AMERIKA = ["Q30", "Q16", "Q96", "Q155", "Q414", "Q298", "Q739", "Q717", "Q419", "Q736", "Q750", "Q733", "Q77", "Q734", "Q730", "Q3769", "Q774", "Q783", "Q792", "Q811", "Q800", "Q804", "Q242", "Q241", "Q790", "Q786", "Q766"]
 const EUROPA = ["Q20", "Q34", "Q35", "Q33", "Q189", "Q145", "Q27", "Q142", "Q183", "Q31", "Q55", "Q32", "Q39", "Q40", "Q38", "Q29", "Q45", "Q228", "Q347", "Q36", "Q213", "Q214", "Q28", "Q218", "Q219", "Q41", "Q222", "Q221", "Q224", "Q225", "Q403", "Q236", "Q1246", "Q215", "Q212", "Q184", "Q217", "Q191", "Q211", "Q37", "Q233", "Q237", "Q238", "Q235"]
 const har = (v, liste) => liste.some((q) => v.t.includes(q))
+// Electronic music, house, techno, dubstep, drum and bass, ambient, trip hop, electro, downtempo, electro house, electronica,
+// EDM, IDM, big beat, progressive house, tropical house, future bass. No synth-pop: that is Duran Duran.
+const ELEKTRONISK = ["Q9778", "Q20502", "Q170611", "Q20474", "Q188994", "Q193207", "Q205560", "Q217597", "Q251192", "Q627906", "Q817138", "Q851213", "Q660984", "Q858579", "Q915152", "Q18342587", "Q22908553"]
 const BYER = { "new-york": "Q60", paris: "Q90", barcelona: "Q1492", bergen: "Q26793" }
 // Buildings and places people visit: structures, parks, squares, streets, quarters, statues.
 const SEVERDIGHET = ["Q811979", "Q22698", "Q174782", "Q79007", "Q123705", "Q860861", "Q33506", "Q570116"]
+
+const stor = (n) => n[0].toUpperCase() + n.slice(1)
+const DYREGRUPPER = { rovdyr: ["Carnivora"], drovtygger: ["Ruminantia", "Bovidae", "Cervidae", "Giraffidae", "Moschidae", "Tragulidae", "Antilocapridae"], andefugl: ["Anatidae"] }
+
+/** What there is to see in a city, of what `min` Wikipedias have. */
+async function iByen(by, min) {
+  const alle = await sparql(`SELECT DISTINCT ?x WHERE { ?x wdt:P131* wd:${by} ; wikibase:sitelinks ?s . FILTER(?s >= ${min}) }`)
+  const sett = await forHver(alle.map(([x]) => x), "?x", `VALUES ?o { ${SEVERDIGHET.map((q) => `wd:${q}`).join(" ")} } ?x wdt:P31/wdt:P279* ?o .`)
+  return wikidata(`VALUES ?x { ${sett.map(([x]) => `wd:${x}`).join(" ")} } `)
+}
 
 const KILDER = {
   flyplass: {
@@ -299,32 +412,33 @@ const KILDER = {
     },
   },
   "norsk-handballspiller": { raa: { haandball: () => wikidata("?x wdt:P106 wd:Q12840545 ; wdt:P27 wd:Q20 .") }, lag: (r) => folk(r.haandball) },
-  tennisspiller: { raa: { tennis: () => wikidata(yrke("Q10833314"), { min: 10, merker: BORGER }) }, lag: (r) => folk(kjent(r.tennis, 5, 14)) },
-  syklist: { raa: { syklist: () => wikidata(yrke("Q2309784", "Q15117395", "Q19799599"), { min: 12, merker: BORGER }) }, lag: (r) => folk(kjent(r.syklist, 9, 18)) },
+  tennisspiller: { raa: { tennis: () => wikidata(yrke("Q10833314"), { min: 12, fra: 3, merker: BORGER }) }, lag: (r) => folk(kjent(r.tennis, 5, 14)) },
+  syklist: { raa: { syklist: () => wikidata(yrke("Q2309784", "Q15117395", "Q19799599"), { min: 15, fra: 3, merker: BORGER }) }, lag: (r) => folk(kjent(r.syklist, 9, 18)) },
   golfspiller: { raa: { golf: () => wikidata(yrke("Q11303721"), { min: 8, merker: BORGER }) }, lag: (r) => folk(kjent(r.golf, 4, 10)) },
   bokser: { raa: { bokser: () => wikidata(yrke("Q11338576"), { min: 12, merker: BORGER }) }, lag: (r) => folk(kjent(r.bokser, 8, 16)) },
-  friidrettsutover: { raa: { friidrett: () => wikidata(yrke("Q11513337"), { min: 15, merker: BORGER }) }, lag: (r) => folk(kjent(Object.fromEntries(Object.entries(r.friidrett).filter(([, v]) => v.s >= 2)), 14, 22)) },
+  // Many have only their event: runner, javelin thrower and so on.
+  friidrettsutover: { raa: { friidrett: () => wikidata(yrke("Q11513337"), { min: 18, fra: 3, merker: BORGER }), ovelser: () => wikidata(enAv("wdt:P106/wdt:P279?", ["Q12803959", "Q18510502", "Q13724897", "Q13381428", "Q13464497", "Q13382122", "Q17405793", "Q13381689", "Q18534714", "Q13856320", "Q13848274", "Q13854733", "Q21141381"]), { min: 18, fra: 3, merker: BORGER }) }, lag: (r) => folk(kjent(Object.fromEntries(Object.entries(samlet(r.friidrett, r.ovelser)).filter(([, v]) => v.s >= 2)), 14, 22)) },
   "utenlandsk-fotballspiller": {
     raa: { fotball: () => wikidata("?x wdt:P106 wd:Q937857 ; wikibase:sitelinks ?sl . FILTER(?sl >= 18)", { merker: BORGER }) },
     lag: (r) => folk(Object.fromEntries(Object.entries(r.fotball).filter(([, v]) => !v.t.includes(NORGE) && v.s >= (v.no ? 24 : 34)))),
   },
-  rapper: { raa: { rapper: () => wikidata(yrke("Q2252262"), { min: 10, merker: BORGER }), hiphop: () => wikidata(sjanger("Q11401", "Q6010"), { min: 10, merker: "(wdt:P27|wdt:P495)" }) }, lag: (r) => rader(kjent(samlet(r.rapper, r.hiphop), 4, 14)) },
-  filmkomponist: {
-    raa: { filmkomponist: () => wikidata(yrke("Q1415090"), { min: 12, merker: BORGER }), filmmusikk: () => wikidata("{ SELECT ?x (COUNT(DISTINCT ?f) AS ?n) WHERE { ?f wdt:P86 ?x ; wdt:P31 wd:Q11424 . } GROUP BY ?x } FILTER(?n >= 3)", { min: 25, merker: BORGER }) },
-    lag: (r) => folk(kjent(samlet(r.filmkomponist, r.filmmusikk), 6, 18)),
-  },
-  jazzmusiker: { raa: { jazz: () => wikidata(yrke("Q15981151"), { min: 12, merker: BORGER }), "jazz-sjanger": () => wikidata("?x wdt:P136 wd:Q8341 ; wdt:P31 wd:Q5 .", { min: 15, merker: "(wdt:P27|wdt:P495)" }) }, lag: (r) => rader(kjent(samlet(r.jazz, r["jazz-sjanger"]), 8, 18)) },
-  countryartist: { raa: { country: () => wikidata(sjanger("Q83440"), { min: 10, merker: "(wdt:P27|wdt:P495)" }) }, lag: (r) => rader(kjent(r.country, 4, 14)) },
+  rapper: { raa: { rapper: () => wikidata(yrke("Q2252262"), { min: 10, merker: BORGER }), hiphop: () => wikidata(sjanger("Q11401", "Q6010"), { min: 10, merker: "(wdt:P27|wdt:P495)" }), "rapper-kategori": () => kategori(["Norske rappere", "Norske hiphopgrupper"]), "hiphop-sjangrer": (raa) => sjangrene(raa.rapper, raa.hiphop) }, lag: (r) => rader(kjent(samlet(iSjanger(r.rapper, r["hiphop-sjangrer"], HIPHOP, r.rapper, 0.15), iSjanger(r.hiphop, r["hiphop-sjangrer"], HIPHOP), r["rapper-kategori"]), 4, 14)) },
+  filmkomponist: { raa: { filmkomponist: () => wikidata(yrke("Q1415090"), { min: 12, merker: BORGER }) }, lag: (r) => folk(kjent(r.filmkomponist, 6, 18)) },
+  jazzmusiker: { raa: { jazz: () => wikidata(yrke("Q15981151"), { min: 12, merker: BORGER }), "jazz-sjanger": () => wikidata("?x wdt:P136 wd:Q8341 ; wdt:P31 wd:Q5 .", { min: 15, merker: "(wdt:P27|wdt:P495)" }), "jazz-sjangrer": (raa) => sjangrene(raa["jazz-sjanger"]) }, lag: (r) => rader(kjent(samlet(r.jazz, iSjanger(r["jazz-sjanger"], r["jazz-sjangrer"], JAZZ)), 8, 18)) },
+  countryartist: { raa: { country: () => wikidata(sjanger("Q83440"), { min: 10, merker: "(wdt:P27|wdt:P495)" }), "country-sjangrer": (raa) => sjangrene(raa.country) }, lag: (r) => rader(kjent(iSjanger(r.country, r["country-sjangrer"], COUNTRY, {}, 0.25), 4, 14)) },
   "elektronisk-artist": {
-    raa: { dj: () => wikidata(yrke("Q130857"), { min: 10, merker: BORGER }), elektronisk: () => wikidata(sjanger("Q9778", "Q20502", "Q170611", "Q7164560", "Q221772", "Q193355", "Q20378", "Q58339", "Q1298934"), { min: 10, merker: "(wdt:P27|wdt:P495)" }) },
-    lag: (r) => rader(kjent(samlet(r.dj, r.elektronisk), 5, 14)),
+    raa: { dj: () => wikidata(yrke("Q130857"), { min: 10, merker: BORGER }), elektronisk: () => wikidata(sjanger(...ELEKTRONISK), { min: 10, merker: "(wdt:P27|wdt:P495)" }), "elektronisk-sjangrer": (raa) => sjangrene(raa.dj, raa.elektronisk) },
+    lag: (r) => rader(kjent(iSjanger({ ...r.elektronisk, ...r.dj }, r["elektronisk-sjangrer"], ELEKTRO, r.dj), 5, 14)),
   },
-  barnebokforfatter: { raa: { barnebok: () => wikidata(yrke("Q4853732"), { min: 10, merker: BORGER }) }, lag: (r) => folk(kjent(r.barnebok, 5, 18)) },
+  barnebokforfatter: {
+    raa: { barnebok: () => wikidata(yrke("Q4853732"), { min: 10, merker: BORGER }), "barnebok-kategori": () => kategori(["Norske barnebokforfattere", "Svenske barnebokforfattere", "Danske barnebokforfattere"]) },
+    lag: (r) => folk(kjent(samlet(r.barnebok, r["barnebok-kategori"]), 5, 18)),
+  },
   "fantasy-forfatter": { raa: { sf: () => wikidata(yrke("Q18844224"), { min: 8, merker: BORGER }), "sf-sjanger": () => wikidata("VALUES ?o { wd:Q24925 wd:Q132311 } ?x wdt:P136 ?o ; wdt:P31 wd:Q5 .", { min: 10, merker: BORGER }) }, lag: (r) => folk(kjent(samlet(r.sf, r["sf-sjanger"]), 5, 14)) },
-  museum: { raa: { museum: () => wikidata(type("Q33506"), { min: 12, merker: LAND }) }, lag: (r) => rader(kjent(r.museum, 6, 18)) },
-  slott: { raa: { slott: () => wikidata(type("Q23413", "Q16560", "Q751876"), { min: 12, merker: LAND }) }, lag: (r) => rader(kjent(r.slott, 6, 18)) },
-  musikkfestival: { raa: { festival: () => wikidata(type("Q868557"), { min: 8, merker: LAND }) }, lag: (r) => rader(kjent(r.festival, 3, 10)) },
-  fornoyelsespark: { raa: { fornoyelsespark: () => wikidata(type("Q194195", "Q740326", "Q2416723"), { min: 6, merker: LAND }) }, lag: (r) => rader(samlet(kjent(r.fornoyelsespark, 3, 8), kartverket("fornøyelsespark", "C", 1))) },
+  museum: { raa: { museum: () => wikidata(type("Q33506"), { min: 15, fra: 6, merker: LAND }), "norsk-museum": () => wikidata(type("Q33506") + "?x wdt:P17 wd:Q20 .", { merker: LAND }) }, lag: (r) => rader(kjent(samlet(r.museum, r["norsk-museum"]), 6, 18)) },
+  slott: { raa: { slott: () => wikidata(type("Q23413", "Q16560", "Q751876"), { min: 15, fra: 6, merker: LAND }) }, lag: (r) => rader(kjent(r.slott, 6, 18)) },
+  musikkfestival: { raa: { festival: () => wikidata(type("Q868557"), { min: 8, merker: LAND }), "festival-kategori": () => kategori(["Musikkfestivaler i Norge"], 1) }, lag: (r) => rader(kjent(utenNavn(samlet(r.festival, r["festival-kategori"]), AAR), 1, 10)) },
+  fornoyelsespark: { raa: { fornoyelsespark: () => wikidata(type("Q194195", "Q740326", "Q2416723"), { min: 6, merker: LAND }) }, lag: (r) => rader(samlet(kjent(utenNavn(r.fornoyelsespark, /museum/i), 3, 8), kartverket("fornøyelsespark", "C", 1))) },
   kanal: { raa: { kanal: () => wikidata(type("Q12284"), { min: 7, merker: LAND }) }, lag: (r) => rader(kjent(r.kanal, 3, 9)) },
   foss: { raa: { foss: () => wikidata(type("Q34038"), { min: 6, merker: LAND }) }, lag: (r) => rader(samlet(kjent(r.foss, 3, 8), kartverket("foss", "F", 1))) },
   fjellkjede: { raa: { fjellkjede: () => wikidata(type("Q46831"), { min: 12, merker: LAND }) }, lag: (r) => rader(kjent(r.fjellkjede, 5, 18)) },
@@ -333,12 +447,12 @@ const KILDER = {
   elv: {
     raa: { elv: () => wikidata(type("Q4022"), { min: 12, merker: LAND }) },
     lag: (r) =>
-      rader(samlet(Object.fromEntries(Object.entries(r.elv).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? 10 : 22))), kartverket("elv", "H", 1)), {
+      rader(samlet(Object.fromEntries(Object.entries(r.elv).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? 10 : 22))), kartverket("elv", "J", 1)), {
         krav: (v) => [har(v, AMERIKA) && "amerika", v.t.length && !har(v, EUROPA) && "utenfor-europa", v.t.includes(NORGE) && "norge"].filter(Boolean),
       }),
   },
   fotballklubb: {
-    raa: { klubb: () => wikidata(type("Q476028"), { min: 10, merker: LAND }), "skotsk-klubb": () => wikidata("?x wdt:P31/wdt:P279* wd:Q476028 ; wdt:P131* wd:Q22 .", { min: 4 }) },
+    raa: { klubb: () => wikidata(type("Q476028"), { min: 10, merker: LAND }), "skotsk-klubb": () => wikidata(`?x wdt:P31 wd:Q476028 ; wdt:P17 wd:Q145 ; schema:description ?d . FILTER(LANG(?d) = "en" && REGEX(?d, "Scot"))`, { min: 4 }) },
     lag: (r) => {
       for (const v of Object.values(r["skotsk-klubb"])) v.t.push("Q22")
       const land = { Q29: "spania", Q38: "italia", Q183: "tyskland", Q31: "belgia", Q39: "sveits", Q347: "sveits", Q40: "osterrike", Q22: "skottland" }
@@ -349,17 +463,29 @@ const KILDER = {
   romfartoy: { raa: { romfart: () => wikidata(type("Q40218", "Q26529", "Q25956", "Q148578", "Q643962", "Q7217761", "Q26540"), { min: 9 }) }, lag: (r) => rader(kjent(r.romfart, 4, 13)) },
   filmselskap: { raa: { filmselskap: () => wikidata(type("Q1762059", "Q375336"), { min: 7, merker: LAND }) }, lag: (r) => rader(kjent(r.filmselskap, 3, 9)) },
   motorsykkelmerke: { raa: { mc: () => wikidata("{ ?x wdt:P31/wdt:P279* wd:Q15081030 } UNION { ?x wdt:P1056 wd:Q34493 }") }, lag: (r) => rader(kjent(r.mc, 1, 3)) },
-  magasin: { raa: { magasin: () => wikidata(type("Q41298"), { min: 14, merker: "(wdt:P17|wdt:P495)" }) }, lag: (r) => rader(kjent(r.magasin, 4, 20)) },
-  sykkelritt: { raa: { ritt: () => wikidata(type("Q15091377"), { min: 7, merker: LAND }) }, lag: (r) => rader(kjent(Object.fromEntries(Object.entries(r.ritt).filter(([, v]) => !Object.values(v.l).some((n) => /\b(?:1[89]|20)\d\d\b|etappe|stage \d/i.test(n)))), 3, 9)) },
-  eplesort: { raa: { eple: () => wikidata(type("Q15731356")) }, lag: (r) => rader(r.eple) },
+  magasin: { raa: { magasin: () => wikidata(type("Q41298"), { min: 14, merker: "(wdt:P17|wdt:P495)" }), "magasin-kategori": () => kategori(["Norske ukeblader", "Norske tidsskrifter"]) }, lag: (r) => rader(kjent(samlet(r.magasin, r["magasin-kategori"]), 4, 20)) },
+  sykkelritt: { raa: { ritt: () => wikidata(type("Q15091377"), { min: 7, merker: LAND }), "ritt-kategori": () => kategori(["Sykkelritt i Norge"], 1) }, lag: (r) => rader(kjent(utenNavn(samlet(r.ritt, r["ritt-kategori"]), AAR), 3, 9)) },
+  eplesort: {
+    raa: { eple: () => wikidata(type("Q15731356")) },
+    // "Malus domestica 'Gala'" is Gala. A sort no Wikipedia has is a name in a register.
+    lag: (r) => rader(Object.values(r.eple).filter((v) => v.s).map((v) => ({ ...v, l: Object.fromEntries(Object.entries(v.l).map(([g, n]) => [g, n.replace(/^Malus .*'(.+)'$/, "$1")])) }))),
+  },
   severdighet: {
-    raa: Object.fromEntries(Object.entries(BYER).map(([by, q]) => [`severdighet-${by}`, () => wikidata(`?x wdt:P131* wd:${q} ; wikibase:sitelinks ?sl . FILTER(?sl >= ${by === "bergen" ? 1 : 8}) ${type(...SEVERDIGHET)}`)])),
+    raa: {
+      ...Object.fromEntries(Object.entries(BYER).map(([by, q]) => [`severdighet-${by}`, () => iByen(q, by === "bergen" ? 1 : 8)])),
+      "severdighet-bergen-kategori": () => kategori(["Severdigheter i Bergen", "Byggverk i Bergen", "Museer i Bergen", "Parker i Bergen"], 1),
+    },
     lag: (r) => {
-      for (const [k, x] of Object.entries(r)) for (const v of Object.values(x)) v.t = [k.slice(12)]
+      for (const [k, x] of Object.entries(r)) for (const v of Object.values(x)) v.t = Object.keys(BYER).filter((by) => k.startsWith(`severdighet-${by}`))
       return rader(samlet(...Object.values(r)), { krav: (v) => (v.no || v.s >= (v.t.includes("bergen") ? 3 : 12) ? v.t : []) })
     },
   },
   skip: { raa: { skip: () => wikidata(type("Q11446"), { min: 12 }) }, lag: (r) => rader(kjent(r.skip, 2, 14)) },
+  dyr: {
+    raa: { "norske-arter": norskeArter, arter: (raa) => arter(raa["norske-arter"]) },
+    // Norwegian names only, and the English one: no Swedish or scientific names.
+    lag: (r) => rader(Object.values(r.arter).filter((v) => v.t.includes("Animalia")).map((v) => ({ ...v, l: { nb: stor(v.l.nb ?? v.no), nn: v.l.nn, en: v.l.en } })), { andre: ["nb", "nn"], krav: (v) => ["dyr", ...Object.entries(DYREGRUPPER).flatMap(([id, g]) => (g.some((x) => v.t.includes(x)) ? [id] : []))] }),
+  },
   flyselskap: { raa: { flyselskap: () => wikidata(type("Q46970"), { min: 4 }) }, lag: (r) => rader(kjent(r.flyselskap, 1, 4), { navnOk: (n) => !/^[A-Z0-9]{2,3}$/.test(n) }) },
 }
 
@@ -372,7 +498,7 @@ for (const navn of valgt) {
   const raa = {}
   for (const [kilde, hent] of Object.entries(k.raa)) {
     const fil = path.join(RAA, `${kilde}.json`)
-    if (!existsSync(fil)) writeFileSync(fil, JSON.stringify(await hent()))
+    if (!existsSync(fil)) writeFileSync(fil, JSON.stringify(await hent(raa)))
     raa[kilde] = JSON.parse(readFileSync(fil, "utf8"))
   }
   const ut = k.lag(raa)

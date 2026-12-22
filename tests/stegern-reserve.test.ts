@@ -52,6 +52,57 @@ test("6/7-stegern-reserve: et sted godtas bare der ledeteksten spør", () => {
   }
 })
 
+test("6/7-stegern-reserve: snevre ledetekster tar bare det som passer kravet", () => {
+  for (const sprak of SPRAK) {
+    for (const [id, ja, nei] of [
+      ["elv-amerika", ["Pilcomayo", "Marañón"], ["Donau", "Mekong", "Glomma"]],
+      ["elv-norge", ["Suldalslågen", "Gaula"], ["Donau", "Mississippi", "Torneträsk"]],
+      ["elv-utenfor-europa", ["Pilcomayo", "Irtysj"], ["Donau", "Glomma", "Rhinen"]],
+      ["klubb-spania", ["Real Unión", "Numancia"], ["Juventus", "Celtic", "Porto", "Rosenborg"]],
+      ["klubb-tyskland", ["Preußen Münster", "Elversberg"], ["Ajax", "Barcelona", "Rapid Wien"]],
+      ["klubb-skottland", ["Cove Rangers", "Montrose"], ["Arsenal", "Everton", "Celta Vigo"]],
+      ["klubb-alpene", ["Westerlo", "Xamax", "Admira"], ["Ajax", "Lille", "Freiburg"]],
+      ["severdighet-paris", ["Pont Neuf", "Conciergerie"], ["Big Ben", "Sagrada Familia", "Times Square"]],
+      ["severdighet-new-york", ["Carnegie Hall"], ["Eiffeltårnet", "Big Ben"]],
+      ["severdighet-bergen", ["Nykirken", "Korskirken"], ["Nidarosdomen", "Eiffeltårnet"]],
+      ["dyr-s", ["Småspove", "Splitterne"], ["Hund", "Løve", "Solsikke"]],
+      ["dyr-b", ["Bøksanger", "Brølape"], ["Katt", "Løve", "Bjørk"]],
+    ] as [string, string[], string[]][]) {
+      for (const n of ja) assert.ok(dom(forste(id), n, sprak), `${sprak} ${id}: ${n}`)
+      for (const n of nei) assert.equal(dom(forste(id), n, sprak), null, `${sprak} ${id}: ${n}`)
+    }
+  }
+})
+
+test("6/7-stegern-reserve: tydelig gale svar på navnespørsmål avvises", () => {
+  for (const sprak of SPRAK) {
+    for (const [id, nei] of [
+      ["museum", ["museum", "Eiffeltårnet", "Oslo"]],
+      ["slott", ["slott", "Stortinget", "Norge"]],
+      ["kanal", ["kanal", "NRK", "Glomma"]],
+      ["foss", ["foss", "Glomma", "Galdhøpiggen"]],
+      ["fjellkjede", ["fjell", "Galdhøpiggen", "Norge"]],
+      ["oygruppe", ["øy", "Jamaica", "Oslo"]],
+      ["skip", ["skip", "båt", "Hurtigruten"]],
+      ["flyselskap", ["fly", "Boeing", "Oslo"]],
+      ["flytype", ["fly", "Boeing", "Airbus"]],
+      ["romfartoy", ["rakett", "NASA", "USA"]],
+      // One genre tag among many is not enough: Wikidata has some EDM on Justin Bieber and some jazz on Madonna.
+      ["elektronisk-artist", ["Justin Bieber", "Rihanna", "Céline Dion"]],
+      ["jazzmusiker", ["Madonna", "Prince", "Christina Aguilera"]],
+      ["countryartist", ["band", "Alexander Rybak"]],
+      ["rapper", ["Jennifer Lopez", "Ed Sheeran", "David Bowie"]],
+      ["magasin", ["magasin", "TV 2"]],
+      ["bokser", ["Magnus Carlsen", "Ole Einar Bjørndalen"]],
+      ["tennisspiller", ["Lionel Messi", "Magnus Carlsen"]],
+      ["golfspiller", ["Lionel Messi", "Petter Northug"]],
+      ["norsk-handballspiller", ["Petter Northug", "Mikkel Hansen"]],
+      ["utenlandsk-fotballspiller", ["Erling Haaland", "Magnus Carlsen"]],
+      ["eplesort", ["eple", "Banan", "Pære"]],
+    ] as [string, string[]][]) for (const n of nei) assert.equal(dom(forste(id), n, sprak), null, `${sprak} ${id}: ${n}`)
+  }
+})
+
 test("6/7-stegern-reserve: et navn i reserven er seg selv, ikke en skrivefeil av et annet navn på lista", () => {
   for (const sprak of SPRAK) {
     for (const s of prompter("stadion")) {
