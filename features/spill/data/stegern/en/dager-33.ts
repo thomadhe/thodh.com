@@ -214,7 +214,7 @@ export const enDager33: EnDag[] = [
           teoretisk: "theory/book",
           novelty: "novelty",
         },
-        nei: "queen, king, rook, bishop, knight, pawn, touchdown",
+        nei: "touchdown",
       },
       { tekst: "Name a place in Sunnfjord (Norway)", nei: "Bergen, Sogndal, Stryn, Ålesund" },
       {

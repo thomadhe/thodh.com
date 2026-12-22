@@ -20,6 +20,9 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // verk og figurer april til juni (C2)
+    "3.1: chevreost → chèvre",
+    "204.4: johanutenland → Kong John",
     // blindprøve J4 og bøyningsregelen
     "3.1: manchegoost → manchego",
     "3.1: snofriskost → snøfrisk",

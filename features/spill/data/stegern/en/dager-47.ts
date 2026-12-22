@@ -8,7 +8,7 @@ export const enDager47: EnDag[] = [
       { tekst: "Name a famous football manager" },
       { tekst: "Name a Tour de France winner" },
       { tekst: "Name a country bordering the Republic of the Congo (Congo-Brazzaville)" },
-      { tekst: "Name a character from Asterix", alias: { Idefix: "Dogmatix", Miraculix: "Getafix", Majestix: "Vitalstatistix", Troubadix: "Cacofonix", "Julius Cæsar": "Julius Caesar/Caesar", Kleopatra: "Cleopatra", Gutemine: "Impedimenta", Verleihnix: "Unhygienix", Methusalix: "Geriatrix", Automatix: "Fulliautomatix", Falbala: "Panacea", Amonbofis: "Artifis", "Tullius Detritus": "Tortuous Convolvulus", Piratene: "the pirates/pirates", Piratkapteinen: "pirate captain", "Rødskjegg": "Redbeard", Romerne: "the Romans/Romans", "Legionærene": "legionaries/legionnaires" } },
+      { tekst: "Name a character from Asterix", alias: { Idefix: "Dogmatix", Miraculix: "Getafix", Majestix: "Vitalstatistix", Troubadix: "Cacofonix", "Julius Cæsar": "Julius Caesar/Caesar", Kleopatra: "Cleopatra", Gutemine: "Impedimenta", Hermetix: "Unhygienix", Methusalix: "Geriatrix", Automatix: "Fulliautomatix", Falbala: "Panacea", Amonbofis: "Artifis", "Tullius Detritus": "Tortuous Convolvulus", Piratene: "the pirates/pirates", Barbarossa: "Redbeard/pirate captain/Barbe Rouge", Romerne: "the Romans/Romans", "Legionærene": "legionaries/legionnaires" } },
     ],
     finale: { tekst: "Name a song by The Rolling Stones" },
   },
