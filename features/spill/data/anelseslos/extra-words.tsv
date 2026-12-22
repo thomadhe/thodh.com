@@ -2,3 +2,226 @@
 #   word<TAB>3+ existing vocabulary words close in meaning (space-separated)<TAB>optional inflections
 # The vector is the mean of the anchors. See features/spill/lib/server/anelseslos-logikk.ts.
 duvet	quilt blanket bedding	duvets
+# Holidays and the calendar.
+christmas	holiday festive easter thanksgiving	xmas
+halloween	pumpkin spooky costume ghost
+mistletoe	holly wreath festive
+tinsel	glitter ornament garland
+monday	weekday week morning day	mondays
+tuesday	weekday week afternoon day	tuesdays
+wednesday	weekday week afternoon day	wednesdays
+thursday	weekday week afternoon day	thursdays
+friday	weekday weekend week day	fridays
+saturday	weekend week night day	saturdays
+sunday	weekend week church day	sundays
+january	month winter year
+february	month winter year
+april	month spring year
+may	month spring year
+june	month summer year
+july	month summer year
+september	month autumn year
+october	month autumn year
+november	month autumn year
+december	month winter year holiday
+# Phones, screens and the net.
+smartphone	cellphone phone handset mobile	smartphones
+app	software application mobile program	apps
+wifi	wireless internet network router
+selfie	photo photograph camera portrait	selfies
+emoji	smiley symbol icon message	emojis
+influencer	celebrity blogger advertising	influencers
+screenshot	screen image picture desktop	screenshots
+inbox	email mail mailbox message	inboxs
+login	password account user	logins
+motherboard	processor computer hardware chip	motherboards
+stopwatch	timer clock watch	stopwatchs
+# People.
+superhero	hero superman batman	superheroes
+hitchhiker	traveler passenger tourist	hitchhikers
+hiker	climber traveler trail hike	hikers
+jogger	runner athlete jog	joggers
+barista	waiter bartender cafe coffee	baristas
+handyman	carpenter plumber repair	handymen
+shopkeeper	grocer merchant cashier shop	shopkeepers
+mailman	postman courier mail	mailmen
+policewoman	policeman officer cop	policewomen
+lumberjack	forest axe timber	lumberjacks
+beekeeper	bee hive honey farmer	beekeepers
+stuntman	actor stunt daredevil	stuntmen
+astrologer	astrology horoscope zodiac	astrologers
+acrobat	gymnast circus gymnastics	acrobats
+juggler	clown circus magician	jugglers
+caveman	prehistoric primitive cave hunter	cavemen
+pharaoh	king emperor pyramid	pharaohs
+granddad	grandpa grandfather dad	granddads grandad grandads
+newlywed	bride groom marriage	newlyweds
+stepbrother	brother stepmother sibling	stepbrothers
+stepsister	sister stepmother sibling	stepsisters
+everyone	everywhere people somebody	everybody
+bookworm	reader book nerd	bookworms
+# Clothes and things you wear.
+hoodie	sweatshirt sweater jacket hood	hoodies hoody
+raincoat	coat jacket umbrella waterproof	raincoats
+nightgown	gown robe pajamas	nightgowns
+turtleneck	sweater collar cardigan	turtlenecks
+tracksuit	sportswear sweatshirt jacket	tracksuits
+leggings	tights pants stocking
+waistcoat	vest jacket suit	waistcoats
+parka	jacket coat fur	parkas
+windbreaker	jacket coat sweatshirt	windbreakers
+mitten	glove wool scarf	mittens
+kilt	skirt plaid tartan	kilts
+shoelace	lace shoe sneaker	shoelaces
+snorkel	diving diver underwater mask	snorkels
+goggles	visor sunglasses mask helmet
+wristwatch	watch clock wrist bracelet	wristwatchs
+# Around the house.
+ashtray	cigarette tray cigar smoking	ashtrays
+lampshade	lamp curtain light	lampshades
+lightbulb	bulb lamp light	lightbulbs
+candlestick	candle candlelight lantern	candlesticks
+bookcase	bookshelf shelf cabinet	bookcases
+nightstand	dresser bedside bed lamp	nightstands
+doormat	mat rug door	doormats
+doorknob	knob handle door	doorknobs
+keyhole	lock key door	keyholes
+keychain	key ring chain	keychains
+padlock	lock chain latch	padlocks
+dustpan	broom sweep mop	dustpans
+wastebasket	trash garbage bin	wastebaskets
+dustbin	trash garbage bin	dustbins
+dumpster	trash garbage bin container	dumpsters
+pillowcase	pillow sheet bedding	pillowcases
+bedspread	quilt blanket bedding	bedspreads
+tablecloth	napkin linen cloth	tablecloths
+clothesline	laundry rope clothes	clotheslines
+washcloth	towel cloth sponge	washcloths
+beanbag	cushion pillow chair	beanbags
+birdcage	cage bird parrot	birdcages
+fishbowl	aquarium goldfish bowl	fishbowls
+flowerpot	pot vase plant	flowerpots
+windowsill	window ledge shelf	windowsills
+toothpick	stick tooth fork	toothpicks
+teacup	cup mug tea	teacups
+corkscrew	cork wine bottle	corkscrews
+chopsticks	fork spoon cutlery	chopstick
+thermos	flask bottle mug	thermoses
+lunchbox	lunch snack box	lunchboxes
+frisbee	disc toy throw	frisbees
+hairbrush	comb brush hair	hairbrushes
+hairspray	hair spray shampoo	hairsprays
+hairdryer	dryer hair blow	hairdryers
+mouthwash	toothpaste rinse mouth	mouthwashes
+tweezers	pliers scissors eyebrow
+eyelash	eyebrow eyelid mascara	eyelashes
+bathrobe	robe towel pajamas	bathrobes
+pacifier	baby diaper crib	pacifiers
+playpen	crib nursery toddler	playpens
+stepladder	ladder stair step	stepladders
+# Tools, desk and school.
+crowbar	hammer wrench lever	crowbars
+sandpaper	abrasive wood polish
+wheelbarrow	cart shovel garden	wheelbarrows
+lawnmower	mower lawn grass	lawnmowers
+superglue	glue adhesive tape
+stapler	staple paper office	staplers
+paperclip	clip staple paper	paperclips
+sharpener	pencil sharpen blade	sharpeners
+whiteboard	blackboard marker classroom	whiteboards
+chalkboard	blackboard chalk classroom	chalkboards
+notepad	notebook pad paper	notepads
+clipboard	notebook folder paper	clipboards
+bulldozer	tractor excavation truck	bulldozers
+stethoscope	doctor nurse medical	stethoscopes
+# Outdoors, places and travel.
+bush	shrub hedge plant tree	bushes
+treehouse	tree cabin hut	treehouses
+doghouse	dog kennel hut	doghouses
+birdhouse	bird nest feeder	birdhouses
+beehive	hive bee honey	beehives
+rollercoaster	coaster ride carnival	rollercoasters
+seesaw	swing playground slide	seesaws
+snowstorm	blizzard storm snow	snowstorms
+snowmobile	sled snow motorcycle	snowmobiles
+snowplow	plow snow shovel	snowplows
+rainstorm	storm rain thunderstorm	rainstorms
+rowboat	boat canoe kayak	rowboats
+speedboat	boat yacht motor	speedboats
+motorboat	boat yacht motor	motorboats
+surfboard	surf surfer skateboard wave	surfboards
+hovercraft	boat ferry helicopter
+houseboat	boat cottage barge	houseboats
+firetruck	ambulance firefighter truck	firetrucks
+airbag	cushion seatbelt car	airbags
+crosswalk	pavement intersection pedestrian	crosswalks
+lamppost	lamp street lantern	lampposts
+streetlight	lamp street light	streetlights
+manhole	sewer drain hole	manholes
+igloo	hut ice shelter	igloos
+teepee	tent hut tribe	teepees tipi tipis
+fjord	glacier gulf bay	fjords
+icicle	ice frost frozen	icicles
+sundial	clock sun dial	sundials
+riverbank	river shore creek	riverbanks
+quicksand	sand swamp mud
+sandstorm	storm desert sand	sandstorms
+mountaintop	summit mountain peak	mountaintops
+# Animals, plants and food.
+ladybug	beetle insect butterfly	ladybugs ladybird ladybirds
+centipede	insect worm spider	centipedes
+porcupine	hedgehog squirrel beaver	porcupines
+armadillo	hedgehog lizard turtle	armadillos
+platypus	beaver duck otter	platypuses
+seahorse	fish starfish seaweed	seahorses
+piranha	shark fish crocodile	piranhas
+iguana	lizard gecko chameleon	iguanas
+hyena	wolf leopard cheetah	hyenas
+woodpecker	sparrow bird owl	woodpeckers
+rattlesnake	snake cobra viper	rattlesnakes
+tadpole	frog toad larva	tadpoles
+foal	horse pony calf	foals
+piglet	pig calf lamb	piglets
+duckling	duck chick swan	ducklings
+chihuahua	poodle dog puppy	chihuahuas
+tarantula	spider scorpion insect	tarantulas
+daffodil	tulip daisy flower	daffodils
+buttercup	daisy dandelion flower	buttercups
+omelet	egg breakfast pancake	omelets omelette omelettes
+dumpling	noodle dough soup	dumplings
+risotto	pasta rice mushroom	risottos
+tiramisu	cheesecake dessert espresso
+croissant	pastry bagel bakery	croissants
+hotdog	sausage burger bun	hotdogs
+meatloaf	meatball beef gravy	meatloafs
+popsicle	lollipop candy frozen	popsicles
+marmalade	jam jelly orange
+toffee	caramel fudge candy	toffees
+licorice	candy caramel ginger	liquorice
+bubblegum	gum candy chew
+cornflakes	cereal oatmeal breakfast
+eggshell	shell egg nest	eggshells
+artichoke	asparagus spinach cabbage	artichokes
+turnip	beet carrot potato	turnips
+parsnip	carrot beet potato	parsnips
+# Games, music and sport.
+sudoku	puzzle crossword game
+billiards	pool snooker poker
+dartboard	dart target pub	dartboards
+biathlon	skiing marathon rifle
+triathlon	marathon swimming cycling	triathlons
+tuba	trombone trumpet horn	tubas
+oboe	clarinet flute violin	oboes
+xylophone	percussion piano drum	xylophones
+tambourine	percussion drum bell	tambourines
+bagpipes	flute horn instrument	bagpipe
+# Common describing words and places in space.
+sweaty	sweat damp dirty
+crunchy	crispy tasty snack
+above	overhead upper high
+under	beneath underneath lower
+below	beneath underneath lower
+up	upward upstairs high
+down	downward downstairs low
+raindrop	rain drop drizzle	raindrops
+teardrop	tear drop cry	teardrops

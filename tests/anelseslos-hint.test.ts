@@ -18,7 +18,7 @@ test("Anelsesløs: hintlista og lista over grove ord har ingen ord felles", () =
   for (const ord of ["hydrocarbon", "keel", "bastion", "abrasive", "vagina", "whore", "rape", "negro", "slave", "suicide"]) {
     assert.ok(!vanlige.has(ordIndeks(m, ord)!), `${ord} er ikke et hintord`)
   }
-  for (const ord of ["water", "house", "friend", "animal", "kitchen"]) assert.ok(vanlige.has(ordIndeks(m, ord)!), `${ord} er et hintord`)
+  for (const ord of ["friend", "animal", "family", "music", "chicken"]) assert.ok(vanlige.has(ordIndeks(m, ord)!), `${ord} er et hintord`)
 })
 
 test("Anelsesløs: hvert svar gir vanlige og rene hint fra alle startplasser, og de ti nærmeste er rene", () => {

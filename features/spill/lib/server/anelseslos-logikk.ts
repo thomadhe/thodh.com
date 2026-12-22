@@ -91,6 +91,16 @@ function slaSammen(ord: string[], indeks: Map<string, number>, vektorer: Int8Arr
   return { vektorer: vektorer.subarray(0, n * DIM), nyIndeks, nyeFormer }
 }
 
+/**
+ * The plain mean, not renormalised: its dot product with any word is the mean of the anchors' dot products, so the
+ * word ranks among its anchors. A renormalised mean sits closer to everything and jumps above them all.
+ */
+function ankersnitt(vektorer: Int8Array, ankre: number[]) {
+  const vektor = new Float64Array(DIM)
+  for (const i of ankre) for (let k = 0; k < DIM; k++) vektor[k] += vektorer[i * DIM + k] / ankre.length
+  return vektor
+}
+
 function lesEkstra(ord: string[], indeks: Map<string, number>, former: Map<string, number>, vektorer: Int8Array) {
   const ekstra = new Map<string, { ord: string; vektor: Float64Array }>()
   for (const linje of linjer("extra-words.tsv")) {
@@ -98,17 +108,22 @@ function lesEkstra(ord: string[], indeks: Map<string, number>, former: Map<strin
     const [ordet, ankerfelt = "", formfelt = ""] = linje.split("\t").map((d) => d.trim())
     const ankre = ankerfelt.split(/\s+/).filter(Boolean)
     if (!/^[a-z]{2,22}$/.test(ordet) || ankre.length < 3) throw new Error(`Anelsesløs: ugyldig ekstraord-linje «${linje}»`)
-    // The plain mean, not renormalised: its dot product with any word is the mean of the anchors' dot products,
-    // so the word ranks among its anchors. A renormalised mean sits closer to everything and jumps above them all.
-    const vektor = new Float64Array(DIM)
-    for (const a of ankre) {
+    const ankerIndekser = ankre.map((a) => {
       const i = indeks.get(a) ?? former.get(a)
       if (i === undefined) throw new Error(`Anelsesløs: ankeret «${a}» for «${ordet}» finnes ikke i ordlisten`)
-      for (let k = 0; k < DIM; k++) vektor[k] += vektorer[i * DIM + k] / ankre.length
+      return i
+    })
+    // Worked out on the first guess of the word: there are a couple of hundred, and a day sees few of them.
+    let snitt: Float64Array | null = null
+    const oppslag = {
+      ord: ordet,
+      get vektor() {
+        return (snitt ??= ankersnitt(vektorer, ankerIndekser))
+      },
     }
     for (const f of [ordet, ...formfelt.split(/\s+/).filter(Boolean)]) {
       if (indeks.has(f) || former.has(f) || ekstra.has(f)) throw new Error(`Anelsesløs: «${f}» finnes allerede`)
-      ekstra.set(f, { ord: ordet, vektor })
+      ekstra.set(f, oppslag)
     }
   }
   return ekstra

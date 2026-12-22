@@ -107,3 +107,31 @@ test("Anelsesløs: ekstraord fra extra-words.tsv", () => {
   }
   assert.equal(gjettMot(indeks("music"), "qwzx").ok, false)
 })
+
+test("Anelsesløs: vanlige ord som manglet, kan gjettes og lander der man venter", () => {
+  const plass = (svar: string, ord: string) => {
+    const g = gjettMot(indeks(svar), ord)
+    assert.ok(g.ok, `«${ord}» er ukjent`)
+    return g.avstand
+  }
+  // tv is television, not a word beside it; ox took the place of oxen.
+  assert.deepEqual(gjettMot(indeks("television"), "TV"), { ok: true, ord: "television", avstand: 1 })
+  assert.deepEqual(gjettMot(indeks("ox"), "oxen"), { ok: true, ord: "ox", avstand: 1 })
+  // Each beside a word it belongs with, against one it does not.
+  for (const [ord, naer, fjern] of [
+    ["halloween", "witch", "fork"],
+    ["christmas", "easter", "motor"],
+    ["smartphone", "cellphone", "goose"],
+    ["app", "software", "witch"],
+    ["hoodie", "sweatshirt", "island"],
+    ["superhero", "hero", "lettuce"],
+    ["ashtray", "cigarette", "goose"],
+    ["surfboard", "surfer", "church"],
+    ["friday", "weekend", "knife"],
+    ["omelette", "pancake", "police"],
+    ["bush", "hedge", "television"],
+  ]) {
+    assert.ok(plass(naer, ord) <= 60, `«${ord}» ligger på ${plass(naer, ord)} når svaret er «${naer}»`)
+    assert.ok(plass(fjern, ord) > 500, `«${ord}» ligger på ${plass(fjern, ord)} når svaret er «${fjern}»`)
+  }
+})
