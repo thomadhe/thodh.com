@@ -40,7 +40,7 @@ export const enDager56: EnDag[] = [
       {"tekst":"Name a city that has hosted Eurovision (up to and including 2026)","nei":"Berlin, Barcelona, Prague, Warsaw, New York, Reykjavik, Trondheim, Budapest, Bern, Zurich"},
       {"tekst":"Name a film starring Ewan McGregor"},
     ],
-    finale: {"tekst":"Name a song by HIM (Finnish rock band)","nei":"Wicked Game, In the Shadows, Hard Rock Hallelujah"},
+    finale: {"tekst":"Name a song by HIM (Finnish rock band)","nei":"In the Shadows, Hard Rock Hallelujah"},
   },
   {
     sporsmal: [

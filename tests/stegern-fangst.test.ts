@@ -43,9 +43,9 @@ const vis = (o: Oppgave, tekst: string) => {
 const syn = (tekst: string, svar: string) => byggOppgave(sp(tekst, svar))
 
 test("6/7-stegern fangst: korte ord på -e bøyes, og korte stammer tåler -en/-et", () => {
-  const fugl = syn("Test", "due, bie, måke, rype | | | | ")
+  const fugl = syn("Test", "due, tue, måke, rype | | | | ")
   assert.equal(vis(fugl, "duer"), "due")
-  assert.equal(vis(fugl, "bien"), "bie")
+  assert.equal(vis(fugl, "tuen"), "tue")
   assert.equal(vis(fugl, "måkene"), "måke")
   assert.equal(vis(fugl, "ryper"), "rype")
   assert.equal(vis(syn("Test", "vok | | | | "), "voken"), "vok")

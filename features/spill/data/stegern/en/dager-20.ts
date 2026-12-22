@@ -247,7 +247,7 @@ export const enDager20: EnDag[] = [
         hunnere: "Huns",
         goter: "Goths",
         skytere: "Scythians",
-        nubiere: "Nubians/Kush",
+        Nubia: "Nubians/Kush",
         akkadere: "Akkadians/Akkad",
         makedonere: "Macedonians",
         spartanere: "Spartans/Sparta",

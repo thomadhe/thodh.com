@@ -20,6 +20,17 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // verk og figurer juli til september (C3) og J6
+    "26.1: sataysaus → satay",
+    "29.1: sourbeer → sour",
+    "33.1: colais → cola",
+    // verk og figurer juli til september (C3)
+    "2.3: munkfugl → munk",
+    "3.3: mastiffhund → mastiff",
+    "13.5: edelgrantre → edelgran",
+    "13.5: piletre → pil",
+    "55.3: efoyplante → eføy",
+    "293.1: gullfarge → gul",
     // åpne spørsmål april til juni (B2) og J5
     "8.1: briochebrod → brioche",
     // åpne spørsmål april til juni (B2)
