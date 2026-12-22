@@ -60,6 +60,8 @@ const foresporsel = z.discriminatedUnion("type", [
     type: z.literal("rettelse"),
     dato: z.string(),
     svar: z.array(z.object({ nr: z.number().int().min(0).max(NORMALE - 1), svar: tekst, kvittering: signatur })).max(NORMALE),
+    // The answer in the final as the page saved it, only used for days played before the session kept it (HUSKER_FRA).
+    finale: tekst.optional(),
     sprak: sprakSkjema,
     okt: oktSkjema,
   }),
@@ -95,6 +97,9 @@ function lesKart<T>(v: unknown, er: (x: unknown) => x is T): Record<string, T> {
 const erTall = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x)
 const erTekst = (x: unknown): x is string => typeof x === "string"
 const erTekster = (x: unknown): x is string[] => Array.isArray(x) && x.every(erTekst)
+
+/** From this day on every session keeps what was typed (`av`). Before it, the page's own copy of a missed final counts. */
+const HUSKER_FRA = "2026-12-23"
 
 /** The player's texts on each prompt (`av` in the session), with `svar` added to those on `nr`. The one that counted always fits. */
 function husk(av: Record<string, string[]>, nr: number, svar: string, teller = false) {
@@ -231,7 +236,9 @@ export async function POST(request: Request) {
     const svar = data.svar.filter((s) => utenForste || erForsteSvar(s.nr, s.svar))
     const { dm: rettetDm, endret } = await rettHopp(data.dato, dm, svar, lesSprak(data.sprak))
     // Then everything typed on the prompt, also what was turned away, and also on the final.
-    const { dm: nyDm, endret: avviste } = await rettAvviste(data.dato, rettetDm, av, lesSprak(data.sprak))
+    // A final missed before they were kept (21.12.2026, when the list of ships was short) has only the page's word for it.
+    const gammelFinale: Record<string, string[]> = data.finale && data.dato < HUSKER_FRA && !av["6"] && dm["6"] === hoppDm(0, true) ? { "6": [data.finale] } : {}
+    const { dm: nyDm, endret: avviste } = await rettAvviste(data.dato, rettetDm, { ...av, ...gammelFinale }, lesSprak(data.sprak))
     if (!endret.length && !avviste.length) return Response.json({ endret })
     const nyOkt = await lagreOktTilstand(okt, "67-stegern", data.dato, { forsok: okt.forsok, hint: 0, data: { ...okt.data, dm: nyDm } })
     if (!nyOkt) return oktKonflikt()

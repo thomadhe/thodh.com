@@ -135,7 +135,13 @@ async function rettLagredeDager(versjon: string, side: string, rettSiden: (endre
     // Also with nothing to send: the server kept what it turned away, and what was answered in the final.
     if (t.svar.some((s) => s.n < 5) || (t.finaleSvar && t.finaleSvar.n < 5)) {
       try {
-        const r = await spor<{ endret?: Rettelse[] }>({ type: "rettelse", dato: d, svar, sprak: t.sprak ?? "no" })
+        const r = await spor<{ endret?: Rettelse[] }>({
+          type: "rettelse",
+          dato: d,
+          svar,
+          sprak: t.sprak ?? "no",
+          ...(t.finaleSvar?.n === 0 && t.finaleSvar.t.trim() ? { finale: t.finaleSvar.t } : {}),
+        })
         const endret = r.endret ?? []
         if (endret.length) {
           if (d === side) rettSiden(endret)

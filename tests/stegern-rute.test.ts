@@ -196,3 +196,27 @@ test("6/7-Stegern: et avvist ord som lista godtar senere, gir poengene tilbake, 
   // Only once.
   assert.deepEqual((await send({ type: "rettelse", svar: [] })).data.endret, [])
 })
+
+test("6/7-Stegern: en finale bommet før ordene ble husket, rettes med sidens egen tekst, men bare da", async () => {
+  const gammel = "2026-12-21"
+  let okt: unknown
+  const kvitteringer: string[] = []
+  for (let nr = 0; nr < 5; nr++) {
+    const r = await send({ dato: gammel, type: "svar", nr, svar: "qxzv", tidUte: true, ...(okt ? { okt } : {}) })
+    okt = r.data.okt
+    kvitteringer.push(r.data.kvittering)
+  }
+  const sjette = await send({ dato: gammel, type: "gjenta", tidligere: "qxzv", kvittering: kvitteringer[sjetteNr(gammel) - 1], svar: "qxzv", okt })
+  await send({ dato: gammel, type: "svar", nr: 6, svar: "qxzv", tidUte: true, billett: sjette.data.billett, okt: sjette.data.okt })
+  const skip: string = (await vurderSvar(gammel, 6, "qxzv")).sjeldneste[0]
+
+  // The session kept what was typed: the page's word is not needed, and not believed.
+  assert.deepEqual((await send({ dato: gammel, type: "rettelse", svar: [], finale: skip })).data.endret, [])
+
+  // As stored on the day itself, before anything was kept.
+  const { v: _v, t: _t, ...payload } = lesOktRad(db.spill_okter[0].data, BRUKER, "67-stegern", gammel)!
+  const { av: _av, ...x } = payload.x as Record<string, unknown>
+  db.spill_okter[0].data = signerOktRad({ ...payload, x })
+  const rettelse = await send({ dato: gammel, type: "rettelse", svar: [], finale: skip })
+  assert.deepEqual(rettelse.data.endret.map((e: { nr: number }) => e.nr), [6])
+})
