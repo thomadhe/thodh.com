@@ -1,7 +1,7 @@
 import "server-only"
 
 import { dagNummer, iRotasjon } from "../dag"
-import { gjettMot, lastModell, normaliser, rangering, type GjettSvar } from "./anelseslos-logikk"
+import { gjettMot, lastModell, normaliser, ordIndeks, rangering, type GjettSvar } from "./anelseslos-logikk"
 import { hemmeligeOrd } from "./hemmelige-ord"
 
 // The word model, the ranking and the look-alike demotion live in ./anelseslos-logikk.ts; this file only knows
@@ -11,7 +11,8 @@ export { normaliser, type GjettSvar }
 function hemmeligIndeks(dato: string) {
   const m = lastModell()
   const ord = iRotasjon(hemmeligeOrd, dagNummer(dato), "anelseslos")
-  const i = m.indeks.get(ord)
+  // The day's word may be a form that same-words.tsv has made part of another word; then that word is the answer.
+  const i = ordIndeks(m, ord)
   if (i === undefined) throw new Error(`Anelsesløs: "${ord}" mangler i ordlisten`)
   return i
 }
@@ -29,10 +30,11 @@ export function gjett(dato: string, input: string): GjettSvar {
 export function hint(dato: string, beste: number | null, gjettet: string[]) {
   const m = lastModell()
   const r = rangering(hemmeligIndeks(dato))
-  const brukt = new Set(gjettet.map(normaliser))
+  // Compared as places in the list, not as text: a page opened before two forms became one word still sends the old form.
+  const brukt = new Set(gjettet.map((g) => ordIndeks(m, normaliser(g))))
   const ledig = (p: number) => {
-    const o = m.ord[r.rekkefolge[p - 1]]
-    return brukt.has(o) ? null : { ord: o, avstand: p }
+    const i = r.rekkefolge[p - 1]
+    return brukt.has(i) ? null : { ord: m.ord[i], avstand: p }
   }
   if (beste !== null && beste <= 10) {
     for (let p = beste - 1; p >= 2; p--) {

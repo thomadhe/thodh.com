@@ -19,6 +19,10 @@
 // words can be guessed and get the place they would have among the vocabulary, but they never take a place, a
 // hint or a spot in the answer's top ten, so adding one does not move any other word. Pick anchors that are close
 // in meaning, not just in topic; `npm test` checks that every anchor exists and that the word is new.
+//
+// vocab.txt has some words twice, as two forms (scissors and scissor, teach and teaching). same-words.tsv, read by hand,
+// makes each such group one word when the model loads, so a form never takes a place, a hint or a top-ten spot, and
+// guessing any form of the answer wins. vocab.txt, forms.tsv and vectors.bin stay as they were built.
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
@@ -40,6 +44,53 @@ function linjer(fil: string) {
   return readFileSync(path.join(MAPPE, fil), "utf8").split(/\r?\n/)
 }
 
+/**
+ * Makes every group in same-words.tsv one word, in place: the other forms leave `ord`, `indeks` and `vektorer`, so the
+ * ranking only ever sees the merged list. Returns the vectors that are left, the new index of every line in vocab.txt
+ * (`forms.tsv` counts by those), and the groups' own forms.
+ */
+function slaSammen(ord: string[], indeks: Map<string, number>, vektorer: Int8Array) {
+  const erstattetAv = new Map<number, number>()
+  const nyeFormer: [string, number][] = []
+  for (const linje of linjer("same-words.tsv")) {
+    if (!linje.trim() || linje.startsWith("#")) continue
+    const [vist, formfelt = ""] = linje.split("\t")
+    const formene = formfelt.split(" ").filter(Boolean)
+    // A shown word that is not in the vocabulary takes over the entry of its first form: trousers for trouser.
+    const i = indeks.get(vist) ?? indeks.get(formene[0])
+    if (i === undefined) throw new Error(`Anelsesløs: «${vist}» i same-words.tsv finnes ikke i ordlisten`)
+    if (ord[i] !== vist) {
+      indeks.delete(ord[i])
+      ord[i] = vist
+    }
+    for (const f of formene) {
+      const j = indeks.get(f)
+      if (j !== undefined) {
+        erstattetAv.set(j, i)
+        indeks.delete(f)
+      }
+      nyeFormer.push([f, i])
+    }
+  }
+  // Close the gaps: every kept word moves down past the words taken out before it, the vectors one unbroken run at a time.
+  const nyIndeks = new Int32Array(ord.length)
+  let n = 0
+  let start = 0
+  for (let i = 0; i <= ord.length; i++) {
+    if (i < ord.length && !erstattetAv.has(i)) {
+      nyIndeks[i] = n
+      ord[n++] = ord[i]
+      continue
+    }
+    vektorer.copyWithin((n - (i - start)) * DIM, start * DIM, i * DIM)
+    start = i + 1
+  }
+  for (const [fra, til] of erstattetAv) nyIndeks[fra] = nyIndeks[til]
+  ord.length = n
+  for (let i = 0; i < n; i++) indeks.set(ord[i], i)
+  return { vektorer: vektorer.subarray(0, n * DIM), nyIndeks, nyeFormer }
+}
+
 function lesEkstra(ord: string[], indeks: Map<string, number>, former: Map<string, number>, vektorer: Int8Array) {
   const ekstra = new Map<string, { ord: string; vektor: Float64Array }>()
   for (const linje of linjer("extra-words.tsv")) {
@@ -51,7 +102,7 @@ function lesEkstra(ord: string[], indeks: Map<string, number>, former: Map<strin
     // so the word ranks among its anchors. A renormalised mean sits closer to everything and jumps above them all.
     const vektor = new Float64Array(DIM)
     for (const a of ankre) {
-      const i = indeks.get(a)
+      const i = indeks.get(a) ?? former.get(a)
       if (i === undefined) throw new Error(`Anelsesløs: ankeret «${a}» for «${ordet}» finnes ikke i ordlisten`)
       for (let k = 0; k < DIM; k++) vektor[k] += vektorer[i * DIM + k] / ankre.length
     }
@@ -67,14 +118,20 @@ export function lastModell(): Modell {
   if (modell) return modell
   const ord = linjer("vocab.txt")
   const indeks = new Map(ord.map((o, i) => [o, i]))
+  const fil = readFileSync(path.join(MAPPE, "vectors.bin"))
+  const alle = new Int8Array(fil.buffer, fil.byteOffset, fil.byteLength)
+  if (alle.length !== ord.length * DIM) throw new Error("Anelsesløs: vektorfilen passer ikke med ordlisten")
+  const { vektorer, nyIndeks, nyeFormer } = slaSammen(ord, indeks, alle)
   const former = new Map<string, number>()
   for (const linje of linjer("forms.tsv")) {
     const tab = linje.indexOf("\t")
-    if (tab > 0) former.set(linje.slice(0, tab), Number(linje.slice(tab + 1)))
+    if (tab > 0) former.set(linje.slice(0, tab), nyIndeks[Number(linje.slice(tab + 1))])
   }
-  const fil = readFileSync(path.join(MAPPE, "vectors.bin"))
-  const vektorer = new Int8Array(fil.buffer, fil.byteOffset, fil.byteLength)
-  if (vektorer.length !== ord.length * DIM) throw new Error("Anelsesløs: vektorfilen passer ikke med ordlisten")
+  for (const [f, i] of nyeFormer) {
+    former.set(f, nyIndeks[i])
+    // A word that took a new name was a form until now: trousers was one of trouser.
+    former.delete(ord[nyIndeks[i]])
+  }
   modell = { ord, indeks, former, vektorer, ekstra: lesEkstra(ord, indeks, former, vektorer) }
   return modell
 }
@@ -289,6 +346,11 @@ export function normaliser(ord: string) {
   return ord.normalize("NFC").trim().toLowerCase()
 }
 
+/** The index of the word this is, or is a form of. */
+export function ordIndeks(m: Modell, ord: string) {
+  return m.indeks.get(ord) ?? m.former.get(ord)
+}
+
 export type GjettSvar =
   | { ok: true; ord: string; avstand: number }
   | { ok: false; feil: "ugyldig" | "ukjent"; melding: string }
@@ -299,7 +361,7 @@ export function gjettMot(hemmelig: number, input: string): GjettSvar {
     return { ok: false, feil: "ugyldig", melding: "Skriv ett engelsk ord med bare bokstavene a–z." }
   }
   const m = lastModell()
-  const i = m.indeks.get(ord) ?? m.former.get(ord)
+  const i = ordIndeks(m, ord)
   if (i !== undefined) return { ok: true, ord: m.ord[i], avstand: rangering(hemmelig).plass[i] }
   const ekstra = m.ekstra.get(ord)
   if (!ekstra) return { ok: false, feil: "ukjent", melding: `Kjenner ikke «${ord}». Prøv et annet ord.` }

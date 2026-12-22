@@ -1,0 +1,886 @@
+# Words that count as ONE word in Anelsesløs, read by hand. One group per line, tab-separated:
+#   shown word<TAB>its other forms (space-separated)
+# A form that is a word of its own in vocab.txt is taken out of the ranking and points to the shown word; one that
+# forms.tsv sends elsewhere is redirected; one that is unknown becomes guessable. If the shown word is not in
+# vocab.txt, the first form (which is) takes its name: trousers, not trouser.
+# Only inflections and spellings with the same meaning belong here (scissor/scissors, teach/teaching), never
+# derivations (bake/baker) or words with a meaning of their own (custom/customs). Pairs kept apart on purpose are
+# listed in tests/fixtures/anelseslos-ulike-ord.txt, and tests/anelseslos-ordformer.test.ts finds new ones.
+ache	aching
+acknowledgement	acknowledgment
+acoustic	acoustics
+advertising	advertise
+advisor	adviser
+aerobic	aerobics
+aerodynamic	aerodynamics
+affair	affairs
+afterward	afterwards
+age	aging
+aide	aides
+air	airs
+aired	airing
+airplane	aeroplane
+algae	alga
+amazing	amaze
+amp	amped amping
+analytical	analytic analytics
+ancient	ancients
+annoying	annoy
+antics	antic
+anyway	anyways
+appalling	appalled
+approach	approaching
+arch	arching
+armed	arming
+aromatic	aromatics
+array	arrayed
+artifact	artefact artefacts
+ascend	ascending
+aspire	aspiring
+asymmetric	asymmetrical
+athletic	athletics
+auntie	aunty
+awaken	awakening
+award	awarding
+awesome	awesomest
+axe	axes ax
+backpack	backpacking
+backward	backwards
+bacteria	bacterium
+bad	worse worst
+badger	badgering
+bag	bagging
+bait	baiting
+bake	baking
+balloon	ballooning
+banded	banding
+bane	banes
+bang	banging
+bar	barred
+barbecue	barbecuing barbeque barbeques bbq
+bare	baring bares bared
+bargain	bargaining
+barracks	barrack
+barrel	barreled
+bathe	bathing bathed bathes
+beam	beaming
+beg	begging
+begin	beginning
+behead	beheading
+belle	belles
+belong	belonging
+belt	belting belted
+bend	bent bending bends
+besiege	besieging
+bill	billing billed
+bind	binding
+binoculars	binocular
+birth	birthing
+black	blacking
+blanket	blanketed
+blaze	blazing
+bleed	bleeding
+bless	blessing
+blind	blinding
+blink	blinks
+blister	blistering
+blog	blogging blogged
+blonde	blond
+blunt	blunted
+bog	bogged bogging
+bond	bonding
+bone	boned
+booked	booking
+bookmark	bookmarked bookmarking
+boring	bored
+borrow	borrowing
+botanical	botanic
+bounds	bounded
+bow	bowing
+bowel	bowels
+brace	bracing
+brag	bragging
+branch	branching branched
+breathe	breathing
+breed	breeding
+brew	brewing
+brick	bricked bricking
+brood	brooding
+browse	browsing
+bud	budding
+bug	bugged
+bullshit	bullshitting
+bully	bullying
+bumble	bumbling
+bundle	bundling
+burn	burning
+bus	bussed bussing
+butcher	butchering
+caddy	caddies
+caliber	calibre
+camp	camping
+canvas	canvassing canvassed canvasses
+cape	capes caped
+carat	karat karats
+cart	carting
+carte	cartes
+carve	carving
+case	cased
+caste	castes
+casual	casuals
+cater	catering
+caviar	caviare
+center	centering
+chain	chained
+chant	chanting
+chatter	chattering
+cheat	cheating
+cheer	cheering
+chew	chewing
+chili	chilli
+chip	chipping
+choke	choking
+choose	chosen
+cipher	cypher cyphers
+clap	clapping
+cleanse	cleansing
+clip	clipping
+clock	clocking
+clone	cloning
+close	closer
+clown	clowning
+cluster	clustering
+coax	coaxing
+code	coding
+commission	commissioning
+compile	compiling
+compose	composing
+compound	compounded compounding
+compute	computing
+conditioning	conditioned
+condolences	condolence
+congratulations	congratulation
+conserve	conserved
+contemporary	contemporaries
+continental	continentals
+contract	contracting
+convenience	conveniences
+cool	cooling
+corner	cornered
+corporate	corporates
+counsel	counseling
+counselor	counsellor
+coupled	coupling
+cozy	cozying
+crap	craps crapped crapping
+crave	craving
+creative	creatives
+creep	creeping
+crossroads	crossroad
+crow	crowing
+crowd	crowding
+cum	cumming cums
+cup	cupping
+curate	curating curated
+curl	curling
+cushion	cushioning
+cycle	cycling
+cyclical	cyclic
+dame	dames
+dangle	dangling
+dart	darts
+dash	dashed
+dawn	dawning
+daydream	daydreaming
+deadlock	deadlocked
+dear	dearest
+decode	decoding
+deepen	deepening
+delegate	delegating
+dependent	dependant
+depict	depicting
+deplorable	deplorables
+detached	detach
+develop	developing
+devotee	devotees
+diagnostic	diagnostics
+dig	dug digs
+dime	dimes
+dine	dining dines dined
+disc	disk
+dish	dished
+disoriented	disorientated
+dispatch	despatch despatched despatches
+distill	distil
+diving	dive
+dodge	dodging
+doge	doges
+doggy	doggie
+domino	dominoes dominos
+dope	doped
+double	doubles doubling
+downward	downwards
+drench	drenching
+drill	drilling
+drink	drinking drunk drunken
+drip	dripping drippings
+drive	drove
+drone	droning
+drug	drugged
+dry	drier
+dub	dubbing
+dud	duds
+ebb	ebbing
+economic	economics
+edge	edging
+edit	editing
+eighty	eighties
+elbow	elbowing
+elder	eldest
+electric	electrical
+electronic	electronics
+elemental	elementals
+elf	elves
+elliptical	elliptic
+empty	emptying
+enclose	enclosing
+encode	encoding
+enrollment	enrolment
+envelope	enveloped enveloping
+esteem	esteemed
+etch	etching
+ethic	ethics
+evangelical	evangelicals
+excited	exciting excite
+exhausted	exhausting
+exotic	exotics
+expendable	expendables
+fable	fabled
+factor	factoring
+fade	fading
+fail	failing
+fall	fell
+fan	fanned
+fancy	fancied
+far	farther farthest furthest
+fascinating	fascinate
+fashion	fashioning
+fate	fates
+fatigue	fatigues
+fawn	fawning
+feel	felt
+ferry	ferrying
+fewer	fewest
+fiance	fiancee
+fiber	fibre
+fifty	fifties
+fight	fighting
+figure	figuring
+finance	finances
+find	found
+fireworks	firework
+five	fives
+flag	flagging
+flame	flaming
+flap	flapping
+flash	flashing
+flat	flats
+flirt	flirting
+float	floating
+floral	florals
+flutter	fluttering
+fly	flying
+flyer	flier
+focus	focussed focussing focusses
+folk	folks
+follow	following
+folly	follies
+football	footballing
+forensic	forensics
+fork	forking
+formality	formalities
+format	formatting
+forsake	forsaking
+forte	fortes
+forty	forties
+forward	forwarding
+founding	founds founded
+free	freeing
+frenzy	frenzied
+fresh	fresher
+frighten	frightening
+frost	frosted
+fry	fries
+fulfillment	fulfilment
+full	fuller
+fundamental	fundamentals
+furnish	furnishing
+gamble	gambling
+game	gaming
+gas	gassing
+gather	gathering
+gauge	gage
+genetic	genetics
+genital	genitals
+geographic	geographical
+geological	geologic
+geriatric	geriatrics
+give	given
+gleam	gleaming
+glide	gliding
+glitch	glitching glitched
+going	gone
+good	better betters bettered bettering
+goodbye	goodby
+gossip	gossiping
+govern	governing
+grade	grading
+graffiti	graffito
+graft	grafting
+grapple	grappling
+grate	grating
+graze	grazing
+greet	greeting
+grieve	grieves
+grille	grilles
+ground	grounds
+group	grouped grouping
+grow	growing
+guerrilla	guerilla
+gust	gusting
+gut	guts gutted gutting
+gypsy	gipsy gipsies
+hammer	hammering
+handheld	handhelds
+harden	hardening
+hatch	hatching
+headphones	headphone
+headquarters	headquarter
+heal	healing
+hear	hearing
+heartbreak	heartbreaking
+heave	heaving
+height	heights
+hello	hallo hullo
+herald	heralded
+heroic	heroics
+hiccup	hiccough hiccoughs
+hide	hiding
+hijack	hijacking
+hippie	hippy
+hiss	hissing
+historical	historic
+hoard	hoarding
+hook	hooking
+hooray	hurrah hurray
+horrified	horrifying
+horseshoe	horseshoes
+hostility	hostilities
+howl	howling
+huff	huffing
+huge	huges
+humble	humbling
+hummus	houmous
+hunch	hunched
+hurdle	hurdling
+hurl	hurling
+hurry	hurrying
+hydraulic	hydraulics
+illegal	illegals
+imbalance	imbalanced
+imprint	imprinting
+inbound	inbounds
+index	indexing
+indoor	indoors
+industrial	industrials
+inflatable	inflatables
+inquiry	enquiry
+installment	instalment
+instill	instil
+instrumental	instrumentals
+internal	internals
+intoxicated	intoxicating
+investigate	investigating
+invisible	invisibles
+inward	inwards
+iron	irons
+ironed	ironing
+issue	issuing
+itch	itching
+jab	jabbing
+jack	jacks
+jail	gaol gaols
+jam	jamming
+jeans	jean
+jet	jetting
+jog	jogging
+journey	journeying
+judge	judging
+juggle	juggling
+juice	juicing juiced
+junkie	junky
+kebab	kabob kabobs
+keel	keeled
+ketchup	catsup
+kidnap	kidnapping
+kill	killing
+kilogram	kilogramme kilogrammes
+kindle	kindled kindling
+kinetic	kinetics
+kite	kites kiting
+kneel	kneeling
+knickers	knicker
+knuckle	knuckles
+labor	labored laboring
+lace	lacing
+lag	lagging
+lap	lapping
+lasagna	lasagne lasagnes
+lash	lashing
+late	latest
+laurel	laurels
+leach	leaching
+leaf	leaves leafing
+lean	leaning
+lecture	lecturing
+lend	lending
+less	least
+level	leveling
+licensee	licensees licencees
+light	lit
+lighten	lightening
+like	liking
+likeable	likable
+likely	likeliest likelier
+limp	limping
+linger	lingering
+linguistic	linguistics
+loan	loaning
+loathe	loathing
+lobe	lobes lobed
+logistics	logistic
+loop	looping
+loot	looting
+lose	lost
+low	lower
+lumber	lumbering
+lynch	lynching
+madam	madame
+madden	maddening
+magnetic	magnetics
+major	majors
+mama	momma mamma
+mane	manes maned
+maneuver	manoeuvre
+manly	manliest
+manufacture	manufacturing
+marble	marbles
+march	marching
+marginal	marginals
+mark	marking
+marvelous	marvellous
+mask	masking
+master	mastering
+mat	matted
+mating	mated
+max	maxed maxing
+maybe	maybes
+measles	measle
+medalist	medallist
+melt	melting
+mesh	meshing
+message	messaging
+metric	metrics
+micro	micros
+mill	milling milled
+millennial	millennials
+minor	minors
+mistake	mistaking
+misunderstand	misunderstanding
+model	modelling
+molding	moulding mouldings
+mom	mum
+monitor	monitoring
+monogram	monogrammed
+monologue	monolog
+mortgage	mortgaged
+motorcycle	motorcycling
+mourn	mourning
+mug	mugging
+multinational	multinationals
+murmur	murmuring
+muse	musing
+mute	muted
+mutual	mutuals
+mythical	mythic
+nag	nagging
+nasty	nasties
+near	nearer
+nestle	nestling
+net	netting
+ninety	nineties
+node	nodes
+nothing	nothings
+number	numbering
+numerical	numeric
+nurse	nursed
+oil	oiled
+okay	ok
+onward	onwards
+optic	optics
+orbital	orbitals
+oriented	orientated
+orthopedic	orthopedics
+outdoor	outdoors
+outfit	outfitted outfitting
+outgoing	outgoings
+outward	outwards
+overnight	overnights
+pace	pacing
+pack	packing
+pair	pairing
+pajamas	pajama pyjama pyjamas
+pane	panes paned
+panel	paneled paneling
+panties	panty
+pants	pant
+parachute	parachuting
+parking	parked
+parted	parting
+party	partied
+patch	patching
+pave	paving
+pediatric	pediatrics
+pen	penning
+pencil	penciled
+people	person peoples
+perfect	perfected
+perplexed	perplexing
+pet	petting
+phony	phoney
+phrase	phrasing
+physical	physicals
+picture	picturing
+pierce	piercing pierced piercings
+pilot	piloting
+pin	pinning
+plane	planes planed planing
+plant	planting
+plaster	plastering
+pleasure	pleasuring
+pliers	plier
+plough	ploughing
+polish	polished polishing
+poop	pooping pooped
+pop	popping
+porn	porno
+position	positioning
+posture	posturing
+pot	potted
+preach	preaching
+premiere	premieres premiered premiering
+prep	prepping prepped
+preset	presets
+preventive	preventative
+prime	priming
+prod	prodding
+profile	profiling
+program	programing
+prompt	prompting
+prop	props
+prosthetic	prosthetics
+prototype	prototyping
+prune	pruning
+psychedelic	psychedelics
+puff	puffing
+pulse	pulsing
+punk	punks
+pussy	pussies
+puzzle	puzzled
+quadruple	quadrupling
+qualify	qualifying
+quick	quickest
+raccoon	racoon racoons
+random	randoms
+rank	ranking
+rare	rares
+ration	rationing
+ready	readied readying
+reasoning	reasoned
+recast	recasting
+recognizable	recognisable
+recycle	recycling
+referee	refereeing
+refine	refining
+regiment	regimented
+regional	regionals
+relation	relations
+relegate	relegating
+relieve	relieves
+remake	remaking
+remedy	remedied
+remodel	remodelling remodelled
+render	rendering
+renewable	renewables
+revere	revered
+rig	rigging
+ring	ringing ringed
+robe	robes robed robing
+robotic	robotics
+root	rooting
+rope	roping
+rote	rotes
+round	rounding
+rouse	rousing
+rune	runes
+rust	rusting
+saber	sabre
+saddle	saddled
+sag	sagging
+sailing	sail
+salt	salting
+sand	sands
+scaffold	scaffolding
+scale	scaling
+scam	scammed scamming
+scatter	scattering
+scheme	scheming
+scissors	scissor
+scope	scoping scoped
+scour	scouring
+scrape	scrapes scraped scraping
+scratch	scratching
+scream	screaming
+screw	screwing
+scrub	scrubs scrubbing
+seek	seeking
+segment	segmented
+semantic	semantics
+send	sent
+sense	sensing
+service	servicing
+seven	sevens
+seventy	seventies
+sew	sewing
+sexist	sexists
+shade	shading
+shadow	shadowing
+shake	shook
+sharp	sharper
+shatter	shattering
+shave	shaven
+shear	shears sheared shearing shorn
+sheath	sheathed sheathing
+sheikh	sheik
+shield	shielding
+shine	shines shined shining
+shit	shits shitting shitted
+shiver	shivering
+shoot	shooting shot
+shout	shouting
+showcase	showcasing showcased
+shrink	shrinking shrunken
+shun	shunning
+shutter	shuttered
+simmer	simmering
+sine	sines
+sing	singing sang
+single	singles
+sink	sinking sunken
+sit	sitting
+sixty	sixties
+sizable	sizeable
+size	sizing
+skateboard	skateboarding
+skating	skate
+skepticism	scepticism
+skillful	skilful
+skim	skimming
+slay	slaying slain
+sled	sledding
+slim	slimming slimmed
+slime	slimes slimed sliming slimer
+sling	slinging
+slur	slurred
+smack	smacking
+smooth	smoother
+smuggle	smuggling
+snort	snorting
+snowboard	snowboarding
+soar	soaring
+sob	sobbing
+soldier	soldiering
+soon	sooner
+sort	sorting
+sour	souring
+spaced	spacing
+spam	spamming spammed
+spank	spanking
+spar	sparring
+sparkle	sparkling
+speak	speaking spoke
+spec	specs
+specialty	speciality
+spectre	specter
+speed	speeding
+spend	spending
+spine	spines spined
+spit	spat
+splinter	splinters splintering
+spoil	spoilt
+spot	spotting
+sprawl	sprawling
+sprinkle	sprinkles
+sprite	sprites
+squash	squashed
+stagger	staggering staggers
+stake	stakes
+stall	stalling
+stare	stares stared staring
+startling	startle
+starve	starving
+steady	steadied steadying
+steal	stole
+steam	steamed
+steep	steeper
+steer	steering
+stew	stewing
+stigma	stigmata
+sting	stung stinging
+stock	stocked
+stone	stoning
+stonewall	stonewalling
+strain	straining
+strangle	strangling strangles
+streak	streaked
+string	strung
+strip	stripping
+stripe	stripes striped striping
+stroke	stroking
+stun	stunned
+stunt	stunting
+submerge	submerging
+suffer	suffering
+suite	suites
+sulfate	sulphate sulphates
+sulfide	sulphide sulphides
+sulfur	sulphur
+surface	surfacing
+survey	surveying
+swap	swop swops
+swear	swearing
+sweat	sweats
+sweep	sweeping
+swell	swelling
+swerve	swerving
+swimming	swim
+symmetrical	symmetric
+syrup	sirup
+tack	tacking
+tail	tailing
+tan	tanning
+tape	taping
+target	targetted targetting
+taunt	taunting
+teach	teaching
+tear	tears tore
+tease	teasing
+temper	tempering
+tend	tending
+terrifying	terrify
+text	texting texted
+texture	texturing
+therapeutic	therapeutics
+thermodynamic	thermodynamics
+thin	thinner thinning
+think	thought
+thirty	thirties
+thrash	thrashing
+thrive	throve
+throttle	throttling
+thump	thumping
+tick	ticking
+tighten	tightening
+tile	tiling
+tired	tiring
+track	tracking
+trail	trailing
+tranquility	tranquillity
+transplant	transplanting
+tremble	trembling
+trial	trialled trialed trialling
+trip	tripping
+triple	tripling
+troll	trolling
+trousers	trouser
+truck	trucking
+tsar	czar tzar tzars
+twenty	twenties
+twin	twins
+twine	twines twined twining
+twist	twisting
+ultra	ultras
+undecided	undecideds
+undo	undone undoing
+unfold	unfolding
+unlucky	unluckiest
+uplift	uplifting
+upward	upwards
+urge	urging
+vault	vaulting
+video	videoed videoing
+visual	visuals
+voice	voicing
+void	voiding
+vomit	vomiting
+wade	wading
+wail	wailing
+wait	waiting
+wake	waking
+wander	wandering
+war	warring
+ware	wares
+warehouse	warehousing
+warm	warming warmer
+warn	warning
+warp	warping
+waste	wasting
+water	watering watered
+watermark	watermarked
+waterproof	waterproofing
+wave	waving
+wax	waxing
+weaken	weakening
+wear	wearing
+weave	weaving
+weep	weeping
+weigh	weighing
+weight	weighted weighting
+weld	welding
+wet	wetter wetting
+whack	whacking
+wheel	wheeling
+whirl	whirling
+whistle	whistling
+widen	widening
+willful	wilful
+wilt	wilting
+wine	wines wined wining
+wink	winking
+wire	wiring
+wit	wits
+wither	withering
+withhold	withholding
+woo	wooing
+woodwork	woodworking
+woolly	wooly
+worsen	worsening
+wound	wounding
+wreck	wrecking
+wrestling	wrestle
+write	writing
+yawn	yawning
+yeah	yeahs
+yearn	yearning
+yell	yelling
+yellow	yellowed
