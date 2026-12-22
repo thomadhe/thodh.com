@@ -227,7 +227,7 @@ export const enDager14: EnDag[] = [
           "praktærfugl": "king eider", "tyvjo": "arctic skua/parasitic jaeger", "storjo": "great skua/bonxie", "polarjo": "pomarine skua", "fjelljo": "long-tailed skua",
           "ismåke": "ivory gull", "polarlomvi": "Brünnich's guillemot/thick-billed murre", "smålom": "red-throated loon/red-throated diver",
           "storlom": "black-throated loon/black-throated diver", "islom": "great northern diver/common loon", "fregattfugl": "frigatebird",
-          "stormsvale": "storm petrel/European storm petrel", "havsvale": "Leach's storm petrel", "havlire": "Manx shearwater/shearwater", "fjæreplytt": "purple sandpiper",
+          "stormsvale": "Leach's storm petrel", "havsvale": "storm petrel/European storm petrel", "havlire": "Manx shearwater/shearwater", "fjæreplytt": "purple sandpiper",
           "gulnebblom": "yellow-billed loon", "sabinemåke": "Sabine's gull", "dvergterne": "little tern", "stellerand": "Steller's eider", "dvergmåke": "little gull",
           "grålire": "sooty shearwater", "tropikkfugl": "tropicbird", "brunsule": "brown booby", "blåfotsule": "blue-footed booby",
         },
