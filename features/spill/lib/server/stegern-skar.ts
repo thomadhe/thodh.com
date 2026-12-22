@@ -7,7 +7,7 @@
 import type { Sprak } from "@/lib/sprak"
 import type { EnDag, EnSp } from "../../data/stegern/en-typer"
 import type { StegernDag, StegernSporsmal } from "../../data/stegern/typer"
-import { Mangler, type AliasNavn, type Bank, type EkstraSvar, type Har, type Kjente, type Oppgave } from "./stegern-motor"
+import { Mangler, type AliasNavn, type Bank, type EkstraSvar, type Har, type Kjente, type Oppgave, type ReservePost } from "./stegern-motor"
 
 /**
  * One language's facts about a key: `f` its kinds (see `F`), `h` the bank prompts that have it, `a` its names elsewhere
@@ -18,9 +18,9 @@ export type SprakPost = { f: number; h?: number[]; a?: [string[], string[]] }
  * Everything the bank knows about one key: per language (`no`, `en`), the raa flags (`r`, see `R`) for a key with æ, ø
  * or å, whether it is a bank word (`b`), its Ordbøkene headwords (`o`) and whether it is one (`l`). The bank prompts
  * related to a bank prompt (`beslektede`) sit under `PROMPT + its text` (`p`), its open-data extras under
- * `EKSTRA + its text` (`x`).
+ * `EKSTRA + its text` (`x`). `s` is what the reserve has under it (stegern-reserve-bygg.ts).
  */
-export type Post = { no?: SprakPost; en?: SprakPost; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; x?: EkstraSvar }
+export type Post = { no?: SprakPost; en?: SprakPost; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; x?: EkstraSvar; s?: ReservePost[] }
 export type Skar = Record<string, Post>
 
 export const F = { ord: 1, egen: 2, vanlige: 4, geo: 8, navneord: 16 }
@@ -58,6 +58,7 @@ export type Kilde = {
   antallSkar: number
   skar: (i: number) => Promise<Skar>
   ordbankAvtrykk: string
+  reserveAvtrykk: string
 }
 
 /** Loads each thing once, also when two requests ask at the same time. */
@@ -178,6 +179,8 @@ export function latBank(k: Kilde): LatBank {
     boying: (t) => post(t)?.o,
     erLemma: (t) => post(t)?.l === 1,
     ordbankAvtrykk: () => k.ordbankAvtrykk,
+    reserve: (t) => post(t)?.s,
+    reserveAvtrykk: () => k.reserveAvtrykk,
     ferdige: {
       kjente,
       aliaser: (sprak) => {

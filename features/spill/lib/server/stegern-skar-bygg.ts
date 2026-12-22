@@ -8,7 +8,7 @@ import { stegernDagerFiler } from "../../data/stegern"
 import ekstraSvarData from "../../data/stegern/ekstra-svar.json"
 import ordbankBoyingData from "../../data/stegern/ordbank-boying.json"
 import { stegernDuellFiler } from "../../data/stegern-duell"
-import { beslektede, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, oppgave, type EkstraSvar } from "./stegern-logikk"
+import { beslektede, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, oppgave, reserve, type EkstraSvar } from "./stegern-logikk"
 import { EKSTRA, F, pakkAlias, PROMPT, R, skarFor, type Post, type Skar } from "./stegern-skar"
 
 /** About 25 kB each: a request reads a handful. */
@@ -49,6 +49,7 @@ export function lagSkar(): Skar[] {
     for (const x of typeof g === "string" ? [g] : g) post(x).l = 1
   }
   for (const [tekst, x] of Object.entries(ekstraSvarData as Record<string, EkstraSvar>)) post(EKSTRA + tekst).x = x
+  for (const [k, s] of reserve()) post(k).s = s
   const skar: Skar[] = Array.from({ length: ANTALL_SKAR }, () => ({}))
   for (const n of [...poster.keys()].sort()) skar[skarFor(n, ANTALL_SKAR)][n] = poster.get(n)!
   return skar
@@ -92,6 +93,7 @@ ${duell.map((f, i) => linje(stegernDuellFiler[i].length, imp("stegern-duell", f)
   // A template, so the bundler makes each shard a chunk of its own and the type checker never reads them.
   skar: (i) => import(\`./stegern-skar/\${i}.json\`).then((m) => m.default as Skar),
   ordbankAvtrykk: "${helBank.ordbankAvtrykk()}",
+  reserveAvtrykk: "${helBank.reserveAvtrykk()}",
 }
 `
 }
