@@ -104,6 +104,7 @@ const HUSKER_FRA = "2026-12-23"
 /** Words turned away before they were kept, as the player told the owner: day, user id, prompt. Judged like any other. */
 const FORTALT: Record<string, Record<string, Record<string, string[]>>> = {
   "2026-12-21": { "64c961b0-a5af-462a-b164-b384a86e685a": { "6": ["Jan Mayen"] } },
+  "2026-12-22": { "64c961b0-a5af-462a-b164-b384a86e685a": { "4": ["Telefonica", "Orange"] } },
 }
 
 /** The player's texts on each prompt (`av` in the session), with `svar` added to those on `nr`. The one that counted always fits. */
