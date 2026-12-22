@@ -57,7 +57,7 @@ test("6/7-stegern fangst: sammensatte ord som ender på et svar", () => {
   const o = syn("Test", "maur, gitar, lege, ingeniør, sel | | | | ")
   assert.equal(vis(o, "brannmaur"), "maur")
   assert.equal(vis(o, "akustisk gitar"), "gitar")
-  assert.equal(vis(o, "fastlege"), "lege")
+  assert.equal(vis(o, "polarlege"), "lege")
   assert.equal(vis(o, "dataingeniør"), "ingeniør")
   // Three-letter heads are too risky: a "pensel" is no seal.
   assert.equal(vis(o, "pensel"), null)
@@ -100,7 +100,7 @@ test("6/7-stegern fangst: en sammensetning som er eget svar på et nært spørsm
 })
 
 test("6/7-stegern fangst: kategoriordet i spørsmålet kan henge på svaret", () => {
-  assert.equal(vis(syn("Nevn en slange", "boa, kobra | | | | "), "boaslange"), "boa")
+  assert.equal(vis(syn("Nevn en slange", "taipan, kobra | | | | "), "taipanslange"), "taipan")
   // An example no list has: a word listed elsewhere (sjakkspill, on a cabin since 7.1.2027) is only taken where it is written.
   assert.equal(vis(syn("Nevn et brettspill", "othello, dam | | | | "), "othellospill"), "othello")
   assert.equal(vis(syn("Nevn et ølmerke eller et bryggeri", "Ringnes, Mack | | | | "), "Ringnes bryggeri"), "Ringnes")
