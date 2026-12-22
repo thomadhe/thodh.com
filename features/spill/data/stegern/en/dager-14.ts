@@ -11,7 +11,7 @@ export const enDager14: EnDag[] = [
           "müsli": "muesli", "havregryn": "oats/rolled oats", "knekkebrød": "crispbread", "pannekaker": "pancakes/pancake", "speilegg": "fried egg/fried eggs",
           "eggerøre": "scrambled eggs", "omelett": "omelette/omelet", "juice": "juice/orange juice", "kaffe": "coffee", "te": "tea", "melk": "milk",
           "rundstykke": "bread roll/roll", "ost": "cheese", "banan": "banana", "eple": "apple", "vafler": "waffles", "lapper": "lapper/small pancakes",
-          "sveler": "sveler/griddle cakes", "kulturmelk": "cultured milk", "kesam": "quark", "chiagrøt": "chia pudding", "nattgrøt": "overnight oats",
+          "sveler": "sveler/Norwegian griddle cakes", "kulturmelk": "cultured milk", "kesam": "quark", "chiagrøt": "chia pudding", "nattgrøt": "overnight oats",
           "avokadotoast": "avocado toast", "frukt": "fruit", "bær": "berries", "blåbær": "blueberries", "jordbær": "strawberries", "appelsin": "orange",
           "brunost": "brown cheese/brunost", "syltetøy": "jam", "honning": "honey", "leverpostei": "liver pâté", "kaviar": "cod roe/caviar",
           "makrell i tomat": "mackerel in tomato sauce", "skinke": "ham", "pølser": "sausages", "bønner": "baked beans/beans", "wienerbrød": "Danish pastry/Danish",
@@ -271,7 +271,7 @@ export const enDager14: EnDag[] = [
       {
         tekst: "Name a type of pancake",
         alias: { "æbleskiver": "æbleskiver/aebleskiver/pancake puffs",
-          "tynne pannekaker": "thin pancakes/Norwegian pancakes", "amerikanske pannekaker": "American pancakes/pancakes", "sveler": "sveler/griddle cakes",
+          "tynne pannekaker": "thin pancakes/Norwegian pancakes", "amerikanske pannekaker": "American pancakes/pancakes", "sveler": "sveler/Norwegian griddle cakes",
           "potetpannekake": "potato pancake", "ovnspannekake": "oven pancake/baked pancake", "fleskepannekake": "bacon pancake", "bananpannekaker": "banana pancakes",
           "havregrynspannekaker": "oat pancakes/oatmeal pancakes", "blåbærpannekaker": "blueberry pancakes", "sjokoladepannekaker": "chocolate pancakes",
           "proteinpannekaker": "protein pancakes", "grovpannekaker": "wholemeal pancakes/whole wheat pancakes", "spinatpannekaker": "spinach pancakes",
