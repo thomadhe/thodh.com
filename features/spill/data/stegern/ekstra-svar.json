@@ -27407,7 +27407,8 @@
         "Doktor No",
         "Doctor No",
         "Agent 007 – Dr. No",
-        "007 Dr. No"
+        "007 Dr. No",
+        "Agent 007 med rett til å drepe"
       ],
       "quantumofsolace": [
         "Quantum"
@@ -27417,6 +27418,9 @@
       ],
       "notimetodie": [
         "Ingen tid til å dø"
+      ],
+      "diamondsareforever": [
+        "Diamantfeber"
       ]
     },
     "ekstra": [
@@ -30354,7 +30358,7 @@
       "Åsnesbrua/Åsnes",
       "Stamnesbrua",
       "Dalabrua/Dala",
-      "Sundetbrua",
+      "Sundetbrua/Sundet",
       "Skinsnesbrua",
       "Skåranbrua",
       "Skarvøybrua",
@@ -278519,35 +278523,21 @@
       "Domino One",
       "I'm Still Here",
       "Illusions & Mirrors",
-      "The Heyday of the Insensitive Bastards"
+      "The Heyday of the Insensitive Bastards",
+      "Attack of the Clones/Star Wars: Episode II – Attack of the Clones/Star Wars Episode II/Klonene angriper/Star Wars Episode II: Klonene angriper/Star Wars Episode 2 - Klonene Angriper/Star Wars: Episode II - Klonene angriper/Star Wars: episode II: Klonene angriper/Star Wars 2/Star Wars II/Episode II",
+      "Revenge of the Sith/Star Wars: Episode III – Revenge of the Sith/Star Wars Episode III/Sithene tar hevn/Sith-fyrstenes hevn/Star Wars Episode III: Sithene tar hevn/Star Wars Episode III: Die Rache der Sith/Die Rache der Sith/Star Wars 3/Episode III"
     ],
     "alias": {
       "starwarsepisodei": [
         "Star Wars: Episode I – The Phantom Menace",
         "The Phantom Menace",
-        "Star Wars: Episode II – Attack of the Clones",
-        "Attack of the Clones",
-        "Star Wars Episode II",
-        "Star Wars: Episode III – Revenge of the Sith",
-        "Revenge of the Sith",
-        "Star Wars Episode III",
         "Star Wars Episode 1",
         "Den skjulte trussel",
         "Den skjulte trusselen",
         "Den mørke trusselen",
-        "Klonene angriper",
-        "Sithene tar hevn",
-        "Sith-fyrstenes hevn",
-        "Star Wars Episode III: Sithene tar hevn",
-        "Star Wars Episode III: Die Rache der Sith",
-        "Die Rache der Sith",
         "Star Wars Episode I: Den skjulte trussel",
         "Star Wars Episode I: Den skulte trussel",
         "Den skulte trussel",
-        "Star Wars Episode II: Klonene angriper",
-        "Star Wars Episode 2 - Klonene Angriper",
-        "Star Wars: Episode II - Klonene angriper",
-        "Star Wars: episode II: Klonene angriper",
         "Star Wars 1 to 3",
         "Star Wars 1-3",
         "Star Wars I to III",
@@ -278557,9 +278547,6 @@
         "Star Wars movies I to III",
         "Star Wars movies I-III",
         "Star Wars 1",
-        "Star Wars 2",
-        "Star Wars 3",
-        "Star Wars II",
         "Episode I"
       ],
       "theotherwoman": [
@@ -282543,7 +282530,6 @@
   },
   "Nevn en fysiker": {
     "ekstra": [
-      "Pierre Curie",
       "Irène Joliot-Curie/Joliot-Curie",
       "Frédéric Joliot-Curie",
       "Tycho Brahe/Brahe",
@@ -282778,14 +282764,22 @@
       "John Wheeler",
       "Christopher Hansteen",
       "H.C. Ørsted",
-      "James Watt/Watt",
       "Nicolas Léonard Sadi Carnot",
       "Carl Anderson",
       "Patrick Blackett",
       "Joseph von Fraunhofer",
       "Simon Stevin",
       "Sabine Hossenfelder",
-      "Jim Al-Khalili"
+      "Jim Al-Khalili",
+      "Jean-Baptiste Biot/Biot",
+      "Karl Jansky/Jansky",
+      "Njål Hole",
+      "Knut Jørgen Røed Ødegaard",
+      "Øystein Elgarøy",
+      "Are Raklev",
+      "Eirik Newth",
+      "Wernher von Braun",
+      "J. Hans D. Jensen/Hans Jensen"
     ],
     "alias": {
       "subrahmanyanchandrasekhar": [
@@ -283026,7 +283020,13 @@
       "Haugjegla fyr",
       "Stabblandet",
       "Hennset",
-      "Strømsholmen"
+      "Strømsholmen",
+      "Skålvikfjorden/Skålvik",
+      "Årvågen/Årvåg",
+      "Bæverfjord",
+      "Aukan",
+      "Hustadvika",
+      "Årnes"
     ],
     "alias": {
       "edoy": [
@@ -283034,6 +283034,9 @@
       ],
       "averoy": [
         "Averøya"
+      ],
+      "tustna": [
+        "Tustnaøya"
       ]
     }
   },
@@ -283155,11 +283158,9 @@
       "Økern",
       "Ulven",
       "Furuset",
-      "Lørenskog",
       "Karihaugen",
       "Skedsmo",
       "Kløfta",
-      "Mjøsbrua",
       "Tangen",
       "Ringsaker",
       "Biri",
@@ -283167,7 +283168,6 @@
       "Tretten",
       "Fåvang",
       "Hundorp",
-      "Dovre",
       "Fokstugu",
       "Drivdalen",
       "Ulsberg",
@@ -283175,7 +283175,6 @@
       "Hovin",
       "Lundamo",
       "Ler",
-      "Heimdal",
       "Tiller",
       "Klett",
       "Sluppen",
@@ -283187,7 +283186,6 @@
       "Skatval",
       "Åsen",
       "Skogn",
-      "Verdal",
       "Asphaugen",
       "Harran",
       "Namsskogan",
@@ -283219,7 +283217,6 @@
       "Hesseng",
       "Sandnes (Sør-Varanger)",
       "Levajok",
-      "Tana",
       "Skjomen",
       "Rombaksbrua",
       "Vinterbro",
@@ -283237,7 +283234,6 @@
       "Krokstrand",
       "Innhavet",
       "Andselv",
-      "Bardufoss",
       "Målselv",
       "Balsfjord",
       "Storfjord",
@@ -283276,12 +283272,10 @@
       "Jaktøya",
       "Gauldal",
       "Gudbrandsdalen",
-      "Mjøsa",
       "Gudbrandsdalslågen/Lågen",
       "Dal",
       "Furnes",
       "Mjøstårnet",
-      "Hafjell",
       "Kvitfjell",
       "Jørstadmoen",
       "Rosten",
@@ -283302,7 +283296,7 @@
       "Brekkvasselv",
       "Smalåsen",
       "Svenningdal",
-      "Laksfors",
+      "Laksfors/Laksforsen",
       "Bjerka",
       "Finneidfjord",
       "Røssvoll",
@@ -283341,11 +283335,39 @@
       "Brøttum",
       "Lismoen",
       "Ringebu stavkirke",
-      "Frya"
+      "Frya",
+      "Nordby/Nordby kjøpesenter",
+      "Hallandsås/Hallandsåsen",
+      "Kungsbacka",
+      "Ljungskile",
+      "Mortensrud",
+      "Teisen/Teisenkrysset",
+      "Asp",
+      "Brennhaug",
+      "Kåterud",
+      "Uthus/Uthuskrysset",
+      "Labbdalen",
+      "Skaberud",
+      "Arnkvern",
+      "Berger",
+      "Olavsgaard",
+      "Taraldrud",
+      "Solli",
+      "Sandesund/Sandesund bru",
+      "Høk/Høkkrysset",
+      "Solbergkrysset",
+      "Svingenskogen",
+      "Kråkmo",
+      "Gratangsfjellet",
+      "Heia",
+      "Storforshei"
     ],
     "alias": {
       "moirana": [
         "Mo"
+      ],
+      "svinesundsbrua": [
+        "Svinesundbrua"
       ]
     }
   },
@@ -283563,7 +283585,15 @@
       "William Henry",
       "Thomas Graham",
       "Marie Maynard Daly",
-      "Stanley Miller"
+      "Stanley Miller",
+      "Germain Hess/Germain Henri Hess/Hess",
+      "Thorstein Hiortdahl/Hiortdahl",
+      "Leif Tronstad/Tronstad",
+      "Johann Wolfgang Döbereiner/Johann Döbereiner",
+      "Paul-Émile Lecoq de Boisbaudran/Lecoq de Boisbaudran",
+      "Mikhail Tsvet/Tsvet",
+      "Harry Gray/Harry B. Gray",
+      "Angela Merkel/Merkel"
     ],
     "alias": {
       "rosalindfranklin": [
@@ -283680,20 +283710,20 @@
       "manga",
       "graphic novels",
       "noter/notehefter",
-      "vinylplater",
+      "vinylplater/vinyl",
       "Blu-ray",
       "videospill/dataspill",
       "TV-spill",
-      "konsoll/PlayStation",
+      "konsoll",
       "puslespill",
       "globus",
       "Store norske leksikon",
       "søkemaskin/søkestasjon",
-      "Dewey-systemet/Dewey",
+      "Dewey-systemet/Dewey/desimalklassifikasjon",
       "hyllesignatur",
       "bokrygger",
       "trillevogn",
-      "bokretur/innleveringsautomat",
+      "bokretur/innleveringsautomat/returluke",
       "innleveringskasse",
       "nøkkelkort",
       "meråpent",
@@ -283778,11 +283808,10 @@
       "datarom",
       "magasin",
       "lånesystem",
-      "utlån",
+      "utlån/utlånslapp",
       "innlevering/returkasse/bokdropp",
       "ryggetiketter",
       "RFID",
-      "ukeblader",
       "tegneseriealbum",
       "leksika",
       "lettlest",
@@ -283792,7 +283821,6 @@
       "publikums-PC",
       "arbeidsplasser",
       "arrangementer",
-      "kafé",
       "oppbevaringsskap",
       "stille",
       "skilt",
@@ -283800,16 +283828,13 @@
       "verksted",
       "verktøy",
       "tegnemateriell",
-      "papir",
-      "blyanter",
       "besøkende",
       "bokbil",
       "hentehylle",
       "ventelister",
-      "purrebrev/bot/gebyr",
+      "purrebrev/gebyr",
       "bokklubb",
       "kartskap",
-      "bilder",
       "artoteket",
       "meråpent bibliotek",
       "tidsskriftshylle",
@@ -283818,7 +283843,7 @@
       "gavebytte",
       "lekehjørne",
       "kosedyr",
-      "Bibsys/Oria/Biblioteksøk/Bibliofil",
+      "Bibsys/Biblioteksøk",
       "hylleplassering",
       "sjanger",
       "krimhylle",
@@ -283842,11 +283867,49 @@
       "kartotek/kartotekskort",
       "mus",
       "notatblokk",
-      "søppelkasse",
+      "søppelkasse/søppelbøtte",
       "rullestolrampe",
       "brannslukningsapparat",
       "vannkran",
-      "skuespill"
+      "skuespill",
+      "støv",
+      "pensumbøker/pensum",
+      "stempel/datostempel",
+      "pensjonister/pensjonist",
+      "skrivebord",
+      "masteroppgaver/masteroppgave/doktorgradsavhandlinger/doktoravhandlinger/avhandlinger",
+      "bokstabel/bokstabler/stabel med bøker",
+      "resepsjon",
+      "bokorm/bokormer",
+      "barneteater/dukketeater",
+      "bokprat",
+      "emneord",
+      "alfabetisk orden/alfabetisk rekkefølge",
+      "faktabøker/fakta",
+      "romantikk/romantiske bøker/kjærlighetsromaner",
+      "Donald Duck",
+      "lånetid",
+      "fornye lån/fornyelse",
+      "månedens bok",
+      "tegnesaker",
+      "laptop/bærbar PC/bærbare PC-er",
+      "lader/mobillader",
+      "mikrofon",
+      "scene",
+      "bokkasse/bokkasser",
+      "vekter",
+      "vannflaske",
+      "matpakke",
+      "sekk/ryggsekk/skolesekk",
+      "bærepose/pose/bokpose",
+      "eksamenslesing",
+      "lesestund",
+      "kunnskap",
+      "historiebøker/historie",
+      "PlayStation",
+      "bot",
+      "Oria",
+      "Bibliofil"
     ],
     "alias": {
       "fagboker": [
@@ -283859,7 +283922,8 @@
         "blad"
       ],
       "moterom": [
-        "grupperom"
+        "grupperom",
+        "kollokvierom"
       ],
       "wifi": [
         "trådløst nett"
@@ -283913,6 +283977,18 @@
       ],
       "eboker": [
         "e-bok"
+      ],
+      "bokvogn": [
+        "boktralle"
+      ],
+      "hysj": [
+        "hysjing"
+      ],
+      "studieplass": [
+        "studierom"
+      ],
+      "lesekrok": [
+        "kosekrok"
       ]
     }
   },
@@ -284396,7 +284472,7 @@
       "Hadamard",
       "Cartan",
       "Weil/André Weil",
-      "Bourbaki",
+      "Bourbaki/Nicolas Bourbaki",
       "Lyapunov",
       "Markov",
       "Ulam",
@@ -284556,7 +284632,13 @@
       "John Tate",
       "Mikhail Gromov",
       "Yakov Sinai",
-      "Robert Langlands"
+      "Robert Langlands",
+      "August Ferdinand Möbius/August Möbius",
+      "Hannah Fry",
+      "Nils Lid Hjort",
+      "Lodovico Ferrari/Ferrari",
+      "Matt Parker",
+      "Masaki Kashiwara"
     ],
     "alias": {
       "maryammirzakhani": [
@@ -284587,7 +284669,8 @@
       ],
       "ludvigsylow": [
         "Sylow",
-        "Ludwig Sylow"
+        "Ludwig Sylow",
+        "Peter Ludwig Sylow"
       ],
       "euklid": [
         "Euclid",
@@ -284697,7 +284780,7 @@
       "Kayserispor",
       "Gaziantep FK/Gaziantepspor",
       "Hatayspor",
-      "Alanyaspor",
+      "Alanyaspor/Alanya",
       "Rizespor/Çaykur Rizespor",
       "Samsunspor",
       "Eyüpspor",
@@ -284755,7 +284838,7 @@
       "Kuban Krasnodar",
       "Amkar Perm",
       "Anzhi Makhachkala/Anzhi",
-      "Arsenal Tula",
+      "Arsenal Tula/Tula",
       "Tambov",
       "Ufa",
       "Orenburg",
@@ -284805,7 +284888,17 @@
       "Sivas",
       "Kayseri",
       "Konya",
-      "Antalya"
+      "Antalya",
+      "Anadolu Efes/Efes",
+      "SKA St. Petersburg",
+      "Ak Bars Kazan",
+      "Metallurg Magnitogorsk",
+      "Avangard Omsk",
+      "Lokomotiv Jaroslavl",
+      "Salavat Julajev Ufa/Salavat Julajev",
+      "UNICS Kazan/Unics Kazan",
+      "VakifBank/Vakıfbank",
+      "Eczacibasi/Eczacıbaşı"
     ],
     "alias": {
       "paok": [
@@ -284895,17 +284988,15 @@
   },
   "Nevn et ord som betyr «full» (beruset)": {
     "ekstra": [
-      "dritfull",
       "rølpete",
       "snydens/snydens full",
       "snydefull",
-      "plakat/plakatfull",
       "møkkafull/møkka",
       "stinkfull",
       "stuptent",
       "sprøyte/sprøytefull",
       "sprøytings",
-      "dau-full",
+      "dau-full/dau",
       "fullings",
       "fulling",
       "stang/stangfull",
@@ -284924,12 +285015,12 @@
       "godt i gang",
       "god i farta",
       "i farta",
-      "full som en alke",
+      "full som en alke/alkefull/Alke/Drukken som en alke",
       "full som ei kjeft",
       "full som en stokk",
       "full som en pave",
       "råfull",
-      "drukken",
+      "drukken/Daudrukken",
       "fordrukken",
       "pissed",
       "legless",
@@ -284961,9 +285052,8 @@
       "pæra",
       "pærefull",
       "pærings",
-      "drita/dritings/drita full",
-      "ruset/rusa",
-      "påseila/påseilet",
+      "drita/dritings/drita full/dritakanon",
+      "påseila/påseilet/seilings/seila",
       "ør/ørete",
       "omtåket",
       "i hatten/fått litt i hatten",
@@ -285014,10 +285104,40 @@
       "på'n",
       "på'n igjen",
       "fått seg en tår",
-      "tatt seg en tår",
+      "tatt seg en tår/tatt en for mye/tatt seg en for mye",
       "godt smurt",
       "velsmurt",
-      "spritfull"
+      "spritfull",
+      "pissfull",
+      "rund i støvlene/rund i støvletten/rund i kantene/rundt i støvlene",
+      "full som et egg",
+      "full som ei høne/full som en høne",
+      "full som et svin",
+      "under bordet/drukket seg under bordet",
+      "øl i topplokket",
+      "tåkete",
+      "susete",
+      "pæredritings",
+      "klink kokos/klin kokos/klin",
+      "smekkfull",
+      "smørja",
+      "stupendes full/stupendes",
+      "søkkfull",
+      "trill/trill rund",
+      "rundbrent",
+      "ravende full/ravende",
+      "ravruskende full/ravruskende",
+      "dritende full/dritende",
+      "bånn i bøtta",
+      "bombefull/bomba",
+      "blæst/blåst",
+      "turnt",
+      "har fått litt innabords/litt innabords/innabords",
+      "kikket dypt i glasset/kikket for dypt i glasset/sett for dypt i glasset/har kikket dypt i glasset/dypt i glasset",
+      "en i kjelen",
+      "ustø/ustø på beina",
+      "tett/tettings",
+      "på snei"
     ],
     "alias": {
       "stupfull": [
@@ -285028,6 +285148,22 @@
       ],
       "pafylla": [
         "på lørdagsfylla"
+      ],
+      "brisen": [
+        "brisa"
+      ],
+      "pakjoret": [
+        "ute å kjøre"
+      ],
+      "iform": [
+        "i god form"
+      ],
+      "stiv": [
+        "stiv som en pinne",
+        "stiv som en stokk"
+      ],
+      "paflaska": [
+        "dypt nede i flaska"
       ]
     }
   },
@@ -285051,8 +285187,6 @@
       "fuske på eksamen",
       "jukselapp",
       "slå blå dunst i øynene",
-      "lyve",
-      "juge",
       "finte/finte ut",
       "snike i køen",
       "ta noen",
@@ -285060,7 +285194,7 @@
       "holde for narr",
       "holde noen for narr",
       "dra noen etter nesen",
-      "spille noen et puss",
+      "spille noen et puss/gjøre et puss",
       "narrespill",
       "blendverk",
       "list",
@@ -285072,7 +285206,6 @@
       "doping/dope",
       "bruke doping",
       "tukle med",
-      "forfalske",
       "forfalskning",
       "dokumentfalsk",
       "feike/feik",
@@ -285080,7 +285213,7 @@
       "fuske med regnskapet",
       "sminke tallene",
       "kreativ bokføring",
-      "vri på sannheten",
+      "vri på sannheten/pynte på sannheten/pynte på",
       "fordreie",
       "forvrenge",
       "gå bak ryggen",
@@ -285109,10 +285242,10 @@
       "lie",
       "trick someone",
       "snyting",
-      "lure",
+      "lure/lure noen",
       "bløff",
       "kødde",
-      "tulle",
+      "tulle/tulle med",
       "tøyse",
       "prakke på",
       "sjarlatan",
@@ -285124,7 +285257,6 @@
       "lure noen trill rundt",
       "lure opp i stry",
       "lure inn",
-      "lokke",
       "forlokke",
       "lokke i en felle",
       "catfishing",
@@ -285145,7 +285277,7 @@
       "aprilsnarr/aprilspøk",
       "prank/pranke",
       "gjøre narr av",
-      "ta gjøn med",
+      "ta gjøn med/drive gjøn med/drive gjøn/holde for gjøn",
       "simulere",
       "filme",
       "filming",
@@ -285162,8 +285294,76 @@
       "flå noen",
       "svindle til seg",
       "avlure",
-      "fravriste"
-    ]
+      "fravriste",
+      "få noen til å tro",
+      "lokke i fella/få i fella",
+      "mele sin egen kake",
+      "spille skuespill/spille teater/skuespille",
+      "tuske til seg/tuske",
+      "avlede",
+      "tryllebinde",
+      "rævkjøre/rævkjør",
+      "drive ap med",
+      "fleipe",
+      "spøke",
+      "erte",
+      "se på naboen/kikke på naboen",
+      "bruke fusklapp/ha fusklapp/fusklapp",
+      "dikte",
+      "phishe",
+      "hacke",
+      "distrahere",
+      "omgå reglene/omgå",
+      "bryte reglene/bryte regler",
+      "merke kortene",
+      "ha ess i ermet/ess i ermet/ess i ermene",
+      "selge katta i sekken",
+      "lirke",
+      "bruke knep/knep",
+      "skatteunndragelse/unndra",
+      "naske",
+      "tjuvspille",
+      "tjuvstarte",
+      "jukse i kort/jukse i kortspill",
+      "google svaret/bruke Google/google",
+      "bruke ChatGPT/bruke KI/bruke AI",
+      "kamuflere",
+      "utgi seg for/utgi seg for å være en annen",
+      "drible"
+    ],
+    "alias": {
+      "trekkeetternesa": [
+        "trekke noen etter nesen",
+        "dra ved nesen"
+      ],
+      "kasteblarioynene": [
+        "sette blår i øynene på",
+        "slå blår i øynene"
+      ],
+      "trikseogmikse": [
+        "trikse til"
+      ],
+      "forepavillspor": [
+        "lede på villspor",
+        "sette på villspor"
+      ],
+      "bedra": [
+        "ta innersvingen på"
+      ],
+      "juksepaproven": [
+        "hviske svaret"
+      ],
+      "tasnarveier": [
+        "ta en snarvei"
+      ],
+      "forebaklyset": [
+        "lede bak lyset"
+      ],
+      "praterundt": [
+        "snakke rundt",
+        "snurre rundt lillefingeren"
+      ]
+    }
   },
   "Nevn en delstat eller et territorium i Australia": {
     "ekstra": [
@@ -285236,7 +285436,6 @@
       "Bernhard Grzimek/Grzimek",
       "Peter Scott/Scott",
       "Chris Packham/Packham",
-      "Thor Heyerdahl/Heyerdahl",
       "Johan Ernst Gunnerus/Gunnerus",
       "Hans Strøm",
       "Mathias Blytt",
@@ -285326,7 +285525,30 @@
       "Robert Collett/Collett",
       "Alfred Kinsey/Kinsey",
       "Erik Pontoppidan/Pontoppidan",
-      "Rolf Vik"
+      "Rolf Vik",
+      "Hjalmar Broch",
+      "Per Brinck",
+      "Norman Borlaug",
+      "Shinya Yamanaka",
+      "Ian Wilmut",
+      "Francisco Varela",
+      "Max Delbrück/Delbrück",
+      "Salvador Luria",
+      "Seymour Benzer",
+      "Kary Mullis/Mullis",
+      "Erwin Chargaff",
+      "Carl Woese/Woese",
+      "Robert Trivers",
+      "Motoo Kimura",
+      "Gro Amdam/Gro Vang Amdam",
+      "Jørn Hurum",
+      "Gerhard Armauer Hansen/Armauer Hansen",
+      "Paul Nurse",
+      "Jonas Salk",
+      "Howard Florey",
+      "Jens Christian Skou",
+      "Peter Wessel Zapffe",
+      "Nina Jensen"
     ],
     "alias": {
       "johnjamesaudubon": [
@@ -285434,28 +285656,26 @@
         "Jacques-Yves Cousteau"
       ],
       "georgossiansars": [
-        "G.O. Sars"
+        "G.O. Sars",
+        "Sars"
+      ],
+      "edvardmoser": [
+        "Moser"
       ]
     }
   },
   "Nevn et ord fra sjakk": {
     "ekstra": [
-      "sjakkbrett",
       "brett",
-      "rute/ruter",
       "felt",
-      "linje",
+      "linje/kolonne",
       "rad",
       "diagonal",
-      "hvit",
-      "svart/sort",
-      "trekk",
       "halvtrekk",
       "parti",
       "stilling",
       "åpningsteori",
       "midtspill",
-      "sluttspill",
       "bondesluttspill",
       "tårnsluttspill/tårnendespill",
       "løperpar",
@@ -285464,13 +285684,12 @@
       "tunge offiserer",
       "materiale",
       "kvalitetsoffer",
-      "motspill",
+      "motspill/motangrep",
       "angrep",
       "kongeangrep",
       "forsvar",
       "trussel",
       "slag",
-      "slå",
       "dobbeltbonde",
       "bakre rad",
       "bakrad",
@@ -285489,7 +285708,7 @@
       "flagg/flagget falt",
       "tidskontroll",
       "Freestyle Chess",
-      "sjakkproblem/sjakkoppgave",
+      "sjakkproblem/sjakkoppgave/problem/oppgave",
       "studie",
       "taktikk",
       "strategi",
@@ -285499,7 +285718,7 @@
       "hovedvariant",
       "fortsettelse",
       "analyse",
-      "sjakkmotor/engine",
+      "sjakkmotor/engine/sjakkcomputer",
       "Fide",
       "kandidatturnering/Kandidatturneringen",
       "sjakkolympiade",
@@ -285548,7 +285767,7 @@
       "Rossolimo",
       "Grand Prix-angrep",
       "Berlinmuren/Berliner",
-      "Marshall-angrep",
+      "Marshall-angrep/Marshall",
       "Giuoco Pianissimo",
       "Evans gambit",
       "Fried Liver",
@@ -285587,12 +285806,12 @@
       "Kongeindisk angrep",
       "Nimzowitsch",
       "digital klokke",
-      "notasjonsark/skårark",
+      "notasjonsark/skårark/partiliste",
       "bughouse/tandemsjakk",
       "kingside",
       "queenside",
-      "kongefløy",
-      "dronningfløy",
+      "kongefløy/kongesiden",
+      "dronningfløy/dronningsiden",
       "swindle",
       "blunder/bukk",
       "tabbe",
@@ -285607,9 +285826,9 @@
       "Tospringerspill/Tospringerforsvar/Two Knights",
       "en prise",
       "j'adoube",
-      "berørt brikke/touch-move/berørt er rørt",
+      "berørt brikke/touch-move/berørt er rørt/berørt fører/rørt er ført/rørt er flyttet/rørt er spilt",
       "underforvandling",
-      "Sjakk960/Chess960/Fischer Random/Freestyle",
+      "Sjakk960/Chess960/Fischer Random/Freestyle/Fischer-sjakk/Fischersjakk",
       "armageddon",
       "rokere/rokering",
       "profylakse/prophylakse",
@@ -285625,7 +285844,6 @@
       "posisjonsspill",
       "garde",
       "remi/uavgjort",
-      "sjakklokke/klokke",
       "forvandling",
       "ofring",
       "endgame",
@@ -285674,7 +285892,6 @@
       "Houdini",
       "chess.com",
       "lichess",
-      "Magnus Carlsen/Carlsen",
       "Kasparov",
       "Karpov",
       "Fischer/Bobby Fischer",
@@ -285713,7 +285930,7 @@
       "tre ganger gjentakelse",
       "femtitrekksregelen",
       "insuffisient materiell/utilstrekkelig materiell",
-      "inkrement/tillegg",
+      "inkrement/tillegg/tilleggstid",
       "Bronstein",
       "Fischer-klokke",
       "sjakkdatamaskin",
@@ -285732,12 +285949,35 @@
       "bondeenhet",
       "offerkombinasjon",
       "kalkulasjon",
-      "konge/kongen",
-      "tårn/tårnet",
-      "løper/løperen",
-      "bonde/bonden/bønder",
       "brikke/sjakkbrikke/brikker",
-      "kongestilling"
+      "kongestilling",
+      "VM/verdensmesterskap",
+      "motstander",
+      "kompensasjon",
+      "Titled Tuesday",
+      "tittelkamp/VM-kamp",
+      "dronningoffer/dameoffer",
+      "avdrager/avdragersjakk",
+      "avtrekk/avtrekkssjakk",
+      "springergaffel",
+      "vingefall",
+      "betenkningstid/tenketid",
+      "bommert",
+      "hjørne/hjørnerute",
+      "tårnløft",
+      "Alekhines kanon/Aljekhins kanon",
+      "festning",
+      "overtak",
+      "vinne/seier/gevinst",
+      "tape/tap",
+      "poeng/halvpoeng/halvt poeng",
+      "dommer",
+      "spiller/spillere",
+      "kongebonde",
+      "dronningbonde/damebonde",
+      "e4 e5",
+      "Philidors forsvar",
+      "kongebondeåpning/kongebondeåpningen"
     ],
     "alias": {
       "zwischenzug": [
@@ -285811,6 +286051,15 @@
         "springer",
         "springeren",
         "hesten"
+      ],
+      "sentrum": [
+        "senter"
+      ],
+      "bondeforvandling": [
+        "promotere"
+      ],
+      "notasjon": [
+        "notere"
       ]
     }
   },
@@ -285904,7 +286153,16 @@
       "Jostefonn",
       "Blegja",
       "Storehesten",
-      "Dalsfjordbrua"
+      "Dalsfjordbrua",
+      "Mo",
+      "Nordnes",
+      "Havreneset",
+      "Eldalsosen",
+      "Bringelandsåsen",
+      "Lunde",
+      "Årnes",
+      "Hovland",
+      "Norske hesten/Norskehesten"
     ],
     "alias": {
       "sande": [
@@ -285981,12 +286239,15 @@
         "Henry Waternoose"
       ],
       "randall": [
-        "Boggs"
+        "Boggs",
+        "Randy"
       ],
       "boo": [
         "Mary",
         "Bø",
-        "Bu"
+        "Bu",
+        "jenta",
+        "den lille jenta"
       ],
       "theabominablesnowman": [
         "Snømannen"
@@ -286006,6 +286267,13 @@
       ],
       "roz": [
         "Rosa"
+      ],
+      "archiethescarepig": [
+        "Archie grisen",
+        "grisen"
+      ],
+      "mike": [
+        "Googly Bear"
       ]
     }
   },
@@ -286094,7 +286362,7 @@
       "angrepille/ellaOne/NorLevo",
       "Microgynon",
       "Cerazette",
-      "Yasmin",
+      "Yasmin/Yasminelle",
       "Loette",
       "Diane",
       "østrogen/Estradiol",
@@ -286145,9 +286413,8 @@
       "Atropin",
       "Campral",
       "Champix/vareniklin",
-      "Nicorette/nikotinplaster/nikotintyggegummi",
+      "Nicorette/nikotinplaster/nikotintyggegummi/nikotintyggis",
       "Zyban",
-      "Botox",
       "Xolair",
       "Dupixent",
       "Postafen",
@@ -286173,7 +286440,6 @@
       "morfinplaster",
       "steroider",
       "anabole steroider",
-      "smertestillende",
       "beroligende",
       "blodtrykksmedisin",
       "kolesterolmedisin",
@@ -286201,7 +286467,6 @@
       "Nozinan",
       "Trileptal",
       "Attentin/deksamfetamin",
-      "Antabus/disulfiram",
       "Suboxone",
       "Nobligan",
       "Ketogan",
@@ -286253,7 +286518,87 @@
       "finasterid",
       "minoxidil/regaine",
       "tamsulosin",
-      "baklofen"
+      "baklofen",
+      "Fontex",
+      "Naltrexon",
+      "Methotrexate/Metex",
+      "migrenemedisin/migrenetablett",
+      "kvalmestillende",
+      "Imacillin",
+      "Vibramycin",
+      "Diamicron",
+      "Xanor",
+      "Tolvon",
+      "Adderall",
+      "Aduvanz",
+      "Dexedrine",
+      "Leponex",
+      "Lithionit",
+      "Zocor",
+      "Renitec",
+      "Micardis",
+      "Lanoxin",
+      "Imdur",
+      "Tambocor",
+      "Cordarone",
+      "Entresto",
+      "Levitra",
+      "Marvelon",
+      "Mercilon",
+      "Oralcon",
+      "Premarin",
+      "Activelle",
+      "Cyklokapron",
+      "Celeston",
+      "Mildison",
+      "Xyzal",
+      "Zymelin",
+      "Bafucin",
+      "Loperamid",
+      "Laxoberal",
+      "Titralac",
+      "Pepcid",
+      "Lanzo",
+      "Marzine",
+      "Anervan",
+      "Arcoxia",
+      "Vimovo",
+      "Brexidol",
+      "Colchicin/Kolkisin",
+      "Allopurinol/Zyloric",
+      "Stelara",
+      "Cosentyx",
+      "Salazopyrin",
+      "Imurel",
+      "Sandimmun",
+      "Prograf",
+      "Arimidex",
+      "Glivec",
+      "Zoladex",
+      "Differin",
+      "Basiron",
+      "Tetralysal",
+      "Relenza",
+      "Vermox",
+      "Ketalar",
+      "Aleve",
+      "Percocet",
+      "Vicodin",
+      "Klorokin",
+      "Propecia",
+      "Flomax",
+      "Vesicare",
+      "Detrusitol",
+      "Betmiga",
+      "Minirin",
+      "Prolia",
+      "veksthormon",
+      "Hiprex",
+      "Spersallerg",
+      "Timolol",
+      "bedøvelse/bedøvelsesmiddel/bedøvelsesmidler",
+      "meslingvaksine",
+      "prednisolon"
     ],
     "alias": {
       "cozar": [
@@ -286378,6 +286723,13 @@
       ],
       "koronavaksine": [
         "vaksine"
+      ],
+      "paralginforte": [
+        "Paralgin"
+      ],
+      "antidepressiva": [
+        "lykkepiller",
+        "lykkepille"
       ]
     }
   },
@@ -286397,11 +286749,12 @@
   },
   "Nevn en kjent film med Denzel Washington": {
     "ekstra": [
-      "The Taking of Pelham 123",
+      "The Taking of Pelham 123/Pelham 123",
       "Highest 2 Lowest",
       "The George McKenna Story",
       "License to Kill (1984)",
-      "Power"
+      "Power",
+      "A Journal for Jordan"
     ],
     "alias": {
       "romanjisrael": [
@@ -286462,7 +286815,8 @@
     "ekstra": [
       "Wildflower",
       "S.F.W.",
-      "You're Cordially Invited"
+      "You're Cordially Invited",
+      "Return to Lonesome Dove"
     ],
     "alias": {
       "legallyblonde2": [
@@ -286650,7 +287004,9 @@
       "tyreoideahormon/skjoldbruskkjertelhormon",
       "binyrebarkhormon",
       "gonadotropin",
-      "bradykinin"
+      "bradykinin",
+      "hypofysehormon/hypofysehormoner",
+      "placentalaktogen"
     ],
     "alias": {
       "parathormon": [
@@ -286712,6 +287068,9 @@
       "melatonin": [
         "melatonintabletter",
         "søvnhormon"
+      ],
+      "gestagen": [
+        "progestin"
       ]
     }
   },
@@ -287124,19 +287483,19 @@
       "Ramsau",
       "Ampfing",
       "Simbach",
-      "Ortenburg"
+      "Ortenburg",
+      "Marktl/Marktl am Inn",
+      "Iphofen",
+      "Haar"
     ]
   },
   "Nevn et ord som betyr «gammel»": {
     "ekstra": [
-      "gammal",
       "olding",
       "oldtidig",
       "antikvert",
       "antikvarisk",
-      "umoderne",
       "uomoderne",
-      "avdanket",
       "utrangert",
       "utgått på dato",
       "gått ut på dato",
@@ -287147,19 +287506,19 @@
       "oldtids",
       "til års",
       "til års kommet",
-      "oppi årene/oppe i årene",
-      "grånende",
+      "oppi årene/oppe i årene/opp i åra/oppe i åra/drar på årene",
+      "grånende/grånet",
       "gråsprengt",
       "hvithåret",
       "gammel som alle haugene",
-      "gammel som Metusalem",
+      "gammel som Metusalem/Metusalem",
       "eldgammel som Metusalem",
       "senior citizen",
       "fra arilds tid",
       "fra gamle dager",
       "fordums",
       "fordumstid",
-      "fra forrige århundre",
+      "fra forrige århundre/fra forrige årtusen",
       "old-fashioned",
       "antique",
       "archaic",
@@ -287190,7 +287549,6 @@
       "steinaldersk",
       "veteran",
       "skrukkete",
-      "senil",
       "skranten",
       "affeldig",
       "gebrekkelig",
@@ -287243,7 +287601,31 @@
       "fra Noahs tid",
       "hedenold",
       "fra hedenold",
-      "i hine hårde dager"
+      "i hine hårde dager",
+      "fornlig",
+      "forhenværende",
+      "med noen år på baken/mange år på baken/har noen år på baken",
+      "i alderdommen/alderdom",
+      "hundre år gammel/hundre år",
+      "tradisjonsrik",
+      "i sin alders høst/i livets høst",
+      "på gravens rand/på kanten av graven",
+      "med en fot i graven/en fot i graven/med ett bein i graven",
+      "dement",
+      "mumie/mumifisert",
+      "uttjent/uttjent på dato",
+      "vellagret",
+      "bestefar/besteforelder/besteforeldre/farfar/morfar",
+      "bestemor/farmor/mormor",
+      "oldefar/oldemor/oldeforeldre",
+      "relikvie/oldtidslevning",
+      "fra bestemors tid",
+      "langlivet",
+      "vissen/visnet",
+      "på overtid",
+      "urtids/urtidsaktig",
+      "høy alder/i høy alder/av høy alder",
+      "snart død"
     ],
     "alias": {
       "graharet": [
@@ -287257,6 +287639,23 @@
       ],
       "pensjonert": [
         "pensjonist"
+      ],
+      "passertdato": [
+        "ute på dato",
+        "gått ut på datoen"
+      ],
+      "molletten": [
+        "møllspist"
+      ],
+      "ikkeung": [
+        "ikke lenger ung"
+      ],
+      "dinosaur": [
+        "fra dinosaurtiden",
+        "fra dinosaurenes tid"
+      ],
+      "kjerringete": [
+        "kjerringaktig"
       ]
     }
   },
@@ -287305,10 +287704,7 @@
       "Sound of Mull",
       "Sound of Sleat",
       "Corryvreckan",
-      "Svinesund",
-      "Drøbaksundet",
       "Vrengen",
-      "Tjeldsundet",
       "Raftsundet",
       "Gisundet",
       "Rystraumen",
@@ -287372,7 +287768,14 @@
       "Rognsundet",
       "Kvalsund",
       "Malakka",
-      "Dardanellestredet"
+      "Dardanellestredet",
+      "Nordvestpassasjen",
+      "Brevikstraumen/Brevikstrømmen",
+      "Calais-stredet/Calaisstredet",
+      "Heleysundet/Heleysund",
+      "Fårösundet",
+      "Flintrännan/Flinterenden",
+      "Verrazano Narrows/The Narrows/Verrazzano-Narrows"
     ],
     "alias": {
       "beringstredet": [
@@ -287438,6 +287841,11 @@
       ],
       "fehmarnbelt": [
         "Femern Bælt"
+      ],
+      "oresund": [
+        "Sundet",
+        "Øresundet",
+        "sundet mellom Danmark og Sverige"
       ]
     }
   },
@@ -287458,7 +287866,20 @@
       "kilebein i foten",
       "columna",
       "nakkebein/nakkeben",
-      "armben"
+      "armben",
+      "ankel/ankler",
+      "vristbein/vrist",
+      "albue/albuer",
+      "underarm/underarmsbein",
+      "tå",
+      "tommelbein/tommel/tommelfinger/tommelfingerbein",
+      "stortå/stortåbein",
+      "lilletå/lilletåbein",
+      "lillefinger/lillefingerbein",
+      "pekefinger/pekefingerbein",
+      "langfinger/langfingerbein",
+      "knoke/knoker",
+      "lårhals/lårbeinshals"
     ],
     "alias": {
       "ryggrad": [
@@ -287480,11 +287901,15 @@
       ],
       "handrotsbein": [
         "håndrotsknokler",
-        "carpalia"
+        "carpalia",
+        "hånd",
+        "hender"
       ],
       "mellomhandsbein": [
         "mellomhåndsknokler",
-        "metacarpalia"
+        "metacarpalia",
+        "metakarp",
+        "metakarpalbein"
       ],
       "fotrotsbein": [
         "fotrotsknokler",
@@ -287514,7 +287939,8 @@
       ],
       "batbein": [
         "naviculare",
-        "scaphoid"
+        "scaphoid",
+        "scaphoideum"
       ],
       "tarebein": [
         "neglebein",
@@ -287547,11 +287973,14 @@
       ],
       "skulderblad": [
         "scapula",
-        "shoulder blade"
+        "shoulder blade",
+        "skulderbein",
+        "skulderben"
       ],
       "brystbein": [
         "sternum",
-        "breastbone"
+        "breastbone",
+        "brystkasse"
       ],
       "bekken": [
         "pelvis",
@@ -287565,29 +287994,38 @@
         "calcaneus"
       ],
       "pannebein": [
-        "os frontale"
+        "os frontale",
+        "panne",
+        "frontalbein"
       ],
       "bakhodebein": [
-        "os occipitale"
+        "os occipitale",
+        "occipitalbein"
       ],
       "isselbein": [
         "os parietale",
-        "issebein"
+        "issebein",
+        "isse",
+        "parietalbein"
       ],
       "tinningbein": [
-        "os temporale"
+        "os temporale",
+        "temporalbein"
       ],
       "kilebein": [
-        "os sphenoidale"
+        "os sphenoidale",
+        "sfenoid"
       ],
       "silbein": [
         "os ethmoidale"
       ],
       "nesebein": [
-        "os nasale"
+        "os nasale",
+        "nese"
       ],
       "kinnbein": [
-        "os zygomaticum"
+        "os zygomaticum",
+        "kinn"
       ],
       "tungebein": [
         "hyoid"
@@ -287618,10 +288056,12 @@
         "capitatum"
       ],
       "hakebein": [
-        "hamatum"
+        "hamatum",
+        "hamatbein"
       ],
       "terningbein": [
-        "cuboid"
+        "cuboid",
+        "cuboideum"
       ],
       "plogskjaerbein": [
         "vomer"
@@ -287636,7 +288076,9 @@
         "ilium"
       ],
       "hoftebein": [
-        "hip bone"
+        "hip bone",
+        "hoftekam",
+        "hofteskål"
       ],
       "halsvirvel": [
         "nakkevirvel",
@@ -287645,6 +288087,9 @@
       "leggbein": [
         "vadbein",
         "vadben"
+      ],
+      "overarmsbein": [
+        "overarm"
       ]
     }
   },
@@ -287801,7 +288246,10 @@
       "Hogland",
       "Moshchny",
       "Danholm",
-      "Koos"
+      "Koos",
+      "Dalarö",
+      "Öregrund",
+      "Vallgrund"
     ],
     "alias": {
       "aland": [
@@ -287969,7 +288417,8 @@
       "Modern Eyes",
       "In A Word",
       "Could You Be Loved",
-      "Baba Mnumzane"
+      "Baba Mnumzane",
+      "Can't Stop Loving You"
     ]
   },
   "Nevn en låt av Kaizers Orchestra": {
@@ -288037,7 +288486,7 @@
     "ekstra": [
       "Cape Cod Bay",
       "Delaware Bay",
-      "Tampa Bay",
+      "Tampa Bay/Tampabukta",
       "Galveston Bay",
       "Mobile Bay",
       "Biscayne Bay",
@@ -288095,7 +288544,7 @@
       "Ungavabukta",
       "Foxe Basin",
       "Amundsen-golfen",
-      "Bristol Bay",
+      "Bristol Bay/Bristolbukta",
       "Norton Sound",
       "Kotzebue Sound",
       "Cook Inlet",
@@ -288131,7 +288580,7 @@
       "Khambhatbukta/Cambay-golfen",
       "Mannar-golfen",
       "Palk Bay",
-      "Martaban-bukta",
+      "Martaban-bukta/Martabangolfen",
       "Liaodongbukta",
       "Koreabukta",
       "Tokyobukta",
@@ -288147,14 +288596,14 @@
       "Bonebukta",
       "Tominibukta",
       "Cenderawasih-bukta",
-      "Papuagolfen",
+      "Papuagolfen/Papuabukta",
       "Huon-golfen",
       "Jervis Bay",
       "Shark Bay",
       "Exmouth-golfen",
       "Joseph Bonaparte-golfen",
       "Van Diemen-golfen",
-      "Ob-bukta",
+      "Ob-bukta/Obgulfen",
       "Tazbukta",
       "Jenisejbukta",
       "Tsjosjskajabukta",
@@ -288236,7 +288685,7 @@
       "German Bight",
       "Jammerbugt",
       "Aalborgbukta/Aalborg Bugt",
-      "Århusbukta/Aarhus Bugt",
+      "Århusbukta/Aarhus Bugt/Aarhusbugten",
       "Køge Bugt",
       "Skälderviken",
       "Laholmsbukta",
@@ -288255,7 +288704,23 @@
       "Kvarnergolfen",
       "Pipervika",
       "Bjørvika",
-      "Paradisbukta"
+      "Paradisbukta",
+      "Vågen",
+      "Bestumkilen",
+      "Frognerkilen",
+      "Frognerbukta/Frognerbukten",
+      "Leytebukta/Leyte-bukta",
+      "Hangzhoubukta/Hangzhou-bukta",
+      "Sydney Harbour/Port Jackson",
+      "Antongilbukta",
+      "Ålbæk Bugt/Ålbækbukta",
+      "Vigsø Bugt/Vigsøbukta",
+      "Boston Harbor",
+      "Coral Bay",
+      "Maya Bay",
+      "Morobukta/Morogolfen",
+      "Lingayenbukta/Lingayengolfen",
+      "Gilleleje Bugt/Gillelejebukta"
     ],
     "alias": {
       "stlawrencegolfen": [
@@ -288310,15 +288775,19 @@
       ],
       "thailandbukta": [
         "Gulf of Thailand",
-        "Siambukta"
+        "Siambukta",
+        "Siamgulfen"
       ],
       "lionbukta": [
         "Lionsbukta",
         "Golfe du Lion",
-        "Løvebukta"
+        "Løvebukta",
+        "Lionsgolfen",
+        "Lion-golfen"
       ],
       "omanbukta": [
-        "Gulf of Oman"
+        "Gulf of Oman",
+        "Omangulfen"
       ],
       "akababukta": [
         "Eilatbukta",
@@ -288331,7 +288800,8 @@
         "Chesapeake Bay"
       ],
       "tonkinbukta": [
-        "Gulf of Tonkin"
+        "Gulf of Tonkin",
+        "Tonkingulfen"
       ],
       "fundybukta": [
         "Bay of Fundy"
@@ -288347,7 +288817,9 @@
         "Californiabukta"
       ],
       "denstoreaustralskebukt": [
-        "Great Australian Bight"
+        "Great Australian Bight",
+        "Den store australbukten",
+        "Den store australbukta"
       ],
       "gdanskbukta": [
         "Danzigbukta"
@@ -288357,40 +288829,44 @@
         "Kieler Bucht"
       ],
       "carpentariabukta": [
-        "Gulf of Carpentaria"
+        "Gulf of Carpentaria",
+        "Carpentariagolfen"
       ],
       "napolibukta": [
-        "Gulf of Naples"
+        "Gulf of Naples",
+        "Golfen ved Napoli",
+        "Napoli-golfen"
+      ],
+      "saroniabukta": [
+        "Saroniske gulf",
+        "Saronisk gulf"
       ]
     }
   },
   "Nevn et symptom": {
     "ekstra": [
-      "feberfølelse",
+      "feberfølelse/varm panne/varm i panna",
       "influensasymptomer",
       "sykdomsfølelse",
       "ubehag",
       "matthet",
-      "svakhet",
+      "svakhet/svekkelse",
       "svie ved vannlating/svie/sviende urin",
       "blodig oppspytt",
       "tørr hud",
-      "hårtap/håravfall",
       "sprø negler",
       "munnsår",
-      "tannpine/tannverk",
       "dårlig ånde/illeluktende pust",
       "tørr munn",
-      "piping i brystet",
+      "piping i brystet/pipende pust/hvesing/hvesende pust",
       "surkling",
       "brystsmerter ved pust",
-      "migrene",
       "trykk i hodet",
       "stiv nakke/nakkestivhet",
       "hørselstap",
       "kløende øyne",
       "røde øyne",
-      "hovne øyne",
+      "hovne øyne/hovent øye",
       "gule øyne",
       "svimmelhet ved oppreisning",
       "balanseproblemer",
@@ -288402,10 +288878,9 @@
       "humørsvingninger",
       "nedstemthet",
       "tristhet",
-      "hallusinasjoner",
       "vrangforestillinger",
       "paranoia",
-      "oppblåsthet/oppblåst mage",
+      "oppblåsthet/oppblåst mage/oppsvulmet mage/hoven mage",
       "luft i magen/promp",
       "raping",
       "mageknip",
@@ -288415,7 +288890,7 @@
       "haltende gang/halting",
       "vondt i kneet",
       "vondt i hofta",
-      "klump/kul",
+      "klump/kul/klump i halsen",
       "kul i brystet",
       "føflekkendring",
       "sår som ikke gror",
@@ -288424,12 +288899,10 @@
       "verkebyll",
       "blemmer",
       "vabler",
-      "kviser",
-      "stive kjever",
+      "stive kjever/kjevesperre",
       "lavt blodtrykk",
-      "høyt blodtrykk",
       "uregelmessig puls",
-      "kalde hender/kalde føtter",
+      "kalde hender/kalde føtter/kald/kalde fingre/hvite fingre",
       "hoven tunge",
       "elveblest",
       "allergisk reaksjon",
@@ -288446,7 +288919,7 @@
       "verk/verking",
       "stikk",
       "sting/sting i siden",
-      "hetetokter",
+      "hetetokter/hetebølger/hetebølge",
       "uregelmessig menstruasjon/uteblitt mens",
       "utflod",
       "inkontinens/lekkasje",
@@ -288457,14 +288930,13 @@
       "søvnighet",
       "hovne bein",
       "hovne ankler",
-      "hikke",
       "tunnelsyn",
       "maurkrypning",
       "stikninger",
       "kribling",
       "hengende munnvik",
       "desorientering",
-      "panikkanfall",
+      "panikkanfall/panikk",
       "aggresjon",
       "mareritt",
       "flass",
@@ -288473,13 +288945,13 @@
       "rennenese",
       "halsvondt",
       "obstipasjon",
-      "fjerting",
+      "fjerting/promping",
       "refluks",
       "vertigo",
       "besvime/svime av",
       "utmattethet",
       "frostanfall/hutring",
-      "eksem/kløing",
+      "eksem",
       "urtikaria",
       "opphovning",
       "vondt i brystet",
@@ -288516,18 +288988,33 @@
       "gulfarget slim",
       "slim",
       "akne",
-      "sprukne lepper/forkjølelsessår",
+      "sprukne lepper",
       "sviende øyne",
       "tørre øyne",
       "prikker for øynene",
       "vanskelig å puste",
       "verkende ledd",
-      "ansiktslammelse/skjevt smil",
+      "ansiktslammelse/skjevt smil/skjevt ansikt/skjev munn/lammelse i ansiktet",
       "hjernetåke",
       "mørk urin",
       "blodtrykksfall",
-      "muskelrykninger",
-      "overvekt"
+      "muskelrykninger/rykninger/tics",
+      "overvekt",
+      "lysømfintlighet/lysfølsomhet/ømfintlig for lys",
+      "øyebetennelse",
+      "impotens/ereksjonssvikt/potensproblemer",
+      "vann i kroppen/vannansamling/væske i kroppen/vannansamlinger",
+      "vond lukt/kroppslukt/svettelukt",
+      "lydømfintlighet/lydfølsomhet",
+      "kolikk",
+      "stråling i venstre arm/smerter i venstre arm/vondt i venstre arm/utstråling i armen",
+      "nedsatt sexlyst/manglende sexlyst/lite sexlyst",
+      "hovent ansikt/hoven i ansiktet/oppblåst ansikt",
+      "urolig mage/uro i magen",
+      "rastløse bein/restless legs/urolige bein",
+      "forkjølelsessår",
+      "kløing",
+      "influensafølelse"
     ],
     "alias": {
       "tettnese": [
@@ -288546,7 +289033,8 @@
         "dyspné",
         "kortpustethet",
         "tungpustethet",
-        "andpustenhet"
+        "andpustenhet",
+        "puste tungt"
       ],
       "svette": [
         "svetting",
@@ -288567,7 +289055,9 @@
       ],
       "heshet": [
         "hes",
-        "stemmetap"
+        "stemmetap",
+        "tap av stemmen",
+        "mistet stemmen"
       ],
       "synkebesvaer": [
         "svelgvansker"
@@ -288596,13 +289086,17 @@
       "diare": [
         "løs mage",
         "rennende mage",
-        "magesjau"
+        "magesjau",
+        "løs avføring",
+        "tynn avføring"
       ],
       "skjelvinger": [
         "skjelving"
       ],
       "frysninger": [
-        "frostrier"
+        "frostrier",
+        "kuldegysninger",
+        "kuldegys"
       ],
       "hjertebank": [
         "hjerteklapp",
@@ -288633,10 +289127,13 @@
         "manglende matlyst",
         "dårlig matlyst",
         "nedsatt appetitt",
-        "dårlig appetitt"
+        "dårlig appetitt",
+        "matlede"
       ],
       "tretthet": [
-        "trøtthet"
+        "trøtthet",
+        "trøtt",
+        "sliten"
       ],
       "hovenlymfeknute": [
         "hovne kjertler",
@@ -288656,7 +289153,9 @@
         "følelsesløshet"
       ],
       "talevansker": [
-        "uklar tale"
+        "uklar tale",
+        "skurrende tale",
+        "utydelig tale"
       ],
       "utslett": [
         "røde prikker"
@@ -288674,6 +289173,29 @@
       ],
       "oresus": [
         "tinnitus"
+      ],
+      "torste": [
+        "tørst"
+      ],
+      "uvelhet": [
+        "uvel"
+      ],
+      "smertervedvannlating": [
+        "smertefull vannlating"
+      ],
+      "forstoppelse": [
+        "treg mage",
+        "hard mage"
+      ],
+      "tapavluktesans": [
+        "mistet luktesans",
+        "mistet luktesansen"
+      ],
+      "nysing": [
+        "nys"
+      ],
+      "besvimelse": [
+        "blackout"
       ]
     }
   },
@@ -288829,9 +289351,9 @@
       "Haus der Kulturen der Welt",
       "Berlinische Galerie",
       "Mall of Berlin",
-      "Tierpark Berlin",
+      "Tierpark Berlin/Dyreparken/dyrepark",
       "Aquarium Berlin",
-      "Botanischer Garten",
+      "Botanischer Garten/botanisk hage/den botaniske hagen",
       "Wannsee-konferansens hus",
       "Glienicker Brücke/Spionbroen",
       "Pfaueninsel",
@@ -288857,7 +289379,6 @@
       "Neptunbrunnen",
       "Molecule Man",
       "Ampelmännchen",
-      "Berghain",
       "Tresor",
       "Watergate",
       "SO36",
@@ -288877,7 +289398,6 @@
       "Brachiosaurus-skjelett",
       "Deutsches Technikmuseum",
       "Computerspielemuseum",
-      "Madame Tussauds",
       "Legoland Discovery Centre",
       "Sea Life",
       "Spionmuseum/Deutsches Spionagemuseum/Spionmuseet",
@@ -288920,7 +289440,31 @@
       "Funkturm",
       "Messe Berlin",
       "Alliiertenmuseum",
-      "Luftbrückendenkmal"
+      "Luftbrückendenkmal",
+      "U-Bahn/undergrunnsbanen/T-banen",
+      "S-Bahn/S-banen",
+      "Berliner Philharmoniker/Berlinfilharmonikerne",
+      "Gestapo-hovedkvarteret/Gestapos hovedkvarter",
+      "Union Berlin/FC Union Berlin",
+      "Alte Försterei/An der Alten Försterei/Stadion An der Alten Försterei",
+      "kebab/döner/dönerkebab",
+      "nattklubber/nattklubb/utesteder",
+      "Love Parade",
+      "bjørn/bjørner/bjørnen",
+      "turister/turist",
+      "tyskere/berlinere",
+      "Tegeler See",
+      "Schlachtensee",
+      "Krumme Lanke",
+      "Weissensee/Weißensee",
+      "Lietzensee",
+      "Havel",
+      "Teufelssee",
+      "Rummelsburger See",
+      "Neuer See",
+      "Schäfersee",
+      "Orankesee",
+      "biergarten"
     ],
     "alias": {
       "riksdagen": [
@@ -288955,7 +289499,9 @@
         "Berlin Wall"
       ],
       "gedenkstatteberlinermauer": [
-        "Bernauer Straße"
+        "Bernauer Straße",
+        "Murmuseet",
+        "muren-museet"
       ],
       "seiersoylen": [
         "Siegessäule-engelen",
@@ -288975,7 +289521,9 @@
         "Pergamonmuseum"
       ],
       "jodiskmuseum": [
-        "Jüdisches Museum"
+        "Jüdisches Museum",
+        "det jødiske museet",
+        "Det jødiske museum"
       ],
       "kaiserwilhelmgedachtniskirche": [
         "Gedächtniskirche",
@@ -289000,6 +289548,13 @@
       ],
       "tranenpalast": [
         "Tårepalasset"
+      ],
+      "trabant": [
+        "trabier"
+      ],
+      "rotesrathaus": [
+        "rådhuset",
+        "det røde rådhuset"
       ]
     }
   },
@@ -289187,7 +289742,7 @@
       "perinatologi",
       "fertilitetsmedisin/reproduksjonsmedisin",
       "andrologi",
-      "venerologi",
+      "venerologi/kjønnssykdommer",
       "periodonti",
       "endodonti",
       "cytologi",
@@ -289211,7 +289766,10 @@
       "protetikk",
       "infeksjonssykdommer/infeksjonslege",
       "søvnmedisin",
-      "maritim medisin"
+      "maritim medisin",
+      "klinisk kjemi",
+      "ernæringsmedisin/klinisk ernæring",
+      "transplantasjonskirurgi/transplantasjon"
     ],
     "alias": {
       "kardiologi": [
@@ -289224,17 +289782,21 @@
         "kreftsykdommer",
         "kreftlege",
         "stråleterapi",
-        "onkolog"
+        "onkolog",
+        "kreft",
+        "kreftbehandling"
       ],
       "gynekologi": [
         "fødselshjelp og kvinnesykdommer",
         "obstetrikk",
         "fødselslege",
-        "gynekolog"
+        "gynekolog",
+        "kvinnehelse"
       ],
       "hematologi": [
         "blodsykdommer",
-        "hematolog"
+        "hematolog",
+        "blodlege"
       ],
       "akuttmedisin": [
         "akutt- og mottaksmedisin"
@@ -289261,7 +289823,8 @@
         "rus- og avhengighetsmedisin"
       ],
       "fysikalskmedisin": [
-        "fysikalsk medisin og rehabilitering"
+        "fysikalsk medisin og rehabilitering",
+        "rehabiliteringsmedisin"
       ],
       "klinisknevrofysiologi": [
         "nevrofysiologi"
@@ -289275,7 +289838,8 @@
         "hudlege",
         "hud- og veneriske sykdommer",
         "hud",
-        "dermatolog"
+        "dermatolog",
+        "hudmedisin"
       ],
       "orenesehals": [
         "otorhinolaryngologi",
@@ -289302,7 +289866,8 @@
       ],
       "oyesykdommer": [
         "øyelege",
-        "oftalmolog"
+        "oftalmolog",
+        "øyemedisin"
       ],
       "lungesykdommer": [
         "lungemedisin",
@@ -289322,17 +289887,22 @@
       ],
       "allmennmedisin": [
         "fastlege",
-        "allmennlege"
+        "allmennlege",
+        "familiemedisin"
       ],
       "geriatri": [
-        "geriater"
+        "geriater",
+        "eldremedisin",
+        "aldersmedisin",
+        "alderdomsmedisin"
       ],
       "radiologi": [
         "røntgenlege",
         "radiolog"
       ],
       "gastroenterologi": [
-        "gastroenterolog"
+        "gastroenterolog",
+        "mage-tarm-sykdommer"
       ],
       "nevrokirurgi": [
         "hjernekirurgi",
@@ -289340,10 +289910,12 @@
       ],
       "nefrologi": [
         "nyrelege",
-        "nefrolog"
+        "nefrolog",
+        "nyremedisin"
       ],
       "smertemedisin": [
-        "smertelege"
+        "smertelege",
+        "smertebehandling"
       ],
       "nevrologi": [
         "nevrolog"
@@ -289352,24 +289924,40 @@
         "urolog"
       ],
       "revmatologi": [
-        "revmatolog"
+        "revmatolog",
+        "leddsykdommer"
       ],
       "endokrinologi": [
-        "endokrinolog"
+        "endokrinolog",
+        "hormonsykdommer",
+        "hormonlege",
+        "diabetologi",
+        "diabetes"
       ],
       "patologi": [
         "patolog"
+      ],
+      "fodselshjelp": [
+        "fødsel",
+        "svangerskap"
+      ],
+      "karkirurgi": [
+        "karsykdommer"
+      ],
+      "arbeidsmedisin": [
+        "bedriftslege",
+        "yrkesmedisin"
       ]
     }
   },
   "Nevn en del av et fly": {
     "ekstra": [
       "cockpit voice recorder",
-      "gasspådrag/thrust levers",
+      "gasspådrag/thrust levers/gass/gasshåndtak",
       "nødlys",
       "leselys/leselampe",
       "ventilasjonsdyse/luftdyse",
-      "klappbord/brett/bordbrett",
+      "klappbord/brett/bordbrett/brettbord",
       "fotstøtte",
       "seteskjerm",
       "catering-vogn/servicetralle/tralle",
@@ -289398,7 +289986,6 @@
       "nødpeilesender/ELT",
       "ADF/VOR-mottaker",
       "GPS",
-      "kompass",
       "fartsmåler/hastighetsmåler",
       "kunstig horisont",
       "variometer",
@@ -289429,7 +290016,7 @@
       "turbofan",
       "vifte/fan",
       "kompressor",
-      "forbrenningskammer",
+      "forbrenningskammer/brennkammer",
       "etterbrenner",
       "dyse",
       "trim/trimror",
@@ -289441,7 +290028,7 @@
       "senterseksjon",
       "spant/spanter",
       "stringere",
-      "hudplater/kledning",
+      "hudplater/kledning/metallplater/ytterhud",
       "kontrollflater",
       "rorpedaler/pedaler",
       "sidestick",
@@ -289456,21 +290043,19 @@
       "haleplan",
       "turbinmotor/turbojet",
       "rotor/rotorblad",
-      "sete/flysete",
       "sikkerhetsbelte/belte",
       "trapp/flytrapp",
       "do",
       "vindusskodde/rullegardin",
-      "instrumenter",
+      "instrumenter/instrument",
       "gasspak",
       "setebeltelys/skiltene",
-      "tilkallingsknapp/ringeknapp",
+      "tilkallingsknapp/ringeknapp/callknapp/varselknapp",
       "setebord",
-      "skjerm/underholdningsskjerm",
-      "tank",
-      "drivstoff/jetfuel/flybensin",
-      "registreringsnummer/kjennetegn",
-      "livery",
+      "skjerm/underholdningsskjerm/TV-skjerm/TV/underholdningssystem",
+      "drivstoff/jetfuel/flybensin/fuel",
+      "registreringsnummer/kjennetegn/kjennemerke",
+      "livery/logo",
       "aksel",
       "paneler/skrogplater",
       "vingeprofil",
@@ -289497,22 +290082,62 @@
       "glasskuppel/kanopi/canopy",
       "rotorhode",
       "halerotor",
-      "meier",
+      "meier/meide/ski",
       "pongtonger",
       "eksosrør",
       "nakkestøtte",
       "vindusgardin/persienne",
       "generator",
-      "ledninger",
+      "ledninger/kabler",
       "matvogn",
       "teppe",
-      "halefinne",
-      "halevinge"
+      "halevinge",
+      "luke/luker",
+      "hjulbrønn",
+      "kollisjonsvarsler/TCAS",
+      "motordeksel/motorpanser",
+      "haleflate/haleflater",
+      "nesekjegle",
+      "vindusskjerm/solskjerm",
+      "vask/servant",
+      "flycomputer/datamaskin",
+      "gyroskop/gyro",
+      "navigasjonssystem",
+      "fallskjerm",
+      "maskingevær/maskinkanon",
+      "missil/missiler/raketter",
+      "stempelmotor",
+      "aluminium",
+      "skruer/skrue/mutter/bolter/bolt",
+      "lanterne/lanterner",
+      "taxilys/lyskaster/søkelys",
+      "vindusvisker/vindusviskere",
+      "vingestiver/vingestag/stag",
+      "sikringer",
+      "hydraulikkpumpe/pumpe",
+      "elektronikk",
+      "redningsutstyr/nødutstyr",
+      "pute",
+      "spypose/oppkastpose/brekkpose",
+      "sikkerhetskort/sikkerhetsbrosjyre",
+      "øvre dekk/overetasje",
+      "girkasse",
+      "startmotor/tenning",
+      "tennplugg/tennplugger",
+      "stempel",
+      "veivaksel",
+      "vindusplass",
+      "midtsete",
+      "ratt",
+      "headset",
+      "mikrofon"
     ],
     "alias": {
       "flykropp": [
         "skrog",
-        "fuselage"
+        "fuselage",
+        "mage",
+        "aluminiumsskrog"
       ],
       "cockpitvindu": [
         "frontrute"
@@ -289552,13 +290177,15 @@
       ],
       "haleror": [
         "sideror",
-        "rudder"
+        "rudder",
+        "vertikalt ror"
       ],
       "balanseror": [
         "aileron"
       ],
       "cockpit": [
-        "flight deck"
+        "flight deck",
+        "førerhus"
       ],
       "hale": [
         "tail"
@@ -289572,7 +290199,8 @@
       ],
       "bysse": [
         "galley",
-        "kjøkken"
+        "kjøkken",
+        "pantry"
       ],
       "toalett": [
         "WC",
@@ -289582,7 +290210,8 @@
         "flynese"
       ],
       "oksygenmasker": [
-        "oksygenmaske"
+        "oksygenmaske",
+        "surstoffmaske"
       ],
       "slats": [
         "forkantklaffer"
@@ -289610,14 +290239,19 @@
       ],
       "styrespak": [
         "styrestikke",
-        "ratt",
-        "flyratt"
+        "flyratt",
+        "stikke",
+        "spak",
+        "styre",
+        "styring"
       ],
       "redningsvest": [
         "flytevest"
       ],
       "nodutgang": [
-        "nødutgangsskilt"
+        "nødutgangsskilt",
+        "exit",
+        "exit-skilt"
       ],
       "stabilisator": [
         "høyderorstabilisator"
@@ -289626,10 +290260,15 @@
         "halehjul"
       ],
       "vindu": [
-        "vindusrute"
+        "vindusrute",
+        "koøye"
       ],
       "bagasjehylle": [
-        "hatthylle"
+        "hatthylle",
+        "hattehylle",
+        "overskaphylle",
+        "overhylle",
+        "hyller"
       ],
       "vingeklaffer": [
         "flaps",
@@ -289640,13 +290279,24 @@
       ],
       "hoyderor": [
         "elevator"
+      ],
+      "instrumentpanel": [
+        "dashbord"
+      ],
+      "midtgang": [
+        "gangvei",
+        "gang"
+      ],
+      "radio": [
+        "hodetelefoner"
+      ],
+      "luftbremser": [
+        "fartsbrems"
       ]
     }
   },
   "Nevn et sted på Hedmarken": {
     "ekstra": [
-      "Storhamar",
-      "Vikingskipet/Hamar Olympiahall",
       "Nordlysbadet",
       "Disen",
       "Stavsberg",
@@ -289688,7 +290338,6 @@
       "Mjøsparken",
       "Ringsaker prestegård",
       "Ring",
-      "Brøttum",
       "Briskebyen",
       "Ringsakerfjellet",
       "Mjøsbrua",
@@ -289712,7 +290361,24 @@
       "Romedal kirke",
       "Stange kirke",
       "Løten kirke",
-      "Nes kirke"
+      "Nes kirke",
+      "Kvam",
+      "Ljøsheim",
+      "Sørli",
+      "Vangsåsen",
+      "Ankerskogen",
+      "Høyensalodden",
+      "Lunden",
+      "Solvin",
+      "Gillundstranda",
+      "Brynsåsen",
+      "Pellerviken",
+      "Prøysenhuset",
+      "Hol",
+      "Tingvang",
+      "Heggvin",
+      "Rokoenga/Rokoengen",
+      "Klukstuen/Gamle Klukstuen"
     ],
     "alias": {
       "hovinsholm": [
@@ -289721,6 +290387,15 @@
       "domkirkeodden": [
         "Hamar domkirkeruiner",
         "domkirkeruinene"
+      ],
+      "stange": [
+        "Stangebyen"
+      ],
+      "vang": [
+        "Vang i Hedmark"
+      ],
+      "tjuvholmen": [
+        "Tjuvholmen på Hamar"
       ]
     }
   },
@@ -289729,7 +290404,6 @@
       "geskjeft",
       "virksomhet",
       "ombud",
-      "tjeneste",
       "posisjon",
       "arbeidsforhold",
       "fast jobb",
@@ -289763,7 +290437,7 @@
       "duty",
       "assignment",
       "day job",
-      "nine-to-five",
+      "nine-to-five/ni til fem",
       "livelihood",
       "Beruf",
       "travail",
@@ -289793,11 +290467,10 @@
       "sjauing",
       "knoting",
       "arbeidsdag",
-      "vakt",
       "vakter",
-      "turnus",
+      "turnus/vaktliste",
       "freelance",
-      "frilansoppdrag",
+      "frilansoppdrag/freelanceoppdrag",
       "inntektskilde",
       "syssel",
       "bisniss",
@@ -289811,10 +290484,24 @@
       "trainee",
       "dugnad",
       "frivillig arbeid",
-      "bistilling",
+      "bistilling/bigeskjeft/binæring/sidegesjeft/sideoppdrag/attåtnæring",
       "overtid",
       "åremål",
-      "akkord"
+      "akkord/akkordarbeid",
+      "dont",
+      "gjerning/dagens gjerning",
+      "møye",
+      "yrkeskarriere/yrkesliv/yrkesaktivitet/yrkesutøvelse",
+      "arbeidsliv",
+      "skiftarbeid/skiftjobb",
+      "arbeidstid",
+      "arbeidskontrakt/arbeidsavtale",
+      "livsverk",
+      "tjene penger",
+      "labour",
+      "job position",
+      "mission",
+      "bestilling"
     ],
     "alias": {
       "praksis": [
@@ -289841,6 +290528,42 @@
       ],
       "profesjon": [
         "profession"
+      ],
+      "ansettelse": [
+        "tilsettingsforhold"
+      ],
+      "stilling": [
+        "tjenestestilling",
+        "heltidsstilling",
+        "deltidsstilling",
+        "traineestilling"
+      ],
+      "heltid": [
+        "fulltid",
+        "fulltidsjobb",
+        "fulltidsstilling"
+      ],
+      "innsats": [
+        "arbeidsinnsats"
+      ],
+      "arbeidsplass": [
+        "arbeidssted",
+        "kontorplass"
+      ],
+      "fagfelt": [
+        "fagområde",
+        "arbeidsområde",
+        "virkefelt"
+      ],
+      "levebrod": [
+        "daglig brød",
+        "det daglige brød"
+      ],
+      "attetilfire": [
+        "åtte til fire-jobb"
+      ],
+      "erverv": [
+        "ervervsarbeid"
       ]
     }
   },
@@ -289899,7 +290622,7 @@
       "Ba Đình-plassen",
       "Gwanghwamun-plassen/Gwanghwamun",
       "Shibuya Crossing",
-      "Hachiko-plassen",
+      "Hachiko-plassen/Hachiko-krysset",
       "Kim Il-sung-plassen",
       "Sükhbaatar-plassen/Djengis Khan-plassen",
       "Slottsplassen (St. Petersburg)/Dvortsovaja plosjtsjad",
@@ -289922,7 +290645,7 @@
       "Piața Sfatului",
       "Kossuth tér",
       "Eidsvolls plass",
-      "Torvet (Trondheim)/Torget i Trondheim",
+      "Torvet (Trondheim)/Torget i Trondheim/Trondheim torg",
       "Jernbanetorget",
       "Christiania torv",
       "Bankplassen",
@@ -289964,7 +290687,7 @@
       "Markt (Brugge)",
       "Vrijdagmarkt",
       "Grote Markt (Antwerpen)",
-      "Museumplein",
+      "Museumplein/Museumsplassen",
       "Leidseplein",
       "Rembrandtplein",
       "Neumarkt",
@@ -289983,7 +290706,6 @@
       "Berkeley Square",
       "Grosvenor Square",
       "Sloane Square",
-      "Covent Garden",
       "George Square",
       "St Andrew Square",
       "Albert Square",
@@ -290000,7 +290722,6 @@
       "Plaza de la Catedral",
       "Plaza Garibaldi",
       "Plaza Mayor (Salamanca)",
-      "Shibuya",
       "Piazza della Repubblica",
       "Piazza della Rotonda",
       "Place de l'Hôtel de Ville",
@@ -290038,13 +290759,12 @@
       "Stortorget i Brussel",
       "Bebelplatz",
       "Josefsplatz",
-      "Gamlebytorget i Praha",
+      "Gamlebytorget i Praha/Gamlebyplassen i Praha/Gamlebyplassen",
       "Hovedtorget i Kraków",
       "Omonia",
       "Sultanahmet",
       "Plaza de España",
       "Praça da Figueira",
-      "Spansketrappen/Spanish Steps",
       "Il Campo",
       "Miraklenes plass",
       "Piazza Unità d'Italia",
@@ -290080,7 +290800,37 @@
       "Grand Place i Lille",
       "St Ann's Square",
       "Victoria Square",
-      "St Stephen's Green"
+      "St Stephen's Green",
+      "Nytorget",
+      "Möllevångstorget",
+      "Ole Bulls plass",
+      "Domkirkeplassen",
+      "Arneageren",
+      "Torvet i Kristiansand/Torvet",
+      "Östermalmstorg",
+      "Kultorvet",
+      "Trianglen",
+      "Domplassen i Riga",
+      "Bowling Green",
+      "Pigalle/Place Pigalle",
+      "Plaza de la Encarnación",
+      "Plaza Santa Ana/Plaza de Santa Ana",
+      "Piazza Trilussa",
+      "Campidoglio/Kapitolhøyden/Kapitolplassen",
+      "Hermannplatz",
+      "Savignyplatz",
+      "Roncalliplatz",
+      "Rathausmarkt",
+      "Mozartplatz",
+      "Karlsplassen/Karlovo náměstí",
+      "Baščaršija",
+      "Hippodromen/Hippodromen i Istanbul",
+      "Martyrenes plass",
+      "Connaught Place",
+      "Jallianwala Bagh",
+      "Civic Square",
+      "Plaza Dorrego",
+      "Plaza San Francisco/Plaza de San Francisco"
     ],
     "alias": {
       "senatstorget": [
@@ -290119,7 +290869,8 @@
       "maidan": [
         "Majdan Nezalezjnosti",
         "Independence Square",
-        "Uavhengighetsplassen"
+        "Uavhengighetsplassen",
+        "Maidanplassen"
       ],
       "taksimplassen": [
         "Taksim Square"
@@ -290162,13 +290913,23 @@
       ],
       "wenceslasplassen": [
         "Vaclavplassen",
-        "Wenzelsplatz"
+        "Wenzelsplatz",
+        "Vencelsplassen"
       ],
       "placedelabastille": [
-        "Bastilleplassen"
+        "Bastilleplassen",
+        "Bastille"
       ],
       "piazzadispagna": [
         "Den spanske trapp"
+      ],
+      "rynekgowny": [
+        "Rynek i Kraków",
+        "Markedsplassen i Kraków"
+      ],
+      "plazademayo": [
+        "Mai-plassen",
+        "Maiplassen"
       ]
     }
   },
@@ -290311,20 +291072,15 @@
       "NetWare",
       "Cisco IOS",
       "RouterOS",
-      "DSM"
+      "DSM",
+      "OS 360",
+      "zOS/z OS",
+      "Hurd"
     ],
     "alias": {
       "linux": [
         "GNU",
-        "Hurd",
         "Debian GNU"
-      ],
-      "os": [
-        "e",
-        "360"
-      ],
-      "cp": [
-        "MP"
       ],
       "windows": [
         "Microsoft Windows",
@@ -290332,7 +291088,8 @@
       ],
       "android": [
         "Google Android",
-        "Android 14"
+        "Android 14",
+        "Nougat"
       ],
       "ios": [
         "Apple iOS",
@@ -290386,6 +291143,9 @@
       ],
       "blackberryos": [
         "blackberry"
+      ],
+      "amigaos": [
+        "Amiga"
       ]
     }
   },
@@ -290673,7 +291433,9 @@
       "Same In L.A.",
       "Before Time Began",
       "Homeward Strut",
-      "Going Down"
+      "Going Down",
+      "Cry Free",
+      "Jam Stew"
     ],
     "alias": {
       "tedthemechanic": [
@@ -291039,9 +291801,8 @@
       "Strandvägen",
       "Kungsgatan",
       "Avenyn/Kungsportsavenyen",
-      "Esplanaden/Esplanadi",
+      "Esplanaden/Esplanadi/Pohjoisesplanadi",
       "Aleksanterinkatu",
-      "Bogstadveien",
       "Thorvald Meyers gate",
       "Øvre Holmegate",
       "Nordre gate",
@@ -291089,17 +291850,14 @@
       "Krakowskie Przedmieście",
       "Nowy Świat",
       "Knez Mihailova",
-      "Ermou",
-      "Nyhavn",
+      "Ermou/Ermougaten",
       "Götgatan",
-      "Bryggen",
       "Markens gate",
       "Kongens gate",
       "Leidsestraat",
       "Henry Street",
       "Sauchiehall Street",
       "The Strand/Strand",
-      "Piccadilly",
       "Park Lane",
       "Old Kent Road",
       "Bowery",
@@ -291161,7 +291919,103 @@
       "Coronation Street",
       "Wisteria Lane",
       "Privet Drive",
-      "Diagon Alley/Diagonallmenningen"
+      "Diagon Alley/Diagonallmenningen",
+      "Tottenham Court Road",
+      "Atlantic Avenue",
+      "Gullgaten/Golden Lane/Den gylne gate",
+      "Storgata/Storgaten",
+      "Thereses gate",
+      "Grensen",
+      "Universitetsgata/Universitetsgaten",
+      "Stortingsgata/Stortingsgaten",
+      "Innherredsveien",
+      "Bakklandet",
+      "Pedersgata",
+      "Odengatan",
+      "Valhallavägen",
+      "Vasagatan",
+      "Linnégatan",
+      "Haga Nygata",
+      "Magasinsgatan",
+      "Frederiksberg Allé",
+      "Jægersborggade",
+      "Camden High Street",
+      "Knightsbridge",
+      "Kingsway",
+      "Euston Road",
+      "Edgware Road",
+      "Old Compton Street",
+      "Ludgate Hill",
+      "Birdcage Walk",
+      "Constitution Hill",
+      "Cable Street",
+      "Petticoat Lane",
+      "Columbia Road",
+      "Drury Lane",
+      "Victoria Street",
+      "Falls Road",
+      "Deansgate",
+      "Boulevard de Clichy",
+      "Calle Larios/Calle Marqués de Larios",
+      "Rua Santa Catarina",
+      "Via Nazionale",
+      "Via Tornabuoni/Via de' Tornabuoni",
+      "Oranienstrasse/Oranienstraße",
+      "Bergmannstrasse/Bergmannstraße",
+      "Kastanienallee",
+      "Strasse des 17. Juni/Straße des 17. Juni",
+      "Leopoldstrasse/Leopoldstraße",
+      "Hohe Strasse/Hohe Straße",
+      "Schildergasse",
+      "Grosse Freiheit/Große Freiheit",
+      "Warmoesstraat",
+      "Utrechtsestraat",
+      "Spuistraat",
+      "Pařížská/Parizska",
+      "Rákóczi út",
+      "Floriańska/Ulica Floriańska/Florianska",
+      "Skadarlija",
+      "Stradun/Placa",
+      "Vitosja/Vitosha/Vitosha Boulevard",
+      "Adrianou",
+      "Rothschild Boulevard",
+      "Dizengoffgaten/Dizengoff Street",
+      "Bangla Road",
+      "Walking Street",
+      "Jalan Alor",
+      "Petaling Street",
+      "Haji Lane",
+      "Bui Vien",
+      "Train Street/Hanoi Train Street",
+      "Chang'an/Chang'an-avenyen",
+      "Flinders Street",
+      "Ramsay Street",
+      "Hosier Lane",
+      "125th Street",
+      "Mott Street",
+      "Bedford Avenue",
+      "Flatbush Avenue",
+      "Coney Island Avenue",
+      "Malcolm X Boulevard",
+      "Riverside Drive",
+      "Venice Boulevard",
+      "Crenshaw Boulevard",
+      "Pacific Coast Highway/Highway 1",
+      "Ventura Boulevard",
+      "Laurel Canyon/Laurel Canyon Boulevard",
+      "Grant Avenue",
+      "Peachtree Street",
+      "Calle Ocho",
+      "Newbury Street",
+      "Beacon Street",
+      "Rush Street",
+      "21 Jump Street/Jump Street",
+      "Evergreen Terrace",
+      "Crescent Street",
+      "Avenida 5 de Mayo/Cinco de Mayo",
+      "Moi Avenue",
+      "Rua Oscar Freire/Oscar Freire",
+      "Sesamgata/Sesame Street"
     ],
     "alias": {
       "champselysees": [
@@ -291183,17 +292037,23 @@
       ],
       "avenida9dejulio": [
         "9 de Julio"
+      ],
+      "nevskijprospekt": [
+        "Nevskij Prospekt i St. Petersburg"
+      ],
+      "hollywoodboulevard": [
+        "Hollywood Walk of Fame",
+        "Walk of Fame"
       ]
     }
   },
   "Nevn en nettside": {
     "ekstra": [
-      "Wish",
       "Blocket",
       "Craigslist",
       "Gumtree",
       "Tradera",
-      "Dba.dk",
+      "Dba.dk/DBA",
       "Kijiji",
       "Ask.com",
       "Yandex",
@@ -291205,20 +292065,18 @@
       "Vy/vy.no",
       "Entur",
       "Norwegian/norwegian.no",
-      "SAS",
+      "SAS/SAS.no",
       "Widerøe",
       "Flytoget",
       "Posten/posten.no",
-      "Dnb",
       "Nordea",
       "SpareBank 1",
-      "PayPal",
       "Klarna",
       "Stripe",
       "Revolut",
       "Nordnet",
       "Shareville",
-      "E24",
+      "E24/E24.no",
       "Finansavisen",
       "ABC Nyheter",
       "Document.no",
@@ -291229,7 +292087,7 @@
       "Adressa/adressa.no",
       "BT/bt.no",
       "Bergens Tidende",
-      "Stavanger Aftenblad/aftenbladet.no",
+      "Stavanger Aftenblad/aftenbladet.no/Aftenbladet",
       "Fædrelandsvennen",
       "Morgenbladet",
       "Klassekampen",
@@ -291260,7 +292118,7 @@
       "Mashable",
       "BuzzFeed",
       "Vice",
-      "HuffPost",
+      "HuffPost/Huffington Post",
       "Vox",
       "Stack Exchange",
       "GitLab",
@@ -291358,13 +292216,12 @@
       "SofaScore",
       "Flashscore",
       "ESPN",
-      "Sky Sports",
+      "Sky Sports/Skisporet.no",
       "Eurosport",
       "Viaplay",
       "TV 2 Play",
       "NRK TV",
       "NRK Super",
-      "Disney+",
       "Prime Video/Amazon Prime",
       "Apple TV+",
       "Hulu",
@@ -291391,7 +292248,7 @@
       "Internet Archive/archive.org",
       "Wayback Machine",
       "Adlibris",
-      "Ark",
+      "Ark/Ark.no",
       "Norli",
       "Bokus",
       "Akademika",
@@ -291400,7 +292257,7 @@
       "Audible",
       "Webtoon",
       "Tapas",
-      "9GAG",
+      "9GAG/9gag.com",
       "Imgur",
       "Giphy",
       "Know Your Meme",
@@ -291414,14 +292271,14 @@
       "Change.org",
       "Avaaz",
       "Mattilsynet",
-      "Folkehelseinstituttet/FHI",
+      "Folkehelseinstituttet/FHI/FHI.no",
       "Felleskatalogen",
-      "Norsk Helseinformatikk/NHI",
+      "Norsk Helseinformatikk/NHI/NHI.no",
       "Apotek 1",
       "Vitusapotek",
       "Boots",
       "Farmasiet",
-      "Oda",
+      "Oda/Oda.no",
       "Kolonial.no",
       "Matprat",
       "Godt.no",
@@ -291436,11 +292293,9 @@
       "Uber Eats",
       "Tesla.com",
       "Samsung.com",
-      "IKEA/ikea.com",
-      "H&M/hm.com",
       "Nike",
       "Adidas",
-      "XXL",
+      "XXL/XXL.no",
       "Sport 1",
       "Intersport",
       "Power",
@@ -291449,7 +292304,7 @@
       "Kjell & Company",
       "Clas Ohlson",
       "Biltema",
-      "Jula",
+      "Jula/Jula.no",
       "Europris",
       "Søstrene Grene",
       "Lekmer",
@@ -291482,7 +292337,6 @@
       "Karrierestart",
       "Jobbnorge",
       "Webcruiter",
-      "Tinder",
       "Bumble",
       "Hinge",
       "Happn",
@@ -291493,11 +292347,10 @@
       "Møteplassen",
       "Biip",
       "Origo",
-      "Habbo",
+      "Habbo/Habbo Hotel",
       "Penest.no",
       "Deiligst.no",
       "Kult.no",
-      "Myspace",
       "Friendster",
       "Orkut",
       "Google+",
@@ -291543,7 +292396,7 @@
       "Wix",
       "Squarespace",
       "WordPress/wordpress.com",
-      "Blogger",
+      "Blogger/Blogspot",
       "Blogg.no",
       "Weebly",
       "Shopify",
@@ -291610,7 +292463,7 @@
       "Pressfire",
       "Side2",
       "Se og Hør",
-      "Kk.no",
+      "Kk.no/KK",
       "Mammanett",
       "Klikk.no",
       "Kvinneguiden",
@@ -291620,7 +292473,7 @@
       "Dinside",
       "Tine.no",
       "Coop",
-      "Rema 1000",
+      "Rema 1000/Rema.no/Rema",
       "Proshop",
       "Dustin",
       "Inet",
@@ -291640,7 +292493,7 @@
       "Skype",
       "Google Meet",
       "AOL",
-      "MSN",
+      "MSN/MSN.com/MSN.no",
       "Lycos",
       "AltaVista",
       "Ecosia",
@@ -291669,7 +292522,7 @@
       "Hitta.se",
       "Regjeringen",
       "Stortinget",
-      "SSB",
+      "SSB/SSB.no/Statistisk sentralbyrå",
       "Epic Games",
       "Discogs",
       "Pitchfork",
@@ -291683,7 +292536,7 @@
       "Deliveroo",
       "Det Norske Akademis ordbok",
       "Bokhylla",
-      "Nasjonalbiblioteket",
+      "Nasjonalbiblioteket/NB.no",
       "Digitalarkivet",
       "MyHeritage",
       "Ancestry",
@@ -291697,7 +292550,7 @@
       "Upwork",
       "Skolemelding",
       "Visma Flyt",
-      "Udir",
+      "Udir/Udir.no",
       "Samordna opptak",
       "nettbank",
       "Adresseavisen",
@@ -291710,9 +292563,9 @@
       "Nettby",
       "Blink",
       "Omegle",
-      "Zara",
+      "Zara/Zara.com",
       "Boozt",
-      "Nelly",
+      "Nelly/Nelly.com",
       "Ellos",
       "Tine",
       "Ultimate Guitar",
@@ -291720,15 +292573,230 @@
       "1001spill",
       "Flashback",
       "Hemnet",
-      "FIFA",
+      "FIFA/FIFA.com",
       "UEFA",
       "Fotball.no",
       "Altomfotball",
       "Adobe",
       "Forskning.no",
-      "Campus Inkrement"
+      "Campus Inkrement",
+      "Lunarstorm",
+      "123spill/123spill.no",
+      "NSB/NSB.no",
+      "Avinor/Avinor.no",
+      "Foreldreportalen",
+      "WikiLeaks",
+      "Bilbasen/Bilbasen.no",
+      "Sesam/Sesam.no",
+      "Trustpilot",
+      "Excite",
+      "Ozon",
+      "Mail.ru",
+      "Geocities",
+      "Napster",
+      "Swefilmer",
+      "Dreamfilm",
+      "Popcorn Time",
+      "Putlocker",
+      "Megaupload",
+      "Office 365/Microsoft 365",
+      "Overleaf",
+      "Studocu",
+      "Chegg",
+      "SparkNotes",
+      "Matematikk.org",
+      "Matematikk.net",
+      "Gyldendal/Gyldendal.no",
+      "Aschehoug",
+      "Cappelen Damm",
+      "Kikora",
+      "Vigo/Vigo.no",
+      "Utdanning.no",
+      "Lommelegen/Lommelegen.no",
+      "Doktoronline/Doktoronline.no",
+      "Ung.no",
+      "Kripos",
+      "Minside/Min side",
+      "UDI/UDI.no",
+      "Oslo kommune/Oslo.kommune.no",
+      "Varsom/Varsom.no",
+      "Inatur/Inatur.no",
+      "Visit Norway/Visitnorway.no",
+      "Skiinfo/Skiinfo.no",
+      "Fnugg/Fnugg.no",
+      "SkiStar/Skistar.com",
+      "Romerikes Blad/Rb.no",
+      "Nordlys/Nordlys.no",
+      "Drammens Tidende/Dt.no",
+      "Sunnmørsposten/Smp.no",
+      "Agderposten",
+      "Varden",
+      "Telemarksavisa/Ta.no",
+      "Budstikka",
+      "Oppland Arbeiderblad/Oa.no",
+      "Hamar Arbeiderblad/H-a.no",
+      "Nationen",
+      "Dagens.no",
+      "NRKbeta/NRK beta",
+      "P3.no/NRK P3",
+      "P4/P4.no",
+      "Radio Norge",
+      "NRJ",
+      "Side3",
+      "Elle/Elle.no",
+      "Costume/Costume.no",
+      "Melk.no",
+      "Det søte liv/Detsoteliv.no/Detsoteliv",
+      "Oppskrift.no",
+      "Meny/Meny.no",
+      "Kiwi/Kiwi.no",
+      "Domino's/Dominos/Dominos.no",
+      "Platekompaniet/Platekompaniet.no",
+      "Tanum/Tanum.no",
+      "Bokkilden/Bokkilden.no",
+      "Haugenbok/Haugenbok.no",
+      "Stylepit",
+      "Smartclub/Smartclub.no",
+      "Bubbleroom",
+      "NA-KD/NAKD",
+      "Gina Tricot",
+      "Cubus/Cubus.no",
+      "Milrab/Milrab.no",
+      "Fjellsport/Fjellsport.no",
+      "Obs Bygg/Obsbygg.no",
+      "Maxbo/Maxbo.no",
+      "Bohus/Bohus.no",
+      "Jysk/Jysk.no",
+      "Skeidar",
+      "Blivakker/Blivakker.no",
+      "Kicks/Kicks.no",
+      "Lyko/Lyko.no",
+      "Sephora",
+      "Lekia",
+      "Nille/Nille.no",
+      "Flying Tiger",
+      "Interflora/Interflora.no",
+      "Mester Grønn",
+      "Mittanbud/Mittanbud.no",
+      "Hjemla",
+      "Bruktbil/Bruktbil.no",
+      "Bytbil",
+      "Letgo",
+      "QXL/QXL.no",
+      "ODEON Kino/Odeonkino.no",
+      "AZLyrics",
+      "Songsterr",
+      "Musescore",
+      "GOG/GOG.com",
+      "RuneScape",
+      "Club Penguin",
+      "GoSupermodel",
+      "MovieStarPlanet",
+      "Stardoll",
+      "Neopets",
+      "Armor Games",
+      "CrazyGames",
+      "Agar.io",
+      "Slither.io",
+      "Skribbl/Skribbl.io",
+      "JetPunk",
+      "Gjetteløs",
+      "Quizizz",
+      "Chess24",
+      "NRK Sport",
+      "VG Live/VG Livesport",
+      "Soccerway",
+      "Skiforbundet/Skiforbundet.no",
+      "Langrenn.com",
+      "ProCyclingStats",
+      "Daily Mirror/Mirror",
+      "Wall Street Journal/WSJ",
+      "Time/Time Magazine",
+      "Business Insider",
+      "The Onion",
+      "Dagens Nyheter/DN.se",
+      "Trafikanten/Trafikanten.no",
+      "Rutebok/Rutebok.no",
+      "FlixBus",
+      "Vrbo",
+      "Hostelworld",
+      "Restplass/Restplass.no",
+      "Rentalcars/Rentalcars.com",
+      "Hertz/Hertz.no",
+      "DFDS",
+      "Flightradar24/Flightradar",
+      "MarineTraffic",
+      "Waze",
+      "OpenStreetMap",
+      "Finanstilsynet",
+      "Sbanken/Sbanken.no/Skandiabanken",
+      "Storebrand/Storebrand.no",
+      "Gjensidige/Gjensidige.no",
+      "Tryg/Tryg.no",
+      "Finansportalen/Finansportalen.no",
+      "Oslo Børs",
+      "Strømtest/Hva koster strømmen/Hvakosterstrommen.no",
+      "Nord Pool/Nordpool",
+      "Telenor/Telenor.no",
+      "Telia/Telia.no",
+      "Ice/Ice.no",
+      "Lyd & Bilde/Lyd og Bilde",
+      "Google Scholar",
+      "ResearchGate",
+      "PubMed",
+      "JSTOR",
+      "Oria",
+      "Cristin",
+      "Idunn",
+      "Lokalhistoriewiki/Lokalhistoriewiki.no",
+      "Norgeshistorie/Norgeshistorie.no",
+      "Clue/Clue.no",
+      "Kryssord.org/Kryssord.no/Kryssordhjelp",
+      "Rimordboka/Rimordbok",
+      "Dictionary.com",
+      "Thesaurus/Thesaurus.com",
+      "Merriam-Webster",
+      "Bibel.no/Bibelen.no/Bible.com",
+      "Amnesty/Amnesty.no",
+      "Røde Kors/Rodekors.no",
+      "eHarmony",
+      "C-date",
+      "Badoo",
+      "Gaysir/Gaysir.no",
+      "Chatroulette",
+      "ICQ",
+      "Mentimeter/Menti",
+      "Padlet",
+      "SurveyMonkey",
+      "Doodle/Doodle.com",
+      "Eventbrite",
+      "Hoopla/Hoopla.no",
+      "Meetup",
+      "Bloglovin",
+      "Pixabay",
+      "xkcd",
+      "LiveLeak",
+      "Bored Panda/Boredpanda",
+      "LADbible",
+      "UNILAD",
+      "Barstool Sports",
+      "Leboncoin",
+      "Manpower",
+      "Karriere.no",
+      "Legelisten/Legelisten.no",
+      "Barnehagefakta/Barnehagefakta.no",
+      "Altibox",
+      "Tibber",
+      "Fjordkraft/Fjordkraft.no",
+      "Hafslund",
+      "Babyverden/Babyverden.no",
+      "Barnimagen/Barnimagen.com",
+      "Libero"
     ],
     "alias": {
+      "1881": [
+        "1881.no"
+      ],
       "proff": [
         "Proff.no"
       ],
@@ -291774,6 +292842,26 @@
       ],
       "bing": [
         "Bing Maps"
+      ],
+      "twitter": [
+        "X.com"
+      ],
+      "ebay": [
+        "Pirate Bay"
+      ],
+      "bbc": [
+        "BBC.com"
+      ],
+      "svt": [
+        "SVT.se"
+      ],
+      "finnno": [
+        "Finn reise",
+        "Finn eiendom",
+        "Finn torget"
+      ],
+      "tui": [
+        "TUI.no"
       ]
     }
   },
@@ -291967,7 +293055,11 @@
       "Beijiang",
       "Nanpan",
       "Lijiang/Li-elva",
-      "Jiu"
+      "Jiu",
+      "Kampar",
+      "Pur",
+      "Tom",
+      "Katun"
     ],
     "alias": {
       "xi": [
@@ -291993,7 +293085,8 @@
         "Huang Ho",
         "Hwang Ho",
         "Yellow River",
-        "Hoangho"
+        "Hoangho",
+        "Gulefloden"
       ],
       "eufrat": [
         "Euphrates"
@@ -292022,7 +293115,9 @@
       "denrodeelv": [
         "Red River",
         "Rødelva",
-        "Song Hong"
+        "Song Hong",
+        "Rødefloden",
+        "Røde flod"
       ],
       "amur": [
         "Heilong Jiang",
@@ -292102,7 +293197,9 @@
       "Chef",
       "Hail Caesar",
       "Friends & Lovers",
-      "Sr."
+      "Sr.",
+      "That's Adequate",
+      "Greaser's Palace"
     ],
     "alias": {
       "avengersendgame": [
@@ -292262,7 +293359,10 @@
       "Incredibles 2/De utrolige 2",
       "Strictly Business",
       "Afro Samurai/Resurrection",
-      "Damaged"
+      "Damaged",
+      "Magic Sticks",
+      "Attack of the Clones/Star Wars: Episode II – Attack of the Clones/Klonene angriper/Star Wars Episode II: Klonene angriper/Star Wars Episode 2 - Klonene Angriper/Star Wars: Episode II - Klonene angriper/Star Wars: episode II: Klonene angriper/Star Wars Episode II/Star Wars Episode 2/Episode II",
+      "Revenge of the Sith/Star Wars: Episode III – Revenge of the Sith/Sithfyrstens hevn/Star Wars Episode III: Sithene tar hevn/Star Wars Episode III: Die Rache der Sith/Star Wars Episode III/Episode III"
     ],
     "alias": {
       "diehardwithavengeance": [
@@ -292273,21 +293373,6 @@
       "starwarsepisodei": [
         "Star Wars: Episode I – The Phantom Menace",
         "The Phantom Menace",
-        "Star Wars: Episode II – Attack of the Clones",
-        "Attack of the Clones",
-        "Star Wars: Episode III – Revenge of the Sith",
-        "Revenge of the Sith",
-        "Klonene angriper",
-        "Sithfyrstens hevn",
-        "Star Wars Episode III: Sithene tar hevn",
-        "Star Wars Episode III: Die Rache der Sith",
-        "Star Wars Episode III",
-        "Star Wars Episode II: Klonene angriper",
-        "Star Wars Episode 2 - Klonene Angriper",
-        "Star Wars: Episode II - Klonene angriper",
-        "Star Wars: episode II: Klonene angriper",
-        "Star Wars Episode II",
-        "Star Wars Episode 2",
         "Star Wars 1 to 3",
         "Star Wars 1-3",
         "Star Wars I to III",
@@ -292403,8 +293488,7 @@
     "ekstra": [
       "Bank of America Tower",
       "Steinway Tower/111 West 57th Street",
-      "One Vanderbilt",
-      "30 Hudson Yards",
+      "30 Hudson Yards/The Edge/Edge",
       "MetLife Building",
       "Seagram Building",
       "Trump International Hotel and Tower (Chicago)",
@@ -292419,11 +293503,11 @@
       "Torre de Cristal",
       "Torre Espacio",
       "Cuatro Torres",
-      "Unicredit Tower",
+      "Unicredit Tower/UniCredit-tårnet",
       "Bosco Verticale",
       "Main Tower",
       "Tour Montparnasse",
-      "Tour First",
+      "Tour First/First Tower",
       "Cheesegrater/Leadenhall Building",
       "Heron Tower",
       "22 Bishopsgate",
@@ -292439,7 +293523,7 @@
       "Millennium Tower (Wien)",
       "DC Tower/Donau City Tower",
       "Prime Tower",
-      "Roche Tower",
+      "Roche Tower/Roche-tårnet",
       "Maastoren",
       "Kista Science Tower",
       "Victoria Tower",
@@ -292466,7 +293550,7 @@
       "Roppongi Hills/Mori Tower",
       "Sunshine 60",
       "Shinjuku Park Tower",
-      "Tokyo Metropolitan Government Building",
+      "Tokyo Metropolitan Government Building/Tokyo rådhus",
       "Mode Gakuen Cocoon Tower",
       "Guoco Tower",
       "Exchange 106",
@@ -292474,7 +293558,7 @@
       "Baiyoke Tower II",
       "MahaNakhon/King Power MahaNakhon",
       "Landmark 81",
-      "Bitexco Financial Tower",
+      "Bitexco Financial Tower/Bitexco-tårnet",
       "Keangnam Hanoi Landmark Tower",
       "Gama Tower",
       "Autograph Tower",
@@ -292516,8 +293600,8 @@
       "53W53",
       "One57",
       "Torre Iberdrola",
-      "Allianz Tower/Torre Isozaki",
-      "Generali Tower/Torre Hadid",
+      "Allianz Tower/Torre Isozaki/Isozaki-tårnet",
+      "Generali Tower/Torre Hadid/Hadid-tårnet/Generali-tårnet",
       "Post Tower",
       "One Blackfriars",
       "The Scalpel",
@@ -292544,21 +293628,21 @@
       "Torre Mayor",
       "Lusail Plaza",
       "IFC/IFC 2",
-      "HSBC-bygningen",
+      "HSBC-bygningen/HSBC-bygget",
       "Jardine House",
       "Tanjong Pagar Centre",
       "Lotte Center",
-      "Baiyoke Tower",
+      "Baiyoke Tower/Baiyoke/Baiyoke Sky",
       "Azabudai Hills",
       "Tokyo Midtown",
       "Roppongi Hills Mori Tower",
       "Gran Torre",
       "Torre BBVA",
       "Torre Unicredit",
-      "Kulturpalasset",
+      "Kulturpalasset/Kultur- og vitenskapspalasset",
       "Stalins søstre/De syv søstrene/Seven Sisters",
-      "Moskva statsuniversitet/Lomonosov-universitetet",
-      "Ukraina-hotellet",
+      "Moskva statsuniversitet/Lomonosov-universitetet/Moskva-universitetet",
+      "Ukraina-hotellet/Hotel Ukraina/Hotel Ukraine",
       "Highlight Towers",
       "Uptown München",
       "Millennium Tower",
@@ -292594,21 +293678,106 @@
       "Greenland Center",
       "Zifeng Tower/Greenland Square Zifeng Tower",
       "Two Prudential Plaza",
-      "Trump Tower Chicago"
+      "Trump Tower Chicago",
+      "Scandic Lerkendal/Lerkendal",
+      "SAS-hotellet/SAS-hotellet i Oslo/Radisson Blu Scandinavia/Radisson Blu Scandinavia Hotel",
+      "Høyblokka/Høyblokken/Regjeringskvartalet",
+      "Time Warner Center/Deutsche Bank Center",
+      "Tribune Tower/Chicago Tribune Tower",
+      "Aqua Tower",
+      "Bank of America Corporate Center",
+      "One Liberty Place",
+      "Devon Energy Center",
+      "Reunion Tower",
+      "Panorama Tower",
+      "Commerce Court",
+      "Absolute World/Marilyn Monroe-tårnene",
+      "Strata/Strata SE1/The Razor/Razor",
+      "Trellick Tower",
+      "Grenfell Tower",
+      "Deansgate Square",
+      "Senate House",
+      "Grande Arche/La Grande Arche",
+      "Incity/Tour Incity",
+      "Le Crayon/Tour Part-Dieu",
+      "Kollhoff-Tower",
+      "Sony Center",
+      "Park Inn/Park Inn Berlin",
+      "Omniturm",
+      "BMW-tårnet/BMW Tower/BMW Vierzylinder/BMW-Vierzylinder",
+      "Hochhaus Herrengasse",
+      "Gate of Europe/KIO-tårnene",
+      "Torre Mapfre",
+      "Hotel W/W Barcelona/Hotel W i Barcelona",
+      "Gran Hotel Bali",
+      "Torre Sevilla",
+      "Torre Vasco da Gama",
+      "Rembrandttoren/Rembrandt Tower",
+      "Zalmhaventoren/De Zalmhaven",
+      "Boerentoren/KBC-tårnet",
+      "Finanstårnet/Finance Tower",
+      "Läppstiftet/Lilla Bommen",
+      "Skanskaskrapan",
+      "Wenner-Gren Center",
+      "Hötorgsskraporna/Hötorgsskrapene/Hötorgskraporna",
+      "Kungstornen/Kungstårnene",
+      "Norra tornen",
+      "Söder Torn",
+      "Skatteskrapan",
+      "SAS Royal Hotel/SAS Royal Hotel i København",
+      "Axel Towers",
+      "Bella Sky",
+      "Codanhus",
+      "Lighthouse/Lighthouse Aarhus/Aarhus Lighthouse",
+      "Hotel Torni/Torni",
+      "Majakka",
+      "Swissôtel Tallinn",
+      "Akademiet i Riga/Vitenskapsakademiet i Riga",
+      "Złota 44/Zlota 44",
+      "Rondo 1",
+      "Athens Tower",
+      "Zorlu Center",
+      "Ciel/Ciel Tower",
+      "Dubai Creek Tower",
+      "World One",
+      "Imperial Towers",
+      "Antilia",
+      "State Tower",
+      "UOB Plaza",
+      "Raffles City",
+      "Wisma 46",
+      "CCTV-bygget/CCTV-hovedkvarteret",
+      "Shibuya Scramble Square/Shibuya Sky",
+      "63 Building/Building 63",
+      "Torre Colpatria/Colpatria",
+      "Parque Central/Torres de Parque Central",
+      "Banespa/Altino Arantes/Farol Santander",
+      "Edifício Martinelli/Martinelli",
+      "Yachthouse",
+      "Torre KOI",
+      "KK100",
+      "Nakatomi Plaza/Nakatomi",
+      "UAP Tower"
     ],
     "alias": {
       "barcode": [
-        "Bjørvika-barcode"
+        "Bjørvika-barcode",
+        "PwC-bygget",
+        "Deloitte-bygget",
+        "DNB-bygget",
+        "KLP-bygget"
       ],
       "petronastowers": [
         "Petronas Twin Towers",
         "Petronas-tårnene"
       ],
       "q1": [
-        "Q1 Tower"
+        "Q1 Tower",
+        "Q1 Gold Coast"
       ],
       "merdeka118": [
-        "PNB 118"
+        "PNB 118",
+        "Merdeka-tårnet"
       ],
       "pirellitarnet": [
         "Pirellone",
@@ -292621,7 +293790,8 @@
         "Sears"
       ],
       "burjkhalifa": [
-        "Burj Dubai"
+        "Burj Dubai",
+        "Burj"
       ],
       "taipei101": [
         "Taipei World Financial Center"
@@ -292641,7 +293811,9 @@
       ],
       "rockefellercenter": [
         "30 Rock",
-        "Comcast Building"
+        "Comcast Building",
+        "Rockefeller",
+        "Top of the Rock"
       ],
       "internationalcommercecentre": [
         "ICC"
@@ -292651,6 +293823,29 @@
       ],
       "cayantower": [
         "Infinity Tower"
+      ],
+      "osloplaza": [
+        "Hotel Plaza",
+        "Radisson-hotellet"
+      ],
+      "worldtradecenter": [
+        "Tvillingtårna"
+      ],
+      "lakhtacenter": [
+        "Gazprom-tårnet",
+        "Gazprom-bygget"
+      ],
+      "kingdomcentre": [
+        "Kingdom-tårnet"
+      ],
+      "abrajalbait": [
+        "Mekka-tårnet"
+      ],
+      "shanghaitower": [
+        "Shanghai-tårnet"
+      ],
+      "shanghaiworldfinancialcenter": [
+        "SWFC"
       ]
     }
   },
@@ -292663,7 +293858,6 @@
       "Schenker",
       "Tuxedo",
       "Pine64/Pinebook",
-      "Raspberry Pi",
       "Purism",
       "Getac",
       "Durabook",
@@ -292673,14 +293867,14 @@
       "Data General",
       "Prime Computer",
       "Oric",
-      "Spectravideo",
+      "Spectravideo/Spectravision",
       "MSX",
       "Tatung",
       "Luxor/ABC 80",
       "ICL",
-      "Bull",
-      "Nixdorf",
-      "AST",
+      "Bull/Groupe Bull",
+      "Nixdorf/Siemens Nixdorf",
+      "AST/AST Research",
       "eMachines",
       "Dell XPS",
       "Inspiron",
@@ -292694,17 +293888,15 @@
       "IdeaPad",
       "MacBook Air",
       "MacBook Pro",
-      "iMac",
       "Mac mini",
       "Mac Pro",
       "Mac Studio",
       "Surface Pro",
       "Surface Laptop",
-      "Chromebook",
       "ZenBook",
       "VivoBook",
-      "TUF Gaming",
-      "Galaxy Book",
+      "TUF Gaming/TUF/Asus TUF",
+      "Galaxy Book/Samsung Galaxy Book",
       "Matebook",
       "Mi Notebook",
       "Redmibook",
@@ -292741,12 +293933,11 @@
       "Mycron",
       "Kontron",
       "Facit",
-      "ThinkPad",
+      "ThinkPad/Lenovo ThinkPad",
       "Commodore 64/C64",
       "Sanyo",
-      "Philips",
       "Schneider",
-      "Apple Lisa",
+      "Apple Lisa/Lisa",
       "ASRock",
       "Google Pixelbook",
       "Microsoft Surface",
@@ -292756,11 +293947,125 @@
       "ROG/Republic of Gamers",
       "Xiaomi Mi Notebook",
       "Medion Erazer",
-      "Casio"
+      "Casio",
+      "Altair/Altair 8800",
+      "Ericsson",
+      "Seagate",
+      "Yoga/Lenovo Yoga",
+      "ZBook/HP ZBook",
+      "Acer Nitro/Nitro",
+      "Acer Swift/Swift",
+      "Toshiba Satellite/Satellite/Tecra/Toshiba Tecra",
+      "LifeBook/Fujitsu LifeBook",
+      "LG Gram/Gram",
+      "Valve/Steam Deck/Steam Machine",
+      "Regnecentralen/RC",
+      "Scandis",
+      "UNIVAC",
+      "ENIAC",
+      "Burroughs",
+      "NCR",
+      "Control Data/Control Data Corporation/CDC",
+      "Amdahl",
+      "Zuse",
+      "Symbolics",
+      "Northgate",
+      "Zeos",
+      "Maxdata",
+      "Highscreen/Vobis",
+      "Mesh",
+      "Evesham",
+      "Targa",
+      "Averatec",
+      "Everex",
+      "Voodoo PC/Voodoo",
+      "Puget Systems",
+      "Sager",
+      "Eluktronics",
+      "Palit",
+      "EVGA",
+      "Biostar",
+      "Foxconn",
+      "Quanta",
+      "Wistron",
+      "Pegatron",
+      "Inventec",
+      "GEEKOM",
+      "Haier",
+      "Hasee",
+      "Hisense",
+      "Inspur",
+      "Great Wall",
+      "Positivo",
+      "Slimbook",
+      "Entroware",
+      "Khadas",
+      "Arduino",
+      "BeagleBone",
+      "Konica Minolta",
+      "Data Respons",
+      "Fractal Design/Fractal",
+      "Phanteks",
+      "be quiet!",
+      "Lian Li",
+      "SteelSeries",
+      "HyperX",
+      "Roccat",
+      "Crucial",
+      "SanDisk",
+      "Maxtor",
+      "Quantum",
+      "Iomega",
+      "Creative/Creative Labs/Sound Blaster",
+      "3dfx",
+      "Matrox",
+      "ATI/Radeon",
+      "Qualcomm/Snapdragon",
+      "ARM",
+      "Cyrix",
+      "Transmeta",
+      "HTC",
+      "Netgear",
+      "D-Link",
+      "TP-Link",
+      "Linksys",
+      "Zyxel",
+      "Ubiquiti",
+      "AOC",
+      "ViewSonic",
+      "Iiyama",
+      "Eizo",
+      "G.Skill",
+      "TeamGroup",
+      "Adata",
+      "Patriot",
+      "OCZ",
+      "Thermaltake",
+      "Antec",
+      "Noctua",
+      "Trust",
+      "Genius",
+      "Peaq",
+      "Denver",
+      "Prestigio",
+      "Archos",
+      "OLPC/One Laptop per Child",
+      "Shark Gaming/Shark",
+      "Føniks",
+      "Dustin",
+      "GPD",
+      "Ayaneo",
+      "OneXPlayer",
+      "Nintendo",
+      "Magnavox",
+      "Mattel",
+      "Coleco"
     ],
     "alias": {
       "digital": [
-        "Digital Equipment"
+        "Digital Equipment",
+        "PDP",
+        "VAX"
       ],
       "sony": [
         "Sony Vaio"
@@ -292770,7 +294075,8 @@
         "TRS-80"
       ],
       "hp": [
-        "Hewlett-Packard"
+        "Hewlett-Packard",
+        "HPE"
       ],
       "fujitsu": [
         "Fujitsu Siemens"
@@ -292781,7 +294087,9 @@
       "apple": [
         "Mac",
         "Macintosh",
-        "MacBook"
+        "MacBook",
+        "Apple Macintosh",
+        "iPad"
       ],
       "sinclair": [
         "ZX Spectrum"
@@ -292791,24 +294099,59 @@
       ],
       "sunmicrosystems": [
         "Sun"
+      ],
+      "commodore": [
+        "Commodore Amiga"
+      ],
+      "ibm": [
+        "IBM PC",
+        "PS2"
+      ],
+      "dragon": [
+        "Dragon 32"
+      ],
+      "norskdata": [
+        "Nord-1",
+        "Nord-10"
+      ],
+      "msi": [
+        "MSI Gaming",
+        "Micro-Star"
+      ],
+      "nvidia": [
+        "GeForce"
+      ],
+      "amd": [
+        "Ryzen"
+      ],
+      "intel": [
+        "Pentium",
+        "Celeron",
+        "Xeon"
+      ],
+      "medion": [
+        "Akoya"
+      ],
+      "texasinstruments": [
+        "Texas Instruments TI-99",
+        "TI-99"
       ]
     }
   },
   "Nevn et sted, en bydel eller et strøk i Kristiansand": {
     "ekstra": [
-      "Voie",
-      "Augland",
+      "Augland/Auglandskollen",
       "Kjosbukta",
-      "Bråvann",
-      "Andøya",
+      "Bråvann/Bråvannsåsen",
+      "Andøya/Andøyfaret",
       "Kroodden",
       "Fiskå",
       "Fiskåtangen",
       "Bredalsholmen",
       "Lumber",
       "Ålefjær",
-      "Finsland",
-      "Tangvall",
+      "Finsland/Finslandsvannet",
+      "Tangvall/Tangvall i Søgne",
       "Langenes",
       "Eikeland",
       "Rosseland",
@@ -292832,19 +294175,17 @@
       "Jegersberg",
       "Jegersberg gård",
       "Sparebanken Sør Arena/SØR Arena",
-      "Idda",
+      "Idda/Idda Arena",
       "Aquarama",
       "Universitetet i Agder/UiA",
       "Campus Kristiansand",
-      "Sørlandssenteret",
-      "Vågsbygd senter",
+      "Vågsbygd senter/Amfi Vågsbygd",
       "Lundsbroa/Lundsbrua",
       "Gamle Varoddbru",
-      "Otra",
       "Topdalsfjorden",
       "Topdalselva",
       "Kristiansandsfjorden",
-      "Bertesbukta",
+      "Bertesbukta/Bertes",
       "Grønningen fyr",
       "Oksøy fyr",
       "Odderøya fyr",
@@ -292855,11 +294196,11 @@
       "Hånesheia",
       "Kvarstein",
       "Timenes",
-      "Eg sykehus/Sørlandet sykehus/Sykehuset",
+      "Eg sykehus/Sørlandet sykehus/Sykehuset/Eg sykehusområde",
       "Lund torv",
       "Lundsiden",
       "Grim torv",
-      "Grimsmyra",
+      "Grimsmyra/Grimsvollen",
       "Bjørndalen",
       "Kolsdalen",
       "Hamreheia",
@@ -292888,7 +294229,7 @@
       "Hellersøy",
       "Helgøya (Søgne)",
       "Kardemomme by",
-      "Rona",
+      "Rona/Rona senter",
       "Galgeberg",
       "Hannevika",
       "Sødal",
@@ -292927,7 +294268,60 @@
       "Agder naturmuseum/Naturmuseum",
       "Kristiansand museum",
       "Møvik",
-      "Oksøy"
+      "Oksøy",
+      "Trekanten/Trekanten senter",
+      "Enrum",
+      "Dueknipen",
+      "Lahelle",
+      "Kristiansand kino",
+      "Kristiansand katedralskole/Kristiansand katedralskole Gimle",
+      "Åros/Åros camping/Åros feriesenter",
+      "Agder teater",
+      "Østre Strandgate",
+      "Setesdalsveien",
+      "Øvre Lund",
+      "Nedre Lund",
+      "Østerveien",
+      "Solsletta",
+      "Rigetjønn",
+      "Kokleheia",
+      "Gimlevang",
+      "Gimletroll",
+      "Artillerivollen",
+      "Møllevannsveien/Møllevann",
+      "Klappane",
+      "Tinntjønn",
+      "Breimyr/Breimyrkrysset",
+      "Vågsbygdveien",
+      "Kirsten Flagstads vei",
+      "Haus",
+      "Elkem/Elkem Fiskaa",
+      "Nikkelverket/Falconbridge/Glencore/Glencore Nikkelverk",
+      "Grovikheia",
+      "Kvarenes/Kvarnes/Kvarenesheia/Kvarnesheia",
+      "Sukkevannet/Sukkevann",
+      "Flekkerøytunnelen",
+      "Lindebø/Lindebøskauen",
+      "Nupenparken/Nupen",
+      "Caledonien/Radisson Blu Caledonien/Hotel Caledonien",
+      "Holbergs gate",
+      "Øvre torv",
+      "Slottsquartalet/Slottet kjøpesenter",
+      "Sandens/Sandens kjøpesenter",
+      "3. stampe/tredje stampe/Stampene/1. stampe",
+      "Baneheiveien",
+      "Kvernhusvannet",
+      "Høietun",
+      "Høllesanden",
+      "Linnegrøvan",
+      "Leireheia",
+      "Tofteland/Toftelandsåsen",
+      "Kjellandsheia",
+      "Birkelid",
+      "Travparken/Sørlandets Travpark",
+      "Saltholmen fyr/Saltholmen",
+      "Kjøita/Kjøita park",
+      "CB-bryggeriet/Christianssands Bryggeri"
     ],
     "alias": {
       "markensgate": [
@@ -292938,6 +294332,41 @@
       ],
       "kjevik": [
         "Kristiansand lufthavn"
+      ],
+      "christiansholmfestning": [
+        "Festningen",
+        "Kristiansholm"
+      ],
+      "presteheia": [
+        "Prestebakken"
+      ],
+      "hellemyr": [
+        "Hellemyrtoppen",
+        "Hellemyrstoppen"
+      ],
+      "slettheia": [
+        "Slettheiveien"
+      ],
+      "stromme": [
+        "Strømsdalen",
+        "Strømsheia"
+      ],
+      "kunstsilo": [
+        "Siloen"
+      ],
+      "ravnedalen": [
+        "Ravnedalsparken"
+      ],
+      "torridal": [
+        "Torridalsveien"
+      ],
+      "dyreparken": [
+        "Dyreparken i Kristiansand",
+        "Kaptein Sabeltanns verden",
+        "Abra Havn"
+      ],
+      "tangen": [
+        "Tangenområdet"
       ]
     }
   },
@@ -293285,19 +294714,19 @@
       "hulkegråte",
       "tutgråte",
       "bryte ut i gråt",
-      "briste i gråt",
+      "briste i gråt/skjære i gråt",
       "sette i å gråte",
       "få tårer i øynene",
       "tårene renner",
       "gråte som en foss",
-      "gråte som et barn",
+      "gråte som et barn/gråte som en unge/gråte som pisket",
       "gråte øynene ut/gråte ut",
       "gråte seg ut",
       "blanke øyne",
       "rødgråten",
       "gråtkvalt",
       "gråtferdig",
-      "på gråten",
+      "på gråten/være på gråt",
       "nær gråten",
       "ha gråten i halsen",
       "klump i halsen",
@@ -293343,21 +294772,19 @@
       "klynking",
       "sipping",
       "tuting",
-      "skrike",
-      "skrik",
+      "skrik/skriking",
       "hyl",
       "tåreflom",
-      "tåreflod",
+      "tåreflod/tåreflo",
       "gråtende",
-      "tårer i øynene",
+      "tårer i øynene/bli våt i øynene/våt i øynene",
       "blank i øynene",
       "bli blank i øynene",
-      "ta en skvett",
+      "ta en skvett/ta seg en skvett",
       "sutrete",
       "sippete",
       "jammer",
       "jamring",
-      "vræle",
       "vræl",
       "brøle",
       "brøl",
@@ -293368,7 +294795,35 @@
       "buhuu",
       "grått sitt",
       "grenje",
-      "grenja"
+      "grenja",
+      "flenne",
+      "belje/belja",
+      "ta til å gråte/begynne å gråte/ta en gråt/ta seg en gråt",
+      "få noe i øyet",
+      "bli rørt/bli emosjonell",
+      "surve",
+      "miste fatningen",
+      "pipe",
+      "hylskrike",
+      "snøfte",
+      "gråte høyt/gråte stille/gråte bittert/gråte sårt/gråte av glede/gråte hemningsløst",
+      "gråte på skulderen",
+      "la tårene trille/la tårene falle/la tårene strømme/la tårene renne/slippe tårene løs",
+      "gråtetokt/gråtetokter",
+      "grining",
+      "gråting",
+      "bræke/bræla",
+      "kvine",
+      "gremme seg/gremmes",
+      "lamentere",
+      "sipa/sippegråte",
+      "skjelve i underleppa/skjelvende underleppe",
+      "sobbing/crying/weeping",
+      "få ut følelsene",
+      "gå i oppløsning/oppløses i tårer",
+      "geipe",
+      "snufsegråte",
+      "sildre"
     ],
     "alias": {
       "jamre": [
@@ -293376,6 +294831,17 @@
       ],
       "sorge": [
         "sørge over"
+      ],
+      "brytesammen": [
+        "knekke sammen",
+        "få et sammenbrudd"
+      ],
+      "tarenetriller": [
+        "tårene spretter",
+        "tårene spruter",
+        "tårene strømmer",
+        "tårene flommer",
+        "tårene sitter løst"
       ]
     }
   },
@@ -293387,7 +294853,7 @@
       "Ljubljana slott/Ljubljana-borgen",
       "Książ",
       "Moszna",
-      "Bratislava slott",
+      "Bratislava slott/Bratislava-borgen/Bratislava hrad",
       "Bojnice",
       "Český Krumlov slott",
       "Lednice",
@@ -293395,7 +294861,7 @@
       "Vajdahunyad",
       "Eger festning",
       "Schloss Belvedere/Belvedere",
-      "Hohensalzburg",
+      "Hohensalzburg/Salzburg festning",
       "Burg Kreuzenstein",
       "Burg Eltz/Eltz",
       "Herrenchiemsee",
@@ -293417,7 +294883,7 @@
       "Schloss Sigmaringen",
       "Schloss Drachenburg",
       "Kaiserburg (Nürnberg)",
-      "Coburg (Veste Coburg)",
+      "Coburg (Veste Coburg)/Coburg slott/Coburg",
       "Château de Chantilly",
       "Château d'Amboise/Amboise",
       "Château de Blois",
@@ -293428,7 +294894,7 @@
       "Château du Haut-Kœnigsbourg/Haut-Kœnigsbourg",
       "Palais des Papes/Pavekpalasset i Avignon",
       "Château de Gruyères",
-      "Schloss Thun",
+      "Schloss Thun/Thun slott/Thun",
       "Lenzburg",
       "Castello Sforzesco",
       "Castel del Monte",
@@ -293454,7 +294920,6 @@
       "Arundel Castle",
       "Bamburgh Castle",
       "Highclere Castle/Downton Abbey",
-      "Hampton Court",
       "Blenheim Palace",
       "Urquhart Castle",
       "Dunnottar",
@@ -293467,16 +294932,16 @@
       "Pembroke Castle",
       "Bunratty Castle",
       "Kilkenny Castle",
-      "Dublin Castle",
+      "Dublin Castle/Dublin slott",
       "Ashford Castle",
       "Rock of Cashel",
       "Trim Castle",
       "Dunluce Castle",
       "Carrickfergus Castle",
       "Belfast Castle",
-      "Muiderslot",
+      "Muiderslot/Muiden",
       "Het Loo/Paleis Het Loo",
-      "Gravensteen",
+      "Gravensteen/Grevens borg/Greveborgen i Gent",
       "Kasteel de Haar/De Haar",
       "Vianden",
       "Château de Vianden",
@@ -293500,10 +294965,8 @@
       "Marselisborg",
       "Spøttrup",
       "Hammershus",
-      "Håkonshallen",
       "Rosenkrantztårnet",
       "Fredriksten festning",
-      "Oscarshall",
       "Bygdøy kongsgård",
       "Skaugum",
       "Stiftsgården",
@@ -293515,7 +294978,6 @@
       "Sverresborg",
       "Baroniet Rosendal",
       "Gamlehaugen",
-      "Kremlin/Kreml",
       "Katarinapalasset",
       "Pavlovsk",
       "Peter og Paul-festningen",
@@ -293567,12 +295029,12 @@
       "Dunrobin Castle",
       "Blair Castle",
       "Castel Gandolfo",
-      "Palazzo Pitti",
+      "Palazzo Pitti/Pitti-palasset",
       "Dogepalasset/Palazzo Ducale",
       "Palazzo Vecchio",
       "Reggia di Venaria",
       "Castello Estense",
-      "Tre Kronor",
+      "Tre Kronor/Stockholms gamle slott Tre kronor",
       "Sofiero",
       "Ulriksdal slott",
       "Haga slott",
@@ -293580,7 +295042,7 @@
       "Sønderborg slott",
       "Kastellet",
       "Raseborg",
-      "Hermannsborg/Narva festning/Narva slott",
+      "Hermannsborg/Narva festning/Narva slott/Hermannsfestningen/Narva-borgen/Narva",
       "Cēsis slott",
       "Riga slott",
       "Orava slott",
@@ -293594,14 +295056,13 @@
       "Château de Chaumont",
       "Château de Saumur",
       "Louvre-palasset",
-      "Élysée-palasset",
+      "Élysée-palasset/Élysée",
       "Malmaison",
       "Fredensborg",
-      "Bohus festning/Bohus fästning",
+      "Bohus festning/Bohus fästning/Bohus",
       "Tavastehus slott",
       "Steinvikholm slott",
       "Heidelberger Schloss",
-      "Charlottenburg",
       "Lichtenstein",
       "Festung Hohensalzburg",
       "Hochosterwitz",
@@ -293609,9 +295070,9 @@
       "Kreuzenstein",
       "Bouzov",
       "Wawel-borgen",
-      "Kongeslottet i Warszawa/Zamek Królewski",
-      "Corvin/Corvin Castle",
-      "Budavári Palota/Buda Castle",
+      "Kongeslottet i Warszawa/Zamek Królewski/Warszawa slott",
+      "Corvin/Corvin Castle/Hunedoara",
+      "Budavári Palota/Buda Castle/Buda",
       "Bled/Blejski grad",
       "Kadriorg",
       "Blois",
@@ -293631,7 +295092,7 @@
       "Mouros",
       "Guimarães",
       "Sforza-borgen",
-      "Caserta",
+      "Caserta/Kongeslottet i Caserta",
       "Fenis",
       "Gruyères",
       "Bellinzona",
@@ -293648,7 +295109,7 @@
       "Stirling",
       "Urquhart",
       "Glamis",
-      "Cawdor",
+      "Cawdor/Macbeths slott",
       "Inveraray",
       "Dunrobin",
       "Caerphilly",
@@ -293668,7 +295129,7 @@
       "Svalereiret/Lastivchyne hnizdo",
       "Kamjanets-Podilskyj",
       "Nesvizj",
-      "Topkapı/Topkapi",
+      "Topkapı/Topkapi/Topkapi-palasset",
       "Dolmabahçe",
       "Bodrum slott",
       "Stormesterpalasset",
@@ -293704,7 +295165,240 @@
       "Fredriksten",
       "Vardøhus",
       "Kristiansten",
-      "Tønsberg slott/Slottsfjellet"
+      "Tønsberg slott/Slottsfjellet/Castrum Tunsbergis",
+      "Vaxholm/Vaxholms festning",
+      "Fort Boyard",
+      "Esztergom/Esztergom-borgen",
+      "Bogstad gård/Bogstad",
+      "Eidsvollsbygningen",
+      "Jarlsberg hovedgård/Jarlsberg",
+      "Fredrikstad festning",
+      "Kongsvinger festning",
+      "Munkholmen",
+      "Oscarsborg festning/Oscarsborg",
+      "Hamarhus",
+      "Ragnhildsholmen",
+      "Christiansholm festning/Christiansholm",
+      "Varberg/Varbergs fästning/Varberg festning",
+      "Helsingborgs slott/Kärnan",
+      "Citadellet/Landskrona citadell",
+      "Örbyhus/Örbyhus slott",
+      "Christian VIIs palé",
+      "Rosenholm/Rosenholm slott",
+      "Gammel Estrup",
+      "Eremitageslottet/Eremitagen",
+      "Charlottenlund/Charlottenlund slott",
+      "Tranekær/Tranekær slott",
+      "Bomarsund",
+      "Rakvere",
+      "Haapsalu/Haapsalu slott",
+      "Gediminas/Gediminas-tårnet/Vilnius slott",
+      "Lutsk/Lubart/Lubart-slottet",
+      "Bakhtsjisaraj",
+      "Kazan Kreml/Kreml i Kazan",
+      "Gattsjina",
+      "Oranienbaum",
+      "Sjlisselburg/Nøteborg",
+      "Marmorpalasset",
+      "Anitsjkov/Anitsjkov-palasset",
+      "Wilanów/Wilanów-palasset",
+      "Łazienki/Lazienki/Łazienki-palasset",
+      "Niedzica",
+      "Ogrodzieniec",
+      "Lublin slott/Lublin-slottet",
+      "Szczecin slott/Szczecin-slottet",
+      "Křivoklát",
+      "Valtice",
+      "Vyšehrad",
+      "Oravaborgen",
+      "Smolenice/Smolenice slott",
+      "Fertőd/Eszterháza",
+      "Fiskerbastionen",
+      "Eger slott/Egerborgen/Eger",
+      "Medvedgrad",
+      "Ptuj/Ptuj slott",
+      "Kruja/Skanderbegs borg",
+      "Berat/Berat-borgen",
+      "Lindos/Lindos Akropolis",
+      "Methoni",
+      "Yedikule",
+      "Beylerbeyi/Beylerbeyi-palasset",
+      "Çırağan/Ciragan/Çırağan-palasset",
+      "Mannheim slott",
+      "Karlsruhe slott",
+      "Ehrenbreitstein",
+      "Drachenfels",
+      "Augustusburg",
+      "Nordkirchen",
+      "Münster slott",
+      "Bückeburg",
+      "Herrenhausen",
+      "Wolfenbüttel",
+      "Wernigerode/Wernigerode slott",
+      "Quedlinburg",
+      "Friedenstein",
+      "Nürnberg slott/Kaiserburg",
+      "Plassenburg",
+      "Marienberg/Festung Marienberg",
+      "Residensen i München/Residenz München/Münchner Residenz",
+      "Schleissheim",
+      "Dresden slott/Residensslottet i Dresden",
+      "Albrechtsburg",
+      "Babelsberg/Babelsberg slott",
+      "Bellevue/Schloss Bellevue",
+      "Berlin slott/Berliner Schloss/Berliner Stadtschloss",
+      "Spandau citadell/Zitadelle Spandau",
+      "Rheinsberg/Rheinsberg slott",
+      "Oranienburg",
+      "Plön/Plön slott",
+      "Schallaburg",
+      "Dürnstein",
+      "Aggstein",
+      "Riegersburg",
+      "Laxenburg",
+      "Schloss Hof",
+      "Kufstein/Festung Kufstein",
+      "Gutenberg/Burg Gutenberg",
+      "Castelgrande",
+      "Habsburg/Schloss Habsburg",
+      "Oberhofen",
+      "Hallwyl",
+      "Munot",
+      "Angers slott/Château d'Angers/Angers",
+      "Valençay",
+      "Compiègne",
+      "Rambouillet",
+      "Tuileriepalasset/Tuileriene",
+      "Conciergerie",
+      "Peyrepertuse",
+      "Foix slott/Château de Foix",
+      "Puilaurens",
+      "Castelnaud",
+      "Hautefort",
+      "Josselin",
+      "Fougères",
+      "Vitré",
+      "Nantes slott/Slottet i Nantes",
+      "Fort La Latte",
+      "Falaise slott/Falaise",
+      "Caen slott/Château de Caen",
+      "Tarascon",
+      "Les Baux",
+      "Entrevaux",
+      "Fyrstepalasset i Monaco/Monaco-palasset/Fyrstepalasset",
+      "Apostoliske palass/Det apostoliske palass",
+      "Kongepalasset i Torino/Palazzo Reale i Torino",
+      "Venaria Reale",
+      "Stupinigi",
+      "Castelvecchio",
+      "Scaligerborgen/Scaliger-borgen i Sirmione/Sirmione",
+      "Malcesine",
+      "Hertugpalasset i Urbino/Urbino",
+      "Mantova/Palazzo Ducale i Mantova",
+      "San Leo",
+      "Gradara",
+      "Runkelstein",
+      "Forte di Bard",
+      "Normannerpalasset/Normannerpalasset i Palermo",
+      "Castello Ursino/Ursino",
+      "Donnafugata",
+      "Erice",
+      "Castello Maniace/Maniace",
+      "Guaita",
+      "Alcazaba of Málaga/Alcazaba i Málaga",
+      "Gibralfaro/Castillo de Gibralfaro",
+      "Aranjuez",
+      "Almudaina/La Almudaina",
+      "Peñíscola/Peniscola",
+      "Manzanares el Real",
+      "Olite",
+      "Santa Bárbara/Castillo de Santa Bárbara",
+      "Xàtiva",
+      "Morella",
+      "Belmonte",
+      "Consuegra",
+      "Butrón",
+      "Ponferrada",
+      "Almodóvar/Almodóvar del Río",
+      "Almería/Alcazaba i Almería",
+      "Gormaz",
+      "Maurerborgen/Maurernes borg",
+      "Queluz",
+      "Belém/Belém-palasset",
+      "Ajuda/Ajuda-palasset",
+      "Mafra",
+      "Belém-tårnet",
+      "Tomar",
+      "Almourol",
+      "Silves",
+      "Marvão",
+      "Bragança",
+      "Leiria",
+      "Binnenhof",
+      "Doorn/Huis Doorn",
+      "Valkenburg",
+      "Hoensbroek",
+      "Kasteel Doorwerth/Doorwerth",
+      "Het Steen/Steen/Steen i Antwerpen",
+      "Coudenberg",
+      "Beersel",
+      "Dinant/Dinant citadell",
+      "Namur/Namur citadell",
+      "Storhertugpalasset/Storhertugens palass",
+      "Beaufort/Beaufort slott",
+      "Clervaux",
+      "St. James' Palace/St. James's Palace",
+      "Whitehall Palace",
+      "Eltham Palace",
+      "Westminster-palasset/Palace of Westminster",
+      "Osborne House",
+      "Craigmillar/Craigmillar Castle",
+      "Kilchurn/Kilchurn Castle",
+      "Braemar/Braemar Castle",
+      "Crathes/Crathes Castle",
+      "Fyvie/Fyvie Castle",
+      "Bothwell/Bothwell Castle",
+      "Inverness/Inverness Castle",
+      "Skibo/Skibo Castle",
+      "Skipton/Skipton Castle",
+      "Conisbrough",
+      "Nottingham/Nottingham Castle",
+      "Dudley/Dudley Castle",
+      "Ludlow/Ludlow Castle",
+      "Stokesay",
+      "Goodrich/Goodrich Castle",
+      "Berkeley/Berkeley Castle",
+      "Sudeley/Sudeley Castle",
+      "Donnington/Donnington Castle",
+      "Rochester/Rochester Castle",
+      "Hastings/Hastings Castle",
+      "Pevensey/Pevensey Castle",
+      "Herstmonceux/Herstmonceux Castle",
+      "Sherborne/Sherborne Castle",
+      "Lulworth/Lulworth Castle",
+      "Longleat",
+      "Pendennis/Pendennis Castle",
+      "St Mawes/St Mawes Castle",
+      "St Michael's Mount/St. Michael's Mount",
+      "Restormel/Restormel Castle",
+      "Launceston/Launceston Castle",
+      "Colchester/Colchester Castle",
+      "Orford/Orford Castle",
+      "Raglan/Raglan Castle",
+      "Chepstow/Chepstow Castle",
+      "Penrhyn/Penrhyn Castle",
+      "Powis/Powis Castle",
+      "Malahide/Malahide Castle",
+      "Ross Castle",
+      "Kylemore/Kylemore Abbey",
+      "King John's Castle",
+      "Birr/Birr Castle",
+      "Lismore/Lismore Castle",
+      "Hillsborough/Hillsborough Castle",
+      "Peel Castle",
+      "Castle Rushen",
+      "Mont Orgueil",
+      "Schloss Benrath"
     ],
     "alias": {
       "versailles": [
@@ -293715,7 +295409,10 @@
         "Burg Hohenzollern"
       ],
       "branslott": [
-        "Bran"
+        "Bran",
+        "Bran-slottet",
+        "Branborgen",
+        "Castle Bran"
       ],
       "linderhof": [
         "Schloss Linderhof"
@@ -293729,7 +295426,8 @@
       ],
       "edinburghcastle": [
         "Edinburgh",
-        "Edinburgh-borgen"
+        "Edinburgh-borgen",
+        "Slottet i Edinburgh"
       ],
       "buckinghampalace": [
         "Buckingham"
@@ -293749,7 +295447,8 @@
       ],
       "detkongeligeslott": [
         "Kongeslottet",
-        "Slottet"
+        "Slottet",
+        "Kongsgården"
       ],
       "kronborg": [
         "Hamlets slott",
@@ -293759,7 +295458,8 @@
         "Hradčany",
         "Prague Castle",
         "Prahaborgen",
-        "Praha slott"
+        "Praha slott",
+        "Burgen i Praha"
       ],
       "stockholmsslott": [
         "Kungliga slottet"
@@ -293774,7 +295474,8 @@
         "Wawel-slottet"
       ],
       "peterhof": [
-        "Petrodvorets"
+        "Petrodvorets",
+        "Peterhof-palasset"
       ],
       "balmoral": [
         "Balmoral Castle"
@@ -293796,7 +295497,8 @@
         "Spišský hrad"
       ],
       "holyrood": [
-        "Holyroodhouse"
+        "Holyroodhouse",
+        "Holyroodpalasset"
       ],
       "conwycastle": [
         "Conwy"
@@ -293806,6 +295508,37 @@
       ],
       "chateaudepierrefonds": [
         "Pierrefonds"
+      ],
+      "karlstejn": [
+        "Karlstens festning"
+      ],
+      "malbork": [
+        "Marienborg"
+      ],
+      "hofburg": [
+        "Hofburg-palasset"
+      ],
+      "castelsantangelo": [
+        "Engelsburg"
+      ],
+      "penapalasset": [
+        "Palácio Nacional da Pena"
+      ],
+      "castelodesaojorge": [
+        "St. Georg-borgen"
+      ],
+      "windsorcastle": [
+        "Windsorslottet",
+        "Windsorborgen"
+      ],
+      "eileandonan": [
+        "Eilean Donan Castle"
+      ],
+      "leedscastle": [
+        "Leeds slott"
+      ],
+      "cardiffcastle": [
+        "Cardiff slott"
       ]
     }
   },
@@ -293814,11 +295547,9 @@
       "Nexus",
       "Razr",
       "Emporia",
-      "HMD",
+      "HMD/HMD Global/HMD Skyline",
       "Fujitsu",
       "Casio",
-      "Toshiba",
-      "Mitsubishi",
       "Sendo",
       "Bosch",
       "Maxon",
@@ -293833,7 +295564,7 @@
       "Neffos",
       "Cubot",
       "Elephone",
-      "LeEco",
+      "LeEco/Letv",
       "Smartisan",
       "Vsmart",
       "Yota/YotaPhone",
@@ -293857,19 +295588,126 @@
       "Pantech",
       "Sanyo",
       "Audiovox",
-      "BLU",
+      "BLU/Blu Products",
       "Wileyfox",
       "Blackphone",
       "Yezz",
       "Bullitt",
-      "Dopod"
+      "Dopod",
+      "Amazon/Fire Phone",
+      "Swissvoice",
+      "Bang & Olufsen/Bang Olufsen/B&O",
+      "Telefunken",
+      "Vestel",
+      "General Mobile",
+      "LYF",
+      "Black Shark",
+      "Moto X",
+      "Zenfone/Asus Zenfone",
+      "Cetelco",
+      "Grundig",
+      "Leagoo",
+      "Homtom",
+      "Vernee",
+      "RugGear",
+      "Polaroid",
+      "Marshall/Marshall London",
+      "RED/RED Hydrogen/RED Hydrogen One",
+      "Murena",
+      "Pine64",
+      "Jelly/Jelly Star",
+      "Planet Computers/Gemini PDA/Cosmo Communicator",
+      "Fxtec/F(x)tec",
+      "Gretel",
+      "Hotwav",
+      "iHunt",
+      "MyPhone",
+      "Allview",
+      "Evolveo",
+      "Aligator",
+      "Olympia",
+      "Brondi",
+      "Amplicomms",
+      "Geemarc",
+      "Eten",
+      "Gigabyte",
+      "Garmin-Asus/Garminfone",
+      "INQ",
+      "Microsoft Kin/Kin",
+      "Intex",
+      "Jio/JioPhone",
+      "Celkon",
+      "Symphony",
+      "Walton",
+      "QMobile",
+      "Cherry Mobile",
+      "Starmobile",
+      "Advan",
+      "Evercoss",
+      "Polytron",
+      "Mobell",
+      "i-mobile",
+      "Transsion",
+      "Mara Phone/Mara",
+      "Condor",
+      "Casper",
+      "Reeder",
+      "Omix",
+      "Zopo",
+      "UMI",
+      "THL",
+      "JiaYu",
+      "Goophone",
+      "Bluboo",
+      "Doov",
+      "K-Touch",
+      "Konka",
+      "Amoi",
+      "Ningbo Bird",
+      "Curitel/Pantech Curitel",
+      "SK Teletech",
+      "VK Mobile/VK",
+      "KTF",
+      "Telson",
+      "iRiver",
+      "Arrows/Fujitsu Arrows",
+      "Hitachi",
+      "Xolo",
+      "YU/Yureka",
+      "Videocon",
+      "Sirin Labs/Solarin/Finney",
+      "Gresso",
+      "Mobiado",
+      "Goldvish",
+      "Tag Heuer/Tag Heuer Meridiist",
+      "Versace",
+      "Prada/LG Prada",
+      "Porsche Design",
+      "Tonino Lamborghini/Lamborghini",
+      "Caviar",
+      "Turing Phone",
+      "Saygus",
+      "Nextbit/Nextbit Robin",
+      "Obi Worldphone/Obi",
+      "Kazam",
+      "Highscreen",
+      "Explay",
+      "Figo",
+      "Freetel",
+      "NUU/Nuu Mobile",
+      "Orbic",
+      "Schok",
+      "Xplora"
     ],
     "alias": {
       "sony": [
-        "Xperia"
+        "Xperia",
+        "Sony Mobile"
       ],
       "nothing": [
-        "Nothing Phone"
+        "Nothing Phone",
+        "Nothing Phone 1",
+        "CMF by Nothing"
       ],
       "microsoft": [
         "Microsoft Lumia",
@@ -293881,7 +295719,8 @@
       ],
       "samsung": [
         "Galaxy",
-        "Samsung Galaxy"
+        "Samsung Galaxy",
+        "Samsung Mobile"
       ],
       "motorola": [
         "Moto",
@@ -293892,16 +295731,52 @@
       ],
       "palm": [
         "Palm Treo",
-        "Treo"
+        "Treo",
+        "HP Palm"
       ],
       "asus": [
         "ROG Phone"
       ],
       "google": [
-        "Google Pixel"
+        "Google Pixel",
+        "Google Nexus",
+        "Pixel Fold"
       ],
       "razerphone": [
         "Razer"
+      ],
+      "nokia": [
+        "Nokia 3310",
+        "Nokia 3210"
+      ],
+      "oneplus": [
+        "1+"
+      ],
+      "xiaomi": [
+        "Mi"
+      ],
+      "htc": [
+        "HTC One",
+        "HTC Desire"
+      ],
+      "oppo": [
+        "Oppo Find"
+      ],
+      "vivo": [
+        "Vivo V"
+      ],
+      "doro": [
+        "Doro PhoneEasy",
+        "Doro 8080"
+      ],
+      "apple": [
+        "iPhone 15"
+      ],
+      "benq": [
+        "BenQ-Siemens"
+      ],
+      "wiko": [
+        "Wiko Mobile"
       ]
     }
   },
@@ -293932,7 +295807,9 @@
       "Mudfog Papers/The Mudfog Papers",
       "Sketches of Young Gentlemen",
       "Sketches of Young Couples",
-      "Christmas Carol"
+      "Christmas Carol",
+      "Den gamle antikvitetshandel/Den gamle antikvitetshandelen",
+      "Julefortellinger"
     ],
     "alias": {
       "dombeyandson": [
@@ -293944,7 +295821,8 @@
       "julefortelling": [
         "En julesang",
         "Julesangen",
-        "Et julekvad"
+        "Et julekvad",
+        "Scrooge"
       ],
       "thesignalman": [
         "Signalmannen"
@@ -293973,7 +295851,8 @@
       ],
       "thechimes": [
         "Klokkene",
-        "Nyttårsklokkene"
+        "Nyttårsklokkene",
+        "Kirkeklokkene"
       ]
     }
   },
@@ -293981,7 +295860,7 @@
     "ekstra": [
       "Christine Chapel/Chapel/Nurse Chapel",
       "Janice Rand/Rand",
-      "Amanda Grayson",
+      "Amanda Grayson/Spocks mor",
       "Sybok",
       "Julian Bashir/Bashir",
       "Jake Sisko",
@@ -293991,7 +295870,7 @@
       "Kor",
       "Kang",
       "Koloth",
-      "Kai Winn/Winn",
+      "Kai Winn/Winn/Winn Adami",
       "Vic Fontaine",
       "Lwaxana Troi",
       "Reginald Barclay/Barclay",
@@ -294003,7 +295882,7 @@
       "Shinzon",
       "Lursa",
       "B'Etor",
-      "Hugh",
+      "Hugh/Hugh Borg",
       "Icheb",
       "Naomi Wildman",
       "Vorik",
@@ -294011,7 +295890,7 @@
       "Kazon",
       "Species 8472",
       "Malcolm Reed/Reed",
-      "Trip Tucker/Charles Tucker",
+      "Trip Tucker/Charles Tucker/Charles Tucker III",
       "Hoshi Sato/Sato",
       "Travis Mayweather",
       "Phlox",
@@ -294021,12 +295900,12 @@
       "Hugh Culber/Culber",
       "Gabriel Lorca/Lorca",
       "Philippa Georgiou/Georgiou",
-      "Ash Tyler",
+      "Ash Tyler/Voq",
       "L'Rell",
       "Cleveland Booker/Book",
-      "Adira",
-      "Gray",
-      "La'an Noonien-Singh/La'an",
+      "Adira/Adira Tal",
+      "Gray/Gray Tal",
+      "La'an Noonien-Singh/La'an/Noonien-Singh",
       "Erica Ortegas",
       "Joseph M'Benga/M'Benga",
       "Hemmer",
@@ -294035,8 +295914,8 @@
       "Raffi Musiker/Raffi",
       "Cristóbal Rios/Rios",
       "Agnes Jurati/Jurati",
-      "Soji",
-      "Dahj",
+      "Soji/Soji Asha",
+      "Dahj/Dahj Asha",
       "Narek",
       "Vadic",
       "Brad Boimler/Boimler",
@@ -294045,7 +295924,7 @@
       "Sam Rutherford/Rutherford",
       "Carol Freeman",
       "Dal R'El",
-      "Gwyn",
+      "Gwyn/Gwyndala",
       "Rok-Tahk",
       "Zero",
       "Hologram Janeway",
@@ -294083,7 +295962,7 @@
       "Harry Mudd/Mudd",
       "Cyrano Jones",
       "Gary Mitchell",
-      "Charlie X",
+      "Charlie X/Charlie Evans",
       "Trelane",
       "Apollo",
       "Matt Decker",
@@ -294110,10 +295989,10 @@
       "Kasidy Yates",
       "Brunt",
       "Grand Nagus Zek/Zek",
-      "Ishka",
+      "Ishka/Moogie",
       "Tora Ziyal/Ziyal",
-      "Bareil",
-      "Opaka",
+      "Bareil/Vedek Bareil",
+      "Opaka/Kai Opaka",
       "The Prophets/Profetene",
       "Pah-wraiths",
       "Female Changeling",
@@ -294131,43 +296010,163 @@
       "Ilia",
       "Jaylah",
       "George Kirk",
-      "Admiral Marcus",
-      "Detmer",
-      "Owosekun",
+      "Admiral Marcus/Alexander Marcus",
+      "Detmer/Keyla Detmer",
+      "Owosekun/Joann Owosekun",
       "Airiam",
       "Zora",
       "Pelia",
       "Laris",
       "Zhaban",
-      "Ransom",
+      "Ransom/Jack Ransom",
       "Shaxs",
       "T'Ana",
-      "Billups",
+      "Billups/Andy Billups",
       "Jankom Pog",
       "Murf",
-      "Diviner"
+      "Diviner",
+      "Katherine Pulaski/Dr. Pulaski/Pulaski",
+      "Spot",
+      "Liam Shaw/Shaw/Kaptein Shaw",
+      "Sidney La Forge",
+      "Gul Madred",
+      "Alyssa Ogawa/Nurse Ogawa/Ogawa",
+      "The Traveler",
+      "Armus",
+      "Dathon",
+      "Altan Soong",
+      "Arik Soong",
+      "Robin Lefler",
+      "Boothby",
+      "Livingston",
+      "Shakaar/Shakaar Edon",
+      "Enabran Tain",
+      "Luther Sloan/Sloan",
+      "Culluh",
+      "Lon Suder/Suder",
+      "Joseph Carey/Carey",
+      "Captain Proton/Kaptein Proton",
+      "Dr. Chaotica/Chaotica",
+      "Lewis Zimmerman/Zimmerman",
+      "Degra",
+      "Soval",
+      "Admiral Forrest/Forrest",
+      "Silik",
+      "Daniels",
+      "T'Pau",
+      "Gillian Taylor",
+      "Klaa",
+      "Gorkon/Chancellor Gorkon/Kansler Gorkon",
+      "Azetbur",
+      "Kerla",
+      "Martia",
+      "Koord",
+      "Nogura",
+      "Clark Terrell/Terrell/Kaptein Terrell",
+      "Joachim",
+      "Peter Preston",
+      "Demora Sulu",
+      "John Harriman/Harriman",
+      "Donatra",
+      "Viceroy",
+      "Elizabeth Dehner",
+      "Balok",
+      "Nomad",
+      "Landru",
+      "Gary Seven",
+      "Roberta Lincoln",
+      "Sargon",
+      "Ruk",
+      "Lazarus",
+      "Finney/Ben Finney",
+      "Areel Shaw",
+      "Kodos/Kodos the Executioner/Anton Karidian",
+      "Lenore Karidian",
+      "Mara",
+      "M'Ress",
+      "Arex",
+      "Robert April/April/Kaptein April",
+      "Dr. Boyce/Boyce/Philip Boyce",
+      "José Tyler",
+      "Talosianere/Talosianerne/Talosians",
+      "Winona Kirk",
+      "Manas",
+      "Commodore Paris",
+      "Balthazar Edison",
+      "Ayel",
+      "Narissa/Rizzo",
+      "Bruce Maddox/Maddox",
+      "Tallinn",
+      "Alandra La Forge",
+      "T'Veen",
+      "Sutra",
+      "Kore Soong",
+      "Commodore Oh",
+      "Kol",
+      "T'Kuvma",
+      "Ellen Landry/Landry",
+      "Bryce/Ronald Altman Bryce",
+      "Rhys/Gen Rhys",
+      "Nilsson",
+      "Jett Reno/Reno",
+      "Nhan",
+      "Charles Vance/Admiral Vance/Vance",
+      "Osyraa",
+      "Grudge",
+      "Laira Rillak/Rillak",
+      "Ruon Tarka/Tarka",
+      "Kovich",
+      "Moll",
+      "L'ak",
+      "Rayner/Kaptein Rayner",
+      "Katrina Cornwell/Cornwell/Admiral Cornwell",
+      "Leland",
+      "Control",
+      "Gabrielle Burnham/Red Angel/Den røde engelen",
+      "Rukiya",
+      "Sam Kirk/George Samuel Kirk",
+      "Marie Batel/Batel/Kaptein Batel",
+      "Kaptein Angel/Captain Angel",
+      "Badgey",
+      "Peanut Hamper",
+      "T'Lyn",
+      "Migleemo",
+      "Drednok",
+      "Asencia",
+      "Q Junior",
+      "Bele",
+      "Lokai",
+      "Guardian of Forever/The Guardian",
+      "Mugato",
+      "Salt Vampire/M-113-skapningen",
+      "Rachel Garrett/Kaptein Garrett",
+      "Bob Wesley/Kommodore Wesley",
+      "Una Chin-Riley"
     ],
     "alias": {
       "uhura": [
-        "Nyota Uhura"
+        "Nyota Uhura",
+        "Lieutenant Uhura"
       ],
       "sulu": [
         "Hikaru Sulu"
       ],
       "chekov": [
-        "Pavel Chekov"
+        "Pavel Chekov",
+        "Tsjekov",
+        "Pavel Tsjekov"
       ],
       "riker": [
         "William Riker",
         "Number One",
-        "Una Chin-Riley",
         "Commander Riker"
       ],
       "janeway": [
         "Kathryn Janeway"
       ],
       "thedoctor": [
-        "Doktoren (Voyager)"
+        "Doktoren (Voyager)",
+        "Holodoktoren"
       ],
       "archer": [
         "Jonathan Archer"
@@ -294176,7 +296175,9 @@
         "Miles O'Brien"
       ],
       "sevenofnine": [
-        "Seven"
+        "Seven",
+        "Annika Hansen",
+        "Sju av ni"
       ],
       "garak": [
         "Elim Garak"
@@ -294191,10 +296192,14 @@
         "Ensign Ro"
       ],
       "spock": [
-        "Spock Prime"
+        "Spock Prime",
+        "Mister Spock",
+        "Prime Spock",
+        "Gamle Spock"
       ],
       "khan": [
-        "Khan Noonien Singh"
+        "Khan Noonien Singh",
+        "John Harrison"
       ],
       "borg": [
         "Borg Queen"
@@ -294204,6 +296209,18 @@
       ],
       "pike": [
         "Captain Pike"
+      ],
+      "sarek": [
+        "Spocks far"
+      ],
+      "geordilaforge": [
+        "La Forge"
+      ],
+      "lore": [
+        "Lore Soong"
+      ],
+      "odo": [
+        "Constable Odo"
       ]
     }
   },
@@ -294379,8 +296396,6 @@
       "Waze",
       "Uber Eats",
       "Lyft",
-      "Airbnb",
-      "Booking.com",
       "Tripadvisor",
       "Norwegian/Norwegian-appen",
       "SAS",
@@ -294398,12 +296413,8 @@
       "Farmasiet",
       "Oda",
       "XXL",
-      "Zalando",
-      "Temu",
-      "Shein",
       "AliExpress",
       "Vinted",
-      "Klarna",
       "DNB/DNB-appen",
       "Nordea",
       "SpareBank 1",
@@ -294433,9 +296444,7 @@
       "Lifesum",
       "Flo",
       "Clue",
-      "FaceTime",
       "Viber",
-      "Skype",
       "Google Meet",
       "Webex",
       "Notion",
@@ -294443,9 +296452,8 @@
       "Asana",
       "Evernote",
       "OneNote",
-      "Google Docs",
-      "Google Sheets",
-      "Canva",
+      "Google Docs/Google Dokumenter",
+      "Google Sheets/Google Regneark",
       "CapCut",
       "VSCO",
       "Snapseed",
@@ -294462,26 +296470,24 @@
       "Hay Day",
       "Fruit Ninja",
       "Temple Run",
-      "Flappy Bird",
       "Doodle Jump",
       "Cut the Rope",
       "Plants vs. Zombies",
       "Geometry Dash",
       "Monument Valley",
       "Genshin Impact",
-      "PUBG Mobile",
+      "PUBG Mobile/PUBG",
       "Call of Duty Mobile",
       "Free Fire",
       "Pokémon TCG Pocket",
       "Monopoly Go",
       "Royal Match",
-      "Wordfeud",
       "Words with Friends",
       "Ruzzle",
       "QuizUp",
       "Trivia Crack",
       "Heads Up",
-      "Chess.com",
+      "Chess.com/sjakk/Chess/sjakkapp",
       "Lichess",
       "Babbel",
       "Memrise",
@@ -294491,7 +296497,7 @@
       "DeepL",
       "Grammarly",
       "Claude",
-      "Gemini",
+      "Gemini/Google Gemini",
       "Copilot",
       "Perplexity",
       "Character.AI",
@@ -294506,14 +296512,12 @@
       "Pocket Casts",
       "Overcast",
       "NRK Super",
-      "Apple TV",
+      "Apple TV/Apple TV+",
       "SkyShowtime",
       "Paramount+",
       "Crunchyroll",
       "Plex",
       "VLC",
-      "Bumble",
-      "Hinge",
       "Happn",
       "Grindr",
       "Badoo",
@@ -294528,8 +296532,7 @@
       "Plugsurfing",
       "Tibber",
       "Fjordkraft",
-      "Google Photos/Google Foto",
-      "iCloud",
+      "Google Photos/Google Foto/Google Bilder",
       "OneDrive",
       "WeTransfer",
       "1Password",
@@ -294545,11 +296548,10 @@
       "Samsung Health",
       "AllTrails",
       "Skisporet",
-      "Spond",
       "Holdsport",
       "Vigilo",
       "itslearning",
-      "Toca Boca",
+      "Toca Boca/Toca Life/Toca Life World/Toca Kitchen/Toca Hair Salon",
       "Talking Tom/My Talking Tom",
       "Pou",
       "Hill Climb Racing",
@@ -294568,27 +296570,25 @@
       "Raid: Shadow Legends",
       "Marvel Snap",
       "Hearthstone",
-      "Asphalt 9",
+      "Asphalt 9/Asphalt/Asphalt 8",
       "Mario Kart Tour",
       "Shadow Fight",
       "Bluesky",
       "Mastodon",
       "Yubo",
-      "Jodel",
       "Kik",
       "WeChat",
       "KakaoTalk",
       "Truecaller",
       "Firefox",
-      "Microsoft Edge",
+      "Microsoft Edge/Edge",
       "Vinmonopolet",
-      "Norsk Tipping",
+      "Norsk Tipping/Norsk Tipping Spill/tipping/Lotto/Flax",
       "Rikstoto",
       "Flashscore",
-      "FotMob",
       "SofaScore",
       "Fantasy Premier League/FPL",
-      "Polar Flow",
+      "Polar Flow/Polar",
       "Relive",
       "Lunar",
       "Storebrand",
@@ -294612,7 +296612,6 @@
       "Microsoft Word/Word",
       "Excel/Microsoft Excel",
       "PowerPoint",
-      "Photoshop",
       "Lightroom",
       "Procreate",
       "GarageBand",
@@ -294634,11 +296633,7 @@
       "Podimo",
       "Kassalapp",
       "Meny",
-      "eBay",
-      "Amazon",
       "Wish",
-      "H&M",
-      "Ikea",
       "Elkjøp",
       "Komplett",
       "Prisjakt",
@@ -294682,26 +296677,23 @@
       "Feedly",
       "Flipboard",
       "Apple News",
-      "Dagbladet",
       "NRK Nyheter",
-      "Aftenposten",
       "E24",
-      "DN",
+      "DN/Dagens Næringsliv",
       "Nettavisen",
       "TV 2 Nyheter",
       "BBC News",
       "CNN",
       "Livescore",
       "OneFootball",
-      "Eliteserien Fantasy",
+      "Eliteserien Fantasy/VG Fantasy",
       "Unibet",
       "Betsson",
       "Bet365",
       "Authy",
       "Shortcuts/Snarveier",
-      "Siri",
       "Alexa",
-      "Philips Hue",
+      "Philips Hue/Hue",
       "Sonos",
       "SmartThings",
       "Arlo",
@@ -294722,13 +296714,10 @@
       "BBC",
       "GeoGebra",
       "Showbie",
-      "Visma",
       "MinSkole",
       "Transponder",
       "Hoopit",
       "Heia",
-      "Quizkampen",
-      "Sudoku",
       "Kabal",
       "Block Blast",
       "Stardew Valley",
@@ -294741,15 +296730,470 @@
       "Untappd",
       "Untis",
       "taleopptaker",
-      "påminnelser",
+      "påminnelser/Reminders",
       "Skjermtid",
       "Wolfram Alpha",
-      "Peppes",
+      "Peppes/Peppes Pizza",
       "Narvesen",
       "Starbucks",
-      "Hjelp 113",
+      "Hjelp 113/Hjelp 113-GPS",
       "TV Time",
-      "Google/Google-appen/Google Søk"
+      "Google/Google-appen/Google Søk",
+      "Geocaching",
+      "Min Sky",
+      "Telia/Min Telia/Mitt Telia",
+      "Domino's/Dominos/Dominos Pizza",
+      "QuizDuell",
+      "Draw Something",
+      "FarmVille",
+      "Solitaire",
+      "iSkole",
+      "Skooler",
+      "OneSkole",
+      "Finn iPhone",
+      "Yolo",
+      "Tellonym",
+      "Goodreads",
+      "Artsobservasjoner",
+      "Sky Guide",
+      "Yatzy/Yahtzee",
+      "filer",
+      "N26",
+      "Lydia",
+      "Venmo",
+      "Cash App",
+      "Zelle",
+      "Western Union",
+      "Wise",
+      "Samsung Pay",
+      "Google Fit",
+      "Dr. Dropin",
+      "Volvat",
+      "Felleskatalogen",
+      "førstehjelp/Røde Kors førstehjelp",
+      "What3words",
+      "Lånekassen",
+      "ID-porten",
+      "Buypass",
+      "Vegvesen/Vegvesen trafikk/Statens vegvesen",
+      "Pent",
+      "AccuWeather",
+      "regnradar/lynradar",
+      "Nordlysvarsel/Norway Lights/Aurora",
+      "Fnugg",
+      "SkiStar/MySkiStar",
+      "Slopes",
+      "MapMyRun",
+      "Runtastic/Adidas Running",
+      "Endomondo",
+      "Sports Tracker",
+      "Suunto",
+      "Oura",
+      "Whoop",
+      "TrainingPeaks",
+      "Evo",
+      "Fresh Fitness",
+      "Family Sports Club",
+      "7 Minute Workout/7 minutes workout/Seven",
+      "Couch to 5K/Fra sofa til 5 km",
+      "skritteller/stegteller/skrittteller/Pedometer",
+      "Sweatcoin",
+      "Lose It!/Lose It",
+      "Noom",
+      "WW/WeightWatchers",
+      "Vektklubb",
+      "Natural Cycles",
+      "Period Tracker/mensapp/Mensappen/Mensen",
+      "Preglife/Gravid",
+      "Babyverden",
+      "Baby Tracker",
+      "Huckleberry",
+      "The Wonder Weeks/Wonder Weeks",
+      "babycall/Babycall",
+      "Pillow",
+      "Insight Timer",
+      "meditasjon/Meditation",
+      "White Noise",
+      "Rain Rain",
+      "Smiling Mind",
+      "Finch",
+      "Daylio",
+      "dagbok/Journal/Day One",
+      "gjøremål/huskeliste",
+      "Microsoft To Do",
+      "Wunderlist",
+      "Any.do",
+      "Google Keep",
+      "Obsidian",
+      "GoodNotes",
+      "Notability",
+      "Simplenote",
+      "Outlook Kalender",
+      "TimeTree",
+      "FamCal",
+      "Cozi",
+      "familiekalender",
+      "handleliste/Listonic",
+      "Kolonial/Kolonial.no",
+      "Bunnpris",
+      "Coop Prix",
+      "Lidl",
+      "Mattilbud/tilbudsavis/eTilbudsavis/Etilbudsavis",
+      "Pantelotteriet",
+      "Tine",
+      "Matprat/oppskrifter",
+      "Tasty",
+      "Godt",
+      "DoorDash",
+      "Pizzabakeren",
+      "Burger King",
+      "Espresso House",
+      "Joe & the Juice",
+      "Kaffebrenneriet",
+      "7-Eleven",
+      "Esso",
+      "Shell",
+      "YX",
+      "Elbilforeningen/Ladeklubben/ladestasjoner",
+      "A Better Route Planner/ABRP",
+      "Ionity",
+      "Fortum Charge",
+      "Eviny",
+      "parkering/parkeringsapp",
+      "Bil i Oslo",
+      "Bymelding",
+      "Nabobil",
+      "Hyre",
+      "Move About",
+      "taxi/Taxifix/Oslo Taxi/07000/Norgestaxi",
+      "Yango",
+      "Grab",
+      "Free Now",
+      "BlaBlaCar",
+      "GoMore",
+      "Østfold kollektivtrafikk",
+      "Troms fylkestrafikk",
+      "Svipper",
+      "AKT",
+      "Dott",
+      "Bird",
+      "Zvipp",
+      "Trafikanten",
+      "NSB/NSB-appen",
+      "Go-Ahead",
+      "SJ",
+      "Flybussen",
+      "Avinor",
+      "Flyr",
+      "Wizz Air",
+      "KLM",
+      "Lufthansa",
+      "Finnair",
+      "Kayak",
+      "Expedia",
+      "Agoda",
+      "Google Earth",
+      "Google Flights",
+      "HERE WeGo",
+      "TomTom",
+      "Navionics/Boating",
+      "MarineTraffic/Marine Traffic",
+      "BarentsWatch",
+      "Kystverket",
+      "Inatur",
+      "Hjorteviltregisteret",
+      "iNaturalist",
+      "PictureThis/Picture This",
+      "BirdNET",
+      "Fuglesang",
+      "eBird",
+      "Soppkontroll/soppapp/Soppappen",
+      "Star Walk/Star Walk 2",
+      "Stellarium",
+      "SkyView",
+      "Night Sky",
+      "ISS Detector",
+      "NASA",
+      "vater/Vater",
+      "målebånd/Measure",
+      "forstørrelsesglass/lupe",
+      "QR-leser/QR-kode/QR-skanner/skanner",
+      "CamScanner",
+      "Adobe Scan",
+      "Adobe Acrobat/Adobe Reader",
+      "Adobe Express",
+      "Illustrator",
+      "Sketchbook",
+      "Paint",
+      "Camera+",
+      "Halide",
+      "Flickr",
+      "Unfold",
+      "VLLO",
+      "Splice",
+      "Boomerang",
+      "Hyperlapse",
+      "Layout",
+      "Pic Collage/PicCollage",
+      "Polarsteps",
+      "Journi",
+      "Dubsmash",
+      "Lapse",
+      "Locket/Locket Widget",
+      "Widgetsmith",
+      "Marco Polo",
+      "NGL",
+      "Sarahah",
+      "Triller",
+      "Kwai",
+      "RedNote",
+      "Douyin",
+      "Sora",
+      "Suno",
+      "DeepSeek",
+      "Google Assistent/Google Assistant",
+      "Bixby",
+      "IKEA Home Smart/Trådfri",
+      "Chromecast",
+      "Roku",
+      "YouTube Studio",
+      "Napster",
+      "Bandcamp",
+      "TuneIn",
+      "Radioplayer",
+      "Radio Norge",
+      "P4/P4 radio",
+      "NRK Sport",
+      "NRK Ludo",
+      "Discovery+",
+      "MUBI",
+      "C More",
+      "Allente",
+      "Telia Play",
+      "RiksTV",
+      "Strim",
+      "Altibox/T-We",
+      "Ice/Mitt Ice",
+      "Chilimobil",
+      "Talkmore",
+      "OneCall",
+      "MyCall",
+      "Bergens Tidende/BT",
+      "Adressa/Adresseavisen",
+      "Klassekampen",
+      "Google News/Google Nyheter",
+      "Medium",
+      "Instapaper",
+      "New York Times",
+      "NYT Cooking",
+      "The Economist",
+      "Untold",
+      "Acast",
+      "Stitcher",
+      "Bookbites",
+      "Bibliofil/biblioteket",
+      "lydbok/Audiobooks",
+      "Apple Books/iBooks/Apple Bøker",
+      "Wattpad",
+      "Scribd",
+      "Webtoon",
+      "Bibelen/Bibel/YouVersion",
+      "Koranen/Quran",
+      "Muslim Pro",
+      "ESPN",
+      "Eurosport",
+      "Formula 1/F1/F1 TV",
+      "Olympics",
+      "Min Idrett/MinIdrett",
+      "GolfBox/Golfbox",
+      "Matchi/MATCHi",
+      "Playtomic",
+      "PokerStars/Pokerstars",
+      "Scrabble",
+      "Rummikub",
+      "Ludo/Ludo King",
+      "UNO",
+      "Mahjong/Mahjongg",
+      "Tetris",
+      "Threes",
+      "Block Puzzle",
+      "Woodoku",
+      "Bubble Witch",
+      "Farm Heroes/Farm Heroes Saga",
+      "Toon Blast",
+      "Toy Blast",
+      "Best Fiends",
+      "Two Dots/Dots",
+      "Bejeweled",
+      "Real Racing",
+      "Need for Speed",
+      "Alto's Adventure",
+      "Alto's Odyssey",
+      "The Room",
+      "Limbo",
+      "Badland",
+      "Tiny Wings",
+      "Tiny Tower",
+      "Pocket Frogs",
+      "Smurfs' Village/Smurf Village",
+      "The Simpsons: Tapped Out/The Simpsons Tapped Out/Simpsons Tapped Out",
+      "The Sims FreePlay/The Sims/Sims",
+      "SimCity BuildIt/SimCity",
+      "Boom Beach",
+      "Squad Busters",
+      "Honkai: Star Rail/Honkai Star Rail",
+      "League of Legends: Wild Rift/Wild Rift",
+      "Harry Potter: Wizards Unite/Wizards Unite",
+      "Ingress",
+      "Jurassic World Alive",
+      "Pikmin Bloom",
+      "Evony",
+      "Hustle Castle",
+      "Dragon City",
+      "Tamagotchi",
+      "Sago Mini",
+      "Lego/Duplo World",
+      "DragonBox/Dragonbox",
+      "Poio",
+      "Labo Lado",
+      "Endless Alphabet",
+      "ScratchJr",
+      "Swift Playgrounds",
+      "Mimo",
+      "Brilliant",
+      "Elevate",
+      "Lumosity",
+      "Busuu",
+      "Rosetta Stone",
+      "HelloTalk",
+      "Anki",
+      "Quizizz",
+      "Socrative",
+      "Mathway",
+      "Desmos",
+      "Kikora",
+      "Campus Inkrement",
+      "Seesaw",
+      "Book Creator",
+      "Google Classroom/Classroom",
+      "Microsoft 365/Office 365/Office",
+      "Google Slides",
+      "Google Chat",
+      "Duo Mobile",
+      "Dashlane",
+      "VPN",
+      "TunnelBear/Tunnelbear",
+      "1881",
+      "Gule sider",
+      "Hvem ringer/180",
+      "e-post/Mail/Yahoo Mail/Hotmail",
+      "Spark",
+      "nettleser",
+      "Brave",
+      "Bing",
+      "Yahoo",
+      "9GAG",
+      "Imgur",
+      "Giphy",
+      "Weibo",
+      "QQ",
+      "Zalo",
+      "imo",
+      "Workplace",
+      "Meta AI",
+      "Meta Quest/Oculus",
+      "GoPro/GoPro Quik",
+      "DJI Fly/DJI/DJI Mimo",
+      "Insta360",
+      "HP Smart",
+      "Nabohjelp",
+      "Nabolag",
+      "Mittanbud",
+      "strømpris/strømpriser/Min Strøm",
+      "Lyse",
+      "Yale",
+      "Danalock",
+      "Unloc",
+      "Homely",
+      "Roborock",
+      "Husqvarna Automower/Automower",
+      "Sparebanken Vest",
+      "Danske Bank",
+      "KLP",
+      "Gjensidige",
+      "Spiir",
+      "Avanza",
+      "eToro",
+      "Robinhood",
+      "valutakalkulator/XE",
+      "Splitwise",
+      "Settle Up",
+      "Tricount",
+      "Spleis",
+      "Tikkie",
+      "Porterbuddy",
+      "Instabox",
+      "DHL",
+      "UPS",
+      "Zara",
+      "ASOS/Asos",
+      "Boozt",
+      "Depop",
+      "Etsy",
+      "Biltema",
+      "Clas Ohlson",
+      "Rusta",
+      "Europris",
+      "Nille",
+      "Jysk",
+      "Princess",
+      "Bohus",
+      "Houzz",
+      "Planner 5D",
+      "GuitarTuna/gitarstemmer",
+      "Ultimate Guitar",
+      "metronom/Metronome",
+      "Simply Piano",
+      "Yousician",
+      "Smule",
+      "StarMaker",
+      "BandLab",
+      "FL Studio Mobile/FL Studio",
+      "Setlist.fm",
+      "Songkick",
+      "Bandsintown",
+      "Billettservice",
+      "Tikkio",
+      "Eventim",
+      "Hoopla",
+      "Filmweb",
+      "ODEON",
+      "Fandango",
+      "Trakt",
+      "Fotball/fotballapp",
+      "nedtelling/Countdown",
+      "Zedge/ringetoner",
+      "iBeer",
+      "iFart/Fart Sounds",
+      "I Am Rich",
+      "Magic 8 Ball",
+      "Meitu",
+      "Prisma",
+      "Hipstamatic",
+      "Foursquare/Swarm",
+      "Google+/Google Plus",
+      "Vero",
+      "Ello",
+      "Meerkat",
+      "Azar",
+      "Raya",
+      "Feeld",
+      "Plenty of Fish",
+      "Coffee Meets Bagel",
+      "The League",
+      "Møteplassen",
+      "Taimi",
+      "koronasertifikat/covid-app"
     ],
     "alias": {
       "wordle": [
@@ -294760,25 +297204,90 @@
       ],
       "podcasts": [
         "Podcaster",
-        "Apple Podcasts"
+        "Apple Podcasts",
+        "Google Podcasts"
       ],
       "teams": [
         "Microsoft Teams"
       ],
       "coopappen": [
-        "Coop"
+        "Coop",
+        "Coop Medlem"
       ],
       "remappen": [
-        "Rema 1000"
+        "Rema 1000",
+        "Rema"
       ],
       "finn": [
         "Finn.no"
       ],
       "googletranslate": [
-        "Google Oversett"
+        "Google Oversett",
+        "Google Oversetter",
+        "oversetter"
       ],
       "yr": [
-        "værapp"
+        "værapp",
+        "Værmelding",
+        "Weather",
+        "Været",
+        "Yr.no"
+      ],
+      "nrktv": [
+        "NRK"
+      ],
+      "notater": [
+        "Notes"
+      ],
+      "mitttelenor": [
+        "Telenor"
+      ],
+      "garminconnect": [
+        "Garmin",
+        "Garmin Explore"
+      ],
+      "vipps": [
+        "Vipps MobilePay"
+      ],
+      "ruter": [
+        "RuterBillett",
+        "Ruter Billett",
+        "RuterReise"
+      ],
+      "applemusic": [
+        "Apple Music Classical"
+      ],
+      "tv2play": [
+        "TV2 Sumo",
+        "Sumo",
+        "TV 2 Sport"
+      ],
+      "hbomax": [
+        "HBO"
+      ],
+      "vg": [
+        "VG+",
+        "VGTV",
+        "VG Live"
+      ],
+      "imessage": [
+        "SMS"
+      ],
+      "snapchat": [
+        "Snap"
+      ],
+      "instagram": [
+        "Insta"
+      ],
+      "facebook": [
+        "Fjesboka",
+        "FB"
+      ],
+      "messenger": [
+        "Facebook Messenger"
+      ],
+      "kalkulator": [
+        "Kalkulator+"
       ]
     }
   },
@@ -294810,6 +297319,9 @@
       ],
       "nationaltheatret": [
         "Nasjonalteateret"
+      ],
+      "ellingsrudasen": [
+        "Ellingsrud"
       ]
     }
   },
@@ -294873,7 +297385,8 @@
       "Mary, Mother of Jesus",
       "Anastasia: The Mystery of Anna",
       "The Flowers of War",
-      "The Boy and the Heron"
+      "The Boy and the Heron",
+      "A Murder of Quality"
     ],
     "alias": {
       "terminatorsalvation": [
@@ -294984,10 +297497,10 @@
       "St Stephen's Green",
       "Princes Street Gardens",
       "Holyrood Park",
-      "Parc de la Ciutadella/Ciutadella",
+      "Parc de la Ciutadella/Ciutadella/Ciutadella-parken",
       "Casa de Campo",
       "Parque de María Luisa",
-      "Parque Eduardo VII",
+      "Parque Eduardo VII/Eduardo VII-parken/Eduard VII-parken",
       "Parc de la Villette",
       "Bois de Vincennes",
       "Parc Montsouris",
@@ -295004,28 +297517,26 @@
       "Tempelhofer Feld",
       "Gärten der Welt",
       "Sanssouci-parken/Park Sanssouci",
-      "Wörlitzer Park",
+      "Wörlitzer Park/Wörlitz",
       "Herrenhäuser Gärten",
-      "Schönbrunn-parken/Schlosspark Schönbrunn",
+      "Schönbrunn-parken/Schlosspark Schönbrunn/Schönbrunn",
       "Belvedere-hagen",
       "Augarten",
-      "Mirabellgarten",
-      "Letná",
+      "Mirabellgarten/Mirabell/Mirabellhagen",
+      "Letná/Letná-parken",
       "Petřín",
       "Stromovka",
       "Városliget",
       "Saski-parken/Ogród Saski",
-      "Kaivopuisto",
+      "Kaivopuisto/Brunnsparken",
       "Keskuspuisto",
       "Humlegården",
       "Kungsträdgården",
       "Pildammsparken",
-      "St. Hanshaugen",
       "Akerselva miljøpark",
       "Birkelunden",
       "Kampen park",
       "Botsparken",
-      "Tøyenparken",
       "Middelalderparken",
       "Klosterenga park",
       "Stensparken",
@@ -295067,25 +297578,25 @@
       "Jingshan-parken",
       "Kowloon Park",
       "Hong Kong Park",
-      "Singapore Botanic Gardens",
+      "Singapore Botanic Gardens/Botanic Gardens Singapore/Botaniske hage i Singapore",
       "Lalbagh",
       "Cubbon Park",
       "Lodhi Garden/Lodhi/Lodi Gardens",
-      "Al-Azhar Park",
+      "Al-Azhar Park/Al-Azhar-parken",
       "Hyde Park (Sydney)",
-      "Centennial Park",
+      "Centennial Park/Centennial Parklands",
       "Kings Park",
       "Fitzroy Gardens",
       "Bosque de Palermo/Parque Tres de Febrero/Palermo",
       "Parque Lage",
       "Jardim Botânico",
-      "Parque Simón Bolívar",
+      "Parque Simón Bolívar/Simón Bolívar-parken",
       "Parque Metropolitano",
       "Company's Garden",
       "Kirstenbosch",
       "Zarjadje",
       "Sokolniki",
-      "Izmajlovo",
+      "Izmajlovo/Izmajlovskij",
       "Sommerhagen/Letnij sad",
       "Peterhof-parken",
       "Villa Ada",
@@ -295104,13 +297615,13 @@
       "Torshovparken",
       "Studenterlunden",
       "Bymarka",
-      "Ringve botaniske hage",
+      "Ringve botaniske hage/Ringve",
       "Victoria Park",
       "Clapham Common",
       "Parc de Bercy",
       "Parc André Citroën",
-      "Champ de Mars",
-      "Treptower Park",
+      "Champ de Mars/Marsmarken",
+      "Treptower Park/Treptowparken",
       "Burggarten",
       "Montjuïc",
       "Generalife",
@@ -295131,7 +297642,6 @@
       "Villa Pamphili",
       "Giardini/Giardini della Biennale",
       "Botanisk Have",
-      "Skansen",
       "Vigeland",
       "Ekeberg",
       "Byparken i Bergen",
@@ -295154,7 +297664,7 @@
       "Union Square Park",
       "Centennial Olympic Park",
       "Discovery Green",
-      "Mount Royal",
+      "Mount Royal/Mont Royal",
       "Queen Elizabeth Park",
       "National Mall",
       "Rock Creek Park",
@@ -295462,7 +297972,198 @@
       "Fundy nasjonalpark",
       "Torngat Mountains",
       "Hawaii Volcanoes",
-      "Disneyland/Disneyland Paris"
+      "Presidio",
+      "Stureparken",
+      "Marselisborg slottspark/Marselisborg",
+      "Europa-Park",
+      "Torshovdalen",
+      "Kubaparken",
+      "Grünerhagen",
+      "Ekebergsletta",
+      "Medisinerlunden",
+      "Uranienborgparken",
+      "Bjølsenparken",
+      "Bygdøy kongsgård",
+      "Myraløkka",
+      "Voldsløkka",
+      "Svartdalsparken",
+      "Østensjøvannet",
+      "Verdensparken",
+      "Furusetparken",
+      "Grorudparken",
+      "Nansenparken",
+      "Lille Lungegårdsvann/Lille Lungegårdsvannet",
+      "Muséhagen/Museumshagen",
+      "Christieparken/Christie-parken",
+      "Arboretet på Milde/Fana arboret/Arboretet",
+      "Ledaal/Ledaalsparken",
+      "Kiellandshagen",
+      "Festningsparken",
+      "Ilaparken/Ila park",
+      "Høyskoleparken",
+      "Ladeparken",
+      "Ladestien",
+      "Elgeseter park",
+      "Prestvannet",
+      "Kongeparken",
+      "Tusenfryd",
+      "Hunderfossen",
+      "Kastellet",
+      "Amager Fælled",
+      "Mindeparken/Mindeparken i Aarhus",
+      "Ramlösa Brunnspark",
+      "Kungsparken",
+      "Keillers park",
+      "Rålambshovsparken",
+      "Vitabergsparken",
+      "Observatorielunden",
+      "Berzelii park",
+      "Millesgården",
+      "Gröna Lund",
+      "Sibeliusparken",
+      "Wimbledon Common",
+      "Alexandra Palace/Alexandra Park",
+      "Brockwell Park",
+      "Peckham Rye",
+      "Queen Elizabeth Olympic Park",
+      "Postman's Park",
+      "Russell Square",
+      "Heaton Park",
+      "Roundhay Park",
+      "Arthur's Seat",
+      "The Meadows",
+      "Kelvingrove Park/Kelvingrove",
+      "Botanic Gardens i Belfast",
+      "Bute Park",
+      "Merrion Square",
+      "Giverny/Monets hage",
+      "Parc Astérix",
+      "Puy du Fou",
+      "Mini-Europe",
+      "Amsterdamse Bos",
+      "Efteling",
+      "Tierpark/Tierpark Berlin",
+      "Humboldthain",
+      "Charlottenburg slottspark/Schlosspark Charlottenburg",
+      "Luisenpark",
+      "Grüneburgpark",
+      "Rheinaue",
+      "Rheinpark",
+      "Muskauer Park",
+      "Phantasialand",
+      "Heide Park",
+      "Legoland",
+      "Hellbrunn",
+      "Vyšehrad",
+      "Wallenstein-hagen/Wallensteinhagen",
+      "Planty/Planty i Kraków",
+      "Park Śląski",
+      "Borisova gradina",
+      "Maksimir/Maksimir-parken",
+      "Nasjonalhagen i Athen/Nasjonalhagen",
+      "Yıldız-parken/Yildiz-parken",
+      "Aleksanderhagen/Aleksandrovskij sad",
+      "Kolomenskoje",
+      "Mamajev Kurgan",
+      "Appelsinhagen/Giardino degli Aranci",
+      "Bomarzo/Monsterparken i Bomarzo",
+      "Parco delle Cascine/Cascine",
+      "Gardaland",
+      "Mirabilandia",
+      "Villa Comunale",
+      "Labirint d'Horta",
+      "Tibidabo",
+      "PortAventura",
+      "Madrid Río",
+      "Parque Warner",
+      "Loro Parque",
+      "Siam Park",
+      "Serralves",
+      "Monserrate",
+      "Quinta da Regaleira/Regaleira",
+      "Terra Nostra",
+      "Bronx Park/Bronx Zoo",
+      "Domino Park",
+      "Brooklyn Bridge Park",
+      "Little Island",
+      "Gantry Plaza/Gantry Plaza State Park",
+      "Governors Island",
+      "Coney Island",
+      "Strawberry Fields",
+      "Sheep Meadow",
+      "Emerald Necklace",
+      "Rittenhouse Square",
+      "Lafayette Square",
+      "Jackson Square",
+      "City Park i New Orleans",
+      "Overton Park",
+      "Dealey Plaza",
+      "Jackson Park",
+      "Maggie Daley Park",
+      "Garden of the Gods",
+      "Red Rocks/Red Rocks Park",
+      "Gas Works Park",
+      "Volunteer Park",
+      "International Rose Test Garden",
+      "Alamo Square",
+      "Lands End",
+      "Muir Woods",
+      "MacArthur Park",
+      "Runyon Canyon",
+      "Elysian Park",
+      "Walt Disney World/Disney World/Magic Kingdom",
+      "Epcot",
+      "Animal Kingdom",
+      "Universal Studios",
+      "Six Flags",
+      "SeaWorld",
+      "Busch Gardens",
+      "Cedar Point",
+      "Dollywood",
+      "Knott's Berry Farm",
+      "Hersheypark",
+      "Assiniboine Park",
+      "Xcaret",
+      "La Amistad",
+      "Flamengo-parken/Aterro do Flamengo",
+      "Parque del Amor",
+      "El Ejido",
+      "Parque Arví",
+      "Karura",
+      "Bahai-hagene/Bahai-hagen/Bahá'í-hagene",
+      "Zabeel Park",
+      "Miracle Garden/Dubai Miracle Garden",
+      "Global Village",
+      "Ferrari World",
+      "Fuxing Park",
+      "Folkets park i Shanghai",
+      "Ocean Park",
+      "Hong Kong Disneyland",
+      "Daan Park/Daan-parken",
+      "Taroko",
+      "Kiyosumi",
+      "Showa Kinen",
+      "Tokyo Disneyland/DisneySea",
+      "Fredsparken i Nagasaki",
+      "Osaka slottspark/Osaka Castle Park",
+      "Kairaku-en",
+      "Odori-parken/Odori",
+      "Ashikaga",
+      "Fuji-Q",
+      "Universal Studios Japan",
+      "Seoul Forest",
+      "Lotte World",
+      "Benjakitti Park/Benjakitti",
+      "Rizal-parken/Rizal Park",
+      "Lenin-parken",
+      "23. september-parken",
+      "Bicentennial Park",
+      "Barangaroo",
+      "The Domain/Domain",
+      "Treasury Gardens",
+      "South Bank Parklands",
+      "Australia Zoo",
+      "Auckland Domain"
     ],
     "alias": {
       "tivoli": [
@@ -295481,7 +298182,8 @@
         "Gorky Park"
       ],
       "versailleshagene": [
-        "Versailles"
+        "Versailles",
+        "Versaillesparken"
       ],
       "margaretoya": [
         "Margit-øya"
@@ -295499,13 +298201,33 @@
         "Parque Ibirapuera"
       ],
       "uenoparken": [
-        "Ueno"
+        "Ueno",
+        "Ueno i Tokyo"
       ],
       "slottsparken": [
         "Slottsparken i Oslo"
       ],
       "chapultepec": [
         "Chapultepec-parken"
+      ],
+      "villaborghese": [
+        "Borghese-parken"
+      ],
+      "parkguell": [
+        "Parque Güell i Barcelona",
+        "Güell-parken"
+      ],
+      "goldengatepark": [
+        "Golden Gate Park i San Francisco"
+      ],
+      "parquekennedy": [
+        "Kennedy-parken"
+      ],
+      "jardinmajorelle": [
+        "Majorelle-hagen"
+      ],
+      "kensingtongardens": [
+        "Kensington"
       ]
     }
   },
@@ -295517,20 +298239,19 @@
       "DVI-D",
       "europlugg/Euro-kontakt",
       "stikkpropp",
-      "kabeltrommel",
+      "kabeltrommel/kabelsnelle",
       "USB-hub",
-      "dokkingstasjon/dokk",
-      "splitter",
+      "dokkingstasjon/dokk/dock/dokking",
       "30-pins kontakt/30-pin",
       "Mini-DIN",
       "RJ12",
       "TV-kabel",
       "satellittkabel",
-      "HDMI ARC/eARC",
+      "HDMI ARC/eARC/ARC",
       "SCSI",
       "SAS",
       "M.2",
-      "ATX",
+      "ATX/ATX-kontakt/24-pin",
       "EPS",
       "SATA-strøm",
       "GPIO",
@@ -295544,11 +298265,11 @@
       "kronemuffe",
       "USB-lader",
       "XT60",
-      "sigarettenneruttak/sigarettenner",
-      "7-polet",
-      "13-polet",
-      "patchkabel",
-      "DMX-kabel",
+      "sigarettenneruttak/sigarettenner/sigarettuttak/12-volts uttak",
+      "7-polet/7-pin/7-pins kontakt",
+      "13-polet/13-pin/13-pins kontakt",
+      "patchkabel/patch/patchledning",
+      "DMX-kabel/DMX",
       "powerCON",
       "USB4",
       "Thunderbolt 4",
@@ -295560,7 +298281,6 @@
       "stikkontakt med USB",
       "MagSafe 2",
       "MagSafe 3",
-      "USB 3.0",
       "USB 2.0",
       "Lightning-adapter",
       "HDMI-adapter",
@@ -295582,7 +298302,7 @@
       "IEEE 1394",
       "PATA",
       "PCI Express",
-      "forgrener/stikkontaktlist",
+      "forgrener/stikkontaktlist/treveis/trevei/tresteg",
       "plugg/strømplugg",
       "jordet",
       "ujordet",
@@ -295593,26 +298313,26 @@
       "Qi",
       "Euro-kabel/figur 8",
       "kaldapparatkabel/C14",
-      "Mickey Mouse-kabel",
+      "Mickey Mouse-kabel/Mikke Mus-kabel",
       "PoE",
-      "DIN",
+      "DIN/DIN-kontakt",
       "ladekabel til elbil/Type 1/Tesla-kabel/elbillader",
       "sigarettennerkontakt/12V-uttak",
       "rekkeklemme",
-      "lampeutgang/lampeuttak/takuttak/DCL",
-      "undersjøisk kabel",
+      "lampeutgang/lampeuttak/takuttak/DCL/lampett/DCL-kontakt/lampettkontakt/lampettledning",
+      "undersjøisk kabel/atlanterhavskabel/Atlanterhavskabelen/transatlantisk kabel",
       "kabelvinde",
       "kabelrull",
-      "OBD/OBD2",
+      "OBD/OBD2/OBD-kontakt/ODBII/diagnosekabel",
       "CAN-buss",
       "Apple-kabel",
-      "krysskabel",
+      "krysskabel/crossed kabel/crossover-kabel/crossover",
       "VGA-adapter",
       "dongle",
       "HDMI-splitter/jack-splitter",
       "Y-kabel",
       "kabelkobling",
-      "flatkabel/båndkabel",
+      "flatkabel/båndkabel/ribbekabel/ribbon",
       "RG6",
       "elbilkabel/Mode 3-kabel",
       "stikkledning",
@@ -295620,11 +298340,105 @@
       "trefase",
       "dimmer",
       "barberkontakt",
-      "kobberkabel",
+      "kobberkabel/kobbertråd/kobbernett",
       "telegrafkabel",
       "hodetelefonkabel",
       "tilhengerkontakt/tilhengerkabel",
-      "koblingsboks"
+      "koblingsboks/spleiseboks/splitterboks",
+      "serieport/seriellport",
+      "printerkabel/skriverkabel/USB til printer",
+      "sukkerbit/sukkerbiter/koblingsklemme/skrueklemme/toppklemme",
+      "USB-C til HDMI",
+      "bredbåndskabel/ADSL-kabel",
+      "PL-259",
+      "MCX/MMCX",
+      "TNC",
+      "lydkabel/audiokabel",
+      "6.3 mm/6.3 mm jack",
+      "AV-kabel/rød og hvit kabel",
+      "AES-kabel",
+      "balansert kabel",
+      "multikabel",
+      "subwooferkabel",
+      "skjøtestykke",
+      "Perilex",
+      "campingkabel/campingvognkabel",
+      "landstrøm/landstrømkabel",
+      "komfyrkabel",
+      "DEFA/DEFA-kontakt",
+      "batteriklemme/polsko",
+      "klemme",
+      "flatstift/flatstiftkontakt",
+      "ladeport",
+      "J1772",
+      "nødlader/Mode 2",
+      "DC-jack/rundstift",
+      "strømforsyning",
+      "transformator/trafo/skilletrafo",
+      "C15",
+      "C19",
+      "floppykabel",
+      "NVMe",
+      "U.2",
+      "PCI",
+      "AGP",
+      "ISA",
+      "12VHPWR",
+      "viftekabel",
+      "RGB-kabel/ARGB",
+      "pinheader",
+      "jumper",
+      "ZIF",
+      "FFC/FPC",
+      "breadboard",
+      "JTAG",
+      "UART",
+      "FTDI",
+      "konsollkabel",
+      "ADB/Apple Desktop Bus",
+      "AppleTalk",
+      "tastaturkabel/musekabel",
+      "KVM-kabel/KVM/KVM-svitsj",
+      "Thunderbolt 5",
+      "USB 3.1/USB 3.2",
+      "OTG-kabel/USB OTG/OTG",
+      "MHL",
+      "SlimPort",
+      "Gameport",
+      "kontrollerkabel/kontrollkabel/PlayStation-kabel/PS5-kabel/Playstation 5-kabel/Xbox-kabel/SNES-kabel",
+      "linkkabel/Link-kabel",
+      "Neutrik",
+      "Socapex",
+      "Camlock",
+      "gaffelsko",
+      "målekabel/testkabel/probe",
+      "nullleder/nulleder",
+      "fasekabel",
+      "PFXP",
+      "TFXP/TXXP",
+      "IFLI/IFSI",
+      "installasjonskabel",
+      "utenlandskabel/utenlandskabler/NordLink/North Sea Link/NorNed/Skagerrak-kabelen",
+      "signalkabel",
+      "alarmkabel",
+      "porttelefonkabel",
+      "lisse/litzetråd",
+      "revolverkabel",
+      "spiralkabel/telefonspiral",
+      "tvunnet par/tvunnet parkabel/twisted pair/UTP/TP-kabel",
+      "loopback",
+      "bremsekabel",
+      "girkabel",
+      "clutchkabel",
+      "gasskabel",
+      "taubanekabel",
+      "heiskabel",
+      "tennpluggkabel",
+      "EKG-kabel",
+      "tidsur",
+      "overspenningsvern",
+      "batterilader",
+      "batterieliminator"
     ],
     "alias": {
       "3mm": [
@@ -295634,10 +298448,13 @@
         "Cannon"
       ],
       "iec": [
-        "IEC C13"
+        "IEC C13",
+        "IEC-kontakt"
       ],
       "rca": [
-        "cinch"
+        "cinch",
+        "phonoplugg",
+        "RCA-plugg"
       ],
       "optiskkabel": [
         "optisk lydkabel"
@@ -295663,13 +298480,17 @@
         "åttetallskontakt"
       ],
       "schuko": [
-        "Schuko-støpsel"
+        "Schuko-støpsel",
+        "Schuko-kontakt",
+        "Schukoplugg",
+        "schukoplugg"
       ],
       "rj45": [
         "8P8C"
       ],
       "type2": [
-        "Mennekes"
+        "Mennekes",
+        "Type 2-kontakt"
       ],
       "teslakontakt": [
         "NACS"
@@ -295679,7 +298500,8 @@
         "fiber",
         "fiberoptiskkabel",
         "optisklyd",
-        "fiberoptisk"
+        "fiberoptisk",
+        "fiberoptikk"
       ],
       "mikrousb": [
         "USB Micro-B"
@@ -295692,17 +298514,24 @@
         "3,5mm-jack",
         "jackplugg",
         "5 mm jack",
-        "hodetelefonutgang"
+        "hodetelefonutgang",
+        "jekk"
       ],
       "usb": [
         "USB-kabel",
-        "USB-kontakt"
+        "USB-kontakt",
+        "USB-plugg",
+        "USB 1.0",
+        "USB 1.1"
       ],
       "hdmi": [
-        "HDMI-kabel"
+        "HDMI-kabel",
+        "HDMI-port"
       ],
       "lightning": [
-        "Lightning-kabel"
+        "Lightning-kabel",
+        "Lightning-kontakt",
+        "USB-C til Lightning"
       ],
       "ladekabel": [
         "ladeledning",
@@ -295716,35 +298545,92 @@
         "Euroconnector"
       ],
       "nettverkskabel": [
-        "internettkabel"
+        "internettkabel",
+        "LAN",
+        "LAN-port"
       ],
       "stikkontakt": [
         "stikkontaktuttak",
-        "veggkontakt"
+        "veggkontakt",
+        "stikk",
+        "uttak",
+        "vegguttak"
       ],
       "jordkabel": [
-        "jordledning"
+        "jordledning",
+        "jordingskabel"
       ],
       "adapter": [
         "overgang"
       ],
       "koaksialkabel": [
         "koaksial",
-        "koaks"
+        "koaks",
+        "koaxkabel",
+        "coaxkabel"
       ],
       "seriellkabel": [
         "seriell",
         "db9",
-        "dsub"
+        "dsub",
+        "Null-modem",
+        "nullmodemkabel",
+        "Null-modemkabel",
+        "COM-kabel",
+        "RS-485",
+        "RS-422",
+        "DB25",
+        "DE-9"
       ],
       "parallellport": [
         "parallell",
         "parallellkabel",
         "lpt",
-        "centronics"
+        "centronics",
+        "IEEE 1284"
       ],
       "kontakt": [
         "overgangskontakt"
+      ],
+      "ps2": [
+        "PS2-kontakt",
+        "PS2-port",
+        "PS2-kabel"
+      ],
+      "banankontakt": [
+        "bananstikker",
+        "bananstikk"
+      ],
+      "skjermkabel": [
+        "displaykabel",
+        "monitorkabel",
+        "projektorkabel"
+      ],
+      "usbc": [
+        "USB-C til USB-C"
+      ],
+      "cee": [
+        "CEE-plugg",
+        "blå CEE",
+        "rød CEE"
+      ],
+      "molex": [
+        "Molex-kontakt"
+      ],
+      "firewire": [
+        "i.LINK",
+        "FireWire 800",
+        "FireWire 400"
+      ],
+      "hoyspentledning": [
+        "høyspentlinje",
+        "kraftledning",
+        "kraftkabel",
+        "luftkabel",
+        "luftstrekk"
+      ],
+      "varmekabel": [
+        "panelovnkabel"
       ]
     }
   },
@@ -295939,7 +298825,24 @@
       "KwaMashu",
       "Gugulethu",
       "Langa",
-      "Nyanga"
+      "Nyanga",
+      "L'Agulhas/Cape Agulhas",
+      "Hoedspruit",
+      "Katlehong",
+      "Sebokeng",
+      "Sharpeville",
+      "Hogsback",
+      "Cape St. Francis",
+      "Kalk Bay",
+      "Milnerton",
+      "Bloubergstrand",
+      "Parow",
+      "Goodwood",
+      "Brackenfell",
+      "Keimoes",
+      "Kleinzee",
+      "Pofadder",
+      "Hopetown"
     ],
     "alias": {
       "johannesburg": [
@@ -295964,7 +298867,7 @@
       "tussete",
       "ubegripelig",
       "uhørt",
-      "utenomjordisk",
+      "utenomjordisk/fra en annen planet",
       "surrealistisk",
       "fremmedartet/fremmedartig",
       "unaturlig",
@@ -296004,19 +298907,17 @@
       "tosket",
       "tussi",
       "skrull",
-      "skrue løs/har en skrue løs",
-      "koko",
+      "skrue løs/har en skrue løs/mangler en skrue/har mistet en skrue",
       "kokko",
       "kuku",
       "gærning",
       "fjern",
-      "på jordet/ute på jordet",
+      "på jordet/ute på jordet/helt på jordet/på bærtur",
       "på viddene",
       "ute å kjøre",
       "utflippet",
       "flippet/flipp",
       "freak",
-      "creepy",
       "gåtefull",
       "skrudd/skrudd i hodet/vridd",
       "sprø i hodet",
@@ -296026,10 +298927,9 @@
       "fjollete",
       "fjols",
       "særling",
-      "særegen",
       "egenartet",
-      "egen",
-      "påfallende",
+      "egen/en egen sort/unik på sin måte",
+      "påfallende/iøynefallende",
       "suspekt",
       "lugubert",
       "kuriosum",
@@ -296038,8 +298938,89 @@
       "rariteter",
       "alien",
       "overnaturlig",
-      "paranormal"
-    ]
+      "paranormal",
+      "underfundig/finurlig",
+      "psykedelisk",
+      "skakkjørt",
+      "idiotisk/teit",
+      "klein",
+      "awkward/queer",
+      "vimsete",
+      "bakvendt/snudd på hodet",
+      "ør",
+      "bemerkelsesverdig/oppsiktsvekkende/forbløffende",
+      "eventyrlig/fantasifull",
+      "ute å sykle",
+      "tvilsom",
+      "skjevøyd",
+      "eksepsjonell",
+      "løgen/løgleg",
+      "mysteriøs/hemmelighetsfull/dunkel",
+      "ukurant",
+      "utafor/utenfor/utenfor boksen",
+      "nerdete/geeky",
+      "spøkelsesaktig/guffen",
+      "absurdistisk/dadaistisk",
+      "uvirkelig/drømmeaktig",
+      "kafkask/kafka-aktig",
+      "irrasjonell/paradoksal/selvmotsigende",
+      "usannsynlig",
+      "vanvittig",
+      "flåsete",
+      "burlesk",
+      "sinnsforvirret/forrykt",
+      "forvirret/forvirrende",
+      "esoterisk/okkult",
+      "skakk/skakkete/krøkkete",
+      "eerie",
+      "skør",
+      "knäpp",
+      "sprelsk",
+      "kufete",
+      "helt banan",
+      "helt Texas",
+      "helt blåst/blåst",
+      "hull i hodet/høl i hue",
+      "rullet i knollen",
+      "i sin egen verden/sin egen verden",
+      "malplassert/feilplassert/upassende"
+    ],
+    "alias": {
+      "ikkeheltgod": [
+        "litt på siden",
+        "ikke helt klok",
+        "ikke riktig klok",
+        "ikke helt frisk"
+      ],
+      "gaeren": [
+        "gæærn"
+      ],
+      "uventet": [
+        "overraskende"
+      ],
+      "uvanlig": [
+        "ualminnelig",
+        "ikke vanlig"
+      ],
+      "ikkenormal": [
+        "ikke helt normal",
+        "langt fra normal"
+      ],
+      "annerledes": [
+        "forskjellig",
+        "annleis",
+        "annerledestenkende"
+      ],
+      "gal": [
+        "splitter gal",
+        "splitter pine gal",
+        "sprut gal",
+        "rablende gal",
+        "ravende gal",
+        "ravgal",
+        "smågal"
+      ]
+    }
   },
   "Nevn et ord som betyr «smart»": {
     "ekstra": [
@@ -296051,9 +299032,9 @@
       "hjernesterk",
       "skarp i hodet",
       "kvikk i hodet",
-      "rask i hodet",
+      "rask i hodet/rask i toppen/klar i toppen/kvikk i toppen",
       "snartenkt",
-      "snarrådig",
+      "snarrådig/rådsnar/rask på avtrekkeren",
       "quick-witted",
       "savvy",
       "astute",
@@ -296067,16 +299048,11 @@
       "whiz",
       "street smart",
       "sharp-witted",
-      "klug",
-      "schlau",
       "gescheit",
       "malin",
-      "listo",
       "lyst hode",
       "gløggsynt",
       "eminent",
-      "glup",
-      "slu",
       "durkdreven",
       "klarsynt",
       "skarpsynt",
@@ -296097,11 +299073,9 @@
       "nerd",
       "eggehode",
       "professor",
-      "Einstein",
       "vidunder",
       "underbarn",
       "rask i oppfattelsen",
-      "kjapp",
       "kjapp i hodet",
       "observant",
       "vettig",
@@ -296119,15 +299093,111 @@
       "besserwisser/bedreviter",
       "lynende",
       "lyst hue",
-      "hodet på rett plass",
+      "hodet på rett plass/har huet på rett plass/hodet på rett sted/bruke hodet/bruker hodet/bruke huet",
       "har hodet med seg",
       "skarpskodd",
       "smarte",
       "smartere",
       "smartest",
       "klokere",
-      "klokest"
-    ]
+      "klokest",
+      "finurlig/underfundig",
+      "ikke dum/ikke helt dum/ikke dum i hodet/langt fra dum/alt annet enn dum/det motsatte av dum/motsatt av dum",
+      "moteriktig/trendy/fasjonabel",
+      "stilsikker/stilren",
+      "chic/sjikk",
+      "fjong",
+      "velstelt/velpleid",
+      "snerten/snasen/snasent",
+      "smidig",
+      "profesjonell",
+      "veloverveid/godt tenkt/lurt tenkt/lurtenkt/genialt tenkt",
+      "forslagen",
+      "kalkulerende",
+      "kjempelur/superlur/kjemperlur",
+      "velorientert/velinformert",
+      "velfundert",
+      "vis som Salomo/salomonisk",
+      "vett i skallen/med vett i skallen/ha vett i skallen/vett i hodet/vett i panna",
+      "fremtidsrettet",
+      "på ballen/på hugget/på alerten",
+      "bondesmart",
+      "akademisk/teoretisk anlagt/akademisk anlagt/teoretisk",
+      "toppelev/mønsterelev",
+      "ener",
+      "brainiac/brainbox",
+      "skarpeste kniven i skuffen/den skarpeste kniven i skuffen",
+      "kvass",
+      "lur som en rev/slu som en rev/glup som en rev/listig som en rev/reveaktig/slu rev",
+      "klok som en ugle/vis som en ugle",
+      "innovativ/nytenkende/nyskapende/oppfinnerisk",
+      "ressursrik",
+      "idérik",
+      "fingernem/fingerferdig/behendig",
+      "lettvint",
+      "brukervennlig",
+      "automatisert",
+      "avansert",
+      "Mensa-medlem",
+      "høy intelligens/IQ på 140/IQ over 130/140 i IQ",
+      "kognitivt sterk",
+      "tenkende",
+      "tankefull",
+      "rasktenkt/tankerask/kvikktenkende/skarptenkende",
+      "snar i vendinga/snar i vendingen",
+      "lys",
+      "skjerpet/skjerpa",
+      "fremragende",
+      "kvalifisert",
+      "kapabel/habil",
+      "livsvis",
+      "glatt som en ål",
+      "lur type/lur og slu",
+      "god dømmekraft/ha god dømmekraft/med god dømmekraft",
+      "intuitiv",
+      "perseptiv",
+      "dyptenkt/dypsindig/filosofisk",
+      "læreglad/læremottakelig",
+      "lett for å lære/ha lett for å lære/lærer fort/har lett for det",
+      "ikke tapt bak en vogn/ikke født i går/ikke bak mål/ikke tett i pappen",
+      "over gjennomsnittet intelligent/over gjennomsnittet",
+      "crafty/cunning",
+      "ingenious/resourceful",
+      "god løsning",
+      "snappy",
+      "realistisk/nøktern",
+      "klarhodet",
+      "kunnig",
+      "velutviklet",
+      "noe mellom ørene/ha noe mellom ørene/har noe mellom ørene",
+      "allvitende/vet alt/kan alt",
+      "kunnskapssterk",
+      "allmenndannet/dannet/kultivert",
+      "veltalende/velartikulert",
+      "åndfull"
+    ],
+    "alias": {
+      "stilig": [
+        "fiks",
+        "fiks ferdig",
+        "pen i tøyet",
+        "fin i tøyet",
+        "velkledd"
+      ],
+      "godthode": [
+        "skarp hjerne",
+        "ha hode for",
+        "klart hode"
+      ],
+      "slagferdig": [
+        "kvikk i replikken",
+        "rapp i replikken",
+        "rask i replikken"
+      ],
+      "kunnskapsrik": [
+        "med mye kunnskap"
+      ]
+    }
   },
   "Nevn et kjent stadion": {
     "ekstra": [
@@ -397234,17 +400304,21 @@
         "Struve geodetic arc",
         "Struves geodetiske linje",
         "Struves geodetiske bue",
-        "Meridianstøtten"
+        "Meridianstøtten",
+        "Struves triangulasjonsrekke"
       ],
       "roros": [
         "Røros bergstad og Circumferensen",
         "Bergstaden Røros",
         "Røros og Circumferensen"
+      ],
+      "hammerfestmeridianstotte": [
+        "Meridianstøtten i Hammerfest"
       ]
     },
     "ekstra": [
-      "Vestnorske fjorder",
-      "Alta-helleristningene/Hjemmeluft/Alta museum",
+      "Vestnorske fjorder/De vestnorske fjordene",
+      "Alta-helleristningene/Hjemmeluft/Alta museum/Alta-museet",
       "Notodden industriarv/Rjukanbanen/Vemork/Tinnoset/Mæl",
       "Hammerfest/Fuglenes/Fuglenesodden",
       "Olavsgruva/Smelthytta",
@@ -397255,24 +400329,30 @@
   "Nevn en katedral eller en kjent kirke i verden": {
     "alias": {
       "notredame": [
-        "Notre-Dame de Paris"
+        "Notre-Dame de Paris",
+        "Vår Frue i Paris"
       ],
       "peterskirken": [
         "St. Peter's Basilica",
         "St. Peterskirken",
-        "Basilica di San Pietro"
+        "Basilica di San Pietro",
+        "Sankt Peter"
       ],
       "kolnerdom": [
         "Cologne Cathedral"
       ],
       "hagiasofia": [
         "Aya Sofya",
-        "Hagia Sophia"
+        "Hagia Sophia",
+        "Den hellige visdoms kirke"
       ],
       "basiliuskatedralen": [
         "Vasilijkatedralen",
         "Saint Basil's Cathedral",
-        "Vasilij Blazjennyj"
+        "Vasilij Blazjennyj",
+        "Basilkatedralen",
+        "St. Basil",
+        "St. Basil-katedralen"
       ],
       "sixtinskekapell": [
         "Sistine Chapel"
@@ -397295,18 +400375,21 @@
       ],
       "ishavskatedralen": [
         "Tromsdalen kirke",
-        "Ishavskirken"
+        "Ishavskirken",
+        "Tromsøs ishavskatedral"
       ],
       "vorfruekirke": [
         "Københavns domkirke",
         "Vår Frue kirke"
       ],
       "guadalupebasilikaen": [
-        "Guadalupe"
+        "Guadalupe",
+        "Vår Frue av Guadalupe"
       ],
       "temppeliaukio": [
         "Tempelplassen",
-        "Tempelplassens kirke"
+        "Tempelplassens kirke",
+        "Steinkirken"
       ],
       "pisakatedralen": [
         "Pisadomen"
@@ -397324,7 +400407,8 @@
       ],
       "basilicadisanfrancesco": [
         "Assisi",
-        "San Francesco-basilikaen"
+        "San Francesco-basilikaen",
+        "St. Frans-basilikaen"
       ],
       "ulmermunster": [
         "Ulmerdomen"
@@ -397343,21 +400427,44 @@
       ],
       "marmorkirken": [
         "Frederiks kirke"
+      ],
+      "mezquita": [
+        "Córdoba-katedralen",
+        "Katedralen i Córdoba"
+      ],
+      "stmichaelogstgudulakatedralen": [
+        "St. Mikael og St. Gudula"
+      ],
+      "christchurchcathedral": [
+        "Christ Church i Dublin"
+      ],
+      "stpatrickscathedral": [
+        "St. Patrick",
+        "St. Patrick-katedralen i Dublin",
+        "St. Patrick's i New York",
+        "St. Patrick's Cathedral i New York"
+      ],
+      "aleksandrnevskijkatedralen": [
+        "Alexander Nevskij i Tallinn",
+        "Alexander Nevskij i Sofia",
+        "Nevskijkatedralen"
+      ],
+      "kristusfrelserenskatedral": [
+        "Frelserkatedralen",
+        "Frelserkatedralen i Moskva"
+      ],
+      "washingtonnationalcathedral": [
+        "Nasjonalkatedralen",
+        "Nasjonalkatedralen i Washington"
       ]
     },
     "ekstra": [
-      "Sankt Vitus-katedralen/St. Vitus/Svatý Vít/Sankt Veits/St. Veit",
-      "Týnkirken",
-      "Matthiaskirken",
-      "St. Stefans basilika/St. Stephen's Basilica/Szent István/Szent István-basilikaen",
-      "Esztergom-basilikaen",
+      "Sankt Vitus-katedralen/St. Vitus/Svatý Vít/Sankt Veits/St. Veit/Veitsdomen/Veitsdom/Praha domkirke",
+      "Týnkirken/Týn",
+      "Matthiaskirken/Mátyás",
+      "St. Stefans basilika/St. Stephen's Basilica/Szent István/Szent István-basilikaen/St. Stefan i Budapest",
+      "Esztergom-basilikaen/Basilikaen i Esztergom",
       "Wawel-katedralen",
-      "Bergen domkirke",
-      "Stavanger domkirke",
-      "Oslo domkirke/Domkirken",
-      "Heddal stavkirke",
-      "Borgund stavkirke",
-      "Urnes stavkirke",
       "Lund domkirke/Lunds domkyrka/Lunds domkirke",
       "Roskilde domkirke",
       "Aarhus domkirke",
@@ -397365,7 +400472,7 @@
       "Uspenskij-katedralen",
       "Kazan-katedralen",
       "Frelserens blodskirke/Church of the Savior on Spilled Blood/Frelseren på blodet/Kirken på blodet",
-      "Sofiakatedralen i Kyiv/Sofiakatedralen",
+      "Sofiakatedralen i Kyiv/Sofiakatedralen/St. Sofia i Kyiv",
       "Burgos-katedralen",
       "Toledo-katedralen",
       "León-katedralen",
@@ -397377,7 +400484,7 @@
       "Santa Croce",
       "Santa Maria Novella",
       "Santa Maria in Trastevere",
-      "San Paolo fuori le Mura",
+      "San Paolo fuori le Mura/Paulskirken utenfor murene",
       "Notre-Dame de la Garde",
       "Amiens-katedralen",
       "Rouen-katedralen",
@@ -397387,11 +400494,11 @@
       "Speyer-domen",
       "Mainz-domen",
       "Bamberg-domen",
-      "Regensburg-domen",
+      "Regensburg-domen/Regensburger Dom",
       "Freiburger Münster",
       "Thomaskirken/Thomaskirche",
-      "Kaiser-Wilhelm-Gedächtniskirche/Gedächtniskirche",
-      "Wieskirche",
+      "Kaiser-Wilhelm-Gedächtniskirche/Gedächtniskirche/Minnekirken i Berlin",
+      "Wieskirche/Wies",
       "St. Michaelis/Michel/Michaeliskirche",
       "Wells-katedralen",
       "Ely-katedralen",
@@ -397403,18 +400510,18 @@
       "Glasgow-katedralen",
       "Trinity Church",
       "Grace Cathedral",
-      "St. John the Divine",
-      "Crystal Cathedral",
+      "St. John the Divine/St. John the Divine i New York",
+      "Crystal Cathedral/Krystallkatedralen/Glasskatedralen",
       "Notre-Dame-basilikaen i Montréal",
-      "Lalibela/Bete Giyorgis",
-      "Gravkirken/Den hellige gravs kirke",
+      "Lalibela/Bete Giyorgis/Sankt Georgs kirke",
+      "Gravkirken/Den hellige gravs kirke/Oppstandelseskirken i Jerusalem",
       "Fødselskirken/Nativity Church",
       "Etchmiadzin",
-      "Sameba-katedralen/Tbilisi-katedralen",
+      "Sameba-katedralen/Tbilisi-katedralen/Trefoldighetskatedralen i Tbilisi",
       "Las Lajas/Las Lajas-helligdommen",
       "Köln-katedralen",
-      "Isakskatedralen",
-      "Frelserkirken på blodet/Spilled Blood",
+      "Isakskatedralen/St. Isak/St. Isaks katedral",
+      "Frelserkirken på blodet/Spilled Blood/Blodkirken/Kirken på det utgytte blod",
       "Sienadomen/Duomo di Siena",
       "Mont-Saint-Michel",
       "Lourdes/Basilikaen i Lourdes",
@@ -397422,29 +400529,29 @@
       "La Giralda/Giralda",
       "Moskeen i Córdoba",
       "La Seu",
-      "Jerónimos-klosteret/Mosteiro dos Jerónimos",
+      "Jerónimos-klosteret/Mosteiro dos Jerónimos/Hieronymusklosteret",
       "Fátima",
       "Kings College Chapel",
       "Frauenkirche i Dresden",
       "Frauenkirche i München",
       "Speyer-katedralen",
       "Mainz-katedralen",
-      "Worms-katedralen",
+      "Worms-katedralen/Wormser Dom",
       "Regensburg-katedralen",
       "Bamberg-katedralen",
       "Karlskirche",
       "Mariakirken i Kraków",
-      "Jasna Góra",
-      "Sankt Sava",
-      "Kiev-Petsjersk-lavra/Hulelavraen/Pechersk Lavra",
+      "Jasna Góra/Częstochowa/Czestochowa",
+      "Sankt Sava/St. Sava-kirken/Den hellige Sava/Sveti Sava/Hram Svetog Save",
+      "Kiev-Petsjersk-lavra/Hulelavraen/Pechersk Lavra/Huleklosteret/Huleklosteret i Kyiv",
       "Tallinn domkirke/Toomkirik",
-      "Olaikirken/St. Olav's Church/Oleviste/Olavskirken i Tallinn",
+      "Olaikirken/St. Olav's Church/Oleviste/Olavskirken i Tallinn/St. Olav i Tallinn",
       "Riga domkirke",
       "Storkyrkan",
       "Tuomiokirkko",
       "Tempelplatsens kirke",
-      "Vor Frelsers Kirke",
-      "Lom stavkirke",
+      "Vor Frelsers Kirke/Vår Frelsers kirke i København",
+      "Lom stavkirke/Lom",
       "Kristiansand domkirke",
       "Cathedral of St. John the Divine",
       "Mission Dolores",
@@ -397455,13 +400562,13 @@
       "Catedral de Brasília",
       "Saltkatedralen i Zipaquirá/Zipaquirá",
       "Debre Berhan Selassie",
-      "Basilica of Our Lady of Peace/Yamoussoukro/Vår Frue av fredens basilika/Fredens basilika",
-      "Sydney St Mary's",
-      "Cardboard Cathedral",
+      "Basilica of Our Lady of Peace/Yamoussoukro/Vår Frue av fredens basilika/Fredens basilika/Vår Frue av fred/Fredsbasilikaen/Vår Frue av Fred-basilikaen",
+      "Sydney St Mary's/St Mary's Cathedral i Sydney",
+      "Cardboard Cathedral/Pappkatedralen/Transitional Cathedral",
       "Manila-katedralen",
       "San Agustin",
       "Hagia Irene",
-      "Chora-kirken",
+      "Chora-kirken/Kariye",
       "Rila-klosteret",
       "Meteora",
       "Sankt Markus kirke Zagreb/St. Markus' kirke",
@@ -397476,7 +400583,7 @@
       "Kizji/Kizhi",
       "Svetitskhoveli",
       "Etsjmiadzin",
-      "Gergeti/Gergeti-treenighetskirken",
+      "Gergeti/Gergeti-treenighetskirken/Kasbegi",
       "Echmiadzin",
       "La Martorana",
       "Palermo-katedralen",
@@ -397516,15 +400623,15 @@
       "Sainte-Cécile",
       "Sint-Baafskatedralen/St. Bavo",
       "Brugge Vor Frue Kirke/Onze-Lieve-Vrouwekerk/Brugge",
-      "Basilikaen av det hellige blod",
-      "Antwerpen-katedralen/Vor Frue katedral",
+      "Basilikaen av det hellige blod/Den hellige blods basilika",
+      "Antwerpen-katedralen/Vor Frue katedral/Vår Frue i Antwerpen/Vår Frue-katedralen/Vår Frue katedral i Antwerpen",
       "Sint-Michiels",
-      "Koekelberg-basilikaen",
-      "Utrecht domkirke/Domkerk",
+      "Koekelberg-basilikaen/Sacré-Cœur i Brussel",
+      "Utrecht domkirke/Domkerk/Domtårnet",
       "Oude Kerk",
       "Nieuwe Kerk",
       "Westerkerk",
-      "Sint-Jan i 's-Hertogenbosch",
+      "Sint-Jan i 's-Hertogenbosch/St. Jan",
       "Grossmünster",
       "Fraumünster",
       "Berner Münster",
@@ -397538,14 +400645,147 @@
       "Ettal",
       "Vierzehnheiligen",
       "Hildesheim-katedralen",
-      "Naumburg-katedralen",
+      "Naumburg-katedralen/Naumburger Dom",
       "Magdeburg-katedralen",
       "Marienkirche i Lübeck",
       "Lübeck domkirke",
       "Hamburg St. Nikolai",
       "Kreuzkirche",
       "Hamar domkirkeruiner/Hamar domkirke/Domkirkeruinene på Hamar",
-      "Pantheon/Pantheon i Roma"
+      "Pantheon/Pantheon i Roma",
+      "Ronchamp/Ronchamp-kapellet/Notre-Dame du Haut",
+      "Saint-Germain-des-Prés",
+      "Invalidedomen/Les Invalides/Invalidekirken",
+      "Conques/Sainte-Foy i Conques",
+      "Sant'Antonio i Padova/Sant'Antonio/Basilica di Sant'Antonio",
+      "San Nicola i Bari/San Nicola",
+      "Murcia-katedralen",
+      "Nikolaikirken i Leipzig/Nikolaikirken",
+      "Slottskirken i Wittenberg/Schlosskirche i Wittenberg",
+      "Passau domkirke/Stephansdom i Passau",
+      "Braunschweig domkirke/Braunschweig",
+      "Lorenzkirche/St. Lorenz i Nürnberg",
+      "Sebalduskirche/St. Sebald",
+      "Klosterneuburg",
+      "Genève-katedralen/Saint-Pierre i Genève",
+      "De Krijtberg",
+      "St. Georgs kapell",
+      "Beverley Minster",
+      "Magnuskatedralen/Magnuskatedralen i Kirkwall",
+      "Armagh/Armagh-katedralen",
+      "Galway-katedralen",
+      "Johanneskirken/Johanneskirken i Bergen",
+      "Jakobskirken/Kulturkirken Jakob",
+      "Uranienborg kirke",
+      "Majorstuen kirke",
+      "Paulus kirke",
+      "Bragernes kirke",
+      "Larvik kirke",
+      "Sandefjord kirke",
+      "Avaldsnes kirke/Olavskirken på Avaldsnes/Olavskirken",
+      "Utstein kloster",
+      "Fantoft stavkirke/Fantoft",
+      "Gol stavkirke/Gol",
+      "Hopperstad stavkirke/Hopperstad",
+      "Ringebu stavkirke/Ringebu",
+      "Grip stavkirke/Grip kirke",
+      "Vår Frue kirke i Trondheim/Vår Frue i Trondheim",
+      "Ilen kirke",
+      "Stiklestad kirke/Stiklestad",
+      "Dønnes kirke",
+      "Flakstad kirke",
+      "Buksnes kirke",
+      "Vågan kirke/Vågan",
+      "Trondenes kirke/Trondenes",
+      "Harstad kirke",
+      "Svalbard kirke/Longyearbyen kirke",
+      "Haugesund kirke/Vår Frelsers kirke i Haugesund",
+      "Karlstad domkirke/Karlstad domkyrka",
+      "Göteborg domkirke/Göteborgs domkyrka",
+      "Oscar Fredriks kyrka",
+      "Gammelstad kirke/Gammelstad/Nederluleå kyrka",
+      "Dalby kirke/Dalby kyrka/Dalby",
+      "Husaby kirke/Husaby kyrka/Husaby",
+      "Sankt Petri i Malmö/Sankt Petri",
+      "Högalidskyrkan",
+      "Hedvig Eleonora/Hedvig Eleonora kyrka",
+      "Gustaf Vasa kyrka",
+      "Skogskapellet",
+      "Jukkasjärvi kirke/Jukkasjärvi",
+      "Jelling kirke/Jelling",
+      "Budolfi kirke/Budolfi",
+      "Vor Frue Kirke i Kalundborg/Kalundborg",
+      "Østerlars kirke/Østerlars/Østerlars rundkirke",
+      "Ols kirke/Olsker",
+      "Den tilsandede kirke/Tilsandede kirke",
+      "Petäjävesi/Petäjävesi gamle kirke",
+      "Kerimäki/Kerimäki kirke",
+      "Skálholt/Skálholt domkirke",
+      "Kirkjubøur/Olavskirken i Kirkjubøur/Magnuskatedralen på Færøyene",
+      "Mariakirken i Gdańsk/St. Maria i Gdansk",
+      "Licheń",
+      "Wieliczka/St. Kingas kapell",
+      "St. Johannes-katedralen i Warszawa/Warszawa-katedralen/St. Johannes i Warszawa",
+      "Fredskirken i Świdnica",
+      "St. Nikolaus-kirken i Praha/St. Nikolaus i Praha/St. Nikolaus",
+      "St. Barbara-kirken/St. Barbara i Kutná Hora/Kutná Hora",
+      "Beinkirken i Sedlec/Beinkirken/Sedlec",
+      "St. Martins katedral i Bratislava/St. Martin i Bratislava",
+      "Den blå kirken i Bratislava/Den blå kirken/Blå kirken i Bratislava",
+      "Košice-katedralen/St. Elisabeth-katedralen i Košice",
+      "Pécs-katedralen/Pécs",
+      "Eufrasius-basilikaen/Poreč",
+      "Bojana-kirken/Boyana",
+      "Sveti Jovan Kaneo/St. Johannes i Ohrid/Ohrid",
+      "Bled/Bled kirke/Mariakirken i Bled",
+      "Voroneț",
+      "Svartekirken i Brașov/Svartekirken/Den svarte kirken i Brasov",
+      "Kapnikarea/Panagia Kapnikarea",
+      "Metropolitan-katedralen i Athen",
+      "St. Nikolaus i Myra/St. Nikolaus-kirken i Demre",
+      "Sofiakatedralen i Novgorod/Novgorod",
+      "Mikaelsklosteret/Mikaelsklosteret i Kyiv",
+      "Andreaskirken i Kyiv/St. Andreas i Kyiv",
+      "Bebudelseskirken i Nasaret/Bebudelseskirken",
+      "Katarinaklosteret/St. Katarina/St. Katharina-klosteret",
+      "Den hengende kirken/Den hengende kirken i Kairo/Hengende kirke i Kairo",
+      "Akdamar",
+      "Aksum/Axum/Maria av Sion",
+      "Namirembe",
+      "St. George's Cathedral i Cape Town/Cape Town-katedralen",
+      "Grace Church",
+      "Ebenezer Baptist Church/Ebenezer",
+      "16th Street Baptist Church",
+      "Air Force Academy Chapel/Air Force-kapellet",
+      "Thorncrown Chapel",
+      "Sainte-Anne-de-Beaupré",
+      "Puebla-katedralen",
+      "Cholula",
+      "Santo Domingo-katedralen",
+      "La Compañía/La Compañía de Jesús",
+      "Basílica del Voto Nacional",
+      "San Francisco i Quito",
+      "San Francisco i Lima",
+      "Candelária/Candelaria",
+      "Aparecida/Aparecida-basilikaen/Vår Frue av Aparecida",
+      "Rio-katedralen/Metropolitankatedralen i Rio/São Sebastião",
+      "Catedral da Sé/Sé-katedralen i São Paulo",
+      "Bonfim",
+      "La Plata-katedralen/La Plata",
+      "Metropolitankatedralen i Buenos Aires/Buenos Aires-katedralen",
+      "St. Paul i Macau/São Paulo i Macau/Ruinene av St. Paul",
+      "Se-katedralen i Goa",
+      "Velankanni",
+      "Oura-kirken/Oura-kirken i Nagasaki",
+      "Lysets kirke/Lyskirken/Church of the Light",
+      "Yoido Full Gospel Church/Yoido",
+      "Kyllingkirken/Gereja Ayam",
+      "Notre-Dame i Saigon/Saigon-katedralen/Notre-Dame i Ho Chi Minh-byen",
+      "St. Josefs katedral i Hanoi/St. Josefs i Hanoi/St. Joseph i Hanoi",
+      "Phat Diem",
+      "Armenian Church",
+      "St. Patrick's Cathedral i Melbourne/St. Patrick's i Melbourne",
+      "Church of the Good Shepherd/Den gode hyrdes kirke"
     ]
   },
   "Nevn en film av Michael Bay": {
@@ -397602,13 +400842,9 @@
   },
   "Nevn et ord som rimer på «ost»": {
     "ekstra": [
-      "fetaost",
       "nøkkelost",
-      "pultost",
-      "gammelost",
       "mysost",
       "blåmuggost/blåmuggsost",
-      "muggost",
       "pizzaost",
       "fløtemysost",
       "sveitserost",
@@ -397616,7 +400852,6 @@
       "skiveost",
       "råkost",
       "slankekost",
-      "husmannskost",
       "sykekost",
       "toalettkost",
       "dørpost",
@@ -397632,7 +400867,6 @@
       "rimfrost",
       "høstfrost",
       "morgenfrost",
-      "permafrost",
       "pæremost",
       "kompost",
       "fjellost",
@@ -397664,21 +400898,23 @@
       "inntektspost",
       "lønnspost",
       "dypfrost",
-      "prost"
+      "prost",
+      "Jack Frost",
+      "Robert Frost",
+      "David Frost",
+      "dost",
+      "cost"
     ]
   },
   "Nevn et ord som rimer på «mat»": {
     "ekstra": [
-      "hat",
       "flat",
-      "sertifikat",
       "diktat",
       "duplikat",
       "emirat",
       "kalifat",
       "konkordat",
       "kroat",
-      "plakat",
       "traktat",
       "adekvat",
       "aggregat",
@@ -397705,11 +400941,8 @@
       "patriarkat",
       "matriarkat",
       "dekanat",
-      "spinat",
       "muskat",
       "nougat",
-      "kvadrat",
-      "advokat",
       "plutokrat",
       "autokrat",
       "primat",
@@ -397722,7 +400955,6 @@
       "skolemat",
       "fingermat",
       "lunsjmat",
-      "babymat",
       "hverdagsmat",
       "selskapsmat",
       "trøstemat",
@@ -397812,7 +401044,41 @@
       "sukat",
       "kaninmat",
       "plantemat",
-      "piknikmat"
+      "piknikmat",
+      "sjat",
+      "triplikat",
+      "kleptokrat",
+      "naturopat",
+      "agglomerat",
+      "unikat",
+      "noviciat",
+      "sultanat",
+      "doktorat",
+      "Fiat",
+      "wombat",
+      "predikat/prædikat",
+      "klimat",
+      "salisylat",
+      "permanganat/kaliumpermanganat",
+      "kromat",
+      "aluminat",
+      "laktat",
+      "benzoat",
+      "oleat",
+      "stearat",
+      "urat",
+      "alginat",
+      "ordinat",
+      "elektorat",
+      "diakonat",
+      "episkopat",
+      "kardinalat",
+      "replikat",
+      "multiplikat",
+      "Gujarat",
+      "ziggurat/zikkurat",
+      "skat",
+      "Vatikanstat"
     ]
   },
   "Nevn et ord som rimer på «ball»": {
