@@ -20,6 +20,8 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // A5: Inderøy er Inderøya
+    "393.3: inderoy → Inderøya",
     // Ski IK er Ski
     "45.5: skiik → Ski",
     // B5: samme saus skrevet på fransk
@@ -27,6 +29,19 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
     "26.1: sauceamericaine → américaine sauce",
     // J9: Mary av Teck er dronning Mary i The Crown
     "121.7: maryavteck → Dronning Mary",
+    // A5: the same river, fjord, island or falls with another ending
+    "22.7: ognaelva → Ogna",
+    "44.7: skrimfjell → Skrim",
+    "51.3: sigerfjord → Sigerfjorden",
+    "51.3: gullesfjord → Gullesfjorden",
+    "51.7: stordoya → Stord",
+    "51.7: nordarnoy → Nordarnøya",
+    "76.3: angelfallene → Angel Falls",
+    "106.3: ognaelva → Ogna",
+    "297.2: princeofwalesoya → Prince of Wales Island",
+    "444.1: stordoya → Stord",
+    "448.3: leinesfjord → Leinesfjorden",
+    "448.3: gullesfjord → Gullesfjorden",
     // B4, 23.12.2026: reviewed, all are the same thing as the answer
     "13.5: ospetre → osp",
     "16.1: chiffonkake → chiffon cake",

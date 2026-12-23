@@ -24,7 +24,7 @@ export const enDager86: EnDag[] = [
   },
   {
     sporsmal: [
-      {"tekst":"Name a Norwegian scientist or inventor, past or present","nei":"Roald Amundsen, Edvard Munch, Henrik Ibsen, Niels Bohr, Tycho Brahe, Ole Rømer, Hans Christian Ørsted, Alfred Nobel, Anders Celsius"},
+      {"tekst":"Name a Norwegian scientist or inventor, past or present","nei":"Edvard Munch, Henrik Ibsen, Niels Bohr, Tycho Brahe, Ole Rømer, Hans Christian Ørsted, Alfred Nobel, Anders Celsius"},
       {"tekst":"Name an island north of the Arctic Circle","alias":{"Bjørnøya":"Bear Island/Bjørnøya","Frans Josefs land":"Franz Josef Land","Ellesmereøya":"Ellesmere Island/Ellesmere","Baffinøya":"Baffin Island/Baffin","Wrangeløya":"Wrangel Island/Wrangel","Nysibirøyene":"New Siberian Islands","Victoriaøya":"Victoria Island","Sverdrupøyene":"Sverdrup Islands","Hans-øya":"Hans Island/Hans Ø","Oktoberrevolusjonsøya":"October Revolution Island/Oktyabrskoy Revolyutsii","Rudolføya":"Rudolf Island/Prince Rudolf Island","Ljakhovøyene":"Lyakhovsky Islands","Kolgujev":"Kolguyev","Vajgatsj":"Vaygach","Novaja Semlja":"Novaya Zemlya","Severnaja Semlja":"Severnaya Zemlya"},"nei":"Iceland, Faroe Islands, Shetland, Orkney"},
       {"tekst":"Name a place, district or neighbourhood in Drammen (Norway)","alias":{"Drammenselva":"Drammen River","Bragernes torg":"Bragernes Square","Ypsilon":"Ypsilon Bridge","Bybrua":"City Bridge","Drammens teater":"Drammen Theatre","Drammens Museum":"Drammen Museum","Bragernes kirke":"Bragernes Church","Strømsø kirke":"Strømsø Church","Tangen kirke":"Tangen Church","Drammen stasjon":"Drammen Station"}},
       {"tekst":"Name a character from Desperate Housewives"},

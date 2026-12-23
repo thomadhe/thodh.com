@@ -14,15 +14,13 @@ import { Mangler, type AliasNavn, type Bank, type EkstraSvar, type Har, type Kje
  * (`AliasNavn`, see `pakkAliaser`).
  */
 export type SprakPost = { f: number; h?: number[]; a?: string }
-/** A reserve post without the empty texts it ends with (see `pakkReserve`). */
-export type PakketReserve = [slag: number, vis: string, nivaa: 3 | 4 | 5, lista?: string, en?: string]
 /**
  * Everything the bank knows about one key: per language (`no`, `en`; `en` is 1 when it is the same as `no`), the raa flags (`r`, see `R`) for a key with æ, ø
  * or å, whether it is a bank word (`b`), its Ordbøkene headwords (`o`) and whether it is one (`l`). The bank prompts
  * related to a bank prompt (`beslektede`) sit under `PROMPT + its text` (`p`), the close ones among them (`naere`,
  * Norwegian only) beside them (`n`), its open-data extras under `EKSTRA + its text` (`x`). `s` is what the reserve has under it (stegern-reserve-bygg.ts).
  */
-export type Post = { no?: SprakPost; en?: SprakPost | 1; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; n?: number[]; x?: EkstraSvar; s?: PakketReserve[] }
+export type Post = { no?: SprakPost; en?: SprakPost | 1; r?: number; b?: 1; o?: string | string[]; l?: 1; p?: Record<Sprak, number[]>; n?: number[]; x?: EkstraSvar; s?: string }
 export type Skar = Record<string, Post>
 
 /** `alene`: answers show the key as their own name and have no other names, and it is no other answer's name. */
@@ -77,8 +75,19 @@ function pakkUtAlias(k: string, pakket: string, hent: (k: string) => string): Al
   return ut
 }
 
-export const pakkReserve = ([slag, vis, nivaa, lista, en]: ReservePost): PakketReserve => (en ? [slag, vis, nivaa, lista, en] : lista ? [slag, vis, nivaa, lista] : [slag, vis, nivaa])
-const pakkUtReserve = ([slag, vis, nivaa, lista = "", en = ""]: PakketReserve): ReservePost => [slag, vis, nivaa, lista, en]
+/**
+ * A key's reserve posts in one text, "|" between the parts of a post (without the empty ones it ends with) and "¤"
+ * between posts. A shard has hundreds and a request looks at a few, and JSON reads one text much faster than nested lists.
+ */
+export function pakkReserve(poster: readonly ReservePost[]): string {
+  if (poster.some((p) => /[|¤]/.test(p[1] + p[3] + p[4]))) throw new Error(`Skilletegn i navnet: ${poster.map((p) => p[1]).join(", ")}`)
+  return poster.map((p) => p.join("|").replace(/\|+$/, "")).join("¤")
+}
+const pakkUtReserve = (tekst: string): ReservePost[] =>
+  tekst.split("¤").map((p) => {
+    const [slag, vis, nivaa, lista = "", en = ""] = p.split("|")
+    return [Number(slag), vis, Number(nivaa) as ReservePost[2], lista, en]
+  })
 
 /** Which of `antall` shards a key is in (FNV-1a). */
 export function skarFor(nokkel: string, antall: number) {
@@ -225,7 +234,10 @@ export function latBank(k: Kilde): LatBank {
     boying: (t) => post(t)?.o,
     erLemma: (t) => post(t)?.l === 1,
     ordbankAvtrykk: () => k.ordbankAvtrykk,
-    reserve: (t) => post(t)?.s?.map(pakkUtReserve),
+    reserve: (t) => {
+      const s = post(t)?.s
+      return s === undefined ? undefined : pakkUtReserve(s)
+    },
     reserveAvtrykk: () => k.reserveAvtrykk,
     ferdige: {
       kjente,

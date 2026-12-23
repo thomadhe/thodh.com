@@ -49,6 +49,7 @@ import motorsykkelmerke from "../../data/stegern-reserve/motorsykkelmerke.json"
 import museum from "../../data/stegern-reserve/museum.json"
 import musiker from "../../data/stegern-reserve/musiker.json"
 import musikkfestival from "../../data/stegern-reserve/musikkfestival.json"
+import mytologi from "../../data/stegern-reserve/mytologi.json"
 import navn from "../../data/stegern-reserve/navn.json"
 import norskDal from "../../data/stegern-reserve/norsk-dal.json"
 import norskFotballspiller from "../../data/stegern-reserve/norsk-fotballspiller.json"
@@ -166,6 +167,7 @@ const DATA = {
   verdenssted,
   selskap,
   begivenhet,
+  mytologi,
   navn,
 } as unknown as Record<string, Rad[]>
 

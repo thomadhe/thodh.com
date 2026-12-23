@@ -53,7 +53,10 @@ async function sparql(query) {
   let t = ""
   for (let n = 0; !t; n++) {
     try {
-      t = await (n % 3 === 2 ? sporr("https://qlever.dev/api/wikidata", 1) : sporr("https://query.wikidata.org/sparql", 1, n % 3 ? somSkrevet : query))
+      const tatt = await (n % 3 === 2 ? sporr("https://qlever.dev/api/wikidata", 1) : sporr("https://query.wikidata.org/sparql", 1, n % 3 ? somSkrevet : query))
+      // A query that runs out of time midway sends what it has with an exception after it.
+      if (!tatt.endsWith("\n") || /^\s*at (?:java|org|com)\.|(?:Timeout|Query\w*|Execution)Exception/m.test(tatt.slice(-3000))) throw new Error("cut short")
+      t = tatt
     } catch (e) {
       if (n === 15) throw e
       if (!n) console.error(`    ${query.slice(0, 200)}`)
@@ -103,11 +106,17 @@ async function wikidata(hvor, { min = 0, fra = min ? 2 : 0, ekstra, merker, punk
 /** What is in categories of the Norwegian Wikipedia, and in theirs `under` steps down, for what Wikidata has no type for. */
 async function kategori(navn, under = 0, sprak = "no") {
   const id = new Set()
+  const sette = new Set(navn)
   for (let sett = navn; sett.length; under--) {
     const neste = []
-    for (const k of sett)
-      for (const [x, tittel] of await sparql(`SELECT ?x ?t WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:endpoint "${sprak}.wikipedia.org" ; wikibase:api "Generator" ; mwapi:generator "categorymembers" ; mwapi:gcmtitle "${sprak === "no" ? "Kategori" : "Category"}:${k}" ; mwapi:gcmlimit "max" . ?x wikibase:apiOutputItem mwapi:item . ?t wikibase:apiOutput mwapi:title } }`))
-        if (/^(?:Kategori|Category):/.test(tittel)) neste.push(tittel.slice(9))
+    // Many categories in each question, and each category only once.
+    for (let i = 0; i < sett.length; i += 20)
+      for (const [x, tittel] of await sparql(`SELECT ?x ?t WHERE { VALUES ?k { ${sett.slice(i, i + 20).map((k) => `"${sprak === "no" ? "Kategori" : "Category"}:${k.replace(/["\\]/g, "\\$&")}"`).join(" ")} } SERVICE wikibase:mwapi { bd:serviceParam wikibase:endpoint "${sprak}.wikipedia.org" ; wikibase:api "Generator" ; mwapi:generator "categorymembers" ; mwapi:gcmtitle ?k ; mwapi:gcmlimit "max" . ?x wikibase:apiOutputItem mwapi:item . ?t wikibase:apiOutput mwapi:title } }`))
+        if (/^(?:Kategori|Category):/.test(tittel)) {
+          const k = tittel.slice(9)
+          if (!sette.has(k)) neste.push(k)
+          sette.add(k)
+        }
         else if (x && !/^(?:Mal|Portal|Liste over|Template|List of|Lists of|Draft)/.test(tittel)) id.add(x)
     sett = under > 0 ? neste : []
   }
@@ -136,9 +145,10 @@ async function kategoriDirekte(navn, sprak = "no") {
 /** The ids of what these Wikipedia pages link to ("List of former WWE personnel (A–C)"). What they are, the caller asks. */
 async function lenker(sider, sprak = "en") {
   const id = new Set()
-  for (const side of sider)
+  // Fifty pages at a time: Wikipedia lets a few questions through each minute.
+  for (let i = 0; i < sider.length; i += 50)
     for (let mer = ""; ; ) {
-      const j = JSON.parse(await hentTekst(`https://${sprak}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=links&gplnamespace=0&gpllimit=max&redirects=1&prop=pageprops&ppprop=wikibase_item&titles=${encodeURIComponent(side)}${mer}`, {}, 8))
+      const j = JSON.parse(await hentTekst(`https://${sprak}.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=links&gplnamespace=0&gpllimit=max&redirects=1&prop=pageprops&ppprop=wikibase_item&titles=${encodeURIComponent(sider.slice(i, i + 50).join("|"))}${mer}`, {}, 8))
       for (const s of j.query?.pages ?? []) if (s.pageprops?.wikibase_item) id.add(s.pageprops.wikibase_item)
       await vent(300)
       if (!j.continue) break
@@ -229,8 +239,89 @@ function unike(navn, uten = []) {
 // Other names in Wikidata that are another place's: [the one shown, the name that is not its own].
 const IKKE_SITT = { Sion: "Sverresborg", "Kiryat Gat": "Tel Aviv", Malayer: "Khorramabad", Tiran: "Tehran", Darayeh: "Diriyah", Nakhodkabukta: "Gulf of America", Beckenham: "Bromley", Stephen: "Spalding", Cabadbaran: "Calamba", Burhou: "Brecqhou", "Nuneaton Town F.C.": "The Boro", "Stevenage FC": "The Boro", Münsterdomen: "St Paul’s Cathedral", "Ribe domkirke": "Vor Frue Kirke", "John Mackintosh Square": "Plaza Mayor", "University of South Carolina": "USC", "Universidade de Santiago de Compostela": "USC", "National Taiwan Normal University": "NTNU", "Technical University of Moldova": "TUM", UCLouvain: "UCL", "Central Michigan University": "CMU", "Britannia Royal Naval College": "Dartmouth" }
 const bare = (n) => n.normalize("NFKD").toLowerCase().replace(/^the |[^\p{L}]/gu, "")
+/**
+ * What the English and Norwegian descriptions of the well-known must say for a tag to hold: by occupation alone, Fridtjof
+ * Nansen is a skater and Jason Statham a footballer. A tag with a number is held to it from that many Wikipedias up.
+ */
+const PENSEL = /paint|\bartist|sculpt|maler|kunstner|hugger|skulptør|illustrat|photograph|fotograf|printmak|engrav|draw|graphic|grafik|tegner|architect|arkitekt|cartoon|muralist|designer/i
+const PENN = /writ|author|novel|poet|play ?wright|essay|dramat|forfatter|dikter|lyrik|skribent|krim|journalist|philosoph|filosof|manga|cartoon|litera|skald|historian|historiker|memoir|screenw/i
+const fotball = (land) => (d) => /football|fotball|soccer|goalkeeper|målvakt/i.test(d) && land.test(d)
+const KINESISK_MYTE = /^(?!.*(?:film|aircraft|novel|\bbook|\btext\b|sutra|festival|\bdance|philosoph|filosof|series|game|politician|soldier|mountain|compilation|rocket|class(?:ic)? of|ship|\bHindu|fighter|temple|tempel|crater|asteroid|zodiac|dyrekrets|country|korea)).*(?:\bgod|goddess|deit|myth|legend|immortal|creature|spirit|dragon|drage|bodhisattva|folklore|beast|demon|monster|ghost|gud|sagn|guardian|\bimp\b|phoenix|vampire|being|figure|emperor|ruler|keiser)/i
+const ROLLER = {
+  musiker: {
+    operasanger: /opera|sopran|tenor|mezzo|bar[iy]ton|\bbass\b|contralto|\balt\b|countertenor|lyric|klassisk|classical/i,
+    dirigent: /conduct|dirigent|kapellmeister|bandleader/i,
+    gitarist: (d) => /guitar|gitar/i.test(d) || (/musician|musiker/i.test(d) && !/singer|sanger|compos|komponist|drumm|tromm|bass|pian|actor|rapper|produc/i.test(d)),
+    saksofonist: (d) => /sax|saks/i.test(d) || (/musician|musiker/i.test(d) && !/singer|sanger|flut|clarinet|vibra|pian|trumpet|compos/i.test(d)),
+    fiolinist: /violin|fiolin|fiddl|felespiller|spelemann|viola/i,
+    barokk: /compos|komponist|organist|musician|musiker|kapellmeister|lut|violin|cembal|harpsi/i,
+  },
+  kunstner: { amerikansk: PENSEL, tysk: PENSEL, latin: PENSEL, renessanse: PENSEL, fotograf: /photograph|fotograf/i },
+  forfatter: { nordost: PENN, britisk: PENN, svensk: PENN, japansk: PENN, tysk: PENN, "norsk-lyriker": (d) => /norw|norsk|norge/i.test(d) && PENN.test(d) },
+  idrettsutover: {
+    tysk: fotball(/german|tysk/i),
+    argentina: fotball(/argentin/i),
+    england: fotball(/engl|brit/i),
+    italia: fotball(/ital/i),
+    fotballkvinne: /football|fotball|soccer|goalkeeper/i,
+    liverpool: /football|fotball|soccer|goalkeeper|manager/i,
+    realmadrid: /football|fotball|soccer|goalkeeper|manager/i,
+    nfl: /football|quarterback|running back|receiver|linebacker|player/i,
+    turner: /gymnast|turner/i,
+    motorsykkel: /motorcyc|speedway|motocross|moto ?gp|motorsykkel|rider|road rac|enduro|superbike|trial|supermoto|rally raid/i,
+    klatrer: /climb|mountain|alpinis|klatrer|fjell|sherpa|everest|explorer|bestiger|adventurer|oppdag/i,
+    dommer: /referee|dommer|umpire/i,
+    "norsk-friidrett": (d) => /athlet|friidrett|runner|(?<!ski)løper|jumper|(?<!ski|bakke)hopper|throw|kaster|støter|sprint|hurdl|hekk|decathl|kamper|marathon|walker|kappg|shot put|javelin|discus/i.test(d) && !/ski|biathl|skyting|skøyte|skater/i.test(d),
+    "norsk-alpint": /alpin/i,
+    "norsk-skoyte": /skat|skøyte/i,
+    "norsk-ishockey": /hockey/i,
+  },
+  person: {
+    gangster: /gangster|mob|mafi|outlaw|robber|crim|bandit|drug|gunf|gunsl|kriminell|raner|lovløs|forbryt|boss|cartel|kartell|thief|tyv|smuggl|pirate|bushrang|highway|narko|killer|yakuza|godfather|fugitive|trafficker|assassin/i,
+    hovding: /chief|leader|høvding|leder|\bwar|sachem|sagamore|medicine|prophet|nation|tribal|kriger/i,
+    lege: /physician|doctor|surgeon|\blege|kirurg|medic|medis|anatom|ophthalm|psychiat|psykiat|neuro|nevro|bacteri|nurse|sykepleier|pathol|patolog|immunol|physiol|fysiolog|virolog|pediat|epidemi|cardio|gyn[aeø]|dentist|pharma|vaccin|biolog|nobel|obstet/i,
+    sultan: /sultan|cali[pf]|kalif|shah|sjah|mogul|mughal|emperor|ruler|king|hersker|keiser|konge|emir|khan|padishah|imam/i,
+    okonom: /econom|økonom|nobel/i,
+    teolog: /theolog|teolog|church|kirke|bishop|biskop|\bpope|pave|saint|helgen|monk|priest|prest|christ|krist|reform|apost|friar|abb|jesu|puritan|luther|patriarch|preacher|evangel|quaker|mystic|mystik/i,
+    "norsk-forsker": [0, (d) => /norw|norsk|norge/i.test(d) && /scien|research|forsk|vitenskap|viter|professor|physic|fysik|chem|kjemi|engineer|ingeniør|oppfinn|invent|mathem|matema|olog|historian|historiker|lingu|språk|astron|botan|meteor|econom|økonom|statisti|explor|oppdag|academic|akadem|philos|filos|physician|lege|scholar|arkeo|geogra|gründer/i.test(d)],
+  },
+  begivenhet: {
+    traktat: [0, /treat|agree|convention|pact|traktat|avtale|konvensjon|accord|protocol|protokoll|peace|fred|charter|pakt|declaration|erklæring|alliance|allianse|armistice|våpen|truce|settlement|concordat|entente|compromise|union/i],
+    hestelop: [0, (d) => /race|løp|stakes|derby|cup|prix|handicap|chase|hurdle/i.test(d) && !/breed|rase|racehorse|racecourse|race ?track|travhest|travbane|bane\b|stallion|jockey/i.test(d)],
+    idrettspris: [0, (d) => /troph|award|\bcup|prize|medal|pokal|\bpris|trof|shield|belt|hono[u]?r|title|hall of fame/i.test(d) && !/world championship|verdensmesterskap|youth|under-/i.test(d)],
+    lop: [0, (d) => /marathon|maraton|\brac|\brun|løp|renn|ritt|ski|triath/i.test(d) && !/championship|mesterskap|multi-sport|games\b|lekene|athletics at/i.test(d) && !(/cycl|sykkel/i.test(d) && !/norw|norsk|norge/i.test(d))],
+    kjentdyr: [0, (d) => !/breed|\brase|\bspecies|\bart\b|genus|fictional|fiktiv|film\b.*\bdirected|TV series|\bapp\b|mumm|hominin|australopith|homin|spacecraft|satellite|mission|subspecies|human|skeleton of a (?:girl|woman|man)|prank/i.test(d)],
+    robot: [0, (d) => /robot|rover|android|drone|droid|humanoid|lander|vehicle|arm\b|automat|exoskelet|vacuum|støvsuger/i.test(d) && !(/probe|spacecraft|orbiter|sonde|satellit|aerial|aircraft|UAV/i.test(d) && !/rover|lander/i.test(d))],
+  },
+  artist: {
+    motown: [0, /^(?!.*(?:\balbum|\bsong\b|\bsingle\b|compilation|soundtrack)).*/i],
+    synth: [0, /^(?!.*(?:south korean|sørkoreansk|k-?pop|girl group|jentegruppe|boy ?band|pub rock)).*/i],
+    "norsk-rap": [0, /rapp|hip|music|musi|artist|band|duo|group|gruppe|sing|sang|produc|\bDJ/i],
+  },
+}
+let rolle = null
+/** Drops the tags the descriptions do not bear out, or, while `rolle.samler` is set, notes which descriptions are needed. */
+function utenFeilRolle(ting) {
+  const krav = ROLLER[rolle?.navn]
+  if (!krav) return ting
+  return Object.fromEntries(
+    Object.entries(ting).map(([x, v]) => [
+      x,
+      {
+        ...v,
+        t: v.t.filter((m) => {
+          const [min, passer] = Array.isArray(krav[m]) ? krav[m] : [15, krav[m]]
+          if (!passer || v.s < min || !/^Q\d+$/.test(x)) return true
+          if (rolle.samler) return rolle.samler.add(x)
+          const d = rolle.hva[x]
+          return !d || (typeof passer === "function" ? passer(d) : passer.test(d))
+        }),
+      },
+    ])
+  )
+}
 function rader(ting, { navnOk = () => true, sted = false, andre = SPRAK, krav } = {}) {
-  return Object.values(ting)
+  return Object.values(krav ? utenFeilRolle(ting) : ting)
     .sort((a, b) => b.s - a.s)
     .flatMap((v) => {
       const labler = ["nb", "nn", "mul", "en", "sv"].map((g) => v.l[g]).filter(Boolean)
@@ -325,7 +416,41 @@ const DISTRIKTER = {
   nordfjord: (k) => /^(?:Stad|Bremanger|Gloppen|Stryn)$/.test(k.kommune) || (k.kommune === "Kinn" && k.lat > 61.75),
   sunnmore: (k) => k.knr.startsWith("15") && /^(?:Ålesund|Haram|Giske|Sula|Sykkylven|Stranda|Fjord|Ørsta|Volda|Hareid|Ulstein|Herøy|Sande|Vanylven|Vestnes)$/.test(k.kommune),
   romerike: (k) => /^32(?:05|09|2[2468]|3[0248]|4[02])$/.test(k.knr) && k.knr !== "3234",
+  // October to December 2027.
+  baerum: /^Bærum$/,
+  asker: /^Asker$/,
+  sandnes: /^Sandnes$/,
+  alesund: /^Ålesund$/,
+  drammen: /^Drammen$/,
+  vesteralen: /^(?:Andøy|Bø|Hadsel|Sortland|Øksnes)$/,
+  "moss-rade": /^(?:Moss|Råde)$/,
+  "dalane-sirdal": /^(?:Eigersund|Sokndal|Lund|Bjerkreim|Sirdal)$/,
+  "nord-troms": /^(?:Lyngen|Storfjord|Skjervøy|Nordreisa|Karlsøy)$|Kåfjord|Kvænangen/,
+  "larvik-sandefjord": /^(?:Larvik|Sandefjord)$/,
+  sunnhordland: /^(?:Bømlo|Stord|Fitjar|Tysnes|Kvinnherad|Austevoll|Sveio|Etne)$/,
+  "tonsberg-faerder": /^(?:Tønsberg|Færder)$/,
+  "midt-troms": /^(?:Senja|Sørreisa|Dyrøy|Målselv|Bardu|Salangen|Lavangen|Balsfjord)$|Lavangen/,
+  sotra: /^(?:Øygarden|Askøy)$/,
+  vaernes: /^(?:Stjørdal|Malvik|Meråker|Selbu|Tydal)$/,
+  salten: /^(?:Bodø|Beiarn|Fauske|Gildeskål|Hamarøy|Meløy|Saltdal|Steigen|Sørfold)$|Fauske|Hamarøy|Sørfold/,
 }
+/** Mountain districts by latitude and longitude: there people know peaks, lakes, cabins and valleys, villages or not. */
+const FJELLTRAKTER = {
+  jotunheimen: [61.17, 61.78, 7.68, 9.12],
+  "rondane-dovrefjell": [61.62, 62.62, 8.75, 10.45],
+  hardangervidda: [59.82, 60.68, 6.95, 8.55],
+}
+const FJELLTYPE = /^(?:fjell|fjellIDagen|topp|fjellområde|vidde|vann|innsjø|dal|dalføre|botn|isbre|juv|foss|elv|turisthytte|hotell|severdighet|verneområde|grend|bygdelagBygd|tettsted|tettbebyggelse|stasjon|museumGalleriBibliotek|hei|rygg|egg|skar|os|alpinanlegg|landskapsområde|setervoll)$/
+/** How far it is to the nearest place in the sea, in kilometres, for "langs Sørlandskysten". */
+function vedSjoen(alle, km) {
+  const ruter = new Map()
+  for (const k of alle) if (/ISjø$/.test(k.type)) {
+    const r = `${Math.floor(k.lat * 20)} ${Math.floor(k.lon * 10)}`
+    ruter.set(r, [...(ruter.get(r) ?? []), k])
+  }
+  return (k) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => (ruter.get(`${Math.floor(k.lat * 20) + i} ${Math.floor(k.lon * 10) + j}`) ?? []).some((x) => Math.hypot((x.lat - k.lat) * 111, (x.lon - k.lon) * 57) <= km)))
+}
+const SORLANDSKYST = /^(?:Kragerø|Risør|Tvedestrand|Arendal|Grimstad|Lillesand|Kristiansand|Lindesnes|Lyngdal|Farsund|Kvinesdal|Flekkefjord)$/
 const FYLKE = { "by-trondelag": /^50/, "by-vestlandet": /^(?:11|15|46)/, "by-sorlandet": /^42/, "by-ostlandet": /^(?:03|3[1-4]|39|40)/ }
 // The woods around Oslo: Nordmarka with Krokskogen, Lillomarka and Romeriksåsene, Østmarka, and Vestmarka. What people know
 // there are lakes, hills, cabins and old farms.
@@ -352,11 +477,18 @@ const ANLEGG = /^(?:alpinanlegg|fornøyelsespark|turisthytte|flyplass|severdighe
 // The larger lakes, rivers, waterfalls, gorges and hills, by type and importance.
 const VANN = /^(?:innsjø[E-M]|vann[F-M]|elv[I-M]|foss[F-M]|botn[E-M]|juv[F-M]|ås[F-M])$/
 const GARD = /^(?:gard|navnegard)$/
+// One or two towns are asked for: what is named there is what people have, down to the small farms, the hills and the schools.
+const TETT = new Set(["baerum", "asker", "sandnes", "alesund", "drammen", "moss-rade", "larvik-sandefjord", "tonsberg-faerder"])
+const I_TETT = /^(?:bruk|gammelBosettingsplass|kirke|skole|barnehage|helseinstitusjon|sykehus|holdeplass|busstopp|stasjon|hyttefelt|park|kai|brygge|torg|vegkryss|havn|nesISjø|nes|vikISjø|vik|vågISjø|øyISjø|øy|holmeISjø|holme|halvøyISjø|sundISjø|ås|haug|høyde|fjell|topp|berg|skog|li|tjern|vann|elv|foss|dam|kanal|strandISjø|strand|badeplass|idrettsanlegg|idrettshall|fengsel|industriområde|severdighet|museumGalleriBibliotek|forsamlingshusKulturhus|annenKulturdetalj|tunnel|utsiktspunkt|hotell|serveringssted|gravplass|fabrikk|forretningsbygg|rygg|myr|bru|slette|eneboligMindreBoligbygg|eiendom|fyrstasjon|verneområde|militærtByggAnlegg|turisthytte)$/
+/** "Jar" for Jar skole, "Gand" for Gand kirke: a school is named after where it is. */
+const utenBygg = (n) => n.replace(/ (?:(?:ungdoms|barne|videregående |vgs )?skole|skule|kirke|kyrkje|kapell|barnehage|holdeplass|stasjon|sykehjem|bo- og (?:service|omsorgs)(?:center|senter)|bruk|båthavn|hotell|gravlund|kirkegård|naturreservat|stadion|idrettspark|fengsel|park)$/i, "")
 // In a city also its quays, parks, islets and crossings are places people know.
-const I_BY = /^(?:Stavanger|Kristiansand|Tromsø)$/
+const I_BY = /^(?:Stavanger|Kristiansand|Tromsø|Sandnes|Ålesund|Drammen)$/
 const I_BYEN = /^(?:kai|park|holmeISjø|øyISjø|vegkryss|torg|nesISjø)$/
 const DELT = /^(?:Nordre|Nørdre|Nedre|Øvre|Øvste|Søndre|Søre|Nedste|Nigard|Oppigard|Østre|Austre|Vestre|Mellom|Midtre|Store|Vesle|Lille|Ytre|Indre|Heimre|Gamle|Ny|Nye|Utigard|Innigard|Sygard|Norigard) /
 const viktighet = (v) => v.charCodeAt(0) - 64
+/** Is a place in a district? "Sortland - Suortá" is Sortland. */
+const iDistrikt = (d, k) => (d instanceof RegExp ? d.test(k.kommune) || k.kommune.split(" - ").some((x) => d.test(x)) : d(k))
 /** "A" to "M" as 1 to 13: a village is 8 (H) or more, a farm mostly 5 or 7. */
 function norskeSteder(raa) {
   const alle = stedsnavn()
@@ -389,23 +521,34 @@ function norskeSteder(raa) {
     ut.set(n, r)
   }
   const distrikter = Object.entries(DISTRIKTER)
+  const naerSjoen = vedSjoen(alle.filter((k) => SORLANDSKYST.test(k.kommune)), 1.2)
   for (const k of alle) {
     const by = k.type === "by" || k.type === "tettsted"
     if (by) for (const [id, re] of Object.entries(FYLKE)) if (re.test(k.knr)) for (const n of k.navn) legg(n, k, id)
     if (MARKA.test(k.type) && iMarka(k)) for (const n of k.navn) legg(n, k, "oslomarka")
     if (OY.test(k.type) && iOslofjorden(k)) for (const n of k.navn) legg(n, k, "oy-oslofjorden")
     if (k.type === "øygruppeISjø") for (const n of k.navn) legg(n, k, "oygruppe")
+    if (OY.test(k.type) && k.knr.startsWith("50")) for (const n of k.navn) legg(n, k, "oy-trondelag")
+    if (OY.test(k.type) && /^5[56]/.test(k.knr)) for (const n of k.navn) legg(n, k, "oy-nord")
+    if (/^(?:fjellområde|vidde)$/.test(k.type)) for (const n of k.navn) legg(n, k, "fjellomrade")
+    if (/^(?:strandISjø|badeplass|strand)$/.test(k.type) || (/^vik(?:ISjø)?$/.test(k.type) && /sand(?:en|a|ane|vika)?$|strand(?:a|en)?$/i.test(k.navn[0]))) for (const n of k.navn) legg(n, k, "strand")
+    if (/^(?:park|havnehage|friluftsområde)$/.test(k.type) && k.knr === "0301") for (const n of k.navn) legg(n, k, "park-oslo")
+    if (k.type === "adressenavn" && k.knr === "5001") for (const n of k.navn) legg(n, k, "gate-trondheim")
+    if (SORLANDSKYST.test(k.kommune) && (BOSTED.test(k.type) || OY.test(k.type) || /^(?:havn|fyrstasjon|halvøyISjø|nesISjø|strandISjø|badeplass)$/.test(k.type)) && (/ISjø$|^(?:havn|fyrstasjon|badeplass|kommune|by)$/.test(k.type) || naerSjoen(k))) for (const n of k.navn) legg(n.replace(/ kommune$/, ""), k, "sorlandskysten")
+    if (FJELLTYPE.test(k.type)) for (const [id, [a, b, c, d]] of Object.entries(FJELLTRAKTER)) if (k.lat > a && k.lat < b && k.lon > c && k.lon < d) for (const n of k.navn) legg(n, k, id)
     if (k.type === "adressenavn" && k.knr === "0301") for (const n of k.navn) if (!/(?:øya|kalven|parken|holmen|marka)$/.test(n)) legg(n, k, "gate-oslo")
     if (k.type === "adressenavn" && k.knr === "4601") for (const n of k.navn) legg(n, k, "gate-bergen")
     for (const [id, langs] of veger) if (langs(k)) for (const n of k.navn) legg(n, k, id)
     const v = viktighet(k.viktig)
     const bosted = BOSTED.test(k.type)
     const gard = GARD.test(k.type)
+    if (I_TETT.test(k.type)) for (const [id, d] of distrikter) if (TETT.has(id) && d.test(k.kommune))
+      for (const n of new Set(k.navn.flatMap((n) => [n, utenBygg(n)]))) if (!byer.has(n) || byer.get(n).every((x) => x.type === "tettsted") || byer.get(n).some((x) => d.test(x.kommune))) legg(n, k, id)
     // Nature from G (fjords, larger bays) and H (hills, valleys, lakes), in all of Finnmark only the largest.
     if (!(bosted || gard || (ANLEGG.test(k.type) && v >= 3) || (I_BY.test(k.kommune) && I_BYEN.test(k.type)) || (NATUR.test(k.type) && v >= (/ISjø$|^fjord$/.test(k.type) ? 7 : 8)) || VANN.test(k.type + k.viktig) || (I_BY.test(k.kommune) && k.type === "vann"))) continue
     for (const [id, d] of distrikter) {
-      if (!(d instanceof RegExp ? d.test(k.kommune) : d(k)) || (id === "finnmark" && v < 9 && !BOSTED.test(k.type) && !GARD.test(k.type))) continue
-      const her = (x) => (d instanceof RegExp ? d.test(x.kommune) : d(x))
+      if (!iDistrikt(d, k) || (id === "finnmark" && v < 9 && !BOSTED.test(k.type) && !GARD.test(k.type))) continue
+      const her = (x) => iDistrikt(d, x)
       for (const n of k.navn) if ((bosted && v >= 8) || !byer.has(n) || byer.get(n).some(her)) if (!gard || garder.get(n).size <= 30) legg(k.type === "kommune" ? n.replace(/ kommune$/, "") : n, k, id)
     }
   }
@@ -415,6 +558,12 @@ function norskeSteder(raa) {
 function kartverket(type, fra, s) {
   const ut = {}
   for (const k of stedsnavn()) if (k.type === type && k.viktig >= fra) for (const n of k.navn) ut[`K${n}`] = { s, no: "", l: { nb: n }, a: [], e: [], t: [NORGE] }
+  return ut
+}
+/** Norway's islands north of the Arctic Circle. */
+function nordligeOyer() {
+  const ut = {}
+  for (const k of stedsnavn()) if (/^øy(?:ISjø|gruppeISjø)$/.test(k.type) && k.viktig >= "E" && k.lat >= 66.56) for (const n of k.navn) ut[`K${n}`] = { s: 1, no: "", l: { nb: n }, a: [], e: [], t: [NORGE], p: [k.lat, k.lon] }
   return ut
 }
 /** Several sources as one. A thing in two keeps the first; a Kartverket name Wikidata has too is left out. */
@@ -479,6 +628,9 @@ const BYOMRADER = {
   "indonesia-filippinene": [20000, "ID", "PH"], "thailand-vietnam": [7000, "TH", "VN"], russland: [20000, "RU"], "island-faeroyene": [0, "IS", "FO"],
   midtosten: [20000, "IR", "IQ", "SY", "IL", "JO", "LB", "PS", "KW", "OM", "QA", "SA", "AE", "YE", "BH", "CY", "EG", "TR"], "nord-afrika": [20000, "EG", "LY", "DZ", "MA", "TN", "SD", "EH"],
   "sor-korea": [20000, "KR"], "new-zealand": [1000, "NZ"], belgia: [7000, "BE"], "sentral-asia": [10000, "KZ", "UZ", "TM", "KG", "TJ"], norrland: [200, "SE.14", "SE.23", "SE.24", "SE.07", "SE.03"], "catalonia-valencia": [1500, "ES.56", "ES.60"],
+  "mellom-amerika": [2000, "BZ", "CR", "SV", "GT", "HN", "NI", "PA", "CU", "DO", "HT", "JM", "PR", "TT", "BS", "BB", "GD", "LC", "VC", "AG", "DM", "KN", "AW", "CW", "SX", "BQ", "MQ", "GP", "KY", "VG", "VI", "AI", "MS", "TC", "MF", "BL"],
+  "wales-nirland": [1000, "GB.WLS", "GB.NIR"], "normandie-bretagne": [1000, "FR.28", "FR.53"], ddr: [2000, "DE.11", "DE.12", "DE.13", "DE.14", "DE.15"], "sor-italia": [4000, "IT.01", "IT.02", "IT.03", "IT.04", "IT.11", "IT.13", "IT.15"],
+  "romania-bulgaria": [4000, "RO", "BG"], skaane: [200, "SE.27"],
   balkan: [10000, "BA", "HR", "ME", "MK", "AL", "XK", "BG", "RS", "SI", "RO", "GR"],
 }
 /**
@@ -561,6 +713,7 @@ const iAlpene = (v) => {
 }
 // Lakes near the Baltic Sea, whose islands are not in it: Peipus, Storsjön, Mälaren, Hjälmaren, Vättern and Vänern.
 const I_INNSJO = [[57.8, 59.1, 26.9, 28.3], [62.5, 64, 13.5, 15.5], [59.25, 59.65, 15.9, 17.95], [59.1, 59.35, 15.2, 16.4], [57.7, 58.9, 14, 15], [58.3, 59.5, 12.3, 14.2]]
+const INDISKE = ["Q826", "Q1042", "Q1027", "Q970", "Q1019", "Q17070", "Q17063", "Q43448", "Q31063", "Q36004", "Q854", "Q129003"]
 const OYLAND = { japan: ["Q17"], frankrike: ["Q142", "Q30971", "Q33788", "Q17070", "Q17012", "Q17054", "Q17063", "Q34617", "Q35555", "Q25362", "Q126125", "Q129003"], usa: ["Q30", "Q16635", "Q1183", "Q11703", "Q16641", "Q16644"], canada: ["Q16"], thailand: ["Q869"] }
 const IKKE_OY = /national park|ghetto|reefs|^sealand$|^kriegers flak$/i
 /** Which narrower prompts an island answers, by country and position. */
@@ -568,7 +721,8 @@ function oymerker(v) {
   const britisk = har(v, ["Q145", "Q785", "Q25230", "Q9676"]) && innen(v, 49, 61.5, -14, 2.5) && v.no !== "Irland (øy)" && v.l.en !== "Ireland"
   const baltisk = har(v, ["Q34", "Q35", "Q33", "Q191", "Q211", "Q37", "Q36", "Q183", "Q159"]) && innen(v, 53.6, 65.95, 9.4, 30.5) && (v.p[1] > 12.4 || v.p[0] < 56.3) && !innen(v, 60.3, 65, 24.5, 31) && !I_INNSJO.some((x) => innen(v, ...x))
   const atlantisk = v.t.includes("Q97") || (har(v, ["Q189", "Q4628", "Q27", "Q1011", "Q1039", "Q223"]) && !innen(v, 70, 84, -30, 0)) || (britisk && innen(v, 49, 61.5, -14, -4.9)) || innen(v, 27, 40, -32, -13)
-  return [britisk && "storbritannia", baltisk && "ostersjoen", v.t.includes("Q34") && "sverige", v.t.includes("Q224") && "kroatia", v.t.includes("Q38") && "italia", ...Object.entries(OYLAND).map(([id, q]) => har(v, q) && id), atlantisk && "atlanterhavet", (innen(v, 27.4, 29.5, -18.4, -13.2) || innen(v, 36.8, 40, -31.5, -24.8) || innen(v, 30, 33.3, -17.4, -15.7)) && "makaronesia"].filter(Boolean)
+  const indisk = Boolean(v.p) && (har(v, INDISKE) || innen(v, -60, 23.5, 39, 97.6) || innen(v, -36, -9, 97, 115.95) || innen(v, -9, 5.8, 94, 102)) && !(v.p[0] > 12.4 && v.p[1] < 43.4) && !innen(v, 23.4, 31, 47, 57) && !har(v, ["Q869", "Q833"])
+  return [indisk && "indiske", Boolean(v.p) && v.p[0] >= 66.56 && "polar", britisk && "storbritannia", baltisk && "ostersjoen", v.t.includes("Q34") && "sverige", v.t.includes("Q224") && "kroatia", v.t.includes("Q38") && "italia", ...Object.entries(OYLAND).map(([id, q]) => har(v, q) && id), atlantisk && "atlanterhavet", (innen(v, 27.4, 29.5, -18.4, -13.2) || innen(v, 36.8, 40, -31.5, -24.8) || innen(v, 30, 33.3, -17.4, -15.7)) && "makaronesia"].filter(Boolean)
 }
 // Wikidata counts ports, dry docks and seaside towns as bays too: one is called a bay.
 const BUKT = /bukt|bugt|\bvike?n?\b|vike?n$|golf|gulf|\bbay\b|bight|bah[íi]a|ba[íi]a|\bbaie\b|lagun|flói|horn\b|the wash/i
@@ -639,6 +793,8 @@ const KUNSTNER = ["Q1028181", "Q3391743", "Q1281618", "Q11569986", "Q15296811", 
 const FORFATTER = ["Q36180", "Q6625963", "Q49757", "Q214917", "Q12144794", "Q15949613", "Q4853732", "Q11774202", "Q18844224"]
 const SKRIVER = /writer|author|novel|poet|playwright|dramat|essay|literary|forfatter|lyriker|dikter|dramatiker|skribent|storytell|fabul|memoir|troubadour|journalist|philosoph|filosof/i
 /** Who sings or plays, where "producer" and "artist" also let film people in. */
+const KLASSISK = /compos|komponist|conductor|dirigent|lutenist|organist|kantor|cantor/i
+const POP = /sing(?:er|ing)|sanger|vokal|vocal|\bpop\b|rock|jazz|electr|elektr|\bDJ\b|rapp|låtskriv|songwriter|\bband\b|film|musiker|musician/i
 const SANG = /music|musik|sing(?:er|ing)|sanger|vokal|vocal|\bband\b|songwriter|låtskriv|visesang|composer|komponist|\bDJ\b|disc jockey|pianist|gitar|guitar|drumm|tromm|bassist|rapper|cantaut|recording|group|gruppe|duo|trio|quartet|quintet|orchestra|\bact\b|tenor|soprano|sopran|baritone|violin|saxoph|trumpet|conductor|dirigent/i
 const LYD = /music|musik|singer|sanger|vokal|vocal|band|songwriter|låtskriv|visesang|composer|komponist|DJ|pianist|gitar|guitar|drumm|tromm|bass|artist|rapper|producer|produsent/i
 const BRITISK = ["Q145", "Q161885", "Q174193", "Q21", "Q22", "Q25", "Q26", "Q179876", "Q230791"]
@@ -677,7 +833,7 @@ async function iLandet(land, min, ikke) {
   if (ikke) for (const x of await deSom([...sett], `?x wdt:P131/wdt:P131?/wdt:P131? wd:${ikke} .`)) sett.delete(x)
   return wikidata([...sett])
 }
-const IKKE_SEVERDIGHET = /station|stasjon|airport|lufthavn|flyplass|universit|power plant|kraftverk|hospital|sykehus|\bschool\b|expressway|motorway|\bline\b|circuit|racecourse|embassy|ambassade|prison|fengsel|detention|\bcamp\b|leir\b|district|province|prefecture|disaster|metro\b|subway|oil field|army|headquarters|air base|naval/i
+const IKKE_SEVERDIGHET = /station|stasjon|airport|lufthavn|flyplass|universit|power plant|kraftverk|hospital|sykehus|\bschool\b|expressway|motorway|\bline\b|circuit|racecourse|embassy|ambassade|prison|fengsel|detention|\bcamp\b|leir\b|district|province|prefecture|disaster|metro\b|subway|oil field|army|headquarters|air base|naval|earthquake|distiller|whisk|shipbuild|\broute\b|\bA\d+\b|archaeological culture|\bban\b/i
 const SEVERDIGHETER = { tyrkia: ["Q43", "Q534799"], japan: ["Q17"], hellas: ["Q41"], india: ["Q668"], kina: ["Q148"] }
 
 /** Things people buy, by what their maker makes, is or works with, for "et sportsmerke" and the like. */
@@ -705,6 +861,62 @@ const IKKE_VARE = {
   dansk: /^(?:7-eleven|bdo|euronext|tuifly)/i,
 }
 const IKKE_MERKE = /kraftverk|power station|power plant|\bcode\b|QR-|manufacturing$|guild|museum|festival|company of|list of|industry|\bfeed\b|brewery museum|university|ministry|institute|association|union\b|oil field|pipeline|refinery|raffineri|\bmine\b/i
+const SELSKAP_FRA_HOST = { italiensk: ["Q38", 5], svensk: ["Q34", 2], tysk: ["Q183", 6] }
+/** Makes by what they make, from the categories of the English Wikipedia, from how many Wikipedias. */
+const MERKEKATEGORI = {
+  lastebil: [2, 2, ["Truck manufacturers", "Bus manufacturers", "Truck manufacturers by country", "Bus manufacturers by country", "Trolleybus manufacturers"]],
+  sykkel: [2, 2, ["Cycle manufacturers", "Cycle manufacturers by country", "Mountain bike manufacturers", "Cycle parts manufacturers"]],
+  verktoy: [1, 2, ["Tool manufacturing companies", "Tool manufacturing companies of the United States", "Power tool manufacturers", "Garden tool manufacturers", "Knife manufacturing companies", "Tool manufacturing companies of Germany", "Tool manufacturing companies of Sweden", "Tool manufacturing companies of Japan"]],
+  lyd: [1, 2, ["Headphones manufacturers", "Loudspeaker manufacturers", "Audio equipment manufacturers of the United States", "Audio equipment manufacturers", "Audio equipment manufacturers of the United Kingdom", "Audio equipment manufacturers of Japan", "Audio equipment manufacturers of Germany", "Audio equipment manufacturers of Denmark", "Audio amplifier manufacturers", "Phonograph manufacturers"]],
+  whisky: [1, 2, ["Scotch whisky", "Distilleries in Scotland", "Whisky distilleries in Scotland", "Irish whiskey", "Distilleries in Ireland", "Bourbon whiskey", "Japanese whisky", "Canadian whisky", "American whiskey", "Blended Scotch whisky", "Tennessee whiskey", "Whisky brands", "Rye whiskey", "Whisky distilleries in Japan", "Whiskies of the United States"]],
+  brennevin: [1, 2, ["Vodka brands", "Vodkas", "Gins", "Gin brands", "Rums", "Rum brands", "Cognac", "Cognac brands", "Tequila", "Tequila brands", "Tequilas", "Liqueurs", "Herbal liqueurs", "Brandies", "Brandy brands", "Bitters", "Akvavit", "Norwegian distilled drinks", "Swedish distilled drinks", "Swedish vodkas", "Polish vodkas", "Russian vodkas", "Coffee liqueurs", "Cream liqueurs", "Anise liqueurs and spirits", "German liqueurs", "Italian liqueurs", "French liqueurs", "Alcoholic drink brands", "Pernod Ricard brands", "Diageo brands"]],
+  instrument: [2, 2, ["Musical instrument manufacturing companies", "Guitar manufacturing companies", "Piano manufacturing companies", "Musical instrument manufacturing companies of the United States", "Musical instrument manufacturing companies of Germany", "Musical instrument manufacturing companies of Japan", "Percussion instrument manufacturing companies", "Synthesizer manufacturing companies", "Brass instrument manufacturing companies", "Bass guitar manufacturing companies", "Guitar amplifier manufacturers", "Organ builders", "Accordion makers", "Cymbal manufacturing companies"]],
+  traktor: [2, 1, ["Tractor manufacturers", "Tractor manufacturers by country", "Tractor manufacturers of the United States", "Defunct tractor manufacturers"]],
+  fly: [2, 2, ["Aircraft manufacturers", "Aircraft manufacturers by country", "Defunct aircraft manufacturers", "Helicopter manufacturers", "Glider manufacturers"]],
+  gammelbil: [2, 2, ["Defunct motor vehicle manufacturers", "Defunct motor vehicle manufacturers by country", "Defunct brands of cars", "Defunct motor vehicle manufacturers of the United Kingdom", "Defunct motor vehicle manufacturers of the United States", "Defunct motor vehicle manufacturers of Germany", "Defunct motor vehicle manufacturers of France", "Defunct motor vehicle manufacturers of Italy"]],
+  hotell: [1, 2, ["Hotel chains", "Hotel chains by country", "Hotel chains in the United States", "Hotel chains in the United Kingdom", "Hotel chains in Norway", "Hotel chains in Sweden", "Hotel chains in Spain", "Hotel chains in Germany", "Hotel chains in France", "Hotel chains in India", "Resort chains"]],
+  post: [1, 2, ["Postal organizations", "Logistics companies", "Courier services", "Postal organizations by country", "Express mail", "Private mail carriers", "Package delivery companies", "Transport companies"]],
+  rom: [1, 2, ["Space agencies", "Private spaceflight companies", "Commercial launch service providers", "Space organizations", "Spacecraft manufacturers", "Aerospace companies of the United States", "Space agencies by country", "Rocket engine manufacturers of the United States"]],
+  forskning: [0, 5, ["Research institutes", "International research institutes", "Physics research institutes", "Particle physics facilities", "Medical research institutes", "Max Planck Institutes", "Biological research institutes"]],
+  parti: [0, 40, ["Political parties"]],
+}
+// A category of makers holds their models, stadiums, crashes and teams too. What a thing is said to be decides: [what it makes, that it is a maker, not].
+const MAKER = /manufactur|compan|\bbrand|maker|producer|produs|firm\b|firma|builder|merke|corporation|marque|konsern|selskap|fabrik|group|enterprise|business|bedrift|division|subsidiary|workshop|luthier|foundry|factory|house|label|start-?up/i
+const IKKE_MAKER = /stadium|\barena\b|football|building|skyscraper|\bclub\b|museum|\bmodel|battle|award|\bcrash|accident|\battack|bombing|\bflight\b|format|racing team|cycling team|formula one|formel 1|\bville\b|municipality|kommune|\bcity\b|\btown\b|series|person|born|\(\d{4}|\bsong|album|film|\bwar\b|designed by|manufactured by|made by|produced by|built by|developed by|type of|\bclass of\b/i
+const MERKEROLLE = {
+  lastebil: [/truck|lorr|\bbus(?:es)?\b|coach|vehicle|automo|\bcar\b|motor|lastebil|buss|\bbil/i, MAKER, /motorcycle|\btires?\b|bearing/i],
+  sykkel: [/bicycl|\bcycles?\b|\bbikes?\b|sykkel|cycling/i, MAKER, /\bparts\b|component|clothing|tires?\b|tyres?\b/i],
+  verktoy: [/tool|kni(?:fe|ves)|blade|\bsaws?\b|garden|power|outdoor|machin|hardware|verktøy|kniv|conglomerate|engineering|electr/i, MAKER, /firearm|\bguns?\b|machine tools?\b/i],
+  lyd: [/audio|headphone|loudspeaker|speaker|sound|hi-?fi|electronic|elektronikk|microphone|amplif|lyd|høyttaler|conglomerate/i, MAKER, /guitar|semiconductor|memory|musical instrument|\bgames?\b/i],
+  whisky: [/whisk|bourbon|distill|scotch|destilleri/i, /./, /cocktail|\btype of|\bstyle|geographical|region|category|beer|drink made|generic|\bcup\b/i],
+  brennevin: [/spirit|liqueur|vodka|\bgin\b|\brum\b|tequila|cognac|brandy|akvavit|aquavit|distill|bitter|absinth|liquor|alcoholic|aperitif|apéritif|digestif|mezcal|pisco|sprit|likør|brennevin|konjakk/i, new RegExp(`${MAKER.source}|distiller|liqueur (?:from|of|made)|\\b(?:Italian|German|French|Polish|Swedish|Norwegian|Danish|Finnish|Mexican|Irish|Dutch|Spanish|Czech|Hungarian|Croatian|Russian)\\b.*(?:liqueur|bitters?|vodka|gin|rum|aperitif|digestif)`, "i"), /cocktail|\bbeers?\b|\bwines?\b|champagne|whisk|\bfood|plant|dessert|cake|pastry|mixed drink|type of|style of|category|appellation|museum/i],
+  instrument: [/instrument|guitar|piano|drum|synth|organ\b|organs\b|amplif|cymbal|keyboard|accordion|\bharps?\b|violin|flute|brass|music|percussion|pickup|pedal|instrument|gitar|orgel/i, MAKER, /record label|\bband\b|composer|concert/i],
+  traktor: [/tractor|agricult|farm|machin|traktor|landbruk|vehicle|automo|engine/i, MAKER, /\btank\b|half-track|military|weapon/i],
+  fly: [/aircraft|aerospace|aviation|airplane|aeroplane|helicopter|glider|sailplane|airship|\bfly|luftfart|seaplane|\bplanes?\b|space/i, MAKER, /\bairline|airport|flyselskap|air force|\bengines?\b|missile|spacecraft manufact/i],
+  gammelbil: [/\bcars?\b|automo|motor|vehicle|\bbil/i, MAKER, /motorcycle(?!s? and)|racing|tank|aircraft|locomotive|\btrucks?\b|\bbus(?:es)?\b|guitar|weapon|parts|holding|scooter|engine manufact|cyclecar rac/i],
+  hotell: [/hotel|resort|hospitality|motel|hostel|\binns?\b|hotell|lodging/i, /chain|\bbrand|compan|group|kjede|operator|corporation|franchise|cooperative|merke|konsern|selskap/i, /restaurant|hotel in\b|attack|building|skyscraper|hotell i\b/i],
+  post: [/postal|\bpost|courier|parcel|package|delivery|express|\bmail|logist|\bbud|pakke/i, /compan|operator|service|organi|administration|selskap|corporation|provider|agency|verk\b|enterprise|subsidiary|business/i, /airline|accident|stamp|museum|\bport\b|container|shipping|railway|transit|crash|food|supply chain|newspaper|treaty|union|conference/i],
+  rom: [/space|rocket|launch|satellit|romfart|astronaut|lunar|rakett/i, /agency|compan|organi|manufactur|corporation|start-?up|administration|institut|contractor|selskap|byrå|provider|cent(?:er|re)\b|enterprise|society/i, /mission|telescope|probe|program(?:me)?\b|\bbase\b|\bsite\b|missile|spaceport|museum|cosmodrome|launch vehicle (?:family|by)|person|film/i],
+  forskning: [/research|institut|laborator|observator|forskning|think tank|scien/i, /institut|laborator|cent(?:er|re)|organi[sz]ation|council|agency|academy|society|facility|observatory|think tank|senter|stiftelse|association|foundation|unit|organisasjon/i, /museum|librar|garden|space station|prize|novel|\buniversity in|private university|public university|telescope|statistic|space ?port|spaceflight cent/i],
+  parti: [/part(?:y|i)\b|partiet|movement|front\b|alliance|coalition|bevegelse|league|union|politic|politisk/i, /./, /\bcountry|sovereign|island (?:nation|state)|politician|election|stat i\b/i],
+  "norsk-tele": [/tele|mobil|internet|broadband|bredbånd|cable|fib(?:er|re)|nett/i, MAKER, /satellit|radio station|kystradio|institut|videoconf/i],
+  "norsk-klaer": [/norw|norsk/i, /./, /adidas/i],
+}
+// A company Wikidata gives two countries belongs to the one its description names.
+const FRA_LANDET = { tysk: /german|tysk/i, svensk: /swed|sven|svensk/i, italiensk: /ital/i }
+const ANDRE_LAND = /\b(?:American|British|English|Scottish|Irish|French|German|Germany|Italian|Italy|Swedish|Sweden|Norwegian|Norway|Danish|Denmark|Finnish|Dutch|Belgian|Swiss|Austrian|Spanish|Portuguese|Japanese|South Korean|Korean|Chinese|Hong Kong|Taiwanese|Indian|Australian|Canadian|Russian|Polish|Czech|Hungarian|Greek|Turkish|Israeli|Brazilian|Luxembourg\w*|United States|United Kingdom|France|Austria|Switzerland|Netherlands|amerikansk|britisk|fransk|norsk|dansk|finsk|nederlandsk|sveitsisk|østerriksk|japansk|svensk|tysk|italiensk)\b/i
+const IKKE_FIRMAHVA = /\blibrar|castle|palace\b|\bslott|opera house|\bevent\b|festival|museum|musical group|collective|transmission|\bport\b|\bschool\b|train service|high-speed/i
+/** Those of a category that are said to be what it is about; what nobody has described is taken on its category. */
+const iRollen = (id, ting, hva) => {
+  const [hvilke, slag, ikke] = MERKEROLLE[id] ?? [/./, /./, /^$/]
+  return Object.fromEntries(Object.entries(ting).filter(([x]) => !hva[x] || (hvilke.test(hva[x]) && slag.test(hva[x]) && !ikke.test(hva[x]) && (id === "parti" || id === "forskning" || id === "post" || id === "rom" || id === "hotell" || !IKKE_MAKER.test(hva[x])))))
+}
+const NORSKMERKE = {
+  "norsk-klaer": ["Norske klesmerker", "Norske motemerker", "Norske tekstilbedrifter", "Norske klesprodusenter", "Norske sportsutstyrsprodusenter", "Norske tekstilprodusenter", "Norske skoprodusenter", "Norske merkevarer"],
+  "norsk-tele": ["Norske teleselskaper", "Norske telekommunikasjonsselskaper", "Norske mobiloperatører", "Norske telekomselskaper", "Norske internettleverandører", "Telekommunikasjonsselskaper i Norge", "Telekommunikasjon i Norge", "Mobiloperatører"],
+  "norsk-kollektiv": ["Norske busselskaper", "Norske jernbaneselskaper", "Tidligere norske busselskaper", "Norske kollektivtransportselskaper", "Norske trafikkselskaper", "Norske ferjerederier", "Norske ferjeselskaper", "Tidligere norske jernbaneselskaper", "Norske transportselskaper", "Kollektivtransport i Norge", "Kollektivtransportselskaper i Norge", "Busselskaper i Norge", "Norske rutebilselskaper", "Norske sporveisselskaper", "Norske dampskipsselskaper", "Jernbaneselskaper i Norge", "Norske passasjerrederier", "Fergeselskaper i Norge"],
+  "norsk-forskning": ["Norske forskningsinstitutter", "Forskningsinstitutter i Norge", "Norske forskningsorganisasjoner", "Forskningssentre i Norge", "Sentre for fremragende forskning"],
+}
 const SELSKAP_FRA = { dansk: ["Q35", 2], finsk: ["Q33", 3], britisk: ["Q145", 6], japansk: ["Q17", 8] }
 const FIRMATYPE = ["Q4830453", "Q431289", "Q783794", "Q6881511", "Q891723", "Q167270", "Q46970", "Q507619", "Q22687", "Q131734", "Q18127", "Q210167", "Q1137109", "Q1002697", "Q2085381", "Q41298"]
 
@@ -727,7 +939,9 @@ const utenLenker = (t) => t.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1").rep
 function kallenavnI(t) {
   const m = utenLenker(t).match(/\|\s*(?:nickname|nicknames|kallenavn|tilnavn|smeknamn)\s*=([\s\S]*?)(?=\n\s*\||\n\s*\}\})/i)
   if (!m) return []
+  // With the bar at the end of the line ("nickname = X |"), the next fields are in here too.
   return m[1]
+    .split(/\|\s*\n?\s*[\p{L}\d _-]+=/u)[0]
     .replace(/<br\s*\/?>|\n|\*/gi, "|")
     .replace(/\{\{[^|{}]*|\}\}|<[^>]*>/g, "|")
     .replace(/\([^)]*\)|\[[^\]]*\]/g, "")
@@ -754,6 +968,11 @@ const GOLFTURNERING = /open|masters|championship|classic|\bcup|tournament|invita
 /** A cup for clubs: no leagues, no national teams. */
 const CUP = /cup|pokal|copa|coupe|coppa|ta[çc]a|kupa|beker|trophy|troph[ée]e|shield|champions league|mesterliga|europaliga|europa league|conference league|libertadores|sudamericana|superc|cupen/i
 const IKKE_CUP = /nations|nasjon|asian cup|africa cup|copa am[ée]rica|gold cup|under-?\d|\bu-?\d\d|olympic|national team|qualif|landslag|europamesterskap|verdensmesterskap|afrikamesterskap|confederations|na[çc]ões|futsal|beach|island games|nordisk mesterskap/i
+const BYER_HOST = ["mellom-amerika", "wales-nirland", "normandie-bretagne", "ddr", "sor-italia", "romania-bulgaria", "skaane"]
+/** Coaches, regions and stray words in the infobox line for nicknames. */
+const IKKE_LANDSLAG = new Set(["Other nicknames", "Dragan Stojković", "Luis Fernando Suárez", "Edward Iordănescu", "Matjaž Kek", "Koldo Álvarez", "Eyðun Klakstein", "Konrad Fünfstück", "Sonia Bermúdez Tribano", "Ingen", "Fudbalski Savez Bosne i Hercegovine", "La ES", "La H", "Border", "Pron", "Thumb", "The Sea", "Galactic", "Best of All Times", "Det beste", "The giants", "Tall of Iran", "Formerly: Les Ecureuils", "Tidl.: «Gresshoppene", "Røde", "Hvite", "Blå", "Maynas", "Slimani Alaoui", "Leonardo Cuellar", "Mulan", "Maria Delicoiu", "Takashi Norimatsu", "Enala Simbeye Phiri", "Darko Zizek", "Dravograd", "Clémentine Touré", "Daniel Zirbes", "Serbia Perica Krstić", "Vatche Sarkissian", "Oleg Lapsjin", "Sovjetunionen", "Abd Alghani Tatish", "Paras Choudhary", "Kamalapur", "Janeman Farouk", "Sør-Koreas flagg Sang Hoon Kim", "Volker Hofferbert", "Khaled al-Harban", "Lucy", "Thom Mkolongo", "Corsica", "Sardinia", "Snake", "Eretz Israel", "Gulbara Umatalieva", "Timothy Inifiri", "Edelweiss", "Dean Jules", "Kilifi Ulele", "Beans", "Donkeys", "The Track", "Footes Lane", "Corbet Field", "Kent Gray", "Saint Vincent og Grenadinene", "Vandyke Bethel", "Cesar Efrain Guitierrez Alvarez", "Job Alwin", "Christian Thwala", "Christopher Vaugn", "Thiago Brandão da Cunha", "Hypolite Robertson", "Saint Lucia", "Sean Kirton", "Maria Taju", "Likhetho Mokhati", "Provence", "Catalonia", "Tibet", "Iraqi Kurdistan", "Prouvenco-football.org", "Republic of China", "Eyal Zayed", "Western Armenia", "Chagos Islands", "Cascadia", "The cricket map", "The Red Sea Cucumber", "Cricket Bible", "Aragon", "Andalusia", "FFP Cayman Rugby", "Maroc", "Jer lions", "Druk Yul", "Redirected", "The Grisons", "Black and blue", "Milli", "Milli komanda", "Natio", "Naziunali Siciliana"].map((n) => bare(n)))
+/** Pen names that are plain words or famous for something else. A writer who signed "Ida" is no reason to take every first name. */
+const IKKE_PSEUDONYM = new Set(["Jack the Ripper", "Various", "OAS", "Ave", "Bottom", "Polygon", "Junior", "Baby", "Ten", "Bob", "Etna", "Hamlet", "Sirius", "Ego", "TEM", "Thyra", "Sandy", "Bang", "Job", "Fish", "Trim", "Just", "Forest", "Rubicon", "Nihon", "Pseudo", "Pan", "Adams", "Taylor", "Burke", "Cage", "Collins", "Alfa", "Zeta", "Kaput", "Blondi", "Demos", "Vicar", "Sto", "Tablo", "Carita", "Cava", "Dro", "Meer", "Queen of Pop", "Richardson", "Fitzgerald", "Fleury"].map((n) => bare(n)))
 const NYE_BYER = ["sor-korea", "new-zealand", "belgia", "sentral-asia", "norrland", "catalonia-valencia"]
 /** The Baltic and its bays, for the towns on it. */
 const OSTERSJOEN = ["Q545", "Q122574", "Q14686", "Q13234218", "Q1649939", "Q174731"]
@@ -761,24 +980,80 @@ const OSTERSJOEN = ["Q545", "Q122574", "Q14686", "Q13234218", "Q1649939", "Q1747
 /** Only what is in Africa: the countries are too many to ask for with a common type. */
 const iAfrika = (ting) => Object.fromEntries(Object.entries(ting).filter(([, v]) => har(v, AFRIKA)))
 
+// October to December 2027. ------------------------------------------------------------------------------------------
+const TYSKSPRAAKLIG = ["Q183", "Q40", "Q39", "Q43287", "Q41304", "Q7318", "Q16957", "Q713750", "Q28513", "Q131964", "Q27306", "Q12548"]
+const TYSKLAND = ["Q183", "Q43287", "Q41304", "Q7318", "Q16957", "Q713750", "Q27306", "Q12548"]
+const LATIN = ["Q96", "Q414", "Q155", "Q298", "Q739", "Q717", "Q419", "Q736", "Q750", "Q733", "Q77", "Q774", "Q783", "Q792", "Q811", "Q800", "Q804", "Q241", "Q786", "Q1183"]
+const LATIN_HVA = /mexic|argentin|brazil|chile|colombia|venezuel|peru|ecuador|bolivia|paragua|urugua|guatemal|hondur|salvador|nicaragua|costa ric|panama|cuba|dominican|puerto|latin|meksikan|argentinsk|brasil|chilensk|kuban/i
+const fraTysk = /german|austrian|swiss|tysk|østerr|sveits|prussian|bohemian|jewish|liechtenst|luxemb/i
+const NORSK_FORSKER = /forsk|professor|oppfinn|invent|scien|physic|fysik|chem|kjemi|mathem|matemat|geolog|biolog|botan|zoolog|meteorolog|astronom|engineer|ingeniør|lege\b|physician|medic|historian|historiker|archaeolog|arkeolog|econom|økonom|psycholog|psykolog|linguist|språk|filolog|anthropolog|antropolog|sosiolog|sociolog|philosoph|filosof|oceanograph|hav|explorer|polar|programm|comput|etnolog|academic|akademi|pharmac|farmasø|neuro|geophys|statistic|statistik/i
+/** As `medHva` for people of some countries, one occupation at a time and the well known first: all at once is too much to ask. */
+const landOgYrke = (kilde, land, yrker, { min, fra }) => deltHva(kilde, yrker, (q) => `?x wdt:P106 wd:${q} . ?x wikibase:sitelinks ?s0 . FILTER(?s0 >= ${fra}) ?x wdt:P27 ?l . FILTER(?l IN (${land.map((x) => `wd:${x}`).join(", ")}))`, fra, { min })
+/** The top-ten lists of a decade. */
+const hitliste = (fra) => async () => {
+  const sider = Array.from({ length: 10 }, (_, i) => fra + i).flatMap((aar) => [`List of Billboard Hot 100 top-ten singles in ${aar}`, `List of UK top-ten singles in ${aar}`])
+  return wikidata(await deSom(await lenker(sider), "?x wdt:P31 ?t . FILTER(?t IN (wd:Q5, wd:Q215380, wd:Q5741069, wd:Q9212979, wd:Q281643, wd:Q2088357, wd:Q216337, wd:Q641066, wd:Q56816954, wd:Q109940))"))
+}
+/** Bands and artists tagged with a genre, with all their genres for `iSjanger`. */
+const medSjanger = (kilde, g, min) => ({ [kilde]: () => wikidata(sjanger(...g), { min, fra: 2, merker: "(wdt:P17|wdt:P495|wdt:P27)" }), [`${kilde}-sjangrer`]: (raa) => sjangrene(raa[kilde]) })
+const enKat = (kategorier, under = 0) => () => kategori(kategorier, under, "en")
+const noKat = (kategorier, under = 0) => () => kategori(kategorier, under)
+/** What Wikidata says is a thing of another kind than a place, a make or a band in a category: people, lists, films, albums. */
+const annet = (ting) => deSom(Object.keys(ting), "?x wdt:P31 ?t . FILTER(?t IN (wd:Q5, wd:Q13406463, wd:Q4167836, wd:Q11424, wd:Q482994, wd:Q571, wd:Q7725634, wd:Q134556, wd:Q7366, wd:Q15632617, wd:Q95074, wd:Q35120, wd:Q4167410, wd:Q5398426, wd:Q1656682, wd:Q27020041))")
+const landselver = (ting) => Object.fromEntries(Object.entries(ting).filter(([, v]) => v.s >= (v.no ? 3 : har(v, ["Q159"]) ? 6 : 5)))
+function medLaks(ssb, ting) {
+  const { index, label } = ssb.dimension.Elver.category
+  const [bruk, , , aar] = [ssb.size[0], ssb.size[1], ssb.size[2], ssb.size[3]]
+  const n = ssb.size[1]
+  const elver = Object.entries(index).filter(([k, i]) => k.length > 3 && !/i alt|[Aa]ndre|øvrige/.test(label[k]) && Array.from({ length: bruk * aar }, (_, j) => ssb.value[(Math.floor(j / aar) * n + i) * aar + (j % aar)] ?? 0).some((x) => x > 0)).flatMap(([k]) => label[k].split(/[(),/]| og /).map((x) => x.replace(/^\s*(?:i|med|m)\s+/, "").trim()).filter((x) => x.length > 2 && /^\p{Lu}/u.test(x)))
+  const laks = new Set(elver.map(bare))
+  const ut = { ...ting }
+  for (const v of Object.values(ut)) if (v.t.includes(NORGE)) {
+    const navn = [v.no, ...Object.values(v.l)].filter(Boolean).map(bare)
+    if (navn.some((x) => laks.has(x))) { v.t = [...v.t, "LAKS"]; for (const x of navn) laks.delete(x) }
+  }
+  for (const n of elver) if (laks.has(bare(n))) ut[`L${n}`] = { s: 1, no: "", l: { nb: n }, a: [], e: [], t: [NORGE, "LAKS"] }
+  return ut
+}
+const SER_I_LAND = { "sor-afrika": ["Q258"], egypt: ["Q79"], "australia-nz": ["Q408", "Q664"], "sor-amerika": ["Q155", "Q414", "Q298", "Q739", "Q717", "Q419", "Q736", "Q750", "Q733", "Q77", "Q734", "Q730"], "mellom-amerika": ["Q96", "Q774", "Q783", "Q792", "Q811", "Q800", "Q804", "Q242"] }
+const SER_I_BY = { praha: ["Q1085", 6], madrid: ["Q2807", 6], washington: ["Q61", 7] }
+/** The places a wiki's pages for each season link to: where the races were. */
+const alpinsteder = async () => {
+  const aar = Array.from({ length: 60 }, (_, i) => 1967 + i)
+  // The page of a season has its calendar, with a link to each place.
+  const sider = aar.flatMap((a) => [`${a} FIS Alpine Ski World Cup`, `${a} Alpine Skiing World Cup`, `${a - 1}–${String(a).slice(2)} FIS Alpine Ski World Cup`])
+  return wikidata(await deSom(await lenker(sider), "?x wdt:P625 ?p ; wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q486972, wd:Q130003, wd:Q15284, wd:Q8502, wd:Q123705, wd:Q3034650, wd:Q1109069)) FILTER NOT EXISTS { ?x wdt:P31 wd:Q6256 }"), { min: 2 })
+}
+const uteAv = (ting, bort) => Object.fromEntries(Object.entries(ting).filter(([x, v]) => !bort.includes(x) && !/^\p{Ll}/u.test(v.no || v.l.nb || v.l.en || v.l.mul || "")))
+
 const KILDER = {
   by: {
     raa: {
-      "by-id": () => byId((id) => !NYE_BYER.includes(id)),
+      "by-id": () => byId((id) => !NYE_BYER.includes(id) && !BYER_HOST.includes(id)),
       by: (raa) => byer(raa["by-id"]),
       "by-id-2": () => byId((id) => NYE_BYER.includes(id)),
       "by-2": (raa) => byer(raa["by-id-2"]),
+      "by-id-3": () => byId((id) => BYER_HOST.includes(id)),
+      "by-3": (raa) => byer(raa["by-id-3"]),
+      "by-rhinen": async () => wikidata(await deSom([...new Set([...Object.keys(await kategori(["Populated places on the Rhine", "Cities and towns on the Rhine"], 1, "en")), ...(await sparql("SELECT DISTINCT ?x WHERE { ?x wdt:P206 wd:Q584 ; wdt:P31/wdt:P279* wd:Q486972 . }")).flat()])], "?x wdt:P31/wdt:P279* wd:Q486972 ."), { min: 4 }),
+      "by-middelhavet": async () => wikidata(await deSom([...new Set([...Object.keys(await kategori(["Mediterranean port cities and towns", "Port cities and towns of the Mediterranean Sea", "Populated coastal places in Greece", "Populated coastal places in Spain", "Port cities and towns of the Adriatic Sea", "Port cities and towns of the Tyrrhenian Sea", "Port cities and towns of the Ionian Sea"], 1, "en")), ...(await sparql("SELECT DISTINCT ?x WHERE { VALUES ?h { wd:Q4918 wd:Q13924 wd:Q38882 wd:Q37495 wd:Q34575 wd:Q41489 wd:Q155971 wd:Q216791 } ?x wdt:P206 ?h ; wdt:P31/wdt:P279* wd:Q486972 . }")).flat()])], "?x wdt:P31/wdt:P279* wd:Q486972 ."), { min: 8 }),
+      // Capitals of what is no more, and of what has another now.
+      "by-hovedstad": async () => {
+        const naa = new Set((await sparql("SELECT DISTINCT ?x WHERE { ?l wdt:P31 wd:Q3624078 ; wdt:P36 ?x . FILTER NOT EXISTS { ?l wdt:P576 ?d } }")).flat())
+        const foer = [...(await sparql("SELECT DISTINCT ?x WHERE { ?l wdt:P31 ?t ; p:P36/ps:P36 ?x ; wikibase:sitelinks ?n . FILTER(?n >= 45) VALUES ?t { wd:Q3024240 wd:Q3624078 wd:Q6256 wd:Q417175 wd:Q48349 wd:Q1520223 } }"))].flat()
+        return wikidata(await deSom([...new Set(foer)].filter((x) => !naa.has(x)), "?x wdt:P31/wdt:P279* wd:Q486972 ."), { min: 8 })
+      },
       "by-ostersjoen": async () => {
         const id = [...new Set([...Object.keys(await kategori(["Port cities and towns of the Baltic Sea"], 1, "en")), ...(await sparql(`SELECT DISTINCT ?x WHERE { VALUES ?h { ${OSTERSJOEN.map((q) => `wd:${q}`).join(" ")} } ?x wdt:P206 ?h ; wdt:P31/wdt:P279* wd:Q486972 . }`)).flat()])]
         return wikidata(await deSom(id, "?x wdt:P31/wdt:P279* wd:Q486972 ."), { min: 4 })
       },
     },
     lag: (r) => {
-      for (const v of Object.values(r["by-ostersjoen"])) v.t = ["ostersjoen"]
-      return rader(utenNavn(samlet(medFolketall({ ...r.by, ...r["by-2"] }), r["by-ostersjoen"]), IKKE_BY), { krav: (v) => v.t })
+      for (const [merke, kilde] of [["ostersjoen", "by-ostersjoen"], ["rhinen", "by-rhinen"], ["middelhavet", "by-middelhavet"], ["hovedstad", "by-hovedstad"]]) for (const v of Object.values(r[kilde])) v.t = [merke]
+      return rader(utenNavn(samlet(medFolketall({ ...r.by, ...r["by-2"], ...r["by-3"] }), r["by-ostersjoen"], r["by-rhinen"], r["by-middelhavet"], r["by-hovedstad"]), IKKE_BY), { krav: (v) => v.t })
     },
   },
-  oy: { raa: { oy: () => wikidata(type("Q23442"), { min: 9, fra: 3, merker: "(wdt:P17|wdt:P206)", punkt: true }), "oy-sverige": () => wikidata("?x wdt:P31 wd:Q23442 ; wdt:P17 wd:Q34 .", { min: 3, merker: "(wdt:P17|wdt:P206)", punkt: true }), "oy-land": () => wikidata(`${ILand(...Object.values(OYLAND).flat())} ?x wdt:P31/wdt:P279* wd:Q23442 .`, { min: 5, merker: "(wdt:P17|wdt:P206)", punkt: true }) }, lag: (r) => rader(utenNavn(samlet(kjent(r.oy, 3, 9), r["oy-sverige"], r["oy-land"]), IKKE_OY), { krav: oymerker }) },
+  oy: { raa: { oy: () => wikidata(type("Q23442"), { min: 9, fra: 3, merker: "(wdt:P17|wdt:P206)", punkt: true }), "oy-sverige": () => wikidata("?x wdt:P31 wd:Q23442 ; wdt:P17 wd:Q34 .", { min: 3, merker: "(wdt:P17|wdt:P206)", punkt: true }), "oy-5": () => delt(["Q159", "Q223", "Q20", "Q189", "Q16", "Q30", ...INDISKE, "Q924", "Q668", "Q252", "Q408", "Q836", "Q805", "Q114", "Q1029"], (q) => `?x wdt:P17 wd:${q} ; wdt:P31/wdt:P279* wd:Q23442 .`, 2, { min: 3, merker: "(wdt:P17|wdt:P206)", punkt: true }), "oy-land": () => wikidata(`${ILand(...Object.values(OYLAND).flat())} ?x wdt:P31/wdt:P279* wd:Q23442 .`, { min: 5, merker: "(wdt:P17|wdt:P206)", punkt: true }) }, lag: (r) => rader(utenNavn(samlet(kjent(r.oy, 3, 9), r["oy-sverige"], r["oy-land"], Object.fromEntries(Object.entries(r["oy-5"]).filter(([, v]) => oymerker(v).some((m) => m === "indiske" || m === "polar"))), nordligeOyer()), IKKE_OY), { krav: oymerker }) },
   sund: { raa: { sund: () => wikidata(type("Q37901", "Q491713"), { min: 6, merker: LAND, punkt: true }) }, lag: (r) => rader(samlet(kjent(r.sund, 2, 7), kartverket("sundISjø", "D", 1))) },
   bukt: { raa: { bukt: () => wikidata(type("Q39594", "Q1322134"), { min: 8, merker: LAND, punkt: true }) }, lag: (r) => rader(samlet(kjent(Object.fromEntries(Object.entries(r.bukt).filter(([, v]) => Object.values(v.l).some((n) => BUKT.test(n)) && ![v.l.nb, v.l.en].some((n) => IKKE_BUKT.test(n ?? "")))), 2, 10), Object.fromEntries(Object.entries(kartverket("vikISjø", "G", 1)).filter(([n]) => /bukta?$/.test(n))))) },
   fjell: { raa: { fjell: () => wikidata(`VALUES ?l { ${["Q39", "Q40", "Q38", "Q142", "Q183", "Q215", "Q347"].map((q) => `wd:${q}`).join(" ")} } ?x wdt:P17 ?l ; wdt:P31 wd:Q8502 .`, { min: 7, merker: LAND, punkt: true }) }, lag: (r) => rader(kjent(Object.fromEntries(Object.entries(r.fjell).filter(([, v]) => iAlpene(v))), 2, 8)) },
@@ -905,12 +1180,16 @@ const KILDER = {
   foss: { raa: { foss: () => wikidata(type("Q34038"), { min: 6, merker: LAND }) }, lag: (r) => rader(samlet(kjent(r.foss, 3, 8), kartverket("foss", "F", 1))) },
   fjellkjede: { raa: { fjellkjede: () => wikidata(type("Q46831"), { min: 12, merker: LAND }) }, lag: (r) => rader(kjent(r.fjellkjede, 5, 18)) },
   oygruppe: { raa: { oygruppe: () => wikidata(type("Q33837", "Q1402592"), { min: 10, merker: LAND }) }, lag: (r) => rader(kjent(r.oygruppe, 4, 16)) },
-  innsjo: { raa: { innsjo: () => wikidata("?x wdt:P31/wdt:P279* wd:Q23397 ; wikibase:sitelinks ?sl . FILTER(?sl >= 6)", { merker: LAND }) }, lag: (r) => rader(Object.fromEntries(Object.entries(r.innsjo).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? 7 : 20))), { krav: (v) => [!v.t.includes(NORGE) && "utland", har(v, EUROPA) && "europa"].filter(Boolean) }) },
+  innsjo: { raa: { innsjo: () => wikidata("?x wdt:P31/wdt:P279* wd:Q23397 ; wikibase:sitelinks ?sl . FILTER(?sl >= 6)", { merker: LAND }) }, lag: (r) => rader(Object.fromEntries(Object.entries(r.innsjo).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? 7 : v.t.length && !har(v, EUROPA) ? 9 : 20))), { krav: (v) => [!v.t.includes(NORGE) && "utland", har(v, EUROPA) && "europa", (har(v, AFRIKA) || har(v, ASIA)) && "afrika-asia", har(v, ["Q30", "Q16", "Q96"]) && "nord-amerika"].filter(Boolean) }) },
   elv: {
-    raa: { elv: () => wikidata(type("Q4022"), { min: 12, merker: LAND }), "elv-sverige": () => wikidata("?x wdt:P17 wd:Q34 ; wdt:P31/wdt:P279* wd:Q4022 .", { min: 2, merker: LAND }) },
+    raa: { elv: () => wikidata(type("Q4022"), { min: 12, merker: LAND }), "elv-5": () => delt(["Q145", "Q27", "Q183", "Q159"], (q) => `?x wdt:P17 wd:${q} ; wdt:P31/wdt:P279* wd:Q4022 .`, 2, { min: 4, merker: LAND }), lakseelv: async () => {
+      const spor = async (query) => JSON.parse(await hentTekst("https://data.ssb.no/api/v0/no/table/08991", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, response: { format: "json-stat2" } }) }))
+      return spor([{ code: "Fangst2", selection: { filter: "item", values: ["A", "G"] } }, { code: "Elver", selection: { filter: "all", values: ["*"] } }, { code: "ContentsCode", selection: { filter: "item", values: ["Laks"] } }, { code: "Tid", selection: { filter: "all", values: ["*"] } }])
+    }, "elv-sverige": () => wikidata("?x wdt:P17 wd:Q34 ; wdt:P31/wdt:P279* wd:Q4022 .", { min: 2, merker: LAND }) },
+    // Rivers with salmon caught since 1993 (Statistics Norway), "Enningdalselva (Berbyelva)" by both names. A tag only where Norway has the river.
     lag: (r) =>
-      rader(samlet(Object.fromEntries(Object.entries(r.elv).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? 10 : 22))), r["elv-sverige"], kartverket("elv", "J", 1)), {
-        krav: (v) => [har(v, AMERIKA) && "amerika", v.t.length && !har(v, EUROPA) && "utenfor-europa", v.t.includes(NORGE) && "norge", v.t.includes("Q34") && "sverige", har(v, ASIA) && !har(v, EUROPA) && "asia", har(v, AFRIKA) && "afrika"].filter(Boolean),
+      rader(medLaks(r.lakseelv, samlet(Object.fromEntries(Object.entries(r.elv).filter(([, v]) => v.t.includes(NORGE) || v.s >= (v.no ? 10 : 22))), r["elv-sverige"], landselver(r["elv-5"]), kartverket("elv", "J", 1))), {
+        krav: (v) => [har(v, AMERIKA) && "amerika", v.t.length && !har(v, EUROPA) && "utenfor-europa", v.t.includes(NORGE) && "norge", v.t.includes("Q34") && "sverige", har(v, ASIA) && !har(v, EUROPA) && "asia", har(v, AFRIKA) && "afrika", har(v, ["Q145", "Q27"]) && "britisk", v.t.includes("Q183") && "tysk", v.t.includes("Q159") && "russisk", v.t.includes("LAKS") && "laks"].filter(Boolean),
       }),
   },
   fotballklubb: {
@@ -982,11 +1261,56 @@ const KILDER = {
       "hit60-hva": (raa) => beskrivelser(raa.hit60),
       ...medHva("vokalist", "?x wdt:P106 wd:Q177220 ; wdt:P463 ?b . ?b wdt:P31/wdt:P279* wd:Q215380 .", { min: 10, fra: 3 }),
       "vokalist-stemme": () => wikidata("VALUES ?i { wd:Q17172850 wd:Q7390 } ?x wdt:P1303 ?i ; wdt:P463 ?b ; wdt:P106 ?o . VALUES ?o { wd:Q639669 wd:Q177220 wd:Q488205 }", { min: 10, fra: 3 }),
+      ...landOgYrke("dansk-artist", ["Q35", "Q756617"], MUSIKER, { min: 3, fra: 1 }),
+      "dansk-band": () => wikidata(bandFra("Q35"), { min: 2 }),
+      ...landOgYrke("tysk-artist", ["Q183"], MUSIKER, { min: 8, fra: 2 }),
+      "tysk-band": () => wikidata(bandFra("Q183"), { min: 5 }),
+      ...landOgYrke("irsk-artist", ["Q27", "Q26"], MUSIKER, { min: 5, fra: 1 }),
+      "irsk-band": () => wikidata(bandFra("Q27"), { min: 3 }),
+      "nordirsk-band": enKat(["Musical groups from Northern Ireland", "Musical groups from Belfast", "Rock music groups from Northern Ireland"], 1),
+      "amerikansk-band": () => delt(["Q215380", "Q5741069", "Q2088357", "Q9212979", "Q216337", "Q641066", "Q56816954", "Q281643"], (q) => `?x wdt:P31 wd:${q} . { ?x wdt:P495 wd:Q30 } UNION { ?x wdt:P17 wd:Q30 }`, 3, { min: 8 }),
+      ...medSjanger("soul", ["Q131272", "Q45981", "Q850412", "Q268253", "Q164444"], 8),
+      ...medSjanger("synth", ["Q1298934", "Q187760", "Q598929"], 6),
+      ...medSjanger("reggae", ["Q9794", "Q54365", "Q573484", "Q474027", "Q209498"], 5),
+      ...medSjanger("britpop", ["Q189045"], 3),
+      ...medSjanger("punk", ["Q3071", "Q10922", "Q487914", "Q598929"], 6),
+      "britpop-kategori": enKat(["Britpop groups"]),
+      "punk-kategori": enKat(["English punk rock groups", "American punk rock groups", "Norwegian punk rock groups", "Swedish punk rock groups", "Pop punk groups", "Hardcore punk groups", "German punk rock groups", "Australian punk rock groups", "Street punk groups", "Oi! groups", "First wave of punk", "Anarcho-punk groups"], 1),
+      "punk-norsk": noKat(["Norske punkband"], 1),
+      "synth-kategori": enKat(["British synth-pop new wave groups", "English new wave musical groups", "American new wave musical groups", "British new wave musical groups", "New wave groups", "English synth-pop groups", "American synth-pop groups", "Synth-pop groups", "Synthpop groups", "Synth-pop new wave groups", "Synth-pop new wave musicians", "British synth-pop groups", "Norwegian synth-pop groups", "Swedish synth-pop groups", "German synth-pop groups"], 1),
+      "reggae-kategori": enKat(["Jamaican reggae musical groups", "British reggae musical groups", "Jamaican reggae musicians", "Jamaican reggae singers", "Jamaican dancehall musicians", "Ska musical groups", "Jamaican ska groups", "Second-wave ska groups", "Third-wave ska groups", "2 Tone Records artists", "Roots Reggae musicians", "Reggae musical groups"], 1),
+      motown: () => wikidata("VALUES ?p { wd:Q43327 wd:Q1779834 wd:Q3114965 } ?x wdt:P264 ?p .", { min: 3, fra: 1 }),
+      "motown-kategori": enKat(["Motown artists"], 1),
+      hit70: hitliste(1970),
+      "hit70-hva": (raa) => beskrivelser(raa.hit70),
+      hit80: hitliste(1980),
+      "hit80-hva": (raa) => beskrivelser(raa.hit80),
+      hit90: hitliste(1990),
+      "hit90-hva": (raa) => beskrivelser(raa.hit90),
+      "liverpool-band": enKat(["Musical groups from Liverpool", "Musical groups from Manchester", "Musicians from Liverpool", "Musicians from Manchester", "Singers from Liverpool", "Singers from Manchester", "English pop singers from Liverpool", "Musical groups from Salford", "Rappers from Manchester", "Musical groups from Greater Manchester", "Musical groups from Merseyside"], 1),
+      ...medHva("liverpool-artist", "VALUES ?b { wd:Q24826 wd:Q18125 wd:Q48370 } VALUES ?o { wd:Q177220 wd:Q488205 wd:Q639669 wd:Q753110 wd:Q855091 wd:Q2252262 wd:Q386854 wd:Q130857 } ?x wdt:P19 ?b ; wdt:P106 ?o .", { min: 4 }),
+      ...landOgYrke("latin-artist", LATIN, ["Q177220", "Q488205", "Q639669", "Q753110", "Q2252262", "Q855091"], { min: 9, fra: 2 }),
+      "latin-band": () => delt(LATIN, (q) => `{ ?x wdt:P495 wd:${q} } UNION { ?x wdt:P17 wd:${q} } ?x wdt:P31 ?t . FILTER(?t IN (wd:Q215380, wd:Q5741069, wd:Q2088357, wd:Q9212979, wd:Q216337, wd:Q641066, wd:Q56816954, wd:Q281643))`, 3, { min: 5 }),
+      "norsk-rap": noKat(["Norske rappere", "Norske hiphopgrupper", "Norske hip-hopgrupper", "Norske hiphopmusikere"], 1),
+      "norsk-rap-en": enKat(["Norwegian rappers", "Norwegian hip hop groups"], 1),
+      "norsk-rap-yrke": () => wikidata(`{ ${fraLand("Q20")} ?x wdt:P106 wd:Q2252262 } UNION { ?x wdt:P495 wd:Q20 ; wdt:P136 wd:Q11401 } `),
+      samisk: noKat(["Samiske musikere", "Samiske sangere", "Samiske musikkgrupper", "Samisk musikk", "Samiske band", "Samiske artister", "Joikere"], 1),
+      "samisk-folk": () => wikidata(`?x wdt:P172 wd:Q48199 . ${medYrke("Q177220", "Q488205", "Q639669", "Q753110", "Q36834", "Q2252262")}`),
+      "samisk-en": enKat(["Sámi musicians", "Sámi musical groups", "Norwegian Sámi musicians", "Swedish Sámi musicians", "Finnish Sámi musicians", "Sámi music"], 1),
+      "samisk-hva": (raa) => beskrivelser({ ...raa.samisk, ...raa["samisk-en"] }),
+      // The questions that ask for a band do not take one person.
+      "band-menneske": (raa) => deSom([...new Set(["britpop", "synth", "punk", "amerikansk-band", "britpop-kategori", "synth-kategori", "punk-kategori", "punk-norsk"].flatMap((k) => Object.keys(raa[k])))], "?x wdt:P31 wd:Q5 ."),
+      "artist-annet": (raa) => annet(Object.assign({}, ...["nordirsk-band", "britpop-kategori", "punk-kategori", "punk-norsk", "synth-kategori", "reggae-kategori", "motown-kategori", "liverpool-band"].map((k) => raa[k]))).then((id) => deSom(id, "?x wdt:P31 ?t . FILTER(?t != wd:Q5)")),
       bandmedlem: () => wikidata(`{ ?x wdt:P463 ?b } UNION { ?b wdt:P527 ?x } { ?b wdt:P495 wd:Q20 } UNION { ?b wdt:P17 wd:Q20 } ?b wdt:P31/wdt:P279* wd:Q215380 . ?x wdt:P31 wd:Q5 .`),
     },
     lag: (r) => {
       const artist = (kilde, norsk, ellers) => beskrevet(kjent(r[kilde], norsk, ellers), r[`${kilde}-hva`], SANG)
+      // A composer or conductor of classical music is not what a question about artists and bands is after.
+      const popartist = (kilde, norsk, ellers) => Object.fromEntries(Object.entries(artist(kilde, norsk, ellers)).filter(([x]) => { const h = r[`${kilde}-hva`][x] ?? ""; return !KLASSISK.test(h) || POP.test(h) }))
       const metal = kjent(r.metal, 1, 9)
+      const kat = (kilde, norsk, ellers) => uteAv(kjent(r[kilde], norsk, ellers), r["artist-annet"])
+      // What the genres have judged, and the best known with other genres (Pearl Jam among the punk groups), the category does not bring back.
+      const sjangerkat = (g, ellers) => Object.fromEntries(Object.entries(kat(`${g}-kategori`, 1, ellers)).filter(([x, v]) => !r[`${g}-sjangrer`][x]?.length && v.s < 30))
       return rader(
         merket({
           norsk: { ...r["norsk-artist"], ...r["norsk-band"] },
@@ -999,6 +1323,21 @@ const KILDER = {
           hit60: beskrevet(Object.fromEntries(Object.entries(r.hit60).filter(([, v]) => v.s >= 3)), r["hit60-hva"], SANG),
           vokalist: { ...beskrevet(kjent(r.vokalist, 3, 12), r["vokalist-hva"], /singer|vocal|sanger|vokal|front|låtskriv|songwriter/i), ...kjent(r["vokalist-stemme"], 3, 12) },
           bandmedlem: r.bandmedlem,
+          dansk: { ...popartist("dansk-artist", 1, 4), ...kjent(r["dansk-band"], 1, 2) },
+          tysk: { ...popartist("tysk-artist", 2, 10), ...kjent(r["tysk-band"], 1, 7) },
+          irsk: { ...popartist("irsk-artist", 1, 6), ...kjent(r["irsk-band"], 1, 3), ...kat("nordirsk-band", 1, 3) },
+          usaband: uteAv(kjent(r["amerikansk-band"], 2, 9), r["band-menneske"]),
+          soul: kjent(iSjanger(r.soul, r["soul-sjangrer"], /soul|r&b|rhythm and blues|funk|motown|new jack|doo-wop|gospel/i, {}, 0.45), 2, 10),
+          britpop: uteAv({ ...kjent(r.britpop, 1, 3), ...kat("britpop-kategori", 1, 1) }, r["band-menneske"]),
+          synth: uteAv({ ...kjent(iSjanger(r.synth, r["synth-sjangrer"], /synth-?pop|new wave|new romantic|dark ?wave|cold ?wave/i, {}, 0.3), 2, 9), ...sjangerkat("synth", 4) }, r["band-menneske"]),
+          reggae: { ...kjent(iSjanger(r.reggae, r["reggae-sjangrer"], /reggae|\bska\b|dancehall|rocksteady|\bdub\b|2 tone|ragga|roots|lovers rock|calypso/i, {}, 0.3), 1, 6), ...kat("reggae-kategori", 1, 2) },
+          punk: uteAv({ ...kjent(iSjanger(r.punk, r["punk-sjangrer"], /(?<!post-|post |dance-|synth-?|cyber|steam)punk|oi!|hardcore|riot grrrl|emo\b|screamo|garage rock/i, {}, 0.34), 1, 8), ...sjangerkat("punk", 3), ...r["punk-norsk"], ...kjent(Object.fromEntries(Object.entries(r.punk).filter(([x]) => (r["punk-sjangrer"][x] ?? []).some((g) => /^(?:punk rock|hardcore punk|pop-?\s?punk)$/i.test(g)))), 1, 8) }, r["band-menneske"]),
+          motown: { ...kjent(r.motown, 1, 3), ...kat("motown-kategori", 1, 2) },
+          ...Object.fromEntries(["hit70", "hit80", "hit90"].map((h) => [h, beskrevet(Object.fromEntries(Object.entries(r[h]).filter(([, v]) => v.s >= 3)), r[`${h}-hva`], SANG)])),
+          nordvest: { ...kat("liverpool-band", 1, 3), ...artist("liverpool-artist", 1, 5) },
+          latin: { ...popartist("latin-artist", 2, 12), ...kjent(r["latin-band"], 1, 7) },
+          "norsk-rap": { ...r["norsk-rap"], ...r["norsk-rap-en"], ...r["norsk-rap-yrke"] },
+          samisk: { ...beskrevet({ ...r.samisk, ...r["samisk-en"] }, r["samisk-hva"], SANG), ...r["samisk-folk"] },
         }),
         { ...merkede, andre: ["nb", "nn", "mul", "en"] },
       )
@@ -1014,6 +1353,12 @@ const KILDER = {
       ...medHva("norsk-klassisk", fraLand("Q20") + medYrke("Q2865819", "Q158852", "Q486748", "Q1259917", "Q13219637", "Q765778", "Q61996187", "Q30903", "Q27914", "Q639669")),
       "norsk-klassisk-kategori": () => kategori(["Norske operasangere", "Norske dirigenter", "Norske klassiske pianister", "Norske fiolinister", "Norske cellister", "Norske organister", "Norske bratsjister", "Norske fløytister"], 1),
       visesanger: () => kategori(["Norske visesangere"], 1),
+      ...medHva("dirigent", yrke("Q158852"), { min: 10, fra: 3 }),
+      ...medHva("operasanger", yrke("Q2865819"), { min: 8, fra: 2 }),
+      ...medHva("gitarist", yrke("Q855091"), { min: 14, fra: 3 }),
+      ...medHva("saksofonist", yrke("Q12800682"), { min: 6, fra: 2 }),
+      ...medHva("fiolinist", yrke("Q1259917", "Q3560496"), { min: 8, fra: 2 }),
+      barokk: () => levde("P569", "1560", "1721", 3, { min: 6 }, "?x wdt:P106 wd:Q36834 ."),
     },
     lag: (r) =>
       folk(
@@ -1025,6 +1370,12 @@ const KILDER = {
           "norsk-komponist": r["norsk-komponist"],
           "norsk-klassisk": { ...beskrevet(r["norsk-klassisk"], r["norsk-klassisk-hva"], /classical|klassisk|opera|conductor|dirigent|violin|fiolin|cell|organ|sopran|soprano|tenor|baryton|baritone|mezzo|konsertpianist|concert pianist|kammermus|flaut|fløyt|bratsj|viola|klarinett|obo|trompet/i), ...r["norsk-klassisk-kategori"] },
           visesanger: r.visesanger,
+          dirigent: beskrevet(kjent(r.dirigent, 3, 13), r["dirigent-hva"], /conduct|dirigent|kapellm|maestro/i),
+          operasanger: beskrevet(kjent(r.operasanger, 2, 10), r["operasanger-hva"], /opera|sopran|tenor|barit|baryt|mezzo|\bbass\b|contralto|sing|sang|castrat|vocal/i),
+          gitarist: beskrevet(kjent(r.gitarist, 5, 18), r["gitarist-hva"], /guitar|gitar|^(?!.*(?:drum|tromm|bass|keyboard|pian|act(?:or|ress)|skuespill|singer|sanger|songwriter|låtskriv)).*(?:musici|musik)/i),
+          saksofonist: beskrevet(kjent(r.saksofonist, 1, 7), r["saksofonist-hva"], /sax|saks|^(?!.*(?:sing|sang|pian|trump|drum|tromm|clarinet|klarinett|guitar|gitar)).*jazz/i),
+          fiolinist: beskrevet(kjent(r.fiolinist, 2, 10), r["fiolinist-hva"], /violin|fiolin|fiddl|felespill|spelemann|hardanger/i),
+          barokk: kjent(r.barokk, 1, 7),
         }),
         merkede,
       ),
@@ -1041,6 +1392,13 @@ const KILDER = {
       motehus: () => wikidata(type("Q1941779", "Q1618899"), { min: 5, merker: LAND }),
       ...medHva("illustrator", yrke("Q644687"), { min: 8, fra: 2 }),
       "illustrator-barn": (raa) => deSom(Object.keys(raa.illustrator), "?x wdt:P106 wd:Q4853732 ."),
+      ...medHva("amerikansk-kunstner", fraLand("Q30") + medYrke(...KUNSTNER), { min: 10, fra: 2 }),
+      ...landOgYrke("tysk-kunstner", TYSKLAND, KUNSTNER, { min: 10, fra: 2 }),
+      ...landOgYrke("latin-kunstner", LATIN, KUNSTNER, { min: 6, fra: 1 }),
+      ...medHva("fotograf", yrke("Q33231", "Q957729"), { min: 10, fra: 2 }),
+      "fotograf-kategori": () => kategori(["Norske fotografer"], 1),
+      "renessanse-kategori": () => kategori(["Italian Renaissance painters", "Italian Renaissance sculptors", "Italian Renaissance architects", "Quattrocento painters", "Italian Mannerist painters", "Italian Mannerist sculptors", "Italian Mannerist architects", "Cinquecento painters", "15th-century Italian painters", "16th-century Italian painters", "15th-century Italian sculptors", "16th-century Italian sculptors", "15th-century Italian architects", "16th-century Italian architects"], 1, "en"),
+      "renessanse-kategori-hva": (raa) => beskrivelser(raa["renessanse-kategori"]),
       bokillustrator: () => wikidata("VALUES ?g { wd:Q131539 wd:Q8275050 wd:Q254554 wd:Q699 } { ?b wdt:P136 ?g } UNION { ?b wdt:P31 ?g } ?b wdt:P110 ?x . ?x wdt:P31 wd:Q5 .", { min: 5, fra: 2, merker: BORGER }),
     },
     lag: (r) => {
@@ -1054,6 +1412,11 @@ const KILDER = {
           skulptor: av("skulptor", 3, 16, FAGLIG.skulptor),
           arkitekt: av("arkitekt", 4, 16, FAGLIG.arkitekt),
           mote: { ...av("motedesigner", 1, 6, FAGLIG.mote), ...kjent(r.motehus, 1, 6) },
+          amerikansk: beskrevet(av("amerikansk-kunstner", 2, 13, FAGLIG.maler), r["amerikansk-kunstner-hva"], /americ|amerik|\bU\.?S\.?\b/i),
+          tysk: beskrevet(av("tysk-kunstner", 2, 14, FAGLIG.maler), r["tysk-kunstner-hva"], /german|tysk/i),
+          latin: beskrevet(av("latin-kunstner", 1, 7, FAGLIG.maler), r["latin-kunstner-hva"], LATIN_HVA),
+          fotograf: { ...av("fotograf", 2, 13, /photo|foto/i), ...r["fotograf-kategori"] },
+          renessanse: beskrevet(kjent(r["renessanse-kategori"], 1, 6), r["renessanse-kategori-hva"], /paint|sculpt|archit|artist|goldsmith|engrav|maler|billed|skulpt|arkitekt|kunstner|polymath|draughts/i),
           illustrator: { ...Object.fromEntries(Object.entries(av("illustrator", 1, 9, FAGLIG.illustrator)).filter(([x]) => r["illustrator-barn"].includes(x) || /child|barn|bildebok|picture book|fairy|eventyr/i.test(r["illustrator-hva"][x] ?? ""))), ...kjent(r.bokillustrator, 1, 6) },
         }),
         merkede,
@@ -1065,6 +1428,13 @@ const KILDER = {
       ...medHva("russisk-forfatter", fraLand("Q159", "Q34266", "Q15180", "Q2184", "Q186096") + medYrke(...FORFATTER), { min: 10, fra: 3 }),
       ...medHva("amerikansk-forfatter", fraLand("Q30") + medYrke(...FORFATTER), { min: 16, fra: 4 }),
       ...medHva("italiensk-forfatter", fraLand("Q38", "Q172579", "Q148540", "Q4948", "Q170174", "Q173065", "Q153529", "Q174306", "Q154849") + medYrke(...FORFATTER), { min: 12, fra: 3 }),
+      ...medHva("nordost-forfatter", fraLand("Q33", "Q189", "Q62633") + medYrke(...FORFATTER), { min: 4, fra: 1 }),
+      ...landOgYrke("britisk-forfatter", [...BRITISK, "Q27"], FORFATTER, { min: 15, fra: 4 }),
+      ...landOgYrke("svensk-forfatter", ["Q34"], FORFATTER, { min: 6, fra: 1 }),
+      ...landOgYrke("japansk-forfatter", ["Q17", "Q188712"], FORFATTER, { min: 7, fra: 2 }),
+      ...landOgYrke("tysk-forfatter", TYSKSPRAAKLIG, FORFATTER, { min: 14, fra: 3 }),
+      "norsk-lyriker": () => wikidata(fraLand("Q20", "Q756617") + medYrke("Q49757")),
+      "norsk-lyriker-kategori": () => kategori(["Norske lyrikere", "Norske poeter"], 1),
       ...medHva("fransk-forfatter", fraLand("Q142", "Q70972", "Q71084", "Q58326", "Q207162", "Q69808") + medYrke(...FORFATTER), { min: 14, fra: 4 }),
     },
     lag: (r) => {
@@ -1075,6 +1445,12 @@ const KILDER = {
           amerikansk: av("amerikansk-forfatter", 4, 20, /americ|amerik|\bU\.?S\.?\b/i),
           italiensk: av("italiensk-forfatter", 3, 16, /ital|florent|venetian|sicil|sardinian|roman\b|latin|neapolitan|tuscan/i),
           fransk: av("fransk-forfatter", 4, 18, /fren|frans|occitan|breton/i),
+          nordost: av("nordost-forfatter", 1, 5, /finn|finsk|iceland|island/i),
+          britisk: av("britisk-forfatter", 3, 18, /british|english|scottish|welsh|irish|britisk|engelsk|skotsk|walisisk|irsk|cornish/i),
+          svensk: av("svensk-forfatter", 1, 8, /swed|svensk/i),
+          japansk: av("japansk-forfatter", 1, 8, /japan/i),
+          tysk: av("tysk-forfatter", 3, 17, fraTysk),
+          "norsk-lyriker": { ...r["norsk-lyriker"], ...r["norsk-lyriker-kategori"] },
         }),
         merkede,
       )
@@ -1108,6 +1484,29 @@ const KILDER = {
         const deler = ["List of WWE personnel", ...["A–C", "D–H", "I–M", "N–R", "S–Z"].map((x) => `List of former WWE personnel (${x})`), "WWE Hall of Fame", "List of WWE Champions", "List of WWE Women's Champions (1956–2010)", "List of WWE Intercontinental Champions"]
         return wikidata(await deSom(await lenker(deler), "VALUES ?o { wd:Q13474373 } ?x wdt:P106 ?o ."), { merker: BORGER })
       },
+      liverpool: () => wikidata("?x p:P54/ps:P54 wd:Q1130849 .", { min: 5, merker: BORGER }),
+      realmadrid: () => wikidata("?x p:P54/ps:P54 wd:Q8682 .", { min: 5, merker: BORGER }),
+      ...medHva("nfl", yrke("Q19204627"), { min: 7, fra: 2 }),
+      fotballkvinne: () => wikidata("?x wdt:P106 wd:Q937857 ; wdt:P21 wd:Q6581072 .", { min: 7, fra: 2, merker: BORGER }),
+      ...Object.fromEntries(Object.entries({ tysk: ["Q183", "Q713750", "Q16957"], argentina: ["Q414"], england: ["Q145", "Q21"], italia: ["Q38", "Q172579"] }).map(([id, land]) => [`fotball-${id}`, () => delt(land, (q) => `?x wdt:P27 wd:${q} ; wdt:P106 wd:Q937857 .`, 4, { min: 14 })])),
+      "fotball-england-hva": (raa) => beskrivelser(raa["fotball-england"]),
+      "fotball-tysk-hva": (raa) => beskrivelser(raa["fotball-tysk"]),
+      "fotball-argentina-hva": (raa) => beskrivelser(raa["fotball-argentina"]),
+      "fotball-italia-hva": (raa) => beskrivelser(raa["fotball-italia"]),
+      ...medHva("mma", yrke("Q11607585"), { min: 5, fra: 2 }),
+      "norsk-friidrett": () => wikidata(fraLand("Q20") + medYrke("Q11513337", "Q4009406", "Q13381753", "Q4439155", "Q13382460", "Q12803959", "Q17405793", "Q13464497", "Q13381689", "Q18510502", "Q13724897")),
+      fotballdommer: () => wikidata(yrke("Q859528"), { min: 3, merker: BORGER }),
+      "fotballdommer-kategori": () => kategori(["Norske fotballdommere"], 1),
+      turner: () => wikidata(yrke("Q16947675", "Q13381572", "Q24037210"), { min: 5, fra: 2, merker: BORGER }),
+      "turner-kategori": () => kategori(["Norske turnere"], 1),
+      motorsykkel: () => wikidata(yrke("Q3014296", "Q63243629", "Q12327806"), { min: 3, merker: BORGER }),
+      "motorsykkel-kategori": () => kategori(["Norwegian speedway riders", "Swedish speedway riders", "Danish speedway riders", "British speedway riders", "Polish speedway riders", "Australian speedway riders", "Individual Speedway World Champions", "Speedway World Champions", "500cc World Championship riders", "MotoGP World Championship riders", "Motocross riders", "Norwegian motorcycle racers", "Belgian motocross riders", "American motocross riders", "Norwegian motocross riders"], 0, "en"),
+      "norsk-alpint": () => wikidata(fraLand("Q20") + medYrke("Q4144610")),
+      "norsk-alpint-kategori": () => kategori(["Norske alpinister"], 1),
+      "norsk-skoyte": () => wikidata(fraLand("Q20") + medYrke("Q10866633", "Q13219587", "Q18200514")),
+      "norsk-skoyte-kategori": () => kategori(["Norske skøyteløpere", "Norske kunstløpere"], 1),
+      "norsk-ishockey": () => wikidata(fraLand("Q20") + medYrke("Q11774891")),
+      "norsk-ishockey-kategori": () => kategori(["Norske ishockeyspillere"], 1),
       "brett-kategori": () => kategoriDirekte(["Norske snøbrettkjørere", "Norske freestylekjørere"]),
       brett: () => wikidata(yrke("Q15709642", "Q17502714", "Q13561328", "Q18617021"), { min: 4, merker: BORGER }),
     },
@@ -1131,6 +1530,22 @@ const KILDER = {
           rally: { ...kjent(r.rally, 1, 5), ...kjent(r.rallycross, 1, 3), ...r["rally-kategori"] },
           wwe: Object.fromEntries(Object.entries(r.wwe).filter(([, v]) => v.s >= 3)),
           brett: { ...kjent(r.brett, 1, 6), ...r["brett-kategori"] },
+          liverpool: kjent(r.liverpool, 1, 7),
+          realmadrid: kjent(r.realmadrid, 1, 7),
+          nfl: beskrevet(kjent(r.nfl, 1, 9), r["nfl-hva"], /football|quarterback|fotball|receiver|running back|linebacker|tackle|lineman|NFL/i),
+          fotballkvinne: kjent(r.fotballkvinne, 1, 9),
+          tysk: beskrevet(kjent(r["fotball-tysk"], 4, 17), r["fotball-tysk-hva"], /german|tysk/i),
+          argentina: beskrevet(kjent(r["fotball-argentina"], 4, 18), r["fotball-argentina-hva"], /argent/i),
+          england: beskrevet(kjent(r["fotball-england"], 4, 18), r["fotball-england-hva"], /^(?!.*(?:scottish|welsh|northern irish|skotsk|walisisk|nordirsk)).*(?:english|british|england|engelsk|britisk|footballer|fotball)/i),
+          italia: beskrevet(kjent(r["fotball-italia"], 4, 18), r["fotball-italia-hva"], /ital/i),
+          mma: beskrevet(kjent(r.mma, 1, 6), r["mma-hva"], /martial|MMA|fighter|kampsport|wrestl|kickbox|jiu|judo|UFC|bokser|boxer/i),
+          "norsk-friidrett": r["norsk-friidrett"],
+          dommer: { ...kjent(r.fotballdommer, 1, 4), ...r["fotballdommer-kategori"] },
+          turner: { ...kjent(r.turner, 1, 6), ...r["turner-kategori"] },
+          motorsykkel: { ...kjent(r.motorsykkel, 1, 4), ...kjent(r["motorsykkel-kategori"], 1, 2) },
+          "norsk-alpint": { ...r["norsk-alpint"], ...r["norsk-alpint-kategori"] },
+          "norsk-skoyte": { ...r["norsk-skoyte"], ...r["norsk-skoyte-kategori"] },
+          "norsk-ishockey": { ...r["norsk-ishockey"], ...r["norsk-ishockey-kategori"] },
         }),
         { ...merkede, andre: ["nb", "nn", "mul", "en"] },
       )
@@ -1159,6 +1574,30 @@ const KILDER = {
       oldtidskvinne: () => levde("P570", "", "0500", 2, { min: 7 }, "?x wdt:P21 wd:Q6581072 ."),
       ...medHva("kokk", yrke("Q3499072", "Q21154825", "Q156839"), { min: 5 }),
       "kokk-kategori": () => kategori(["Norske kokker", "Kokker"], 1),
+      nobel: () => wikidata("VALUES ?p { wd:Q38104 wd:Q44585 } ?x wdt:P166 ?p ; wdt:P31 wd:Q5 .", { min: 1 }),
+      ...medHva("gangster", yrke("Q46961", "Q1404030", "Q254508", "Q20650518", "Q2543769", "Q619851", "Q11242506", "Q16144978", "Q2627286", "Q10659189"), { min: 5, fra: 2 }),
+      "gangster-kategori": () => kategori(["American gangsters", "Outlaws of the American Old West", "American bank robbers", "Kray twins associates", "American mobsters of Italian descent", "Depression-era gangsters", "British gangsters", "English gangsters", "Mexican drug traffickers", "Colombian drug traffickers", "Bosses of the Genovese crime family", "Bosses of the Gambino crime family", "Bosses of the Bonanno crime family", "Bosses of the Lucchese crime family", "Bosses of the Colombo crime family", "Chicago Outfit bosses", "Sicilian Mafia bosses", "Camorristi", "Public enemies", "Gunmen of the American Old West", "Yakuza members", "Bushrangers"], 0, "en"),
+      ...medHva("forsteverdenskrig", "?x wdt:P607 wd:Q361 ; wdt:P31 wd:Q5 .", { min: 30, fra: 8 }),
+      "forsteverdenskrig-kategori": () => kategori(["World War I spies", "World War I flying aces", "British Army generals of World War I", "French military personnel of World War I", "German Army generals of World War I", "World War I leaders", "People of World War I", "Russian military personnel of World War I", "Women in World War I", "Political leaders of World War I", "World War I poets"], 0, "en"),
+      "hovding-kategori": () => kategori(["Native American leaders", "Native American people of the Indian Wars", "Apache people", "Sioux people", "Lakota leaders", "Cherokee people", "Chiefs of the Cheyenne people", "Cheyenne people", "Shawnee people", "Comanche people", "Chiefs of the Comanche", "Nez Perce people", "Blackfoot people", "Mohawk people", "Seminole people", "Principal Chiefs of the Cherokee Nation (1794–1907)", "Indigenous leaders in Canada", "Cree people", "Ojibwe people", "Iroquois people", "Seneca people", "Ute people", "Crow tribe", "Crow people", "Kiowa people", "Oglala people", "Hunkpapa people", "Dakota people", "Brulé people", "Haudenosaunee people", "Odawa people", "Shoshone people", "Navajo people", "Arapaho people", "Pawnee people", "Powhatan people", "Wampanoag people", "Lenape people", "Choctaw people", "Chickasaw people", "Creek people", "Muscogee people", "Haida people", "Native American activists", "Tribal chairpersons"], 0, "en"),
+      "hovding-hva": (raa) => beskrivelser(raa["hovding-kategori"]),
+      ...medHva("lege", yrke("Q39631", "Q774306", "Q186360", "Q3368718", "Q783906", "Q15924224", "Q2374149"), { min: 24, fra: 5 }),
+      "norsk-lege": () => kategori(["Norske leger"], 1),
+      ...medHva("antikk-hellas", "VALUES ?l { wd:Q11772 wd:Q844930 wd:Q5690 wd:Q83958 wd:Q3037 } ?x wdt:P27 ?l ; wdt:P31 wd:Q5 .", { min: 7, fra: 2 }),
+      "antikk-hellas-tid": () => levde("P570", "", "0250", 6, { min: 12 }),
+      "antikk-hellas-tid-hva": (raa) => beskrivelser(raa["antikk-hellas-tid"]),
+      renessanse: () => levde("P569", "1370", "1575", 12, { min: 35 }),
+      "renessanse-hva": (raa) => beskrivelser(raa.renessanse),
+      sultan: async () => wikidata(await deSom(await lenker(["List of sultans of the Ottoman Empire", "List of caliphs", "List of monarchs of Persia", "List of Mughal emperors", "Mughal emperors", "Delhi Sultanate", "List of rulers of Egypt", "List of monarchs of Morocco", "Ayyubid dynasty", "Mamluk Sultanate", "List of sultans of Zanzibar", "List of sultans of Brunei", "Umayyad dynasty", "Abbasid Caliphate", "List of Abbasid caliphs", "Fatimid Caliphate", "Safavid Iran", "Qajar Iran", "Seljuk Empire", "Sultanate of Malacca", "List of monarchs of Oman", "List of rulers of Oman", "Pahlavi dynasty", "Sultanate of Rum", "List of caliphs of Córdoba", "Caliphate of Córdoba", "Durrani Empire", "List of heads of state of Afghanistan", "Nasrid dynasty", "Almohad Caliphate", "Timurid Empire", "Bengal Sultanate", "List of Sunni dynasties", "Yang di-Pertuan Agong", "Sultan", "Shah"]), "?x wdt:P31 wd:Q5 ."), { min: 4 }),
+      "sultan-hva": (raa) => beskrivelser(raa.sultan),
+      ...medHva("okonom", yrke("Q188094"), { min: 16, fra: 3 }),
+      "norsk-okonom": () => kategori(["Norske økonomer", "Norske samfunnsøkonomer"], 1),
+      ...medHva("teolog", yrke("Q1234713", "Q55737401", "Q3315492"), { min: 16, fra: 4 }),
+      "norsk-teolog": () => kategori(["Norske teologer"], 1),
+      kirkefar: () => kategori(["Church Fathers"], 1, "en"),
+      "norsk-forsker": () => wikidata(fraLand("Q20") + medYrke(...VITENSKAP, "Q205375", "Q188094", "Q201788", "Q4964182", "Q14467526", "Q1622272"), { min: 2, fra: 1 }),
+      "norsk-forsker-hva": (raa) => beskrivelser(raa["norsk-forsker"]),
+      "norsk-forsker-kategori": () => kategori(["Norske oppfinnere", "Norske fysikere", "Norske kjemikere", "Norske matematikere", "Norske biologer", "Norske botanikere", "Norske zoologer", "Norske geologer", "Norske meteorologer", "Norske astronomer", "Norske informatikere", "Norske arkeologer"], 1),
       talkshow: () => wikidata("{ ?x wdt:P106 wd:Q18668527 } UNION { ?p wdt:P31 wd:Q622812 ; wdt:P371 ?x } UNION { ?p wdt:P136 wd:Q622812 ; wdt:P371 ?x } UNION { ?p wdt:P136 wd:Q1407245 ; wdt:P371 ?x } ?x wdt:P31 wd:Q5 .", { min: 5, merker: BORGER }),
       "talkshow-hva": (raa) => beskrivelser(raa.talkshow),
     },
@@ -1182,6 +1621,17 @@ const KILDER = {
           general: av("general", 8, 28, /general|admiral|marshal|command|military|officer|soldier|warlord|conquer|offiser|feltmarskalk|hærfører|leader|warrior|captain|colonel/i),
           oldtidskvinne: av("oldtidskvinne", 2, 9),
           kokk: { ...av("kokk", 1, 6, FAGLIG.kokk), ...utenNavn(r["kokk-kategori"], /kokk|cook|chef/i) },
+          nobel: r.nobel,
+          gangster: { ...uten("gangster", av("gangster", 1, 6, /gang|mob|outlaw|robber|crim|drug|mafia|narco|lovløs|kriminell|bandit|bushranger|gunfight|gunman|thief|yakuza|camorr|cartel|highway|lawman/i), /politic|fiction/i), ...kjent(r["gangster-kategori"], 1, 3) },
+          forsteverdenskrig: { ...av("forsteverdenskrig", 8, 40, /general|admiral|marshal|command|military|officer|soldier|pilot|ace|offiser|feltmarskalk|leader|president|prime minister|chancellor|emperor|king|kaiser|spy|nurse|poet|statesman|politic|monarch|tsar|minister|flyger|flyver/i), ...kjent(r["forsteverdenskrig-kategori"], 1, 6) },
+          hovding: beskrevet(kjent(r["hovding-kategori"], 1, 2), r["hovding-hva"], /chief|leader|warrior|høvding|leder|medicine man|holy man|war |statesm|prophet|activist|interpreter|diplomat|sachem|negotiat|resist|scout|kriger|guide|daughter/i),
+          lege: { ...av("lege", 6, 30, /physician|surgeon|doctor|medic|lege|kirurg|patholog|anatom|bacteriol|psychiatr|neurolog|immunol|virolog|nurse|cardiolog|pediatr|obstet|gynec|physiolog|ophthalm|pharmac/i), ...kjent(r["norsk-lege"], 3, 6) },
+          "antikk-hellas": { ...av("antikk-hellas", 2, 10), ...uten("antikk-hellas-tid", av("antikk-hellas-tid", 5, 20, /greek|gresk|athen|sparta|macedon|makedon|hellen|syracus|cynic|stoic|philosoph/i), /roman|romer|jewish|chinese|kines|indian|persian/i) },
+          renessanse: uten("renessanse", av("renessanse", 20, 45), /ottoman|osman|mughal|mogul|safavid|persia|japan|\bchin|kines|\bming\b|korea|\bindia|aztek|aztec|\binca|\binka|sultan|shah\b|sjah|samurai|daimyo|vietnam|siam|thai|ethiop|etiop|songhai|maya\b|sikh|tibet|mongol/i),
+          sultan: beskrevet(kjent(r.sultan, 1, 5), r["sultan-hva"], /sultan|caliph|kalif|shah|sjah|mughal|mogul|mogol|padishah/i),
+          okonom: { ...av("okonom", 3, 20, /econom|økonom|finans|financ/i), ...r["norsk-okonom"] },
+          teolog: { ...uten("teolog", av("teolog", 4, 20, /theolog|teolog|church|kirke|saint|bishop|biskop|priest|prest|reform|monk|munk|pope|pave|mystic|christian|kristen|missionar|patriarch|cardinal|apostle/i), /muslim|islam|jewish|rabbi|buddh|hindu/i), ...r["norsk-teolog"], ...kjent(r.kirkefar, 1, 8) },
+          "norsk-forsker": { ...beskrevet(r["norsk-forsker"], r["norsk-forsker-hva"], NORSK_FORSKER), ...r["norsk-forsker-kategori"] },
           talkshow: av("talkshow", 1, 6, /host|present|talk|televis|\bTV\b|journal|comedi|komiker|programled|broadcast|personality|anchor|radio|konferans/i),
         }),
         { ...merkede, andre: ["nb", "nn", "mul", "en"] },
@@ -1201,8 +1651,50 @@ const KILDER = {
       skisted: () => wikidata("VALUES ?k { wd:Q130003 wd:Q3034650 } ?x wdt:P31 ?k .", { min: 2, merker: LAND, punkt: true }),
       golfbane: slagAv(["Q1048525"], 3),
       hoppbakke: slagAv(["Q1109069"], 2),
+      "hoppbakke-kategori": noKat(["Hoppbakker i Norge", "Tidligere hoppbakker i Norge"], 1),
+      "hoppbakke-verden": enKat(["Ski jumping venues by country"], 2),
       planetsted: () => wikidata("?x wdt:P376 ?h . FILTER(?h != wd:Q2) ?h wdt:P31 ?t .", { min: 9, fra: 2 }),
       ...Object.fromEntries(Object.entries(SEVERDIGHETER).map(([id, [land, ikke]]) => [`severdighet-${id}`, () => iLandet(land, 10, ikke)])),
+      ...Object.fromEntries(Object.entries(SER_I_LAND).map(([id, land]) => [`severdighet-${id}`, async () => Object.assign({}, ...(await land.reduce(async (alt, l) => [...(await alt), await iLandet(l, land.length > 3 ? 8 : 7)], Promise.resolve([]))))])),
+      ...Object.fromEntries(Object.entries(SER_I_BY).map(([id, [q, min]]) => [`severdighet-${id}`, () => iByen(q, min, "wdt:P131/wdt:P131?/wdt:P131?")])),
+      "severdighet-skottland": () => iByen("Q22", 7, "wdt:P131/wdt:P131?/wdt:P131?/wdt:P131?"),
+      "by-severdighet-5": (raa) => deSom([...Object.keys(SER_I_LAND), "skottland", "praha", "madrid", "washington"].flatMap((id) => Object.keys(raa[`severdighet-${id}`])), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q515, wd:Q15284, wd:Q123705, wd:Q50337, wd:Q1059478, wd:Q928830, wd:Q55488, wd:Q22808403, wd:Q14562709, wd:Q3957))"),
+      // One level of municipalities at a time: the whole tree in one question runs out of time.
+      "sted-kreta": async () => {
+        const alle = new Set()
+        for (let sett = ["Q1267522", "Q210487", "Q19896769"], n = 0; sett.length && n < 5; n++) {
+          const barn = (await forHver(sett, "?b", "?b wdt:P131 ?x .")).flat().filter((x) => /^Q\d+$/.test(x) && !alle.has(x))
+          for (const x of barn) alle.add(x)
+          sett = [...new Set(barn)]
+        }
+        return wikidata(await deSom([...alle], "?x wdt:P625 ?p ."), { min: 3 })
+      },
+      "fjell-amerika": () => delt(["Q30", "Q16", "Q414", "Q298", "Q739", "Q717", "Q419", "Q736", "Q750", "Q155", "Q96", "Q774", "Q800", "Q804", "Q223", "Q783", "Q792", "Q811"], (q) => `VALUES ?k { wd:Q8502 wd:Q8072 wd:Q169358 wd:Q1197120 wd:Q46831 } ?x wdt:P31 ?k ; wdt:P17 wd:${q} .`, 4, { min: 5, merker: LAND }),
+      kloster: slagAv(["Q44613", "Q160742"], 7, { fra: 2 }),
+      "norsk-kloster": () => kategori(["Klostre i Norge", "Norske klostre", "Middelalderklostre i Norge"], 1),
+      konsertsal: slagAv(["Q1060829", "Q8719053", "Q153562", "Q27951514", "Q641226"], 8, { fra: 2 }),
+      "konsertsal-type": (raa) => deSom(Object.keys(raa.konsertsal), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q1060829, wd:Q8719053, wd:Q153562))"),
+      "norsk-konserthall": () => kategori(["Konserthus i Norge", "Kulturhus i Norge", "Konsertscener i Norge", "Konsertsteder i Norge", "Konserthaller i Norge", "Konsertlokaler i Norge", "Konsertsteder i Oslo", "Kulturhus i Oslo", "Musikkscener i Norge", "Utesteder i Oslo"], 1),
+      "norsk-konserthall-type": () => wikidata("VALUES ?k { wd:Q1060829 wd:Q8719053 wd:Q153562 wd:Q1329623 wd:Q641226 wd:Q1763828 wd:Q27951514 } ?x wdt:P31 ?k ; wdt:P17 wd:Q20 ."),
+      kapp: slagAv(["Q185113", "Q191992"], 4, { fra: 1 }),
+      alpint: alpinsteder,
+      pilegrim: () => wikidata("?x wdt:P31 wd:Q15135589 .", { min: 3 }),
+      "pilegrim-kategori": () => kategori(["Catholic pilgrimage sites", "Holy cities", "Christian pilgrimage sites", "Islamic holy places", "Hindu holy cities", "Hindu pilgrimage sites", "Hindu pilgrimage sites in India", "Shrines to the Virgin Mary", "Shia shrines", "Shia Islamic holy places", "Sunni Islamic holy places", "Sufi Islamic holy places", "Jewish pilgrimage sites", "Catholic pilgrimage sites in France", "Catholic pilgrimage sites in Italy", "Catholic pilgrimage sites in Spain", "Roman Catholic pilgrimage sites in Ireland", "Anglican pilgrimage sites", "Eastern Orthodox pilgrimage sites", "Evangelical-Lutheran pilgrimage sites", "Char Dham temples", "Jyotirlingas", "Hindu pilgrimage sites in Nepal", "Hindu pilgrimage sites in Sri Lanka", "Hindu pilgrimage sites in Pakistan", "Buddhist holy places", ...["Afghanistan", "Bangladesh", "Cambodia", "China", "India", "Indonesia", "Japan", "Laos", "Myanmar", "Nepal", "South Korea", "Sri Lanka", "Thailand"].map((l) => `Buddhist pilgrimage sites in ${l}`), "Shikoku Pilgrimage Sites", "Shia Muslim holy cities", "Sikh takhts"], 0, "en"),
+      sykehus: () => kategori(["Sykehus i Norge", "Sykehus i Oslo", "Tidligere sykehus i Norge", "Psykiatriske sykehus i Norge", "Helseforetak"], 1),
+      "sykehus-type": () => wikidata("?x wdt:P31/wdt:P279* wd:Q16917 ; wdt:P17 wd:Q20 ."),
+      hoyskole: () => kategori(["Høyskoler i Norge", "Universiteter i Norge", "Tidligere høyskoler i Norge", "Private høyskoler i Norge", "Universiteter og høyskoler i Norge", "Statlige høyskoler i Norge", "Kunsthøgskoler i Norge"], 1),
+      "hoyskole-type": () => wikidata("VALUES ?k { wd:Q3918 wd:Q38723 wd:Q15407956 wd:Q875538 wd:Q902104 wd:Q1371037 wd:Q189004 } ?x wdt:P31 ?k ; wdt:P17 wd:Q20 ."),
+      fottur: slagAv(["Q2143825", "Q13405588", "Q628179"], 3, { fra: 1 }),
+      "fottur-norsk": () => kategori(["Turstier i Norge", "Fotruter i Norge", "Pilegrimsleder i Norge", "Turruter i Norge", "Pilegrimsleder", "Turstier", "Fotturer i Norge"], 1),
+      rute: () => wikidata("VALUES ?k { wd:Q405155 wd:Q337912 wd:Q194029 wd:Q445741 wd:Q3355034 } ?x wdt:P31 ?k .", { min: 3 }),
+      "rute-kategori": () => kategori(["Trade routes", "Pilgrimage routes", "Christian pilgrimage routes", "Historic trails and roads in the United States", "Roman roads", "Roman roads in Italy", "Camino de Santiago routes", "Ancient roads and tracks", "Silk Road", "Trails and roads in the American Old West", "Roman roads in England", "Medieval roads and tracks"], 0, "en"),
+      orkester: slagAv(["Q239582", "Q2470540", "Q42998"], 4, { fra: 1 }),
+      "orkester-norsk": () => kategori(["Norske orkestre", "Norske symfoniorkestre", "Norske kammerorkestre"], 1),
+      // What the categories hold beside what they are about: a museum in a university, a good carried along a route.
+      "hoyskole-rett": (raa) => deSom(Object.keys(raa.hoyskole), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q38723, wd:Q3918, wd:Q4671277))"),
+      "rute-rett": (raa) => deSom(Object.keys(raa["rute-kategori"]), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q34442, wd:Q628179, wd:Q405155, wd:Q337912, wd:Q83620, wd:Q194029))"),
+      "norsk-konserthall-rett": (raa) => deSom(Object.keys(raa["norsk-konserthall"]), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q1060829, wd:Q8719053, wd:Q153562, wd:Q1329623, wd:Q641226, wd:Q1763828, wd:Q27951514, wd:Q24354, wd:Q622425, wd:Q18674739, wd:Q7075, wd:Q15206070))"),
+      "sted-annet": (raa) => annet(Object.assign({}, ...["norsk-kloster", "norsk-konserthall", "pilegrim-kategori", "sykehus", "hoyskole", "fottur-norsk", "rute-kategori", "orkester-norsk", "hoppbakke-kategori", "hoppbakke-verden"].map((k) => raa[k]))),
       "severdighet-amsterdam": () => iByen("Q9899", 5, "wdt:P131/wdt:P131?/wdt:P131?"),
       // Rovers and landers are "located on" where they stand.
       "planetsted-romfart": (raa) => deSom(Object.keys(raa.planetsted), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q40218, wd:Q2133344, wd:Q26529, wd:Q8074, wd:Q2574811, wd:Q1254933))"),
@@ -1215,7 +1707,9 @@ const KILDER = {
     },
     lag: (r) => {
       const av = (kilde, norsk, ellers, ikke) => (ikke ? utenNavn(kjent(r[kilde], norsk, ellers), ikke) : kjent(r[kilde], norsk, ellers))
+      const blant = (ting, med) => Object.fromEntries(Object.entries(ting).filter(([x]) => med.includes(x)))
       const minus = (ting, bort) => Object.fromEntries(Object.entries(ting).filter(([x, v]) => !bort.includes(x) && !/^\p{Ll}/u.test(v.no || v.l.nb || v.l.en || "")))
+      const kat = (kilde, norsk, ellers) => uteAv(kjent(r[kilde], norsk, ellers), r["sted-annet"])
       return rader(
         merket({
           tarn: av("tarn", 2, 9, /office|bank\b|church$|lighthouse|\bfyr\b/i),
@@ -1228,9 +1722,23 @@ const KILDER = {
           skog: av("skog", 1, 6),
           skisted: Object.fromEntries(Object.entries(r.skisted).filter(([, v]) => (v.p ? innen(v, 43.6, 48.2, 5, 16.3) : har(v, ["Q142", "Q39", "Q40", "Q38", "Q347", "Q215"])))),
           golfbane: av("golfbane", 1, 3),
-          hoppbakke: av("hoppbakke", 1, 2),
+          hoppbakke: { ...av("hoppbakke", 1, 2), ...kat("hoppbakke-kategori", 1, 1), ...kat("hoppbakke-verden", 1, 2) },
           planetsted: minus(av("planetsted", 2, 12, /^(?:måne(?:n|hav|kuppel)|the moon|lunar mare)$|atmosf|atmosph|starkiller/i), r["planetsted-romfart"]),
           ...Object.fromEntries(Object.keys(SEVERDIGHETER).map((id) => [`severdighet-${id}`, minus(av(`severdighet-${id}`, 3, 16, IKKE_SEVERDIGHET), id === "tyrkia" ? r["tyrkia-istanbul"] : r["by-severdighet"])])),
+          ...Object.fromEntries([...Object.keys(SER_I_LAND), "skottland", "praha", "madrid", "washington"].map((id) => [`severdighet-${id}`, minus(av(`severdighet-${id}`, 2, { "sor-amerika": 13, "mellom-amerika": 12, "australia-nz": 13, skottland: 10 }[id] ?? 8, IKKE_SEVERDIGHET), r["by-severdighet-5"])])),
+          "sted-kreta": utenNavn(minus(av("sted-kreta", 1, 5), []), /airport|lufthavn|battle|slaget|universit|\bprovince\b|municipality|mission/i),
+          "fjell-amerika": av("fjell-amerika", 2, 7),
+          kloster: { ...av("kloster", 2, 9), ...kat("norsk-kloster", 1, 1) },
+          konsertsal: { ...av("konsertsal", 1, 10, /cinema|kino|stadium|velodrome|race|ice rink|ishall/i), ...Object.fromEntries(Object.entries(av("konsertsal", 1, 6)).filter(([x]) => r["konsertsal-type"].includes(x))) },
+          "norsk-konserthall": { ...blant(kat("norsk-konserthall", 1, 1), r["norsk-konserthall-rett"]), ...r["norsk-konserthall-type"] },
+          kapp: samlet(av("kapp", 1, 4, /launch|air force|space force/i), kartverket("nesISjø", "G", 1)),
+          alpint: minus(av("alpint", 1, 2), []),
+          pilegrim: { ...av("pilegrim", 1, 4), ...kat("pilegrim-kategori", 1, 6) },
+          sykehus: samlet({ ...kat("sykehus", 1, 1), ...r["sykehus-type"] }, kartverket("sykehus", "A", 1)),
+          hoyskole: { ...blant(kat("hoyskole", 1, 1), r["hoyskole-rett"]), ...r["hoyskole-type"] },
+          fottur: { ...av("fottur", 1, 3), ...kat("fottur-norsk", 1, 1) },
+          rute: { ...av("rute", 1, 3), ...blant(kat("rute-kategori", 1, 3), r["rute-rett"]) },
+          orkester: { ...utenNavn(kjent(r.orkester, 1, 5), /big band|jazz/i), ...kat("orkester-norsk", 1, 1) },
           "severdighet-amsterdam": minus(av("severdighet-amsterdam", 1, 6, IKKE_SEVERDIGHET), r["amsterdam-stasjon"]),
           "sted-tyrkia": minus(utenNavn(r["sted-tyrkia"], /^slaget|battle|siege|beleiring|sjøslag|^Europavei|air base|nova roma|alpidene|middelhavslandene|sibir|siberian|ordo |shipwreck|republic of|emirate|council|armistice|istanbul|airport|province|universit|turkey|tyrkia|anatolia$|middelhavet|svartehavet|midtøsten|kurdistan|konstantinopel|shooting|\d{4}|language|kurds/i), [...r["tyrkia-istanbul"], ...r["tyrkia-annet"]]),
         }),
@@ -1242,6 +1750,23 @@ const KILDER = {
     raa: {
       ...Object.fromEntries(Object.entries(SELSKAP_FRA).map(([id, [land, min]]) => [`selskap-${id}`, () => delt(FIRMATYPE, (q) => `{ ?x wdt:P31 wd:${q} . ?x wdt:P17 wd:${land} } UNION { ?x wdt:P31 wd:${q} . ?x wdt:P495 wd:${land} }`, 1, { min, merker: LAND })])),
       ...Object.fromEntries(Object.entries(VARER).map(([id, q]) => [`vare-${id}`, merkevare(q)])),
+      ...Object.fromEntries(Object.entries(SELSKAP_FRA_HOST).map(([id, [land, min]]) => [`selskap-${id}`, () => delt(FIRMATYPE, (q) => `{ ?x wdt:P31 wd:${q} . ?x wdt:P17 wd:${land} } UNION { ?x wdt:P31 wd:${q} . ?x wdt:P495 wd:${land} }`, 1, { min, merker: LAND })])),
+      ...Object.fromEntries(Object.entries(MERKEKATEGORI).map(([id, [under, , kat]]) => [`merke-${id}`, enKat(kat, under)])),
+      ...Object.fromEntries(Object.entries(NORSKMERKE).map(([id, kat]) => [`merke-${id}`, noKat(kat, 1)])),
+      "type-hotell": slagAv(["Q1631129"], 2),
+      "type-fly": slagAv(["Q936518"], 3),
+      "type-rom": slagAv(["Q17505024"], 1),
+      "type-forskning": slagAv(["Q31855", "Q7315155"], 8, { fra: 2 }),
+      "type-parti": slagAv(["Q7278"], 13, { fra: 3 }),
+      "type-post": slagAv(["Q1529128", "Q1468664"], 2),
+      "type-whisky": () => wikidata("{ ?x wdt:P31 wd:Q10592239 } UNION { ?x wdt:P1056 wd:Q281 } UNION { ?x wdt:P1056 wd:Q382947 }", { min: 1 }),
+      "norsk-tele-type": () => wikidata("?x wdt:P17 wd:Q20 ; wdt:P452 ?i . VALUES ?i { wd:Q418 wd:Q25245117 wd:Q6886315 }"),
+      "norsk-klaer-type": () => wikidata("?x wdt:P17 wd:Q20 ; (wdt:P452|wdt:P1056) ?i . VALUES ?i { wd:Q11460 wd:Q12684 wd:Q11828862 wd:Q28823 wd:Q29583 wd:Q607081 wd:Q1137365 }"),
+      // Not what makes: people, films, lists, models of cars and planes, battles, drinks as such.
+      "merke-annet": (raa) => deSom([...new Set([...Object.keys(MERKEKATEGORI), ...Object.keys(NORSKMERKE)].flatMap((id) => Object.keys(raa[`merke-${id}`])))], "?x wdt:P31 ?t . FILTER(?t IN (wd:Q5, wd:Q13406463, wd:Q4167836, wd:Q11424, wd:Q482994, wd:Q571, wd:Q7725634, wd:Q134556, wd:Q15632617, wd:Q5398426, wd:Q1656682, wd:Q3231690, wd:Q29048322, wd:Q15056993, wd:Q15056995, wd:Q811704, wd:Q15126161, wd:Q3957, wd:Q486972, wd:Q41710, wd:Q8148, wd:Q14565199, wd:Q4167410, wd:Q11446, wd:Q4830453000))"),
+      "merke-hva": (raa) => beskrivelser(Object.assign({}, ...[...Object.keys(MERKEKATEGORI), ...Object.keys(NORSKMERKE)].map((id) => raa[`merke-${id}`]), ...["fly", "hotell", "rom", "forskning", "parti", "post", "whisky"].map((id) => raa[`type-${id}`]))),
+      "firma-hva-5": (raa) => beskrivelser(Object.assign({}, ...Object.keys(SELSKAP_FRA_HOST).map((id) => raa[`selskap-${id}`]))),
+      "firma-annet-5": (raa) => deSom([...new Set(Object.keys(SELSKAP_FRA_HOST).flatMap((id) => Object.keys(raa[`selskap-${id}`])))], `?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (${IKKE_FIRMASLAG.map((q) => `wd:${q}`).join(", ")}))`),
       spillselskap: slagAv(["Q210167", "Q1137109"], 4),
       plateselskap: () => wikidata("{ ?x wdt:P31 wd:Q18127 } UNION { ?x wdt:P31 wd:Q1542343 } UNION { ?x wdt:P31 wd:Q2442401 }", { min: 3, merker: LAND }),
       // Beer, onions and chess are "made of" and "used for" too: only what is a company or a brand.
@@ -1252,7 +1777,10 @@ const KILDER = {
     },
     lag: (r) => {
       const firma = new Set(r["vare-firma"])
-      const annet = new Set(r["firma-annet"])
+      const annet = new Set([...r["firma-annet"], ...r["firma-annet-5"]])
+      const kat = (id) => uteAv(utenNavn(kjent(r[`merke-${id}`], 1, MERKEKATEGORI[id]?.[1] ?? 1), /^(?:list of|liste over)|\bindustry\b|\bhistory of\b/i), r["merke-annet"])
+      const rolle = (id, ...ting) => iRollen(id, Object.assign({}, kat(id), ...ting), r["merke-hva"])
+      const fra = (id, ting) => Object.fromEntries(Object.entries(ting).filter(([x]) => { const h = r["firma-hva-5"][x]; return !h || (!IKKE_FIRMAHVA.test(h) && (FRA_LANDET[id].test(h) || !ANDRE_LAND.test(h))) }))
       const plate = new Set(r["firma-plate"])
       const ren = (ting) => Object.fromEntries(Object.entries(utenNavn(ting, IKKE_MERKE)).filter(([x, v]) => !annet.has(x) && !/^\p{Ll}/u.test(v.no || v.l.nb || v.l.en || v.l.mul || "")))
       const uten = (id, ting) => Object.fromEntries(Object.entries(ting).filter(([, v]) => !IKKE_VARE[id]?.test(v.no || v.l.nb || v.l.en || v.l.mul || "")))
@@ -1263,6 +1791,21 @@ const KILDER = {
           ...Object.fromEntries(Object.keys(VARER).map((id) => [id, uten(id, vare(id))])),
           spill: Object.fromEntries(Object.entries(ren(kjent(r.spillselskap, 1, 5))).filter(([x]) => !plate.has(x))),
           plate: utenNavn(kjent(r.plateselskap, 1, 3), /^JTBC/),
+          ...Object.fromEntries(Object.entries(SELSKAP_FRA_HOST).map(([id, [, min]]) => [id, fra(id, ren(kjent(r[`selskap-${id}`], 1, min)))])),
+          ...Object.fromEntries(["lastebil", "sykkel", "verktoy", "lyd", "brennevin", "instrument", "traktor", "gammelbil"].map((id) => [id, rolle(id)])),
+          whisky: rolle("whisky", r["type-whisky"]),
+          fly: rolle("fly", kjent(r["type-fly"], 1, 4)),
+          hotell: rolle("hotell", kjent(r["type-hotell"], 1, 3)),
+          post: rolle("post", kjent(r["type-post"], 1, 3)),
+          rom: rolle("rom", kjent(r["type-rom"], 1, 1)),
+          forskning: { ...utenNavn(rolle("forskning", kjent(r["type-forskning"], 1, 10)), /universit(?!.*(?:instit|lab|cent))/i), ...kat("norsk-forskning") },
+          parti: Object.fromEntries(Object.entries(iRollen("parti", kjent(r["type-parti"], 2, 16), r["merke-hva"])).filter(([, v]) => !v.t.includes(NORGE))),
+          "norsk-klaer": { ...rolle("norsk-klaer"), ...r["norsk-klaer-type"] },
+          "norsk-tele": rolle("norsk-tele", r["norsk-tele-type"]),
+          "norsk-kollektiv": utenNavn(
+            Object.fromEntries(Object.entries(kat("norsk-kollektiv")).filter(([x, v]) => !/airline|flyselskap|aviation|helic?k?opter|offshore|cargo|\btank|\bbulk|\bgas\b|freight|gods|lufthavn|airport|luftfart/i.test(r["merke-hva"][x] ?? "") && /\bbus|buss|rail|jernbane|\btrain|\btog|tram|trikk|sporvei|ferry|ferje|ferge|passenger|passasjer|public transport|kollektiv|trafikk|transit|rutelag|bilrute|billag|dampsk|damskib|steamship|cruise|hurtig|T-bane|metro\b|ekspress|express|båt|boat|ruter\b|\bNSB\b|\bVy\b/i.test(`${r["merke-hva"][x] ?? ""} ${v.no} ${Object.values(v.l).join(" ")}`))),
+            /\bAir\b|helikopter|helicopter|\bfly|airways|offshore|shipping|eiendom|baneservice|CargoNet|Cargolink|Bane NOR|container|ulykke|rederiforbund/i,
+          ),
           tvkanal: Object.fromEntries(Object.entries(kjent(r.tvkanal, 1, 8)).filter(([, v]) => !v.t.includes(NORGE))),
         }),
         merkede,
@@ -1288,11 +1831,38 @@ const KILDER = {
       golfturnering: () => wikidata("?x wdt:P641 wd:Q5377 ; wdt:P31 ?k . FILTER NOT EXISTS { ?x wdt:P31 wd:Q5 } FILTER NOT EXISTS { ?x wdt:P31 wd:Q1048525 } FILTER NOT EXISTS { ?x wdt:P585 ?d } FILTER NOT EXISTS { ?x wdt:P580 ?d }", { min: 2 }),
       sjakkturnering: () => wikidata("?x wdt:P641 wd:Q718 ; wdt:P31/wdt:P279* wd:Q500834 .", { min: 2 }),
       cup: () => wikidata("?x wdt:P641 wd:Q2736 ; wdt:P31 ?k . VALUES ?k { wd:Q1478437 wd:Q1137092 wd:Q8031011 wd:Q18608583 wd:Q500834 wd:Q15707583 wd:Q1366722 wd:Q13406554 wd:Q22231106 wd:Q23889443 }", { min: 6, fra: 2 }),
+      naturkatastrofe: slagAv(["Q7944", "Q7692360", "Q167903", "Q7935", "Q8070"], 3, { fra: 1 }),
+      "naturkatastrofe-norsk": () => kategori(["Skred i Norge", "Naturkatastrofer i Norge", "Jordskjelv i Norge", "Snøskred i Norge"], 1),
+      traktat: slagAv(["Q131569", "Q6934728", "Q9557810", "Q321839"], 6, { fra: 2 }),
+      tennisturnering: () => wikidata("?x wdt:P641 wd:Q847 ; wdt:P31 ?k . FILTER NOT EXISTS { ?x wdt:P31 wd:Q5 } FILTER NOT EXISTS { ?x wdt:P585 ?d } FILTER NOT EXISTS { ?x wdt:P580 ?d }", { min: 3 }),
+      hestelop: () => wikidata("VALUES ?s { wd:Q187916 wd:Q1057954 wd:Q1163715 wd:Q13360155 wd:Q2917909 } ?x wdt:P641 ?s ; wdt:P31 ?k . FILTER NOT EXISTS { ?x wdt:P31 wd:Q5 } FILTER NOT EXISTS { ?x wdt:P31 wd:Q726 } FILTER NOT EXISTS { ?x wdt:P585 ?d } FILTER NOT EXISTS { ?x wdt:P625 ?d }", { min: 2 }),
+      "hestelop-kategori": () => kategori(["Flat races in Great Britain", "National Hunt races in Great Britain", "Horse races in the United States", "Grade 1 stakes races in the United States", "Group 1 flat races in Australia", "Harness races", "Triple Crown races in the United States", "Horse races in France", "Harness races in France", "Open middle distance horse races", "Harness racing in Sweden", "Harness races in Sweden", "Triple Crown of Thoroughbred Racing", "Horse races in Japan", "Horse races in Ireland"], 0, "en"),
+      filmpris: slagAv(["Q4220917", "Q1407225"], 7, { fra: 2 }),
+      "filmpris-norsk": () => kategori(["Norske filmpriser", "Norske TV-priser", "Filmpriser", "TV-priser", "Amandaprisen"], 0),
+      idrettspris: () => wikidata("VALUES ?k { wd:Q381165 wd:Q927580 wd:Q1364556 wd:Q38033430 wd:Q15229229 wd:Q618779 } ?x wdt:P31 ?k ; wdt:P641 ?i .", { min: 2 }),
+      "idrettspris-kategori": () => kategori(["Sports trophies and awards", "Association football trophies and awards", "National Hockey League trophies and awards", "National Football League trophies and awards", "National Basketball Association awards", "Major League Baseball trophies and awards", "Tennis awards", "Golf trophies and awards", "Rugby union trophies and awards", "Ice hockey trophies and awards", "Cricket awards and rankings", "American football trophies and awards", "Cycling jerseys", "European football trophies and awards", "Sports awards", "College football national player awards", "Sports awards by country"], 0, "en"),
+      "idrettspris-norsk": () => kategori(["Idrettspriser", "Norske idrettspriser", "Sportspriser"], 1),
+      lop: () => wikidata("VALUES ?k { wd:Q40244 wd:Q938458 wd:Q26272041 wd:Q215677 wd:Q2338524 wd:Q18608583 } ?x wdt:P31 ?k ; wdt:P641 ?i . VALUES ?i { wd:Q40244 wd:Q542 wd:Q207338 wd:Q600536 wd:Q215677 wd:Q1062765 wd:Q179687 wd:Q282406 wd:Q3694569 wd:Q845145 wd:Q130949 wd:Q10980 wd:Q3609 wd:Q11415064 wd:Q22857 wd:Q500050 wd:Q53121 wd:Q2248366 wd:Q500834 } FILTER NOT EXISTS { ?x wdt:P585 ?d }", { min: 2 }),
+      "lop-kategori": () => kategori(["Turrenn", "Norske turrenn", "Maratonløp", "Maraton", "Mosjonsløp", "Norske løp", "Løp i Norge", "Turrenn på ski", "Norske mosjonsløp", "Halvmaratonløp", "Ultramaratonløp", "Motbakkeløp", "Friidrettskonkurranser i Norge", "Langrennskonkurranser", "Norske turritt"], 1),
+      "lop-en": () => kategori(["Ski marathons", "World Marathon Majors", "Marathons in Europe", "Marathons in the United States", "Marathons in Norway", "Marathons in Sweden", "Worldloppet", "Worldloppet Ski Federation", "Ultramarathons", "Half marathons", "Marathons in Germany", "Marathons in Asia", "Marathons in the United Kingdom", "Road running competitions", "Skyrunning competitions"], 0, "en"),
+      kjentdyr: slagAv(["Q26401003", "Q57814795", "Q45057027"], 2, { fra: 1 }),
+      "kjentdyr-kategori": () => kategori(["Individual dogs", "Individual elephants", "Individual orcas", "Individual horses", "Individual cats", "Individual bears", "Individual polar bears", "Individual gorillas", "Individual chimpanzees", "Individual whales", "Individual giraffes", "Individual tortoises", "Individual birds", "Individual lions", "Individual giant pandas", "Animals in space", "Individual primates", "Individual animals", "Individual walruses", "Individual penguins", "Individual sheep", "Cloned animals", "Oldest animals", "Individual pigs", "Individual cattle", "Individual wild boars", "Dogs in politics", "Individual rhinoceroses", "Individual pinnipeds", "Individual monkeys", "Individual parrots", "Animal deaths by euthanasia", "United States presidential pets"], 0, "en"),
+      "kjentdyr-norsk": () => kategori(["Berømte dyr", "Kjente dyr", "Kjente hunder", "Kjente hester", "Individuelle dyr"], 1),
+      robot: slagAv(["Q11012", "Q584529", "Q643962", "Q1007767", "Q389459"], 2, { fra: 1 }),
+      "robot-kategori": () => kategori(["Humanoid robots", "Bipedal humanoid robots", "Social robots", "Robotic animals", "Mars rovers", "Lunar rovers", "Entertainment robots", "Domestic robots", "Industrial robots", "Military robots", "Robots of Japan", "Robots of the United States", "Rovers", "2000s robots", "2010s robots", "2020s robots", "1990s robots", "Rolling robots", "Quadruped robots", "Robotic vacuum cleaners", "Android (robot)", "Surgical robots", "Self-driving cars"], 0, "en"),
+      asteroide: () => wikidata("?x wdt:P31 wd:Q3863 ; wikibase:sitelinks ?sl . FILTER(?sl >= 35)", { min: 35 }),
+      dvergplanet: () => wikidata("{ ?x wdt:P31 wd:Q2199 } UNION { ?x wdt:P31 wd:Q12304031 }", { min: 3 }),
+      funn: () => wikidata("VALUES ?k { wd:Q10855061 wd:Q164099 wd:Q199414 wd:Q5398059 wd:Q43299 wd:Q35255 } ?x wdt:P31 ?k .", { min: 3 }),
+      "funn-kategori": () => kategori(["Bog bodies", "Treasure troves", "Treasure troves of the United Kingdom", "Treasure troves of England", "Viking treasure troves", "Archaeological artifacts", "Archaeological discoveries in Norway", "Germanic archaeological artifacts", "Ancient Greek and Roman sculptures of Aphrodite", "Hominin fossils", "Viking ships", "Hoards", "Viking swords", "Iron Age ships", "Bronze Age artifacts", "Norse and medieval artefacts", "Venus figurines", "Mummies", "Runestones", "Archaeological discoveries in Egypt", "Archaeological discoveries in Israel", "Archaeological discoveries in Italy", "Archaeological discoveries in China", "Archaeological discoveries in Greece", "Archaeological discoveries in the United Kingdom", "Archaeological discoveries in Turkey", "Archaeological discoveries in Iraq", "Dead Sea Scrolls", "Medieval European objects in the British Museum", "Ancient Greek vases", "Scandinavian archaeology"], 0, "en"),
+      "funn-norsk": () => kategori(["Arkeologiske funn i Norge", "Arkeologiske funn", "Vikingskip", "Vikingtidsfunn", "Skattefunn"], 1),
+      "begivenhet-annet": (raa) => annet(Object.assign({}, ...["naturkatastrofe-norsk", "hestelop-kategori", "filmpris-norsk", "idrettspris-kategori", "idrettspris-norsk", "lop-kategori", "lop-en", "kjentdyr-kategori", "kjentdyr-norsk", "robot-kategori", "funn-kategori", "funn-norsk"].map((k) => raa[k]))),
+      "dyr-fiktiv": (raa) => deSom(Object.keys({ ...raa.kjentdyr, ...raa.robot, ...raa["robot-kategori"] }), "?x wdt:P31 ?t . ?t wdt:P279* ?o . FILTER(?o IN (wd:Q95074, wd:Q15632617, wd:Q14514600, wd:Q3658341, wd:Q22988604, wd:Q15773347))"),
       miljo: slagAv(["Q1785733"], 3),
       "miljo-kategori": () => kategori(["Norske miljøorganisasjoner"], 1),
     },
     lag: (r) => {
       const av = (kilde, norsk, ellers, ikke) => (ikke ? utenNavn(kjent(r[kilde], norsk, ellers), ikke) : kjent(r[kilde], norsk, ellers))
+      const kat = (kilde, norsk, ellers) => uteAv(kjent(r[kilde], norsk, ellers), r["begivenhet-annet"])
       return rader(
         merket({
           storm: Object.fromEntries(Object.entries(av("storm", 1, 5, /season|sesong/i)).filter(([, v]) => /storm|orkan|hurricane|typhoon|tyfon|cyclone|syklon|winter|flood|blizzard|gale/i.test(Object.values(v.l).join(" ")))),
@@ -1304,10 +1874,42 @@ const KILDER = {
           golf: medNavn(av("golfturnering", 1, 3, AAR), GOLFTURNERING),
           sjakkturnering: av("sjakkturnering", 1, 3, AAR),
           cup: utenNavn(medNavn(av("cup", 2, 8, AAR), CUP), IKKE_CUP),
+          naturkatastrofe: { ...av("naturkatastrofe", 1, 4), ...kat("naturkatastrofe-norsk", 1, 1) },
+          traktat: av("traktat", 1, 8),
+          tennis: medNavn(av("tennisturnering", 1, 4, /\b(?:19|20)\d\d\b|vinnere|winners|champions$|hall of fame|^stade|records|statistics|\blist\b/i), /open|masters|cup|championship|tournament|classic|grand prix|international|wimbledon|roland|grand slam|mesterskap|finals|ladies|\bATP\b|\bWTA\b|trophy|challenger|exhibition/i),
+          hestelop: { ...av("hestelop", 1, 3, AAR), ...utenNavn(kat("hestelop-kategori", 1, 2), AAR) },
+          filmpris: { ...av("filmpris", 1, 9), ...kat("filmpris-norsk", 1, 1) },
+          idrettspris: { ...av("idrettspris", 1, 3), ...kat("idrettspris-kategori", 1, 2), ...kat("idrettspris-norsk", 1, 1), ...utenNavn(medNavn(av("cup", 2, 8, AAR), CUP), IKKE_CUP) },
+          lop: { ...av("lop", 1, 2, /\b(?:19|20)\d\d\b|OL\b|mesterskap|championship|\bgames\b|^(?:tour|giro|gp|vuelta|volta|circuit|memorial|clásica|clasica|classique|gran premio|coppa|trofeo|triptyque|sparkassen|grand prix) |landevei|\bUCI\b|sluitingsprijs|at the olympics/i), ...utenNavn({ ...kat("lop-kategori", 1, 1), ...kat("lop-en", 1, 2) }, /\b(?:19|20)\d\d\b|OL\b|mesterskap|championship|\bgames\b/i) },
+          kjentdyr: uteAv({ ...av("kjentdyr", 1, 5), ...kat("kjentdyr-kategori", 1, 3), ...kat("kjentdyr-norsk", 1, 1) }, r["dyr-fiktiv"]),
+          robot: uteAv({ ...av("robot", 1, 2), ...kat("robot-kategori", 1, 2) }, r["dyr-fiktiv"]),
+          // There are hundreds with a first name or a country: those in most Wikipedias, and what a spacecraft has been to.
+          asteroide: { ...Object.fromEntries(Object.entries(r.asteroide).filter(([, v]) => v.s >= 47 || /Bennu|Ryugu|Itokawa|Apophis|Dimorphos|Didymos|Dinkinesh|Donaldjohanson|Annefrank|Toutatis|Šteins|Steins|Arrokoth|Chariklo|Chiron|Phaethon|Icarus|Ikaros|Hidalgo|Hektor|Patroclus|Vesta|Braille/.test(v.l.en ?? v.l.mul ?? ""))), ...r.dvergplanet },
+          funn: { ...av("funn", 1, 4), ...kat("funn-kategori", 1, 3), ...kat("funn-norsk", 1, 1) },
           miljo: { ...av("miljo", 1, 4, /^(?:National Park Service|Live Earth|Team (?:Trees|Seas))$/), ...r["miljo-kategori"] },
         }),
         merkede,
       )
+    },
+  },
+  // Gods, spirits and creatures by whose they are, and what they are gods of.
+  mytologi: {
+    raa: {
+      "myte-kina": enKat(["Chinese gods", "Chinese goddesses", "Chinese legendary creatures", "Characters in Chinese mythology", "Journey to the West characters", "Investiture of the Gods characters", "Legendary Chinese people", "Chinese deities", "Taoist deities", "Chinese dragons", "Deities in Chinese folk religion", "Deities in Taoism", "Mythological emperors", "Chinese mythology"], 1),
+      mesoamerika: enKat(["Aztec gods", "Aztec goddesses", "Maya gods", "Maya goddesses", "Inca gods", "Inca goddesses", "Maya deities", "Aztec deities", "Inca deities", "Mesoamerican deities", "Aztec legendary creatures", "Maya mythology and religion"], 0),
+      afrika: enKat(["African gods", "African goddesses", "Yoruba gods", "Yoruba goddesses", "Yoruba deities", "African legendary creatures", "Igbo gods", "Igbo goddesses", "Voodoo gods", "Voodoo goddesses", "Zulu gods", "Zulu legendary creatures", "Akan deities", "African deities", "African folklore", "African mythology", "Dahomean gods", "Dahomean goddesses", "Bantu mythology", "Zulu mythology", "Polynesian gods", "Polynesian goddesses", "Hawaiian gods", "Hawaiian goddesses", "Hawaiian legendary creatures", "Māori gods", "Māori goddesses", "Maori gods", "Māori legendary creatures", "Polynesian mythology", "Māori mythology", "Tongan deities", "Samoan mythology", "Hawaiian mythology", "Polynesian deities", "Characters in Polynesian mythology", "Legendary Māori people", "Rapa Nui mythology", "Tahitian deities", "Hawaiian legendary figures"], 0),
+      himmel: enKat(["Solar gods", "Solar goddesses", "Lunar gods", "Lunar goddesses", "Thunder gods", "Thunder goddesses", "Sky and weather gods", "Sky and weather goddesses"], 0),
+      visdom: enKat(["Wisdom gods", "Wisdom goddesses", "Knowledge gods", "Knowledge goddesses", "Arts gods", "Arts goddesses", "Crafts gods", "Crafts goddesses", "Music and singing gods", "Music and singing goddesses", "Muses", "Writing gods", "Writing goddesses", "Literature gods", "Learning gods", "Education gods", "Education goddesses"], 0),
+      kjaerlighet: enKat(["Love and lust gods", "Love and lust goddesses", "Fertility gods", "Fertility goddesses", "Beauty gods", "Beauty goddesses", "Beauty deities", "Marriage gods", "Marriage goddesses", "Agricultural gods", "Agricultural goddesses", "Fertility deities"], 0),
+      "himmel-hva": (raa) => beskrivelser(raa.himmel),
+      // Zheng He and Deng Xiaoping are in the categories of people worshipped or told of.
+      "myte-kina-hva": (raa) => beskrivelser(raa["myte-kina"]),
+      "myte-menneske": (raa) => deSom([...new Set(["myte-kina", "mesoamerika", "afrika"].flatMap((k) => Object.keys(raa[k])))], "?x wdt:P31 wd:Q5 ."),
+      "myte-annet": (raa) => deSom([...new Set(["myte-kina", "mesoamerika", "afrika", "himmel", "visdom", "kjaerlighet"].flatMap((k) => Object.keys(raa[k])))], "?x wdt:P31 ?t . FILTER(?t IN (wd:Q13406463, wd:Q11424, wd:Q571, wd:Q7725634, wd:Q134556, wd:Q9134, wd:Q9174, wd:Q132241, wd:Q838948, wd:Q3305213, wd:Q7889, wd:Q5398426, wd:Q47461344, wd:Q8261))"),
+    },
+    lag: (r) => {
+      const av = (k, ellers) => utenNavn(uteAv(kjent(r[k], 1, ellers), r["myte-annet"]), /mytholog|mytologi|religion|^list|folklore|deit(?:y|ies)$|\bculture|\bcult\b|festival|temple/i)
+      return rader(merket({ kina: beskrevet(uteAv(av("myte-kina", 2), r["myte-menneske"]), r["myte-kina-hva"], KINESISK_MYTE), mesoamerika: uteAv(av("mesoamerika", 1), r["myte-menneske"]), afrika: uteAv(av("afrika", 1), r["myte-menneske"]), himmel: beskrevet(av("himmel", 2), r["himmel-hva"], /^(?!.*(?:sky god|rain|wind god|storm god|weather)(?!.*(?:sun|solar|moon|lunar|thunder|lightning))).*/i), visdom: av("visdom", 2), kjaerlighet: av("kjaerlighet", 2) }), merkede)
     },
   },
   // Nicknames and former names: the names are the answers, not what they name.
@@ -1331,6 +1933,20 @@ const KILDER = {
         return [...(await sparql(`SELECT ?n ?s ?x WHERE { ?x wdt:P1449 ?n ; wdt:P641 ?i ; ${felles} }`)), ...(await sparql(`SELECT ?n ?s ?x WHERE { VALUES ?o { ${idrett.map((q) => `wd:${q}`).join(" ")} } ?x wdt:P1449 ?n ; wdt:P106 ?o ; ${felles} }`))]
       },
       "idrett-hva": async (raa) => beskrivelser(Object.fromEntries(raa["idrett-kallenavn"].map(([, , x]) => [x, 1]))),
+      landslag: () => wikidata("VALUES ?k { wd:Q6979593 wd:Q1194951 wd:Q23759293 wd:Q23901123 wd:Q46135307 wd:Q23905105 wd:Q17004260 wd:Q1366722 } { ?x wdt:P31 ?k } UNION { ?x wdt:P31/wdt:P279 ?k }", { min: 6 }),
+      "landslag-kallenavn": async (raa) => {
+        const ut = []
+        for (const sprak of ["en", "no"]) {
+          const tittel = new Map((await forHver(Object.keys(raa.landslag), "?x ?n", `?ar schema:about ?x ; schema:isPartOf <https://${sprak}.wikipedia.org/> ; schema:name ?n`)).filter(([, n]) => !/under-|\bU-?\d\d|olympic/i.test(n)).map(([x, n]) => [n, x]))
+          for (const [n, t] of Object.entries(await wikitekst([...tittel.keys()], sprak, true))) for (const k of kallenavnI(t)) ut.push([k, raa.landslag[tittel.get(n)]?.s ?? 1])
+        }
+        return ut
+      },
+      pseudonym: () => sparql(`SELECT ?n ?s ?x WHERE { VALUES ?o { ${[...FORFATTER, "Q715301", "Q11892507", "Q191633", "Q1930187", "Q482980"].map((q) => `wd:${q}`).join(" ")} } ?x wdt:P742 ?n ; wdt:P106 ?o ; wdt:P31 wd:Q5 ; wikibase:sitelinks ?s . FILTER(?s >= 14) }`),
+      // A singer who has written a book has stage names, not pen names.
+      "pseudonym-hva": (raa) => beskrivelser(Object.fromEntries(raa.pseudonym.map(([, , x]) => [x, 1]))),
+      toppdomene: async () => (await hentTekst("https://data.iana.org/TLD/tlds-alpha-by-domain.txt")).split("\n").filter((x) => /^[A-Z]+$/.test(x)).map((x) => x.toLowerCase()),
+      "ssb-fornavn": async () => JSON.parse(await hentTekst("https://data.ssb.no/api/v0/no/table/10501", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: [{ code: "Fornavn", selection: { filter: "all", values: ["*"] } }, { code: "Tid", selection: { filter: "item", values: ["2025"] } }], response: { format: "json-stat2" } }) })),
       "derby-kategori": () => kategori(["Association football rivalries", "Association football rivalries by country"], 2, "en"),
       derby: () => wikidata("?x wdt:P31/wdt:P279* wd:Q3246109 .", { min: 2 }),
       bynavn: async () => {
@@ -1341,17 +1957,23 @@ const KILDER = {
     },
     lag: (r) => {
       // "Bergen" and "Norge" are what the club's page calls it, not a nickname.
+      const utovere = new Set(JSON.parse(readFileSync(path.join(rot, "features/spill/data/stegern-reserve/idrettsutover.json"), "utf8")).map((x) => bare(x[0])))
       const stedsnavn = new Set(["by", "norsk-sted"].flatMap((f) => JSON.parse(readFileSync(path.join(rot, `features/spill/data/stegern-reserve/${f}.json`), "utf8")).filter((x) => x[2] >= 5).flatMap((x) => [x[0], x[1]])).concat(LANDNAVN).map(bare))
       const gamle = r.bynavn.flatMap((l) => {
         const navn = l.replace(/\([^)]*\)|\{\{[^}]*\}\}/g, "").replace(/^\*+/, "").split("→").map((x) => x.trim())
         return navn.slice(0, -1).filter((n) => bare(n) !== bare(navn.at(-1))).flatMap((n) => n.split(/\s*(?:\/|,| or )\s*/)).filter((n) => /^\p{Lu}/u.test(n) && n.length < 32 && !/airport|avenue|street|road|station|\bpark\b|province|district|["\u201c]/i.test(n))
       })
+      const fornavn = new Set(Object.values(r["ssb-fornavn"].dimension.Fornavn.category.label).map(bare))
       return rader(
         {
           ...merket({ klubb: barenavn([...r["klubb-kallenavn"], ...r["klubb-p1449"]].map(([n, s]) => [n, Number(s)]).filter(([n]) => !stedsnavn.has(bare(n)) && !/\bF\.?C\b|^\p{Lu}{2,5}$|["\u201c]|\b(?:is|are|was|used|commonly|meaning|since|until|also)\b/u.test(n)), "klubb") }),
-          ...merket({ idrett: barenavn(r["idrett-kallenavn"].filter(([, , x]) => IDRETT.test(r["idrett-hva"][x] ?? "") && !IKKE_IDRETT.test(r["idrett-hva"][x])).map(([n, s]) => [n, Number(s)]).filter(([n, s]) => /\s/.test(n) || s >= 30), "idrett") }),
+          ...merket({ idrett: barenavn(r["idrett-kallenavn"].filter(([, , x]) => IDRETT.test(r["idrett-hva"][x] ?? "") && !IKKE_IDRETT.test(r["idrett-hva"][x])).map(([n, s]) => [n, Number(s)]).filter(([n, s]) => (/\s/.test(n) || s >= 30) && !utovere.has(bare(n))), "idrett") }),
           ...merket({ derby: utenNavn(samlet(kjent(r.derby, 1, 3), kjent(r["derby-kategori"], 1, 2)), /\d{3}|final|supercopa|super ?cup|shield|messi|big (?:four|five|six)|list of/i) }),
-          ...merket({ bynavn: barenavn(gamle.map((n) => [n, 5]), "bynavn") }),
+          ...merket({ landslag: barenavn(r["landslag-kallenavn"].map(([n, s]) => [n, Number(s)]).filter(([n]) => !IKKE_LANDSLAG.has(bare(n)) && !stedsnavn.has(bare(n)) && !utovere.has(bare(n)) && !/^\p{Lu}{2,5}$|["\u201c]|\b(?:is|are|was|used|commonly|meaning|since|until|also|team|national)\b/u.test(n)), "landslag") }),
+          ...merket({ pseudonym: barenavn(r.pseudonym.filter(([n, , x]) => /\p{Lu}/u.test(n) && !IKKE_PSEUDONYM.has(bare(n)) && !fornavn.has(bare(n)) && !/^\S*[.*…\d]\S*$/.test(n) && !/^for |^N\. ?N\.?$|^.{1,2}$|,/.test(n) && (!r["pseudonym-hva"][x] || PENN.test(r["pseudonym-hva"][x].replace(/song ?writ\S*|låtskriv\S*/gi, "")))).map(([n, s]) => [n, Number(s)]), "pseudonym") }),
+          ...Object.fromEntries(r.toppdomene.map((n) => [`tld ${n}`, { s: 5, no: "", l: { mul: `.${n}` }, a: [], e: [], t: ["toppdomene"] }])),
+          ...Object.fromEntries(Object.entries(r["ssb-fornavn"].dimension.Fornavn.category.index).filter(([, i]) => (r["ssb-fornavn"].value[i] ?? 0) >= 200).map(([k, i]) => [`fornavn ${k}`, { s: r["ssb-fornavn"].value[i], no: "", l: { mul: r["ssb-fornavn"].dimension.Fornavn.category.label[k] }, a: [], e: [], t: [k.startsWith("1") ? "jentenavn" : "guttenavn"] }])),
+          ...merket({ bynavn: barenavn(gamle.filter((n) => !/[†<>]|building|constituency|^town of|division|barangay/i.test(n)).map((n) => [n, 5]), "bynavn") }),
         },
         merkede,
       )
@@ -1364,14 +1986,21 @@ const KILDER = {
  * only that other name. Ivana Trump is not a known skier, and Gabriel Jesus never played for Barcelona.
  */
 const FEIL = {
-  idrettsutover: ["Ivana Trump", "Venio Losert|barcelona", "Gabriel Jesus|barcelona", "Justin Bieber", "Perry Farrell", "Michelangelo", "Antony Garrett Lisi"],
-  person: ["Gerhard Henrik Armauer Hansen", "Svampebob Firkant", "Mobutu Sese Seko=The Guide", "Aleksandr Litvinenko|general", "Keiser Ruizong av Tang=Li Si"],
-  begivenhet: ["PGA Catalunya Resort", "Superclasico de las Americas", "litteraturpris"],
+  idrettsutover: ["Manfred Burgsmüller|nfl", "Nuri Şahin|tysk", "Eric Maxim Choupo-Moting|tysk", "Sead Kolasinac|tysk", "Gianni Infantino", "Charles Sherrington", "Veronica Guerin", "Maria Mitchell", "Richard Madden", "Bradley Barcola|liverpool", "Ronald Araújo|liverpool", "Bernardo Silva|realmadrid", "Javier Milei|argentina", "Julio Iglesias|realmadrid", "Raymond Sommer|motorsykkel", "Lucien Bianchi|motorsykkel", "Ivana Trump", "Venio Losert|barcelona", "Gabriel Jesus|barcelona", "Justin Bieber", "Perry Farrell", "Michelangelo", "Antony Garrett Lisi"],
+  person: ["James Callaghan|okonom", "Joseph Paul Franklin|gangster", "William Lyon Mackenzie King|okonom", "Abelprisen", "Jo Nesbø|norsk-forsker", "Babur|renessanse", "Guru Nának|renessanse", "Thugee", "Penitent  thief", "Firdausi|sultan", "Bhimrao Ramji Ambedkar|teolog", "Zheng He|renessanse", "Suleiman I den store|renessanse", "Mimar Sinan|renessanse", "Muhammad II|renessanse", "Lucius Apuleius Platonicus|antikk-hellas", "Ireneus av Lyon|antikk-hellas", "Enheduanna|antikk-hellas", "Nikita Khrusjtsjov|forsteverdenskrig", "Sergej Eisenstein|forsteverdenskrig", "Sergej Jesenin|forsteverdenskrig", "Janka Kupala|forsteverdenskrig", "Herbert Marcuse|forsteverdenskrig", "Ludwig Erhard|forsteverdenskrig", "Walter Ulbricht|forsteverdenskrig", "Cemal Gürsel|forsteverdenskrig", "Eugenio Montale|forsteverdenskrig", "Carl Spitteler|forsteverdenskrig", "Maurice Chevalier|forsteverdenskrig", "Cole Porter|forsteverdenskrig", "Jules Rimet|forsteverdenskrig", "Alfred Dreyfus|forsteverdenskrig", "Nikolaj Jezjov|forsteverdenskrig", "Paul-Henri Spaak|forsteverdenskrig", "Moshe Sharett|forsteverdenskrig", "Nazrul Islam|forsteverdenskrig", "Heinrich Lübke|forsteverdenskrig", "Imre Nagy|forsteverdenskrig", "Akbar den store|renessanse", "Abbas I av Persia|renessanse", "Selim II|renessanse", "René Coty|forsteverdenskrig", "Erich Neumann|forsteverdenskrig", "Johann Olav Koss|norsk-forsker", "Svein Gjedrem|norsk-forsker", "Martin Olsen Schøyen|norsk-forsker", "Gerhard Henrik Armauer Hansen", "Svampebob Firkant", "Mobutu Sese Seko=The Guide", "Aleksandr Litvinenko|general", "Keiser Ruizong av Tang=Li Si"],
+  forfatter: ["høgnorsk", "Laleh|svensk", "Le Corbusier|tysk", "Paracelsus|tysk", "Charles Bukowski|tysk", "Ayumi Hamasaki|japansk", "Britt Ekland|svensk", "Maher Zain|svensk", "Hannes Alfvén|svensk", "Roald Dahl|norsk-lyriker", "Jostein Gaarder|norsk-lyriker", "Anne Carson|nordost", "Tuomas Holopainen|nordost", "Tomi Putaansuu|nordost", "Freddie Mercury|britisk", "Tycho Brahe|norsk-lyriker", "Johannes V. Jensen|norsk-lyriker"],
+  mytologi: ["Maya Codex of Mexico", "Vishnu|himmel", "Isis|himmel", "Uranos|himmel", "Eos|himmel", "Poseidon|himmel", "Hekate|himmel", "Ptah|himmel", "Nut|himmel", "Aither|himmel", "Njord|himmel", "Anemoi|himmel", "Pasifaë|himmel", "modergudinne", "El|himmel", "Pazuzu", "dragekongen|himmel", "Gud Fader", "Agion Pneuma", "muse", "Caelus|visdom", "Apollon|kjaerlighet", "Herakles|kjaerlighet", "Kronos|kjaerlighet", "Amon|kjaerlighet", "Saturn|kjaerlighet", "Sobek|kjaerlighet", "Enki|kjaerlighet", "Antinous|kjaerlighet", "Hachiman|kjaerlighet", "Svantevit|kjaerlighet", "Sun of May", "Lacandon people", "Tzotzil people", "San Bartolo", "moai", "Upolu", "Sao civilization", "elepaioer", "Mountains of Kong", "Mountains of the Moon", "Ascalapha odorata", "Lucy Lloyd", "Tian|himmel", "Mixcoatl|himmel", "Adroa|himmel", "Waaq|himmel", "Dagda|himmel", "Neith|himmel", "Cao Guojiu|visdom", "Mana", "Ingen Ryūki", "Lu Xun|kina", "Osiris|himmel", "Artemis|visdom"],
+  begivenhet: ["Paris–Corrèze", "Classic Haribo", "Subida a Urkiola", "1", "DARPA Grand Challenge|robot", "Dyson|robot", "Cartesian coordinate robot|robot", "Martian Moons Exploration|robot", "Tier I|tennis", "Capture the Flag", "Yde Girl|kjentdyr", "Ardi|kjentdyr", "Manchester Mummy", "Zond 6", "Zond 7", "Brown Dog affair", "vokterhund", "Momoiro Clover Z", "grand slam-turnering", "Association of Tennis Professionals", "Women's Tennis Association", "Det internasjonale tennisforbundet", "Kategori:WTA-touren", "Fårehunder", "Chief Mouser to the Cabinet Office", "Rhinocerus", "ultraløp", "androide", "hestestridsvogn", "artefakt", "tidskapsel", "moselik", "runestein", "langskip", "knarr", "vikingskip", "Qumran|funn", "Ales stener|funn", "Shrine of the Book|funn", "South-pointing chariot|funn", "Buried Pyramid|funn", "Nisqually Indian Community", "Vinča symbols|funn", "SATOR AREPO TENET OPERA ROTAS", "Gram|funn", "opphavsrett", "ytringsfrihet", "varemerke", "monogami", "Russlands anneksjon av Krim i 2014", "Solvalla", "norsk kaldblodstraver", "Bosch|robot", "Magellan|robot", "Hermes|robot", "George|robot", "Toto|kjentdyr", "Eroticline Awards", "Donald Trump|kjentdyr", "Messi|kjentdyr", "PGA Catalunya Resort", "Superclasico de las Americas", "litteraturpris"],
   oy: ["Japan"],
-  navn: ["Nedrykk", "Fart", "Turn", "Bandy", "Grus", "Gevir", "Sprint", "Kogge", "Lepra", "Country", "Jazz"],
-  selskap: ["Bogotá Beer Company=BBC", "John Wiley & Sons=New York", "John Wiley & Sons|japansk"],
-  verdenssted: ["tyrkisk", "bosnisk", "Lazisk", "Ubykhisk", "Karakalpak", "Kurmanji", "Hermanos de las Escuelas Cristianas", "Konstantinopel"],
-  artist: ["Prince=The Symbol", "Foo Fighters|metal", "Screaming Trees|metal", "The Beatles|metal", "Duran Duran|metal"],
+  navn: ["Zlatko Dalić", "Valerij Karpin", "In Germany", "Due to rejection by many German fans", "Nationalelf . Whereas in foreign media", "Nedrykk", "Fart", "Turn", "Bandy", "Grus", "Gevir", "Sprint", "Kogge", "Lepra", "Country", "Jazz"],
+  selskap: ["Bogotá Beer Company=BBC", "MCI|lyd", "Wey|lastebil", "Jensen|lastebil", "General Dynamics|rom", "NSB Arkitektkontor|norsk-kollektiv", "NSB Kompetansesenter|norsk-kollektiv", "Oslo distrikt|norsk-kollektiv", "Sørlandets Slepebåtkompani|norsk-kollektiv", "Norsk Bane|norsk-kollektiv", "Norske jernbaneselskap|norsk-kollektiv", "Norsk Spisevognselskap|norsk-kollektiv", "Kurzgesagt|tysk", "Alfa Romeo|gammelbil", "Jeep|gammelbil", "Lancia|gammelbil", "Alpine|gammelbil", "Rolls-Royce Limited|gammelbil", "British Leyland Motor Corporation|gammelbil", "Brilliance China Auto|gammelbil", "Leyland Motors|gammelbil", "Aixam|gammelbil", "AM General|gammelbil", "MÁVAG|gammelbil", "Kreidler|gammelbil", "Pullman Palace Car Company|gammelbil", "Stellantis Europe|gammelbil", "Trojan-Tauranac Racing|gammelbil", "GAC Fiat Chrysler|gammelbil", "FCA Srbija|gammelbil", "Dennis Specialist Vehicles|gammelbil", "Officine Meccaniche|gammelbil", "Brough Superior|gammelbil", "Matchless|gammelbil", "Siemens AG|lyd", "Acer Inc.|lyd", "Micro-Star International|lyd", "BenQ|lyd", "Apacer Technology|lyd", "Aureal Semiconductor|lyd", "Palm Products GmbH|lyd", "konjakk|brennevin", "calvados|brennevin", "Limoncello|brennevin", "Sambuca|brennevin", "Pálinka|brennevin", "Kirschwasser|brennevin", "Crème de cassis|brennevin", "Eau de vie|brennevin", "Pommeau|brennevin", "Brandy de Jerez|brennevin", "Peruvian Pisco|brennevin", "Petite Champagne|brennevin", "Cyprus brandy|brennevin", "Damson gin|brennevin", "Chios Mastiha|brennevin", "Allasch|brennevin", "Barack|brennevin", "Poire Williams|brennevin", "Rosolio|brennevin", "Marillenschnaps|brennevin", "Guignolet|brennevin", "Xtabentún|brennevin", "Ponche crema|brennevin", "Cathedral of Rum|brennevin", "Cultural references to absinthe|brennevin", "Burrow Hill Cider Farm|brennevin", "Sassolino|brennevin", "Vespetrò|brennevin", "Vinjak|brennevin", "skotsk whisky|whisky", "whiskey sour|whisky", "Tennessee Whiskey|whisky", "Gibson L-5|instrument", "International Harvester strike of 1979–1980|traktor", "John Deere snowmobiles|traktor", "John Deere Powershift transmission|traktor", "M2 light tractor|traktor", "International Harvester Branch House|traktor", "SpaceX|fly", "Spyker|fly", "MiG Alley|fly", "Learjet 45|fly", "Virgin Galactic|fly", "Rocket Lab|fly", "Khrunichev State Research and Production Space Center|fly", "Progress State Research and Production Rocket Space Center|fly", "Martin-Baker|fly", "Ball Aerospace & Technologies|fly", "Verdenspostforeningen|post", "pakkeboks|post", "Aeroporti di Roma SpA|post", "Reich Postal Ministry|post", "Postal Union of the Americas|post", "European Conference of Postal and Telecommunications Administrations|post", "América Latina Logística|post", "DHL Packstation|post", "Small European Postal Administration Cooperation|post", "Ministry of Posts and Telecommunications|post", "Katoen Natie|post", "Sikorsky Aircraft Corporation|rom", "Hiller Aircraft Company|rom", "Aeronca|rom", "Terafab|rom", "LEON|rom", "Commercial Crew Program|rom", "Zhuque-2|rom", "Zhuque-3|rom", "Laplace-P|rom", "SpaceXAI|rom", "Shield AI|rom", "International Astronautical Congress|rom", "Swift Engineering|rom", "Abelprisen|forskning", "Kavliprisen|forskning", "forskningsinstitutt|forskning", "salernoskolen|forskning", "medical laboratory|forskning", "Spacelab|forskning", "Saint-Paul-lès-Durance|forskning", "Oslo Flaggfabrikk|norsk-klaer", "Tandberg|norsk-tele", "Nittedal jordstasjon|norsk-tele", "Televerkets forskningsinstitutt|norsk-tele", "Telenorsenteret|norsk-tele", "Telenoreksperten|norsk-tele", "VHF Data|norsk-tele", "NORSAT|norsk-tele", "DNA|norsk-tele", "MTU|norsk-tele", "Grenseløs kommunikasjon|norsk-tele", "Rema 1000|svensk", "Norrlandsoperan|svensk", "Vadstena slott|svensk", "Örbyhus Castle|svensk", "Kilereimvariator|svensk", "Drain Gang|svensk", "UFC Fight Night 153|svensk", "Auticon|svensk", "United Rentals|svensk", "Ytong|svensk", "Port of Halmstad|svensk", "FlixTrain|svensk", "Lazard|svensk", "Esso Motor Hotel|svensk", "Mapillary|svensk", "Hyundai Motor Company|tysk", "Sprite|tysk", "ASICS|tysk", "John Wiley & Sons|tysk", "Thalys|tysk", "Dunlop|tysk", "Television Broadcasts Limited|tysk", "railjet|tysk", "Lazard|tysk", "Sandoz|tysk", "InterSky|tysk", "Assimil|tysk", "Staatsbibliothek Bamberg|tysk", "Herzog August Bibliothek Wolfenbüttel|tysk", "Euronext|italiensk", "John Wiley & Sons|italiensk", "railjet|italiensk", "ÖBB Nightjet|italiensk", "Cartoonito|italiensk", "Always|italiensk", "École française de Rome|italiensk", "UHU|italiensk", "Reusch|italiensk", "Triumph|sykkel", "Riley|sykkel", "Ortlieb|sykkel", "Maskinfabriks-aktiebolaget Scania|sykkel", "Bell Sports|sykkel", "Velomotors|sykkel", "MEBEA|sykkel", "Ariel Motorcycles|sykkel", "Borile|sykkel", "NSU Motorenwerke|sykkel", "Aisin|lastebil", "Denso|lastebil", "Coventry Climax|lastebil", "Kyocera|verktoy", "Fortive|verktoy", "Hitachi Energy|verktoy", "Tungaloy Corporation|verktoy", "Sabatier|verktoy", "Bernard Krone Holding|verktoy", "John Wiley & Sons=New York", "John Wiley & Sons|japansk"],
+  verdenssted: ["Paris|pilegrim", "Ardbeg|severdighet-skottland", "Klungset leir", "The Leonardo|severdighet-sor-afrika", "Dødehavet|pilegrim", "Berlinmuren|pilegrim", "Gwadar Port", "Crypta Neapolitana|rute", "Argiletum|rute", "Philadelphion|rute", "Birralee International School", "Institutt for sammenliknende politikk", "Institutt for musikk", "Fakultet for biovitenskap og akvakultur", "Fakultet for samfunnsvitenskap", "Centre of Marine Resource Management", "Johnnie Walker|severdighet-skottland", "Prinds Christian Augusts Minde|sykehus", "Tronka|sykehus", "Batavia|severdighet-australia-nz", "Martin Luther King|severdighet-washington", "Temple of Debod|severdighet-egypt", "Rafah-overgangen", "Philadelphikorridoren", "USAs barriere mot Mexico", "365 Crete earthquake", "Gordonstoun|severdighet-skottland", "Europavei 05", "Europavei 18", "A1 road|severdighet-skottland", "Loarre Castle|kloster", "Zeyrek Mosque|kloster", "Trinità dei Monti|kloster", "Auberge de Castille|kloster", "moské", "Guptariket", "silke", "karavane", "Sweden Solar System", "Kongevei", "Albula Tunnel|fottur", "passerelle Léopold-Sédar-Senghor|fottur", "Watling Street|fottur", "Regelbau 638", "Norwegian Mobile Army Surgical Hospital", "Gïeleaernie|norsk-konserthall", "Institut français de Norvège", "Halti kvenkultursenter|norsk-konserthall", "Kvensk institutt|norsk-konserthall", "Granåsen skisenter|norsk-konserthall", "Briskeby gressbane|norsk-konserthall", "tyrkisk", "bosnisk", "Lazisk", "Ubykhisk", "Karakalpak", "Kurmanji", "Hermanos de las Escuelas Cristianas", "Konstantinopel"],
+  artist: ["Bond|synth", "Dr. Feelgood|synth", "Wet Wet Wet|synth", "The Saturdays|synth", "The Veronicas|synth", "Boris Grebensjtsjikov|reggae", "Johnny Clegg|reggae", "Tony Allen|reggae", "Tokio Hotel|punk", "13th Floor Elevators|punk", "Bush|punk", "Hawkwind|punk", "Bad Manners|synth", "Scandal|punk", "McFly|punk", "Lovebugs|britpop", "Lighthouse Family|britpop", "The Hoosiers|britpop", "Scouting for Girls|britpop", "The Housemartins|britpop", "Fools Garden|britpop", "Chris de Burgh|latin", "Tom Araya|latin", "Christine Dancke|norsk-rap", "Gunnar Greve|norsk-rap", "André Eriksen|norsk-rap", "Magdi Omar Ytreeide Abdelmaguid|norsk-rap", "Momoiro Clover Z|punk", "Exo|synth", "Bigbang|synth", "Little Big|punk", "Brainstorm|britpop", "Mumij Troll|britpop", "Wet Leg|britpop", "Zveri|britpop", "7B|britpop", "Kirk Douglas|soul", "Thalía|reggae", "Danny Elfman|reggae", "Elvis Costello|reggae", "Bruno Mars|motown", "Neil Young|motown", "Eivør Pálsdóttir|dansk", "Tom Tykwer|tysk", "John Lydon|irsk", "Maureen O'Hara|irsk", "Aphex Twin|irsk", "Tom Morello|irsk", "Post Malone|nordvest", "John Paul Jones|nordvest", "joik", "Eva Perón|latin", "Muffe", "Madcon|synth", "Jonny Jakobsen|dansk", "R.E.M.|punk", "The Specials|punk", "Prince=The Symbol", "Foo Fighters|metal", "Screaming Trees|metal", "The Beatles|metal", "Duran Duran|metal"],
+  musiker: ["Bob Marley|gitarist", "Courtney Love|gitarist", "Tommy Stinson|gitarist", "Ole Beich|gitarist", "Kenny Loggins|gitarist", "Gustavo Dudamel|fiolinist"],
+  by: ["Pontevedra|middelhavet", "La Coruña|middelhavet", "Sant Martí|middelhavet", "Puerto de la Cruz|middelhavet", "Baalbek|middelhavet", "Bergama|middelhavet", "Frankfurt|hovedstad", "Houston|hovedstad", "Austin|hovedstad", "La Coruña|hovedstad", "Köln|hovedstad", "Rouen|hovedstad", "Brandenburg an der Havel|hovedstad", "Willemstad|hovedstad", "Sayda|hovedstad"],
+  kunstner: ["Edward Emerson Barnard|fotograf", "Max Wolf|fotograf", "Sven Hedin|fotograf", "Constantin Brâncuși|fotograf", "Ernesto Sabato|latin", "Silvio Rodríguez|latin", "Johann Sebastian Bach", "Louis Kahn|amerikansk"],
+  "norsk-sted": ["Lillesand|strand", "Haugalandet|strand", "Nordkapp|sorlandskysten", "Rjukan|rondane-dovrefjell", "Malmø|sorlandskysten", "Bristol|jotunheimen", "Fjell|moss-rade", "Fjell|tonsberg-faerder", "Fjell|drammen", "Måne|hardangervidda", "Måne|rondane-dovrefjell", "Sand|asker", "Sand|baerum", "Sand|drammen", "Sand|larvik-sandefjord", "Sand|tonsberg-faerder", "Strand|sorlandskysten"],
+  innsjo: ["Pearl Harbor", "Det gylne horn"],
 }
 const rettet = (navn, rader) => {
   const feil = FEIL[navn] ?? []
@@ -1386,6 +2015,14 @@ const rettet = (navn, rader) => {
   })
 }
 
+// Two sources with one name would read each other's raw data (the gods of China got the people of China).
+const kildenavn = new Map()
+for (const [navn, k] of Object.entries(KILDER))
+  for (const [kilde, hent] of Object.entries(k.raa)) {
+    const andre = kildenavn.get(kilde)
+    if (andre && andre[1] !== String(hent) && !/KILDER\./.test(String(hent))) throw new Error(`${kilde} er både i ${andre[0]} og ${navn}`)
+    kildenavn.set(kilde, [navn, String(hent)])
+  }
 const valgt = args.length ? args : Object.keys(KILDER)
 const ukjent = valgt.filter((x) => !KILDER[x])
 if (ukjent.length) throw new Error(`Ukjent: ${ukjent.join(", ")}. Kjenner ${Object.keys(KILDER).join(" ")}`)
@@ -1398,6 +2035,19 @@ for (const navn of valgt) {
     if (!existsSync(fil)) writeFileSync(fil, JSON.stringify(await hent(raa)))
     raa[kilde] = JSON.parse(readFileSync(fil, "utf8"))
   }
+  if (ROLLER[navn]) {
+    const fil = path.join(RAA, `${navn}-rolle.json`)
+    const hva = existsSync(fil) ? JSON.parse(readFileSync(fil, "utf8")) : {}
+    rolle = { navn, samler: new Set() }
+    k.lag(raa)
+    const mangler = [...rolle.samler].filter((x) => !(x in hva))
+    if (mangler.length) {
+      const nye = await beskrivelser(Object.fromEntries(mangler.map((x) => [x, 1])))
+      for (const x of mangler) hva[x] = nye[x] ?? ""
+      writeFileSync(fil, JSON.stringify(hva))
+    }
+    rolle = { navn, hva }
+  } else rolle = null
   const ut = rettet(navn, k.lag(raa))
   // One row per line, so a new fetch gives a readable diff.
   writeFileSync(path.join(rot, "features/spill/data/stegern-reserve", `${navn}.json`), `[\n${ut.map((r) => JSON.stringify(r)).join(",\n")}\n]\n`)

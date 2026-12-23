@@ -11,7 +11,7 @@ import { stegernDuellFiler } from "../../data/stegern-duell"
 import { beslektedeAlle, byggAliaser, byggBankOrd, byggKjente, byggVanligeNavneord, helBank, reserve, type EkstraSvar } from "./stegern-logikk"
 import { ALENE, EKSTRA, F, pakkAliaser, pakkReserve, PROMPT, R, skarFor, type Post, type Skar, type SprakPost } from "./stegern-skar"
 
-/** About 25 kB each: a request reads a handful. */
+/** About 50 kB each: a request reads a handful. Twice as many cost more in the list of files than they save. */
 export const ANTALL_SKAR = 2048
 
 export function lagSkar(): Skar[] {
@@ -59,7 +59,7 @@ export function lagSkar(): Skar[] {
     for (const x of typeof g === "string" ? [g] : g) post(x).l = 1
   }
   for (const [tekst, x] of Object.entries(ekstraSvarData as Record<string, EkstraSvar>)) post(EKSTRA + tekst).x = x
-  for (const [k, s] of reserve()) post(k).s = s.map(pakkReserve)
+  for (const [k, s] of reserve()) post(k).s = pakkReserve(s)
   const skar: Skar[] = Array.from({ length: ANTALL_SKAR }, () => ({}))
   for (const n of [...poster.keys()].sort()) skar[skarFor(n, ANTALL_SKAR)][n] = poster.get(n)!
   return skar

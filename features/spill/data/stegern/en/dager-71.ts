@@ -26,7 +26,7 @@ export const enDager71: EnDag[] = [
     sporsmal: [
       {"tekst":"Name a lake in Africa or Asia","nei":"Titicaca, Ladoga, Onega, Loch Ness, Lake Garda, Lake Constance, Red Sea, Black Sea, Victoria Falls, Nile, Mekong"},
       {"tekst":"Name a place in Bærum (Norway)","alias":{"Henie Onstad kunstsenter":"Henie Onstad Art Centre/Henie Onstad Art Center","Bærum sykehus":"Bærum Hospital"}},
-      {"tekst":"Name a car brand that is no longer made","nei":"Lancia, Lada, Skoda, Seat, Lotus, MG, Smart, Dacia, Alfa Romeo, Volvo, Polestar, Cupra, Tesla, Opel"},
+      {"tekst":"Name a car brand that is no longer made","nei":"Lancia, Lada, Skoda, Seat, Lotus, MG, Smart, Dacia, Alfa Romeo, Volvo, Polestar, Cupra, Opel"},
       {"tekst":"Name a cocktail made with tequila","alias":{"tequila shot":"tequila shot/shot with salt and lime","frozen margarita":"frozen margarita/strawberry margarita","spicy margarita":"spicy margarita/jalapeño margarita"},"nei":"mojito, michelada, caipirinha"},
       {"tekst":"Name a word that rhymes with “warm”","svar":"storm, form | swarm, norm, dorm, perform, uniform, platform | reform, conform, inform, transform, lukewarm, snowstorm, thunderstorm, brainstorm, hailstorm, rainstorm, sandstorm, windstorm, dust storm, firestorm, ice storm | chloroform, cuneiform, landform, life form, waveform, deform | barnstorm, free-form, multiform, cruciform, Desert Storm, perfect storm, true to form","nei":"warm, warmer, warmth, warming"},
     ],

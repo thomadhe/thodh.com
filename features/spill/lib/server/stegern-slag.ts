@@ -124,7 +124,7 @@ function flynavn(n: string) {
 const skip = (n: string) => uten(n, /^(?:[MSDRT]\/?[STKFVY]|M\/[SFTY]|MV|MF|HMS|HMCS|HMAS|HNLMS|HNoMS|KNM|USS|USCGC|RMS|RRS|RV|SMS|S\/Y|M\/Y|D\/S|INS|ORP|TCG|KRI|ARA|HDMS|HSwMS|ARM|USNS|LNG|MSC(?= ))\s+/u)
 
 /** The place names of a district (Kartverket). How well known is their importance, 1 to 13: a village is 8 or more, a farm 5 or 7. */
-const sted = (id: string, passer: RegExp): Slag => ({ id: `sted-${id}`, data: "norsk-sted", krav: [id], passer, stedsnavn: true, reserve: true, nivaa: { snedig: 9, sjelden: null }, hverdagsord: 8 })
+const sted = (id: string, passer: RegExp): Slag => ({ id: `sted-${id}`, data: "norsk-sted", krav: [id], passer, stedsnavn: true, ikkeLand: true, reserve: true, nivaa: { snedig: 9, sjelden: null }, hverdagsord: 8 })
 
 // "svømmer" is not Summer McIntosh.
 const YRKE = /^(?:fysiker|fysikk|kjemiker|kjemi|matematiker|matematikk|biolog|biologi|naturforsker|forsker|polfarer|tegneserie|tegneserieskaper|tegner|svommer|svomming|basketball|basketballspiller|ishockey|ishockeyspiller|hockey|spiller|trener|fotballtrener)$/
@@ -260,6 +260,48 @@ const derbynavn = (n: string) => {
 }
 const STORMORD = "hurricane|orkanen|orkan|typhoon|tyfonen|tyfon|super typhoon|supertyfonen|cyclone|syklonen|syklon|tropical storm|storm|stormen|cyclonic storm|severe|very|extremely|super|winter storm|ekstremværet|the"
 const KOMETORD = "kometen|komet|comet"
+/** An earthquake, eruption or slide by its place, with the year or not: "Lisboa 1755" and "jordskjelvet i Lisboa" for Jordskjelvet i Lisboa i 1755. */
+const katastrofenavn = (n: string) => {
+  const aar = n.match(/\b(?:1\d|20)\d\d\b/)?.[0]
+  const sted = n
+    .replace(/\([^)]*\)|\b(?:1\d|20)\d\d\b/g, " ")
+    .replace(/(?<![\p{L}])(?:jordskjelvene?|jordskjelvet|jordskjelv|earthquakes?|utbruddet|vulkanutbruddet|utbrudd|eruptions?|tsunami(?:en)?|skredet|raset|landslide|avalanche|mudslide|snøskredet|leirskredet|and|og|the|of|av|på|i|in|den|ulykken|ulykka|disaster)(?![\p{L}])/giu, " ")
+    .replace(/(?<=\p{L}{3})-?(?:jordskjelvet|raset|skredet|ulykken|ulykka)$/iu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (sted.length < 3 || sted === n) return []
+  return [sted, `jordskjelvet i ${sted}`, `${sted}-jordskjelvet`, ...(aar ? [`${sted} ${aar}`, `jordskjelvet i ${sted} ${aar}`] : [])]
+}
+/** "Versaillestraktaten", "Versailles-traktaten" and "freden i Versailles" for Traité de Versailles. */
+const traktatnavn = (n: string) => {
+  const rot = n
+    .replace(/\([^)]*\)|\b(?:1\d|20)\d\d\b/g, " ")
+    .replace(/(?<![\p{L}])(?:traktaten|traktat|treaty|avtalen|avtale|agreement|accords?|konvensjonen|konvensjon|convention|protokollen|protocol|freden|fred|peace|pakten|pact|of|the|av|i|in|on|om|første|andre|tredje|first|second|third)(?![\p{L}])/giu, " ")
+    .replace(/(?<=\p{L}{3})-?(?:traktaten|avtalen|konvensjonen|protokollen|freden|pakten)$/iu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (rot.length < 4 || rot === n || /\s\S+\s/.test(rot)) return []
+  const ett = /avtal|agreement|accord/i.test(n) ? ["avtalen"] : /konven|convent/i.test(n) ? ["konvensjonen"] : /protok|protoc/i.test(n) ? ["protokollen"] : ["traktaten", "freden", "avtalen"]
+  return ett.flatMap((x) => [`${rot}-${x}`, `${rot}s${x}`, `${x} i ${rot}`, `${x} av ${rot}`])
+}
+/** "Tutankhamons grav" says it all, but a hoard and a man of the moor go by their place: "Hoxne-skatten", "Lindow-mannen". */
+const funnnavn = (n: string) => {
+  const [, rot, art] = n.match(/^(?:the )?(.+?)[\s-](hoard|man|woman|girl|boy|child|treasure|ship|stone|sword|helmet|skatten|mannen)$/i) ?? []
+  const ending: Record<string, string[]> = { hoard: ["skatten"], treasure: ["skatten"], man: ["mannen"], woman: ["kvinnen"], girl: ["piken", "jenta"], boy: ["gutten"], child: ["barnet"], ship: ["skipet"], stone: ["steinen"], sword: ["sverdet"], helmet: ["hjelmen"], skatten: ["skatten"], mannen: ["mannen"] }
+  return rot ? (ending[art.toLowerCase()] ?? []).flatMap((x) => [`${rot}-${x}`, `${rot}${x}`]) : []
+}
+/** "Berlin Philharmonic" said as "Berlinfilharmonien" and "filharmonien i Berlin", "Oslo-Filharmonien" as "Oslo". */
+const orkesternavn = (n: string) => {
+  const rot = n
+    .replace(/(?<![\p{L}])(?:symfoniorkester|symfoniorkesteret|symphony orchestra|symphony|philharmonic orchestra|philharmonic|philharmonia|orchestra|orkester|orkesteret|filharmoniske|filharmonien|filharmoniker(?:ne)?|philharmoniker|kammerorkester|chamber orchestra|orchestre|de|of|the|det|den|national|radio)(?![\p{L}])/giu, " ")
+    .replace(/(?<=\p{L}{3})-?(?:filharmonien|filharmonikerne)$/iu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (rot.length < 3 || rot === n) return []
+  return /filharm|philharm/i.test(n) ? [`${rot}filharmonien`, `${rot}-filharmonien`, `${rot} filharmoniske orkester`, `${rot} filharmoniske`, `${rot} filharmoni`, `filharmonien i ${rot}`, `${rot}filharmonikerne`, `${rot} philharmonic`] : [`${rot} symfoniorkester`, `${rot} symfoniske orkester`, `${rot} symphony`, `symfoniorkesteret i ${rot}`, `${rot} orkester`]
+}
+/** "St. Olavs" for St. Olavs hospital, "Rikshospitalet" as it is. */
+const sykehusnavn = (n: string) => uten(n, ord("sykehuset i|sykehuset|sykehus|sjukehuset i|sjukehuset|sjukehus|universitetssykehuset|universitetssjukehus|universitetssykehus|hospitalet|hospital|HF|psykiatriske|sentralsykehus|fylkessykehus|as")).flatMap((x) => [x, `${x} sykehus`, `sykehuset i ${x}`, `sykehuset ${x}`, `${x} universitetssykehus`])
 const OPORD = "operation|operasjon|unternehmen|opération|operación|the"
 
 /** The place in this list is the kind's number in the shards. */
@@ -638,7 +680,7 @@ export const SLAG: readonly Slag[] = [
   av("idrettsutover", "loper", /^Nevn en kjent løper fra Kenya eller Etiopia$/, 25, 10),
   av("idrettsutover", "skihopper", /^Nevn en norsk skihopper, nå eller før$/, 15, 6),
   av("idrettsutover", "handball", /^Nevn en kjent håndballspiller som ikke er norsk$/, 18, 10),
-  av("idrettsutover", "klatrer", /^Nevn en kjent fjellklatrer, nå eller før$/, 25, 10),
+  av("idrettsutover", "klatrer", /^Nevn en kjent fjellklatrer(?:, nå eller før| eller fjellbestiger)$/, 25, 10),
   av("idrettsutover", "rally", /^Nevn en rally- eller rallycrossfører$/, 18, 6),
   av("idrettsutover", "wwe", /^Nevn en proffbryter fra WWE eller WWF$/, 30, 14),
   av("idrettsutover", "brett", /^Nevn en kjent skater, snowboarder, surfer eller frikjører$/, 15, 6),
@@ -668,7 +710,7 @@ export const SLAG: readonly Slag[] = [
   slikt("verdenssted", "skog", /^Nevn en kjent skog eller et kjent skogområde$/, "forest|forests|skogen|skog|regnskogen|regnskog|rainforest|wald|bosque|forêt de|forêt|woods|wood|woodland|national forest|nasjonalpark|national park|the", "skog|skogen|skoger|regnskog|jungel|tre|trær|furuskog|granskog|barskog", 22, 8),
   slikt("verdenssted", "skisted", /^Nevn et skisted i Alpene$/, "ski resort|skisted|skigebiet|les|le|la", "skisted|alpene|ski|slalåm|bakke", 30, 12),
   slikt("verdenssted", "golfbane", /^Nevn en kjent golfbane$/, "golf club|golf course|golf links|golf & country club|golf and country club|country club|golf resort|golf|links|the", "golf|golfbane|bane|klubb|golfklubb", 9, 4),
-  slikt("verdenssted", "hoppbakke", /^Nevn en hoppbakke eller skiarena$/, "hoppbakke|hoppbakken|ski jump|schanze|skisprungschanze|hill|the", "hoppbakke|bakke|bakken|skiarena|hopp|arena|stadion", 14, 6, { hverdagsord: 15 }),
+  slikt("verdenssted", "hoppbakke", /^Nevn en (?:hoppbakke eller skiarena|kjent hoppbakke)$/, "hoppbakke|hoppbakken|ski jump|schanze|skisprungschanze|hill|the", "hoppbakke|bakke|bakken|skiarena|hopp|arena|stadion", 14, 6, { hverdagsord: 15 }),
   slikt("verdenssted", "planetsted", /^Nevn et kjent sted på en annen planet eller måne$/, "mons|montes|vallis|valles|mare|crater|krateret|krater|planitia|patera|terra|regio|chasma|the", "krater|krateret|fjell|vulkan|månen|mars|planet|måne|hav", 30, 18),
   slikt("verdenssted", "severdighet-japan", /^Nevn en severdighet i Japan$/, "", "tempel|slott|museum|park|fjell|by|statue", 30, 15, { kallenavn: true, kort: utenThe }),
   slikt("verdenssted", "severdighet-hellas", /^Nevn en severdighet i Hellas$/, "", "tempel|slott|museum|park|øy|by|ruin|ruiner|strand|statue", 30, 15, { kallenavn: true, kort: utenThe }),
@@ -708,6 +750,171 @@ export const SLAG: readonly Slag[] = [
   slikt("navn", "derby", /^Nevn et kjent fotballderby eller lokaloppgjør$/, "", "derby|derbyet|lokalderby|lokaloppgjør|kamp|oppgjør", 25, 10, { kort: derbynavn }),
   slikt("navn", "bynavn", /^Nevn et tidligere navn på en by som finnes i dag$/, "", "by|byen|gamlebyen", 50, null, { hverdagsord: 50 }),
   slikt("begivenhet", "miljo", /^Nevn en natur-, miljø- eller friluftsorganisasjon$/, "norsk|norges|the|foreningen|forening|foundation|society", "forening|organisasjon|natur|miljø|friluftsliv|klubb|speider", 15, 4),
+  // October to December 2027.
+  sted("baerum", /^Nevn et sted i Bærum$/),
+  sted("asker", /^Nevn et sted i Asker$/),
+  sted("sandnes", /^Nevn et sted, en bydel eller et strøk i Sandnes$/),
+  sted("alesund", /^Nevn et sted, en bydel eller et strøk i Ålesund$/),
+  sted("drammen", /^Nevn et sted, en bydel eller et strøk i Drammen$/),
+  sted("vesteralen", /^Nevn et sted i Vesterålen$/),
+  sted("moss-rade", /^Nevn et sted i Moss eller Råde$/),
+  sted("dalane-sirdal", /^Nevn et sted i Dalane eller Sirdal$/),
+  sted("nord-troms", /^Nevn et sted i Nord-Troms eller Lyngen$/),
+  sted("larvik-sandefjord", /^Nevn et sted i Larvik eller Sandefjord$/),
+  sted("sunnhordland", /^Nevn et sted i Sunnhordland$/),
+  sted("tonsberg-faerder", /^Nevn et sted i Tønsberg eller Færder$/),
+  sted("midt-troms", /^Nevn et sted på Senja eller i Midt-Troms$/),
+  sted("sotra", /^Nevn et sted på Sotra, Askøy eller i Øygarden$/),
+  sted("vaernes", /^Nevn et sted i Stjørdal, Malvik, Meråker, Selbu eller Tydal$/),
+  sted("salten", /^Nevn et sted i Salten$/),
+  sted("sorlandskysten", /^Nevn en by, en uthavn eller et sted langs Sørlandskysten$/),
+  sted("jotunheimen", /^Nevn et sted i Jotunheimen$/),
+  sted("rondane-dovrefjell", /^Nevn et sted i Rondane eller på Dovrefjell$/),
+  sted("hardangervidda", /^Nevn et sted på Hardangervidda$/),
+  sted("fjellomrade", /^Nevn et fjellområde eller en vidde i Norge$/),
+  sted("oy-trondelag", /^Nevn en øy i Trøndelag$/),
+  sted("oy-nord", /^Nevn en øy i Troms eller Finnmark$/),
+  { ...sted("strand", /^Nevn en kjent strand eller badeplass i Norge$/), kort: (n) => uten(n, /(?<=\p{L}{5})(?:sanden|sandane)$| (?:badeplass|bad|strandbad|sjøbad|friluftsområde|strand)$/iu) },
+  sted("park-oslo", /^Nevn en park eller et grøntområde i Oslo$/),
+  sted("gate-trondheim", /^Nevn en gate eller vei i Trondheim$/),
+  by("mellom-amerika", /^Nevn en by i Mellom-Amerika \(ikke Mexico\) eller på en øy i Karibia$/, 70, 40),
+  by("wales-nirland", /^Nevn en by i Wales eller Nord-Irland$/, 50, 25),
+  by("normandie-bretagne", /^Nevn en by eller et sted i Normandie eller Bretagne$/, 55, 35),
+  by("ddr", /^Nevn en by i det tidligere Øst-Tyskland \(DDR\)$/, 60, 38),
+  by("sor-italia", /^Nevn en by i Sør-Italia eller på Sicilia$/, 65, 40),
+  by("romania-bulgaria", /^Nevn en by i Romania eller Bulgaria$/, 65, 40),
+  by("skaane", /^Nevn en by eller et tettsted i Skåne$/, 40, 12),
+  by("rhinen", /^Nevn en by som ligger ved Rhinen$/, 70, 35),
+  by("middelhavet", /^Nevn en by som ligger ved Middelhavet$/, 85, 50),
+  by("hovedstad", /^Nevn en by som tidligere har vært hovedstad i et land$/, 100, 50),
+  oy("indiske", /^Nevn en øy i Det indiske hav$/),
+  { ...oy("polar", /^Nevn en øy som ligger nord for polarsirkelen$/), ikkeLand: true },
+  { ...elveslag("elv-britisk", "britisk", /^Nevn en elv i Storbritannia eller Irland$/), nivaa: { snedig: 35, sjelden: 14 } },
+  { ...elveslag("elv-russisk", "russisk", /^Nevn en elv i Russland$/), nivaa: { snedig: 45, sjelden: 25 } },
+  { ...elveslag("elv-tysk", "tysk", /^Nevn en elv i Tyskland$/), nivaa: { snedig: 30, sjelden: 14 } },
+  { ...elveslag("elv-laks", "laks", /^Nevn en norsk lakseelv$/), nivaa: { snedig: 10, sjelden: null } },
+  { id: "innsjo-afrika-asia", data: "innsjo", krav: ["afrika-asia"], passer: /^Nevn en innsjø i Afrika eller Asia$/, kort: innsjo, ikkeLand: true, aldri: /^(?:innsjø|innsjøen|vann|vannet|sjø|sjøen|tjern|hav)$/, reserve: true, nivaa: { snedig: 35, sjelden: 16 }, hverdagsord: 25 },
+  { id: "innsjo-nord-amerika", data: "innsjo", krav: ["nord-amerika"], passer: /^Nevn en innsjø i Nord-Amerika$/, kort: innsjo, ikkeLand: true, aldri: /^(?:innsjø|innsjøen|vann|vannet|sjø|sjøen|tjern|hav)$/, reserve: true, nivaa: { snedig: 35, sjelden: 16 }, hverdagsord: 25 },
+  artist("dansk", /^Nevn en dansk artist eller et dansk band$/, 25, 9),
+  artist("tysk", /^Nevn en tysk artist eller et tysk band$/, 40, 20),
+  artist("irsk", /^Nevn en irsk artist eller et irsk band$/, 35, 14),
+  artist("usaband", /^Nevn et amerikansk band$/, 45, 25),
+  artist("soul", /^Nevn en soul- eller R&B-artist$/, 45, 25),
+  artist("britpop", /^Nevn et britpop-band$/, 25, 10),
+  artist("synth", /^Nevn et synthpop- eller new wave-band$/, 35, 18),
+  artist("reggae", /^Nevn en reggae- eller ska-artist$/, 30, 12),
+  artist("punk", /^Nevn et punkband$/, 30, 14),
+  artist("motown", /^Nevn en artist eller gruppe som har gitt ut musikk på Motown$/, 35, 14),
+  artist("hit70", /^Nevn en artist eller et band som hadde en stor hit på 1970-tallet$/, 45, 22),
+  artist("hit80", /^Nevn en artist eller et band som hadde en stor hit på 1980-tallet$/, 45, 22),
+  artist("hit90", /^Nevn en artist eller et band som hadde en stor hit på 1990-tallet$/, 45, 22),
+  artist("nordvest", /^Nevn en artist eller et band fra Liverpool eller Manchester$/, 40, 15),
+  artist("latin", /^Nevn en latinamerikansk artist eller et latinamerikansk band$/, 40, 20),
+  artist("norsk-rap", /^Nevn en norsk rapper eller hiphopgruppe$/, 8, null),
+  artist("samisk", /^Nevn en samisk artist eller gruppe$/, 8, null),
+  av("musiker", "dirigent", /^Nevn en kjent dirigent$/, 38, 18),
+  av("musiker", "operasanger", /^Nevn en kjent operasanger$/, 35, 16),
+  av("musiker", "gitarist", /^Nevn en kjent gitarist$/, 50, 28),
+  av("musiker", "saksofonist", /^Nevn en kjent saksofonist$/, 30, 14),
+  av("musiker", "fiolinist", /^Nevn en kjent fiolinist$/, 35, 16),
+  av("musiker", "barokk", /^Nevn en komponist fra barokken$/, 45, 22),
+  av("kunstner", "amerikansk", /^Nevn en amerikansk kunstner eller maler$/, 40, 20),
+  av("kunstner", "tysk", /^Nevn en tysk kunstner eller maler$/, 45, 22),
+  av("kunstner", "latin", /^Nevn en kunstner fra Mexico eller Latin-Amerika$/, 35, 12),
+  av("kunstner", "fotograf", /^Nevn en kjent fotograf$/, 35, 16),
+  av("kunstner", "renessanse", /^Nevn en kunstner fra den italienske renessansen$/, 50, 25),
+  av("forfatter", "nordost", /^Nevn en finsk eller islandsk forfatter$/, 35, 12),
+  av("forfatter", "britisk", /^Nevn en forfatter fra Storbritannia eller Irland$/, 70, 40),
+  av("forfatter", "svensk", /^Nevn en svensk forfatter$/, 40, 15),
+  av("forfatter", "japansk", /^Nevn en japansk forfatter$/, 45, 18),
+  av("forfatter", "tysk", /^Nevn en tyskspråklig forfatter$/, 70, 35),
+  av("forfatter", "norsk-lyriker", /^Nevn en norsk lyriker$/, 25, 5),
+  av("idrettsutover", "liverpool", /^Nevn en fotballspiller som har spilt for Liverpool$/, 50, 25),
+  av("idrettsutover", "realmadrid", /^Nevn en fotballspiller som har spilt for Real Madrid$/, 55, 28),
+  av("idrettsutover", "nfl", /^Nevn en kjent spiller i amerikansk fotball, nå eller før$/, 25, 12),
+  av("idrettsutover", "fotballkvinne", /^Nevn en kjent kvinnelig fotballspiller, nå eller før$/, 30, 16),
+  av("idrettsutover", "tysk", /^Nevn en tysk fotballspiller, nå eller før$/, 55, 32),
+  av("idrettsutover", "argentina", /^Nevn en argentinsk fotballspiller, nå eller før$/, 50, 30),
+  av("idrettsutover", "england", /^Nevn en engelsk fotballspiller, nå eller før$/, 50, 30),
+  av("idrettsutover", "italia", /^Nevn en italiensk fotballspiller, nå eller før$/, 50, 30),
+  av("idrettsutover", "mma", /^Nevn en kjent MMA-utøver$/, 25, 11),
+  av("idrettsutover", "norsk-friidrett", /^Nevn en norsk friidrettsutøver, nå eller før$/, 18, 5),
+  av("idrettsutover", "dommer", /^Nevn en kjent fotballdommer, nå eller før$/, 18, 8),
+  av("idrettsutover", "turner", /^Nevn en kjent turner eller gymnast$/, 25, 12),
+  av("idrettsutover", "motorsykkel", /^Nevn en kjent motorsykkelkjører, fra roadracing, speedway eller motocross$/, 20, 8),
+  av("idrettsutover", "norsk-alpint", /^Nevn en norsk alpinist, nå eller før$/, 15, 6),
+  av("idrettsutover", "norsk-skoyte", /^Nevn en norsk skøyteløper, nå eller før$/, 16, 7),
+  av("idrettsutover", "norsk-ishockey", /^Nevn en norsk ishockeyspiller, nå eller før$/, 10, 3),
+  av("person", "nobel", /^Nevn en som har fått Nobelprisen i fysikk eller kjemi$/, 85, 60),
+  av("person", "gangster", /^Nevn en kjent gangster eller lovløs fra virkeligheten$/, 28, 10),
+  av("person", "forsteverdenskrig", /^Nevn en kjent person fra første verdenskrig$/, 90, 50),
+  av("person", "hovding", /^Nevn en kjent indianerhøvding eller leder fra urfolkene i Nord-Amerika$/, 20, 6),
+  av("person", "lege", /^Nevn en kjent lege eller medisinsk pioner fra virkeligheten$/, 60, 35),
+  av("person", "antikk-hellas", /^Nevn en kjent person fra antikkens Hellas \(ikke en gud eller sagnfigur\)$/, 70, 35),
+  av("person", "renessanse", /^Nevn en kjent person fra renessansen$/, 90, 55),
+  av("person", "sultan", /^Nevn en kjent sultan, kalif, sjah eller mogulkeiser$/, 50, 28),
+  av("person", "okonom", /^Nevn en kjent økonom, nå eller før$/, 50, 25),
+  av("person", "teolog", /^Nevn en kjent kristen teolog eller kirkefar$/, 55, 28),
+  av("person", "norsk-forsker", /^Nevn en norsk forsker eller oppfinner, nå eller før$/, 22, 6),
+  slikt("verdenssted", "fjell-amerika", /^Nevn et fjell i Nord- eller Sør-Amerika$/, "mount|mountain|mountains|mt\\.?|cerro|nevado|nevado del|nevado de|volcán|volcan|pico|peak|monte|the|vulkanen|fjellet", "fjell|fjellet|vulkan|topp|berg|peak", 28, 11, { ikkeLand: true }),
+  slikt("verdenssted", "kapp", /^Nevn et kjent kapp eller nes$/, "kapp|cape|cap|cabo|capo|point|punta|pointe|head|headland|the|de|da|do|of", "kapp|nes|neset|odde|odden|fyr|spiss", 25, 9),
+  ...(["sor-afrika,Sør-Afrika,tafelberg", "egypt,Egypt,pyramide", "sor-amerika,Sør-Amerika,foss", "madrid,Madrid,palass", "praha,Praha,bro", "skottland,Skottland,loch", "washington,Washington D\\.C\\.,monument"] as const).map((x) => {
+    const [id, navn, ord] = x.split(",")
+    return slikt("verdenssted", `severdighet-${id}`, new RegExp(`^Nevn en severdighet i ${navn}$`), "", `tempel|slott|museum|park|by|statue|kirke|torg|bro|fjell|strand|elv|${ord}`, 30, 13, { kallenavn: true, kort: utenThe })
+  }),
+  slikt("verdenssted", "severdighet-mellom-amerika", /^Nevn en severdighet i Mexico eller Mellom-Amerika$/, "", "tempel|slott|museum|park|by|statue|pyramide|ruiner|strand|kanal", 30, 13, { kallenavn: true, kort: utenThe }),
+  slikt("verdenssted", "severdighet-australia-nz", /^Nevn en severdighet i Australia eller New Zealand$/, "", "tempel|slott|museum|park|by|statue|strand|øy|fjell|bro|operahus", 30, 13, { kallenavn: true, kort: utenThe }),
+  slikt("verdenssted", "sted-kreta", /^Nevn et sted på Kreta$/, "crete|kreta", "strand|by|landsby|museum|kirke|kloster|grotte|øy|gresk", 25, 9, { kallenavn: true }),
+  slikt("verdenssted", "kloster", /^Nevn et kjent kloster, i Norge eller i verden$/, "klosteret|kloster|klosteret i|abbey|monastery|priory|abbaye de|abbaye|abtei|stift|convent|the|of|monasterio de|abbazia di|charterhouse|klosterruin", "kloster|klosteret|munk|nonne|kirke|tempel|abbedi", 28, 11),
+  slikt("verdenssted", "konsertsal", /^Nevn en kjent konsertarena eller konsertsal$/, "the|arena|concert hall|konserthus|konserthuset|konsertsal|hall|opera house|operaen i|operaen|opera|theatre|theater|centre|center|stadium", "arena|konsertsal|konserthus|konserthuset|opera|scene|scenen|hall|klubb|teater|stadion|festival", 28, 11),
+  slikt("verdenssted", "norsk-konserthall", /^Nevn et konsertsted eller en konserthall i Norge$/, "konserthus|konserthall|kulturhus|scene|arena|hall|as|the", "konserthus|konserthuset|scene|scenen|arena|kulturhus|kulturhuset|kirke|klubb|festival|pub|kino|teater", 8, null, { hverdagsord: 8 }),
+  slikt("verdenssted", "alpint", /^Nevn et sted som har arrangert verdenscuprenn i alpint$/, "ski resort|ski area|skigebiet|resort|mountain", "alpint|slalåm|ski|skisted|bakke|alpene", 40, 15),
+  slikt("verdenssted", "pilegrim", /^Nevn en hellig by eller et kjent pilegrimsmål$/, "helligdommen i|sanctuary of|shrine of|basilica of|temple|tempelet i|our lady of|the", "tempel|kirke|moské|by|kloster|helligdom|pilegrim|himmelen|kirken", 45, 18),
+  slikt("verdenssted", "sykehus", /^Nevn et sykehus i Norge$/, "", "sykehus|sykehuset|hospital|sjukehus|legevakt|lege|klinikk|apotek|sykehjem", 5, null, { kort: sykehusnavn, hverdagsord: 5 }),
+  slikt("verdenssted", "hoyskole", /^Nevn et norsk universitet eller en norsk høyskole$/, "høgskolen i|høyskolen i|høgskolen|høyskolen|universitetet i|universitetet|høgskole|høyskole|as", "universitet|universitetet|høyskole|høyskolen|høgskole|høgskolen|skole|folkehøgskole|studie", 15, null, { hverdagsord: 10 }),
+  slikt("verdenssted", "fottur", /^Nevn en kjent fottur, vandrerute eller turløype$/, "trail|the|national|long distance|stien|leden|ruten|ruta|turen|way|path|walk|walking|track|trek", "tur|sti|stien|løype|fottur|vandring|toppturen|ski|fjelltur|gåtur", 14, 4),
+  slikt("verdenssted", "rute", /^Nevn en kjent historisk handelsrute, ferdselsvei eller pilegrimsled$/, "the|trail|road|route|veien|vegen|ruten|ruta|leden|trade route", "vei|veien|rute|ruten|led|leden|handel|sti|motorvei|kanal", 22, 8),
+  slikt("verdenssted", "orkester", /^Nevn et kjent symfoniorkester eller kammerorkester$/, "", "orkester|orkesteret|symfoniorkester|kammerorkester|filharmonien|symfoni|korps|janitsjar|kor|dirigent", 20, 8, { kort: orkesternavn, kortBareReserve: undefined }),
+  merke("italiensk", /^Nevn et italiensk selskap eller merke$/, 25, 10),
+  merke("svensk", /^Nevn et svensk selskap eller merke$/, 20, 7),
+  merke("tysk", /^Nevn et tysk selskap eller merke$/, 30, 12),
+  merke("lastebil", /^Nevn et merke for lastebiler eller busser$/, 22, 8, "trucks|truck|buses|bus|coach|coaches|motors|motor|lastebiler|busser|nutzfahrzeuge"),
+  merke("sykkel", /^Nevn et sykkelmerke$/, 14, 5, "bicycles|bicycle|bikes|bike|cycles|cycling|cycle|sykler|sykkel|mountain bikes"),
+  merke("verktoy", /^Nevn et verktøymerke$/, 14, 5, "tools|tool|power tools|werkzeuge|elektrowerkzeuge|verktøy|industries"),
+  merke("lyd", /^Nevn et merke for hodetelefoner eller høyttalere$/, 14, 5, "audio|electronics|acoustics|loudspeakers|speakers|sound|electronic|laboratories"),
+  merke("whisky", /^Nevn et whiskymerke eller et whiskydestilleri$/, 14, 5, "whisky|whiskey|distillery|destilleri|distilleries|single malt|bourbon|scotch"),
+  merke("brennevin", /^Nevn et merke for brennevin eller likør \(ikke whisky\)$/, 15, 6, "vodka|gin|rum|rom|cognac|likør|liqueur|tequila|akvavit|aquavit|brandy|distillery|spirits"),
+  merke("instrument", /^Nevn et merke som lager musikkinstrumenter$/, 16, 6, "guitars|guitar|pianos|piano|drums|instruments|musical instruments|music|electronics|cymbals|strings|gitarer"),
+  merke("traktor", /^Nevn et traktormerke$/, 16, 6, "tractors|tractor|traktorer|traktor|traktorenwerke|agriculture|landmaschinen|machinery|harvester"),
+  merke("fly", /^Nevn en flyprodusent$/, 28, 11, "aircraft|aviation|aerospace|aeroplane|aeroplanes|aeronautics|aeronautica|flugzeugwerke|flugzeugbau|helicopters|helicopter|airplane|industries|fly|corporation|works", { minst: 2 }),
+  merke("gammelbil", /^Nevn et bilmerke som ikke lages lenger$/, 20, 8, "motors|motor|cars|car|automobiles|automobile|motor company|motor car company|automobil|automobili|werke|engineering|biler"),
+  merke("hotell", /^Nevn en hotellkjede$/, 16, 6, "hotels|hotel|hoteller|hotell|resorts|inn|inns|suites|international|& resorts|hotels & resorts|hotels and resorts"),
+  merke("post", /^Nevn et post- eller budselskap$/, 15, 5, "post|postal service|posten|postal|express|logistics|logistikk|couriers|courier|parcel"),
+  merke("rom", /^Nevn en romfartsorganisasjon eller et romfartsselskap$/, 20, 8, "space|aerospace|space agency|rocket|launch|systems|technologies", { minst: 2 }),
+  merke("forskning", /^Nevn en forskningsinstitusjon eller et forskningssenter$/, 25, 10, "institute|instituttet|institutt|research institute|research|forskningsinstitutt|laboratory|laboratories|centre|center|senter"),
+  merke("parti", /^Nevn et politisk parti i et annet land enn Norge, nå eller før$/, 45, 25, "party|partiet|parti|partei|partij|partito|partido|parti"),
+  merke("norsk-klaer", /^Nevn et norsk klesmerke eller friluftsmerke$/, 6, null, "of norway|sport|sportswear|klær|design|wear"),
+  merke("norsk-tele", /^Nevn et tele- eller mobilselskap i Norge, nå eller før$/, 8, null, "norge|norway|telecom|mobil|tele|telekom"),
+  merke("norsk-kollektiv", /^Nevn et kollektivselskap i Norge, nå eller før \(buss, tog, trikk eller båt\)$/, 6, null, "buss|trafikk|bilruter|rutelag|trafikkselskap|busstrafikk|dampskipsselskap|rederi|norge"),
+  slikt("begivenhet", "naturkatastrofe", /^Nevn et kjent jordskjelv, vulkanutbrudd eller skred$/, "", "jordskjelv|vulkan|vulkanutbrudd|skred|ras|snøskred|flom|tsunami|storm|orkan|norge", 30, 12, { kort: katastrofenavn, kortBareReserve: undefined, ikkeLand: true }),
+  slikt("begivenhet", "traktat", /^Nevn en kjent traktat, fredsavtale eller internasjonal avtale$/, "", "avtale|avtalen|traktat|traktaten|fred|freden|konvensjon|våpenhvile|krig|pakt|union", 40, 18, { kort: traktatnavn, kortBareReserve: undefined }),
+  slikt("begivenhet", "tennis", /^Nevn en tennisturnering$/, "open|masters|tennis|championships|championship|international|tournament|the|classic|WTA|ATP|ladies|men's|grand prix", "tennis|turnering|tennisturnering|open|cup|mesterskap|grand slam|ol", 18, 7),
+  slikt("begivenhet", "hestelop", /^Nevn et kjent hesteløp eller travløp$/, "stakes|handicap|cup|grand prix|the|prix|derby|chase|hurdle|løpet|trophy", "løp|hesteløp|travløp|trav|galopp|derby|cup|grand prix|hest", 12, 5),
+  slikt("begivenhet", "filmpris", /^Nevn en film- eller TV-pris$/, "", "pris|prisen|filmpris|tv-pris|film|festival|filmfestival|skuespiller", 28, 12, { kort: prisnavn, hverdagsord: 15 }),
+  slikt("begivenhet", "idrettspris", /^Nevn en kjent pokal, et trofé eller en pris i idretten$/, "the|trophy|cup|award|prisen|pokalen|cupen|trofeet|medal", "pokal|pokalen|trofé|trofeet|pris|prisen|medalje|gullmedalje|cup|premie|mesterskap|seier", 20, 7),
+  slikt("begivenhet", "lop", /^Nevn et kjent turrenn, mosjonsløp eller maraton$/, "maraton|marathon|the|international|half|halvmaraton|løpet|rennet|run|race|ski", "maraton|halvmaraton|turrenn|løp|renn|skirenn|langrenn|ritt|sykkelritt|stafett|mosjon", 12, 3),
+  slikt("begivenhet", "kjentdyr", /^Nevn et kjent dyr fra virkeligheten, fra historien eller nyhetene$/, "the|hunden|katten|hesten|elefanten|isbjørnen|sjimpansen|gorillaen|hvalen|hvalrossen|sauen", "hund|hunden|katt|hest|elefant|ape|bjørn|isbjørn|sau|ku|gris|hval|løve|tiger|panda|gorilla|blekksprut|dyr", 18, 6, { kortBareReserve: undefined, hverdagsord: 20, ikkeLand: true }),
+  slikt("begivenhet", "robot", /^Nevn en ekte robot eller et robotkjøretøy fra virkeligheten$/, "the|robot|rover|roveren|roboten", "robot|roboten|roboter|rover|drone|bil|støvsuger|gressklipper|maskin|datamaskin|android", 18, 6, { hverdagsord: 12 }),
+  slikt("begivenhet", "asteroide", /^Nevn en dvergplanet eller en asteroide$/, "", "planet|dvergplanet|asteroide|måne|måner|komet|stjerne|meteor|månen|sola|jorda", 60, 42, { kort: (n) => uten(n, /^\d+\s/), hverdagsord: 40 }),
+  slikt("begivenhet", "funn", /^Nevn et kjent arkeologisk funn$/, "the", "funn|skatt|skatten|grav|graven|skip|mumie|skjelett|ruiner|steinalder|vikingskip|gull|mynt", 22, 8, { kort: funnnavn, kortBareReserve: undefined }),
+  slikt("navn", "landslag", /^Nevn et kallenavn på et landslag, i hvilken som helst idrett$/, "the|die|der|los|las|les|le|il|i|gli|de|os|as|o", "landslag|laget|gutta|jentene|gutter|vi|supporter|fotball|håndball", 60, 30, { hverdagsord: 0, minst: 4 }),
+  slikt("navn", "pseudonym", /^Nevn et kjent forfatterpseudonym \(et psevdonym en forfatter eller tegneserieskaper har brukt\)$/, "", "forfatter|anonym|pseudonym|navn|kunstnernavn", 90, 50, { hverdagsord: 40, minst: 3 }),
+  slikt("navn", "toppdomene", /^Nevn et toppdomene \(endelsen i en nettadresse\)$/, "", "www|http|https|domene|nettside|internett|epost", 9, null, { hverdagsord: 0, minst: 2 }),
+  { id: "navn-guttenavn", data: "navn", krav: ["guttenavn"], passer: /^Nevn et vanlig norsk guttenavn$/, reserve: true, nivaa: { snedig: 5000, sjelden: null }, hverdagsord: 0, minst: 2 },
+  { id: "navn-jentenavn", data: "navn", krav: ["jentenavn"], passer: /^Nevn et vanlig norsk jentenavn$/, reserve: true, nivaa: { snedig: 5000, sjelden: null }, hverdagsord: 0, minst: 2 },
+  ...([["kina", /^Nevn en gud, sagnfigur eller et vesen fra kinesisk mytologi$/, 20, 8], ["mesoamerika", /^Nevn en gud eller gudinne fra aztekisk, maya- eller inkamytologi$/, 22, 10], ["afrika", /^Nevn en gud, ånd eller sagnfigur fra afrikansk eller polynesisk mytologi$/, 18, 7], ["himmel", /^Nevn en gud eller gudinne for solen, månen eller tordenen$/, 45, 22], ["visdom", /^Nevn en gud eller gudinne for visdom, kunnskap, kunst eller skrift$/, 45, 22], ["kjaerlighet", /^Nevn en gud eller gudinne for kjærlighet, skjønnhet eller fruktbarhet$/, 45, 22]] as const).map(([id, passer, snedig, sjelden]) =>
+    slikt("mytologi", id, passer, "the", "gud|guden|gudinne|gudinnen|guder|ånd|djevel|drage|monster|jesus|allah", snedig, sjelden, { hverdagsord: 15 }),
+  ),
 ]
 
 /** The number of the kind a prompt asks for, or -1. */
