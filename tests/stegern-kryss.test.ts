@@ -20,6 +20,12 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // J8: same thing under a longer name
+    "12.1: minestronesuppe → minestrone",
+    "55.3: rodkloverblomst → oxalis",
+    "55.3: sivplante → siv",
+    "317.3: lymedisease → borreliose",
+    "317.3: meningokokksykdom → meningokokk",
     // C4: samme dyr eller tre med «-fugl» eller «-tre» bak
     "2.3: makefugl → måke",
     "13.5: hasseltre → hassel",

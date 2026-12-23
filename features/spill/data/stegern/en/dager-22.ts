@@ -569,7 +569,7 @@ export const enDager22: EnDag[] = [
           hortulan: "ortolan/ortolan bunting",
           kolibri: "hummingbird",
         },
-        nei: "crow, magpie, house sparrow, sparrow, great tit, raven, penguin",
+        nei: "magpie, house sparrow, sparrow, great tit, raven, penguin",
       },
       { tekst: "Name a weekly or monthly magazine", nei: "VG, Dagbladet, Aftenposten" },
       {
