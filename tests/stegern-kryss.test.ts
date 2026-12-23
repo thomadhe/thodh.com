@@ -20,6 +20,8 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // Ski IK er Ski
+    "45.5: skiik → Ski",
     // B5: samme saus skrevet på fransk
     "26.1: saucechampagne → champagnesaus",
     "26.1: sauceamericaine → américaine sauce",
