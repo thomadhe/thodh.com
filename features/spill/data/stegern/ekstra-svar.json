@@ -122664,7 +122664,8 @@
       "leire": [
         "leirstein",
         "clay",
-        "claystone"
+        "claystone",
+        "keramikkleire"
       ],
       "diamant": [
         "diamond",
@@ -248287,7 +248288,6 @@
       "Dera Ismail Khan",
       "Jhang",
       "Chiniot",
-      "Gujrat",
       "Mirpur",
       "Muzaffarabad",
       "Kohat",
@@ -248367,7 +248367,7 @@
       "Mohenjo-daro",
       "Harappa",
       "Hunza",
-      "Wah",
+      "Wah/Wah Cantonment",
       "Magura",
       "Chuadanga",
       "Meherpur",
@@ -248386,7 +248386,17 @@
       "Lakshmipur",
       "Pirojpur",
       "Jhalokati",
-      "Barguna"
+      "Barguna",
+      "Kharian",
+      "Mandi Bahauddin",
+      "Lalamusa",
+      "Dina",
+      "Kotli",
+      "Hasan Abdal",
+      "Muridke",
+      "Kamoke",
+      "Lodhran",
+      "Layyah"
     ],
     "alias": {
       "hyderabadpakistan": [
@@ -248436,7 +248446,6 @@
       "Red Claw",
       "Deacon Blackfire",
       "Penny Plunderer",
-      "Catman",
       "Ubu",
       "Black Spider",
       "Wrath",
@@ -248466,7 +248475,7 @@
       "Zeiss",
       "Humpty Dumpty",
       "Gotham Girl",
-      "Sofia Falcone",
+      "Sofia Falcone/Sofia Gigante",
       "Jack Napier",
       "Arthur Fleck",
       "League of Shadows/League of Assassins/Skyggeligaen",
@@ -248517,7 +248526,10 @@
       "Warren White",
       "The Terrible Trio/Terrible Trio",
       "Sewer King",
-      "Temple Fugate"
+      "Temple Fugate",
+      "Amygdala",
+      "Dollmaker",
+      "Kobra"
     ],
     "alias": {
       "redhood": [
@@ -248601,6 +248613,9 @@
       "twoface": [
         "Tosidige",
         "To ansikter"
+      ],
+      "drdeath": [
+        "Doctor Death"
       ]
     }
   },
@@ -248618,7 +248633,6 @@
       "flipperkule",
       "pinballkule",
       "glasskule",
-      "diskokule/discokule",
       "snøkule",
       "pesäpallo-ball",
       "gaelisk fotball",
@@ -248642,7 +248656,6 @@
       "korfball",
       "poloball",
       "Pokéball",
-      "slåball",
       "stikkball",
       "papirball/papirkule",
       "brennball",
@@ -248662,7 +248675,7 @@
       "koosh",
       "snoppen/gullsnoppen/gyllen snopp/snitch",
       "Dragon Ball",
-      "quidditchball/kvaffel",
+      "quidditchball",
       "rivningskule/wrecking ball",
       "zorbball/zorb",
       "boksesekk-ball/speedball",
@@ -248673,18 +248686,34 @@
       "fotballsnackball",
       "street hockey-ball",
       "tchoukball",
-      "kasteball"
+      "kasteball",
+      "fistball/faustball",
+      "velcroball",
+      "refleksball/reaksjonsball/refleksjonsball",
+      "Adidas Tango/Tango",
+      "Champions League-ball/mesterligaball",
+      "bordfotballball/bordfotballkule",
+      "cue-ball",
+      "åtteball",
+      "snookerball",
+      "jabulani",
+      "telstar",
+      "bubbleball",
+      "slamball",
+      "vektball",
+      "triggerpunktball",
+      "akupressurball",
+      "klemmeball",
+      "kvaffel",
+      "borrelåsball"
     ],
     "alias": {
       "biljardkule": [
         "biljardball",
-        "cue-ball",
         "køball",
-        "åtteball",
         "8-ball",
         "svart kule",
         "hvit kule",
-        "snookerball",
         "poolball"
       ],
       "basketball": [
@@ -248717,16 +248746,13 @@
       ],
       "fotball": [
         "vm-ball",
-        "jabulani",
-        "telstar",
         "matchball",
         "kampball",
         "boblefotball",
-        "bubbleball"
+        "tangofotball"
       ],
       "stressball": [
-        "stresskule",
-        "klemmeball"
+        "stresskule"
       ],
       "plastball": [
         "plastkule",
@@ -248747,13 +248773,18 @@
       ],
       "landhockeyball": [
         "hockeyball"
+      ],
+      "medisinball": [],
+      "massasjeball": [],
+      "futsalball": [
+        "innendørsball"
       ]
     }
   },
   "Nevn en figur fra Flåklypa": {
     "ekstra": [
       "Mysil Bergsprekken/Mysil/Magedanserinnen/Magedanserinna/Danserinnen",
-      "Emanuel Desperados/Desperados/Gorillaen/Gorilla/Gorillaen Emanuel/Trommeslageren/Trommisen/Apen",
+      "Emanuel Desperados/Desperados/Gorillaen/Gorilla/Gorillaen Emanuel/Trommeslageren/Trommisen/Apen/Fjellgorilla/Fjellgorillaen",
       "Postmannen/Postbudet",
       "Vigfus Skonken/Vigfus/Skonken",
       "Nyhetsoppleseren",
@@ -248764,11 +248795,11 @@
       "Gudleik Knotten/Gudleik/Knotten",
       "Simon Snusen/Snusen/Lensmannsbetjenten",
       "Guringuten",
-      "Heinrich von Schnellfahrer/Von Schnellfahrer/Schnellfahrer",
       "Ronny Medelsvensson/Medelsvensson",
       "Carlos Fandangio/Fandangio",
       "Jimmy McQuick/McQuick",
-      "Rufino Gasolini/Gasolini"
+      "Rufino Gasolini/Gasolini",
+      "Skjæra"
     ],
     "alias": {
       "rudolfblodstrupmoen": [
@@ -248792,18 +248823,24 @@
         "Oppfinneren"
       ],
       "solangundersen": [
-        "Skjæra",
         "Skjære"
       ],
       "ludvig": [
         "Pinnsvinet",
         "Muldvarpen"
+      ],
+      "olramslapen": [
+        "Slåpen Olram"
+      ],
+      "frimandplosen": [
+        "redaktør Frimand Pløsen",
+        "redaktøren",
+        "redaktøren i Flåklypa Tidende"
       ]
     }
   },
   "Nevn en låt av Snoop Dogg eller Dr. Dre": {
     "ekstra": [
-      "California Love",
       "No Diggity",
       "Ain't No Fun/Ain't No Fun (If the Homies Can't Have None)/If the Homies Can't Have None",
       "Bitches Ain't Shit",
@@ -248813,7 +248850,7 @@
       "Ackrite",
       "Let's Get High",
       "Talk About It",
-      "Darkside/Gone",
+      "Darkside",
       "Lil Ghetto Boy",
       "Stranded on Death Row",
       "The Roach",
@@ -249221,12 +249258,13 @@
       "Thank You",
       "187um",
       "I Wanna Love You",
-      "This City"
+      "This City",
+      "Who Am I",
+      "Gone"
     ],
     "alias": {
       "whatsmyname": [
-        "Who Am I (What's My Name?)",
-        "Who Am I"
+        "Who Am I (What's My Name?)"
       ],
       "doggfather": [
         "Tha Doggfather"
@@ -249245,6 +249283,9 @@
       ],
       "dreday": [
         "Fuck wit Dre Day"
+      ],
+      "nuthinbutagthang": [
+        "G Thang"
       ]
     }
   },
@@ -249575,7 +249616,7 @@
       "sax",
       "seax",
       "dirk",
-      "flåkniv",
+      "flåkniv/flåingskniv",
       "friluftskniv",
       "overlevelseskniv/survivalkniv/survival knife/bushcraftkniv",
       "fallskjermkniv",
@@ -249599,7 +249640,7 @@
       "malerkniv/malekniv",
       "gravørkniv",
       "treskjærerkniv/treskjæringskniv",
-      "hulkniv/huggjern",
+      "hulkniv",
       "bokbinderkniv",
       "skomakerkniv/skokniv",
       "sadelmakerkniv",
@@ -249643,16 +249684,16 @@
       "misericorde",
       "huggert",
       "kniv med fast blad/fastbladkniv/fixed blade",
-      "multiverktøy/Leatherman/multikniv/multitool",
+      "multiverktøy/multikniv/multitool",
       "grapefruktkniv",
       "Rambo-kniv",
       "tanto",
       "kunai",
-      "vippekniv/mezzaluna",
+      "vippekniv",
       "parmesankniv",
       "universalkniv/allkniv",
       "japansk kniv",
-      "forskjærskniv/trancherkniv/forskjærkniv/kjøttskjærerkniv",
+      "forskjærskniv/trancherkniv/forskjærkniv/kjøttskjærerkniv/skjærekniv",
       "sashimikniv",
       "eplekniv",
       "tournékniv",
@@ -249706,7 +249747,24 @@
       "globalkniv",
       "utskjæringskniv",
       "salatkniv",
-      "gresskarkniv"
+      "gresskarkniv",
+      "scramasax",
+      "blomsterkniv",
+      "isolasjonskniv",
+      "takpappkniv",
+      "athame/seremonikniv",
+      "gressklipperkniv/plenklipperkniv",
+      "potetskreller",
+      "pizzahjul",
+      "pizzaskjærer",
+      "kjøttøks",
+      "Leatherman",
+      "mezzaluna",
+      "enhåndskniv",
+      "låsbladkniv",
+      "huggjern",
+      "vikingkniv",
+      "syltetøykniv"
     ],
     "alias": {
       "kukri": [
@@ -249730,11 +249788,15 @@
       "tapetkniv": [
         "stanley-kniv",
         "tappkniv",
-        "toalettkniv"
+        "toalettkniv",
+        "brekkbladkniv",
+        "brekkblad",
+        "tapetskjærer"
       ],
       "hobbykniv": [
         "x-acto-kniv",
-        "X-Acto"
+        "X-Acto",
+        "presisjonskniv"
       ],
       "papirkniv": [
         "brevkniv"
@@ -249769,12 +249831,9 @@
       ],
       "smorkniv": [
         "smørkniv av tre",
-        "syltetøykniv",
         "smørekniv"
       ],
-      "skrellekniv": [
-        "potetskreller"
-      ],
+      "skrellekniv": [],
       "tollekniv": [
         "tolkekniv"
       ],
@@ -249792,6 +249851,22 @@
       ],
       "kutter": [
         "papirkutter"
+      ],
+      "kakekniv": [
+        "kniv til kake"
+      ],
+      "brodkniv": [
+        "bagettkniv",
+        "foccaciakniv"
+      ],
+      "podekniv": [
+        "okulerkniv"
+      ],
+      "lommekniv": [
+        "nøkkelringkniv"
+      ],
+      "kebabkniv": [
+        "kebabsverd"
       ]
     }
   },
@@ -249801,7 +249876,6 @@
       "Shahriar",
       "Qods",
       "Malard",
-      "Dezful",
       "Babol",
       "Khomeyni Shahr",
       "Sabzevar",
@@ -249850,7 +249924,6 @@
       "Minab",
       "Iranshahr",
       "Zabol",
-      "Natanz",
       "Ardakan",
       "Meybod",
       "Tabas",
@@ -249908,8 +249981,7 @@
       "Aliabad",
       "Kalaleh",
       "Bandar Torkaman",
-      "Rey/Shahr-e Rey",
-      "Persepolis",
+      "Rey/Shahr-e Rey/Ray/Rayy",
       "Pasargad/Pasargadae",
       "Miandoab",
       "Ferdows",
@@ -249919,7 +249991,12 @@
       "Ramhormoz",
       "Aligudarz",
       "Dorud",
-      "Abyaneh"
+      "Abyaneh",
+      "Konarak",
+      "Asaluyeh",
+      "Khomein",
+      "Bisotun",
+      "Bandar Imam Khomeini"
     ],
     "alias": {
       "nishapur": [
@@ -249932,13 +250009,17 @@
         "Bandar-e Abbas"
       ],
       "hamadan": [
-        "Hamedan"
+        "Hamedan",
+        "Ekbatana"
       ],
       "urmia": [
         "Orumiyeh"
       ],
       "ahvaz": [
         "Ahwaz"
+      ],
+      "mashhad": [
+        "Meshed"
       ]
     }
   },
@@ -250000,11 +250081,9 @@
       "Bongwater",
       "I Still Know What You Did Last Summer/Fryktens sommer 2",
       "Cradle Will Rock",
-      "Ice Age/Istid",
       "Melvin Goes to Dinner",
       "Kung Fu Panda: Secrets of the Furious Five/Secrets of the Furious Five",
       "The Fan/Fan",
-      "Shark Tale/Stor ståhai/Haijakten/Club Oscar",
       "Sex Tape",
       "The Muppets/Muppetene",
       "The Polka King",
@@ -250027,7 +250106,8 @@
       "Big Nate",
       "Fight for Your Right Revisited",
       "Sesame Street",
-      "The X-Files/X-Files/Dødelige mysterier"
+      "The X-Files/X-Files/Dødelige mysterier",
+      "Jumanji 2"
     ],
     "alias": {
       "supermariobros": [
@@ -250064,7 +250144,6 @@
         "Huset med en klokke i veggene"
       ],
       "jumanjiwelcometothejungle": [
-        "Jumanji 2",
         "Welcome to the Jungle"
       ],
       "jumanjithenextlevel": [
@@ -250161,7 +250240,26 @@
       "Opedal",
       "Omastrand",
       "Djønno",
-      "Espe"
+      "Espe",
+      "Hardanger folkemuseum",
+      "Kabuso",
+      "Utne hotell/Utne hotel",
+      "Hardangerbadet",
+      "Kraftmuseet",
+      "Odda smelteverk",
+      "Tysso",
+      "Måge",
+      "Hovland",
+      "Bleie",
+      "Granvinsvatnet",
+      "Hisfjorden",
+      "Lussand",
+      "Vallaviktunnelen",
+      "Mikkelparken",
+      "Røldal stavkirke/Røldal stavkyrkje",
+      "Skredhaugen",
+      "Hardanger fartøyvernsenter/Hardanger Maritime Senter",
+      "Bondhusvatnet"
     ],
     "alias": {
       "latefossen": [
@@ -250182,6 +250280,9 @@
       ],
       "fossli": [
         "Fossli hotell"
+      ],
+      "torvikbygd": [
+        "Tørvikbygda"
       ]
     }
   },
@@ -250192,9 +250293,9 @@
       "Brødrene Dal og mysteriet om Karl XIIs gamasjer",
       "Brødrene Dal og vikingsverdet",
       "Juba Juba",
-      "Pernille og Mr. Nelson",
+      "Pernille og Mr. Nelson/Pernille og Mister Nelson/Mister Nelson",
       "Barnas supershow",
-      "MGP Junior/MGPjr",
+      "MGP Junior/MGPjr/Barnas Melodi Grand Prix/Barnas MGP",
       "Melodi Grand Prix Junior",
       "Snøfall",
       "Julekongen",
@@ -250262,7 +250363,7 @@
       "Min verden",
       "I ruta",
       "Gullars",
-      "Kom så tegner vi en sang",
+      "Kom så tegner vi en sang/Så tegner vi en sang",
       "Den magiske bryteren",
       "Magnus",
       "Blekkulf",
@@ -250415,11 +250516,18 @@
       "Vil du være med så heng på!/Vil du være med så heng på",
       "Virre Virre Vapp",
       "Yggdrasil",
-      "ZombieLars"
+      "ZombieLars",
+      "Labbetuss",
+      "Regnbuebyen",
+      "Blikkbåx",
+      "Egil og Barbara",
+      "Puslespill",
+      "Sånn er jeg og sånn er det/Sånn er jeg"
     ],
     "alias": {
       "brodrenedal": [
-        "Brødrene Dal og spektralsteinene"
+        "Brødrene Dal og spektralsteinene",
+        "Spektralsteinene"
       ],
       "juliblafjell": [
         "Blåfjell",
@@ -250430,6 +250538,9 @@
       ],
       "teodor": [
         "Teodors sommerkino"
+      ],
+      "fantorangen": [
+        "Barne-TV med Fantorangen"
       ]
     }
   },
@@ -250447,7 +250558,7 @@
       "motorvognsett",
       "skiftelok/skiftelokomotiv",
       "shuntingtog",
-      "dresin",
+      "dresin/draisine",
       "gruvebane",
       "anleggsbane",
       "industribane",
@@ -250457,9 +250568,9 @@
       "sidebane",
       "privatbane",
       "normalspor/normalsporet bane",
-      "bredspor",
+      "bredspor/bredsporet bane",
       "smalspor",
-      "S-Bahn",
+      "S-Bahn/S-bane",
       "S-tog",
       "pendelbane",
       "kabelvogn/cable car",
@@ -250473,7 +250584,6 @@
       "Ofotbanen",
       "Dovrebanen/toget til trondheim",
       "Raumabanen",
-      "Flåmsbana/Flåmsbanen",
       "Rørosbanen",
       "Nordlandsbanen",
       "Sørlandsbanen",
@@ -250510,7 +250620,7 @@
       "Polar Express/Polarekspressen",
       "Thomas the Tank Engine/Thomas Tog/thomas-toget",
       "El Chepe",
-      "dobbeltdekker/dobbeltdekkertog",
+      "dobbeltdekker/dobbeltdekkertog/toetasjers tog/toetasjestog",
       "lokalbane",
       "Flirt",
       "Type 73",
@@ -250540,7 +250650,7 @@
       "Ulriksbanen",
       "Loen Skylift",
       "Fjellheisen",
-      "Trans-Europ-Express/TEE",
+      "Trans-Europ-Express",
       "Le Shuttle/Eurotunnel",
       "Flying Scotsman",
       "signatur/signaturtog",
@@ -250555,7 +250665,7 @@
       "sirkustog",
       "lasaretttog/ambulansetog",
       "skitog",
-      "fotballtog",
+      "fotballtog/fanstog/supportertog",
       "tannstangbane",
       "skogsbane",
       "ringbane",
@@ -250564,7 +250674,7 @@
       "gummihjulstog",
       "snøryddingstog/sneplog-tog/snøplogtog",
       "skinneslipetog",
-      "førerløst tog/automatbane",
+      "førerløst tog",
       "skytrain",
       "krengetog",
       "bilbane",
@@ -250573,7 +250683,7 @@
       "gokartbane",
       "Vy-tog",
       "vossebanen",
-      "fjellbane",
+      "fjellbane/bergbane",
       "sidespor",
       "vippetog",
       "tyvtog",
@@ -250582,14 +250692,34 @@
       "kveldstog",
       "rushtidstog",
       "redningstog",
-      "brannslukningstog"
+      "brannslukningstog",
+      "høybane",
+      "chartertog",
+      "people mover/peoplemover",
+      "hybridtog",
+      "melketog",
+      "panoramatog",
+      "godsbane",
+      "skytoget",
+      "hurtigtog",
+      "undergrunnsbane",
+      "hestebane",
+      "sporvei",
+      "Krossobanen",
+      "luftseilbane",
+      "lekebane",
+      "brio-tog",
+      "togbane",
+      "gammeldags tog",
+      "miniatyrtog",
+      "automatbane",
+      "skiftetralle",
+      "TEE"
     ],
     "alias": {
       "trikk": [
-        "sporvei",
         "sporveistrikk",
         "hestesporvei",
-        "hestebane",
         "trikketog",
         "hestetrikk"
       ],
@@ -250619,7 +250749,6 @@
         "gondol"
       ],
       "kabelbane": [
-        "luftseilbane",
         "kabelbanen"
       ],
       "tbane": [
@@ -250627,10 +250756,10 @@
         "tunnelbana",
         "subway",
         "undergrunn",
-        "tube"
+        "tube",
+        "U-bane"
       ],
       "ekspresstog": [
-        "hurtigtog",
         "expresstog",
         "hastetog"
       ],
@@ -250653,16 +250782,27 @@
         "dieseldrevet tog"
       ],
       "godstog": [
-        "godsbane"
+        "gods"
       ],
       "flytog": [
-        "skytoget"
+        "tilbringertog"
       ],
       "smalsporetbane": [
         "smalsporbane"
       ],
       "leketog": [
         "legotog"
+      ],
+      "forstadsbane": [
+        "forstadstog"
+      ],
+      "motorvogn": [
+        "motorvogntog"
+      ],
+      "hoyhastighetstog": [
+        "høyhastighetsbane",
+        "høyfartstog",
+        "høyfartsbane"
       ]
     }
   },
@@ -250819,7 +250959,14 @@
       "Soledad",
       "Malambo",
       "San Andrés",
-      "Canaima"
+      "Canaima",
+      "Jaén",
+      "Honda",
+      "Barrancabermeja",
+      "Capurganá",
+      "Taganga",
+      "Aracataca",
+      "Huacachina"
     ],
     "alias": {
       "bogota": [
@@ -250830,22 +250977,22 @@
       ],
       "nazca": [
         "Nasca"
+      ],
+      "valenciavenezuela": [
+        "Valencia"
+      ],
+      "barcelonavenezuela": [
+        "Barcelona"
       ]
     }
   },
   "Nevn et ord som betyr «lat»": {
     "ekstra": [
       "dovendyr",
-      "bedagelig",
-      "inaktiv",
-      "initiativløs",
       "energiløs",
       "kraftløs",
-      "tiltaksløs",
       "tiltakløs",
       "trå",
-      "dorsk",
-      "dvask",
       "latsekk",
       "dovenlars",
       "sofapotet",
@@ -250864,11 +251011,10 @@
       "unmotivated",
       "drive dank",
       "slabbedask",
-      "lathans",
       "slappfisk",
       "unnasluntrer",
       "slack",
-      "giddeløs/giddesløs/Gidder ikke",
+      "giddeløs/giddesløs/Gidder ikke/ugidden/ikke giddende/ikke gidde/gidder ingenting",
       "tafatt",
       "tung i rumpa/tung i ræva/tung i baken",
       "arbeidsvegrende",
@@ -250884,7 +251030,6 @@
       "sen",
       "sein",
       "senrektig",
-      "slakk",
       "dovenpels",
       "giddaløs",
       "lat som et lass med gjedder",
@@ -250899,7 +251044,6 @@
       "lata",
       "sløvsinnet",
       "Døgenikt",
-      "Sidrumpa",
       "Sluntrete",
       "Sluntrende",
       "Uflittig",
@@ -250919,8 +251063,20 @@
       "Trantete",
       "Dovne seg",
       "Sluntre unna",
-      "Lite flittig"
-    ]
+      "Lite flittig",
+      "ambisjonsløs/uambisiøs/lite ambisiøs",
+      "sen i vendingen/sein i vendingen",
+      "seinfør/senfør",
+      "uenergisk/lite energisk"
+    ],
+    "alias": {
+      "treg": [
+        "treg som en padde"
+      ],
+      "dagdriver": [
+        "dagdrivende"
+      ]
+    }
   },
   "Nevn en kjent film med Keanu Reeves": {
     "ekstra": [
@@ -251025,7 +251181,6 @@
     "ekstra": [
       "Nissebanden i Grønland",
       "Pyrus i alletiders eventyr",
-      "Pagten",
       "Jesus & Josefine",
       "Jul på Vesterbro",
       "Alletiders jul",
@@ -251039,16 +251194,14 @@
       "Superhjältejul",
       "Barna Hedenhös uppfinner julen",
       "Tusen år till julafton",
-      "Trolltider",
       "Panik i tomteverkstan",
-      "Selmas saga",
+      "Selmas saga/Selma",
       "Skägget i brevlådan",
       "Mirakel",
       "Storm på Lugna gatan",
       "Tinkas juleeventyr/Tinka",
       "Brødrene Mortensens jul",
       "Jul i Valhal",
-      "Nissene på låven",
       "Jul på Sesam stasjon",
       "Vintergatan 5a",
       "Vintergatan 5b",
@@ -251062,7 +251215,7 @@
       "Pyrus på pletten",
       "Julestjerner",
       "Tvillingerne & Julemanden",
-      "Den anden side",
+      "Den anden side/Den andre siden",
       "Tinka og kongespillet",
       "Tinka og sorgens sværd",
       "Mikkel og guldkortet",
@@ -251076,7 +251229,7 @@
       "Historier fra hele verden",
       "Barnas førjulskalender",
       "Olsenbanden jr. – Første kupp/Olsenbanden jr.",
-      "Portveiens julekalender",
+      "Portveiens julekalender/Portveien 2",
       "Willys jul",
       "Jesus og Josefine",
       "Supernytts Julekalender",
@@ -251116,7 +251269,7 @@
       "Vinterbyøster",
       "Vumserne og juleforberedelser",
       "Kikkebakkeboligby",
-      "Fru Pigalopp og juleposten",
+      "Fru Pigalopp og juleposten/Fru Pigalopp/Fru Pigalopps jul",
       "Mumidalen",
       "Jul og grønne skove",
       "Torvet",
@@ -251126,7 +251279,7 @@
       "Den hemmelige tunnel",
       "Jul på Kronborg",
       "Jul i svinget",
-      "Julefandango 2008",
+      "Julefandango 2008/Julefandango",
       "Julefandango 2009",
       "Sebastians jul",
       "Den Anden Verden",
@@ -251246,7 +251399,10 @@
       ],
       "snofall": [
         "Snøfall 2",
-        "Snøfall 3"
+        "Snøfall 3",
+        "Snøfall 1",
+        "Snøfall sesong 1",
+        "Snøfall sesong 2"
       ],
       "juliskomakergata": [
         "Skomakergata"
@@ -251259,6 +251415,10 @@
       ],
       "julisvingen": [
         "Svingen"
+      ],
+      "vazelinahjulkalender": [
+        "Jul med Vazelina",
+        "Jul med Vazelina Bilopphøggers"
       ]
     }
   },
@@ -251271,7 +251431,7 @@
       "skuffelaster",
       "skrape/scraper/skraper",
       "jordskrape",
-      "vibroplate/platevibrator",
+      "vibroplate",
       "markvibrator",
       "stampemaskin/stamper",
       "asfaltfres",
@@ -251286,22 +251446,22 @@
       "vannbil",
       "drivstoffbil",
       "gassbil",
-      "spylebil/høytrykksspylerbil",
+      "spylebil/høytrykksspylerbil/spylevogn/høytrykksbil",
       "saltbil/strøbil",
       "grusbil",
       "sandstrøer",
-      "bilberger",
+      "bilberger/vinsjbil",
       "blokkbil",
       "flisbil",
       "grisebil/dyretransport",
-      "dyretransportbil",
+      "dyretransportbil/dyrebil",
       "kjølebil",
       "frysebil",
       "krokløftbil",
       "lastebilmontert lift",
       "stigebil",
       "monstertruck",
-      "lavloader/blokkvogn",
+      "lavloader",
       "flishugger",
       "stubbefres",
       "tråkkemaskin/pistemaskin",
@@ -251313,7 +251473,7 @@
       "malmbil",
       "gruvebil",
       "Caterpillar/Cat",
-      "MAN",
+      "MAN/MAN lastebil",
       "Mercedes-Benz Actros/Actros",
       "DAF",
       "Iveco",
@@ -251327,7 +251487,6 @@
       "JCB",
       "BelAZ",
       "pickup",
-      "frontlaster",
       "Doosan",
       "Kobelco",
       "Takeuchi",
@@ -251347,8 +251506,7 @@
       "sikteverk",
       "sorteringsverk",
       "rivningsmaskin",
-      "snøfreser",
-      "snøplog",
+      "snøplog/plog",
       "sugebil/slamsugebil",
       "krokløft",
       "Mercedes Actros",
@@ -251363,7 +251521,7 @@
       "brønnhenger",
       "spesialtransport",
       "slepvogn/påhengsvogn",
-      "betongsprøyte",
+      "betongsprøyte/sprøyterobot",
       "ulrikke",
       "beltekran",
       "travers",
@@ -251379,7 +251537,7 @@
       "Unimog",
       "glassbil",
       "Dynapac",
-      "hestetransport",
+      "hestetransport/hestebil",
       "tilhenger/anhenger",
       "postbil",
       "skurtresker",
@@ -251387,7 +251545,7 @@
       "lunnemaskin",
       "grøftemaskin",
       "riveskjær",
-      "rivningsrobot",
+      "rivningsrobot/demoleringsrobot",
       "skavler",
       "planbil",
       "maskintransport",
@@ -251399,13 +251557,40 @@
       "rendegraver",
       "steinhenger",
       "brobygger",
-      "boretårn"
+      "boretårn",
+      "kantklipper/kantslåmaskin/kantslåtter",
+      "tipphenger/dumperhenger",
+      "foodtruck",
+      "jordbor",
+      "Merlo",
+      "Tatra",
+      "isbil",
+      "veimerkingsbil/vegmerkingsbil/veimerkingsmaskin",
+      "snutebil",
+      "bergingsbil/redningsbil",
+      "tauebil",
+      "skyvemasttruck",
+      "teleskoptruck",
+      "sprengingsmaskin",
+      "containerbil",
+      "krokbil",
+      "budbil",
+      "feiebil",
+      "sementblander",
+      "feller",
+      "hogger",
+      "bensinbil",
+      "oljebil",
+      "blokkvogn",
+      "platevibrator",
+      "semihenger",
+      "rammeskinne",
+      "matbil",
+      "søppelbil"
     ],
     "alias": {
       "kranbil": [
         "lastebilkran",
-        "bergingsbil",
-        "tauebil",
         "kranlastebil",
         "hiab"
       ],
@@ -251414,12 +251599,10 @@
         "septikbil"
       ],
       "feiemaskin": [
-        "feiebil"
+        "gatefeier",
+        "kostebil"
       ],
-      "liftbil": [
-        "containerbil",
-        "krokbil"
-      ],
+      "liftbil": [],
       "knuser": [
         "knuseverk",
         "stein knuser"
@@ -251429,16 +251612,18 @@
         "plogbil"
       ],
       "renovasjonsbil": [
-        "komprimatorbil"
+        "komprimatorbil",
+        "bossbil"
       ],
       "betongbil": [
         "betongblandemaskin",
         "betongblandebil",
-        "sementblander"
+        "sementblanderbil"
       ],
       "valse": [
         "vibrorulle",
-        "vals"
+        "vals",
+        "trommel"
       ],
       "bulldoser": [
         "beltedoser"
@@ -251446,10 +251631,11 @@
       "pelemaskin": [
         "rammemaskin",
         "pælemaskin",
-        "rammeskinne"
+        "pæleramme"
       ],
       "asfaltutlegger": [
-        "asfaltmaskin"
+        "asfaltmaskin",
+        "asfaltleggemaskin"
       ],
       "hjullaster": [
         "laster"
@@ -251477,7 +251663,6 @@
         "trekkbil"
       ],
       "semitrailer": [
-        "semihenger",
         "semi"
       ],
       "vogntog": [
@@ -251486,13 +251671,10 @@
       ],
       "borerigg": [
         "borevogn",
-        "tunnelrigg",
-        "sprengingsmaskin"
+        "tunnelrigg"
       ],
       "gaffeltruck": [
-        "palletruck",
-        "skyvemasttruck",
-        "teleskoptruck"
+        "palletruck"
       ],
       "flatbil": [
         "flakbil"
@@ -251502,19 +251684,31 @@
       ],
       "traktorgraver": [
         "Backhoe"
-      ]
+      ],
+      "beltegraver": [
+        "larvegraver"
+      ],
+      "tankbil": [
+        "tankvogn"
+      ],
+      "tunnelboremaskin": [
+        "fullprofilmaskin"
+      ],
+      "groftegraver": [
+        "trencher"
+      ],
+      "hogstmaskin": []
     }
   },
   "Nevn et sted i Grenland": {
     "ekstra": [
-      "Gjerpen",
+      "Gjerpen/Gjerpensdalen",
       "Luksefjell",
       "Fossum",
       "Valebø",
       "Kongerød",
       "Bjørntvedt",
       "Myrene",
-      "Falkum",
       "Lundedalen",
       "Hollund",
       "Sneltvedt",
@@ -251522,19 +251716,16 @@
       "Snipetorp",
       "Mæla",
       "Bratsberg",
-      "Nenset",
       "Moflata",
       "Århus",
       "Tollnes",
       "Porsgrunnselva",
       "Skienselva",
-      "Telemarkskanalen",
       "Gunneklevfjorden",
       "Norsjø",
       "Vestre Porsgrunn",
       "Østre Porsgrunn",
       "Osebakken",
-      "Vallermyrene",
       "Kjølnes",
       "Frednes",
       "Strendene",
@@ -251548,7 +251739,6 @@
       "Herrestad",
       "Ibsenhuset",
       "Venstøp",
-      "Brekkeparken",
       "Skien kirke",
       "Klosterøya",
       "Kapitelberget",
@@ -251558,17 +251748,57 @@
       "Lunde",
       "Rognstranda",
       "Rødmyr",
-      "Kragerø"
+      "Norcem/Norcem Brevik/sementfabrikken",
+      "Wrightegaarden/Wrightegården",
+      "Krogshavn",
+      "Tangen",
+      "Porselensfabrikken/Porsgrund Porselen/Porselen/Porsgrunn porselen",
+      "Olavsberget/Olavsberget camping",
+      "Nylende",
+      "Moheim",
+      "Henrik Ibsen-museet/Ibsenmuseet/Henrik Ibsen museum",
+      "Skien fritidspark/Fritidsparken",
+      "Sykehuset Telemark/Telemark sykehus/Skien sykehus",
+      "Skagerak Arena/Falkum stadion",
+      "Bryggevannet",
+      "Lyngbakken",
+      "Strømdal",
+      "Stevneplassen",
+      "Jønnevald",
+      "Raschebakken",
+      "Kammerherreløkka",
+      "Porsgrunnsbrua",
+      "Ormefjorden",
+      "Oddane sand",
+      "Åsstranda",
+      "Brotorvet",
+      "Herkules",
+      "Arkaden",
+      "Rakkestadvannet",
+      "Fossing",
+      "Frierflogene",
+      "Frier Vest",
+      "Skrukkerød",
+      "Hovet/Hovet ring",
+      "Borgeåsen",
+      "Tråk",
+      "Lakssjø",
+      "Mykle",
+      "Bakkestranda",
+      "Rådhusplassen",
+      "Telemarksgata"
     ],
     "alias": {
       "heroya": [
         "Hydro Herøya"
+      ],
+      "eidanger": [
+        "Eidangerhalvøya"
       ]
     }
   },
   "Nevn et land som har arrangert fotball-VM for menn": {
     "ekstra": [
-      "Vest-Tyskland",
       "Paraguay"
     ]
   },
@@ -251618,7 +251848,12 @@
       "Shujaa",
       "Nne",
       "Tano",
-      "Gopher/Muldvarpen"
+      "Gopher/Muldvarpen",
+      "Azaad",
+      "Akua",
+      "Amara",
+      "Chigaru",
+      "Løvinnene"
     ],
     "alias": {
       "zazu": [
@@ -251630,7 +251865,9 @@
       ],
       "hyenene": [
         "Hyener",
-        "Shenzi Banzai og Ed"
+        "Shenzi Banzai og Ed",
+        "Hyene",
+        "hyeneflokken"
       ],
       "timon": [
         "Surikat",
@@ -251674,6 +251911,9 @@
       ],
       "onkelmax": [
         "Max"
+      ],
+      "sarafina": [
+        "Nalas mor"
       ]
     }
   },
@@ -251688,25 +251928,33 @@
       ],
       "peter": [
         "Peder",
-        "Apostelen Peter"
+        "Apostelen Peter",
+        "Disippelen Peter"
       ],
       "filip": [
         "Filippus"
       ],
       "taddeus": [
         "Judas Jakobsønn",
-        "Lebbeus"
+        "Lebbeus",
+        "Judas sønn av Jakob"
       ],
       "simon": [
         "Simon kananeeren",
-        "Simon ivreren"
+        "Simon ivreren",
+        "Simon Kananeus"
       ],
       "johannes": [
         "Johannes Sebedeussønn",
-        "Apostelen Johannes"
+        "Apostelen Johannes",
+        "Disippelen Johannes",
+        "Johannes sønn av Sebedeus"
       ],
       "paulus": [
-        "Saulus"
+        "Saulus",
+        "Saul fra Tarsos",
+        "Hedningenes apostel",
+        "Apostelen Paulus"
       ],
       "tomas": [
         "Doubting Thomas",
@@ -251716,7 +251964,12 @@
         "Vantro Tomas"
       ],
       "matteus": [
-        "Levi Matteus"
+        "Levi Matteus",
+        "Tolleren Matteus"
+      ],
+      "jakob": [
+        "Santiago",
+        "Jakob bror til Johannes"
       ]
     }
   },
@@ -251733,7 +251986,6 @@
       "prismekrone",
       "buelampe",
       "vinduslampe",
-      "adventsstake",
       "elektrisk lysestake",
       "fasadelys",
       "pullertlampe",
@@ -251742,13 +251994,13 @@
       "prosjektør",
       "innfelt spot",
       "skinnespot",
-      "sceneslys/scenelys",
+      "sceneslys/scenelys/konsertlys",
       "rampelys",
       "moving head",
-      "laser",
+      "laser/laserpeker",
       "laserlys",
-      "IR-lampe/varmelampe",
-      "infrarød lampe",
+      "IR-lampe/varmelampe/varmepære",
+      "infrarød lampe/infrarød",
       "solarium/sollampe",
       "vekstlampe/plantelys/vekstlys",
       "plantelampe",
@@ -251760,13 +252012,13 @@
       "karbidlampe/karbidlykt",
       "gruvelampe/sikkerhetslampe",
       "Davy-lampe",
-      "tranlampe/kole",
+      "tranlampe",
       "fettlampe",
       "talglys/talglampe",
       "gasslampe",
       "gassbluss",
       "bluss",
-      "nødbluss/nødrakett",
+      "nødbluss",
       "håndbluss",
       "signalbluss",
       "lysbøye",
@@ -251793,14 +252045,14 @@
       "nordlys/polarlys",
       "navigasjonslys",
       "signallampe",
-      "varsellys",
+      "varsellys/advarselslys/varselblink",
       "varsellampe",
-      "blålys/roterende lys",
+      "blålys/politilys",
       "rotorlys",
       "nødlys/exitlys",
       "ledelys",
       "exit-skilt/nødutgangsskilt",
-      "trafikklys/lyskryss",
+      "trafikklys",
       "fjernlys/langlys",
       "nærlys",
       "ryggelys",
@@ -251836,8 +252088,8 @@
       "kandelaber",
       "stormlykt",
       "benkebelysning",
-      "lyslist",
-      "lysstav/glowstick/knekklys/selvlysende pinne",
+      "lyslist/LED-lyslist/lysstrimmel",
+      "lysstav/glowstick/knekklys/selvlysende pinne/knekklyspinne",
       "kjøkkenbelysning/benkelys/underskapsbelysning",
       "birdy",
       "akvarielys",
@@ -251862,15 +252114,44 @@
       "wake-up light",
       "kontorlampe",
       "led-lampe",
-      "ledbar"
+      "ledbar",
+      "parkeringslys",
+      "kupélys/innvendig lys/innelys",
+      "alterlys",
+      "istapplys",
+      "bassenglys",
+      "skaplys/skapbelysning/kjøleskapslys",
+      "speillys/speilbelysning",
+      "ekstralys",
+      "svibue",
+      "Panthella",
+      "fyrlykt",
+      "ildflue",
+      "glo",
+      "luxo",
+      "utelys",
+      "diskokule",
+      "søkelys",
+      "flomlys",
+      "stadionlys",
+      "menora",
+      "lysdiode",
+      "maglite",
+      "kole",
+      "lyskryss",
+      "nødrakett",
+      "Aladdin-lampe",
+      "billys",
+      "petromax",
+      "LED-spot",
+      "neonrør",
+      "roterende lys"
     ],
     "alias": {
       "hodelykt": [
         "pannelampe"
       ],
-      "oljelampe": [
-        "Aladdin-lampe"
-      ],
+      "oljelampe": [],
       "glodepaere": [
         "glødelampe"
       ],
@@ -251878,9 +252159,7 @@
         "halogenlampe",
         "halogen"
       ],
-      "neonlys": [
-        "neonrør"
-      ],
+      "neonlys": [],
       "pendellampe": [
         "pendel"
       ],
@@ -251897,24 +252176,19 @@
         "julestjerne",
         "stjerne"
       ],
-      "utelampe": [
-        "utelys"
-      ],
+      "utelampe": [],
       "hagelampe": [
         "hagelys"
       ],
-      "lyskaster": [
-        "søkelys",
-        "flomlys",
-        "stadionlys"
-      ],
+      "lyskaster": [],
       "uvlampe": [
         "UV-lys",
-        "svartlys"
+        "svartlys",
+        "UV-lampe for negler"
       ],
       "parafinlampe": [
         "petroleumslampe",
-        "petromax"
+        "parafinlykt"
       ],
       "spotlight": [
         "spot"
@@ -251925,9 +252199,7 @@
       "baklys": [
         "baklykt"
       ],
-      "ledpaere": [
-        "lysdiode"
-      ],
+      "ledpaere": [],
       "lykt": [
         "lyslykt",
         "himmellykt",
@@ -251935,7 +252207,6 @@
         "gasslykt"
       ],
       "frontlys": [
-        "billys",
         "frontlykt"
       ],
       "lysekrone": [
@@ -251947,7 +252218,8 @@
       ],
       "lysror": [
         "lysstofrør",
-        "lysstoffrør"
+        "lysstoffrør",
+        "lysstoffpære"
       ],
       "gatelys": [
         "gatebelysning"
@@ -251957,10 +252229,11 @@
       ],
       "lysestake": [
         "sjuarmet lysestake",
-        "stake"
+        "stake",
+        "sjustake"
       ],
       "lommelykt": [
-        "maglite"
+        "ficklampa"
       ],
       "leselampe": [
         "leselys"
@@ -251970,6 +252243,26 @@
       ],
       "lysterapilampe": [
         "lysterapi"
+      ],
+      "lyslenke": [
+        "lysgirlander",
+        "girlander",
+        "lyskjede"
+      ],
+      "mane": [
+        "måneskinn"
+      ],
+      "sol": [
+        "sollys",
+        "dagslys"
+      ],
+      "bal": [
+        "glør",
+        "peisbål",
+        "sankthansbål"
+      ],
+      "stjerner": [
+        "stjernelys"
       ]
     }
   },
@@ -252042,9 +252335,6 @@
   "Nevn et sted i Namdalen": {
     "ekstra": [
       "Nærøysund",
-      "Nærøy",
-      "Fosnes",
-      "Namdalseid",
       "Medjå",
       "Kongsmoen",
       "Gravvik",
@@ -252054,7 +252344,6 @@
       "Mediå",
       "Skorovas",
       "Gjersvika",
-      "Limingen",
       "Huddingsvatnet",
       "Namsvatnet",
       "Namsvatn",
@@ -252069,7 +252358,7 @@
       "Gutvik",
       "Folda",
       "Foldafjorden",
-      "Namsfjorden",
+      "Namsfjorden/Namsenfjorden",
       "Nord-Statland",
       "Utvorda",
       "Kvaløysæter",
@@ -252084,8 +252373,33 @@
       "Elvalandet",
       "Klinga",
       "Sandvika",
-      "Ranemsletta"
-    ]
+      "Årgård",
+      "Namsos sykehus/sykehuset Namsos",
+      "Klompen/Bjørumsklompen/Bjørumsklumpen",
+      "Oasen/svømmehallen Oasen",
+      "Rock City",
+      "Høknes",
+      "Namdal folkehøgskole",
+      "Joma/Joma gruver",
+      "Tunnsjøguden",
+      "Rørvik lufthavn",
+      "Kystmuseet Norveg/Norveg/Kystmuseet",
+      "Nærøysundbrua",
+      "Marøysundbrua",
+      "Gløshaugen",
+      "Namsenbrua",
+      "Villa fyr",
+      "Hoddøya",
+      "Faksdal",
+      "Tøttdal",
+      "Skeisnesset",
+      "Namsen Laksakvarium/Laksakvariet"
+    ],
+    "alias": {
+      "joa": [
+        "Jøa kirke"
+      ]
+    }
   },
   "Nevn en låt av Travis Scott": {
     "ekstra": [
@@ -252217,7 +252531,8 @@
       "CHAMPAIN & VACAY/CHAMPAIN and VACAY",
       "Active",
       "Da Wizard",
-      "Praise God"
+      "Praise God",
+      "Hot (Remix)/Hot"
     ],
     "alias": {
       "lovegalorefeaturing": [
@@ -252244,7 +252559,6 @@
       "Enø",
       "Glænø",
       "Vejrø",
-      "Hesselø",
       "Sprogø",
       "Hjortø",
       "Skarø",
@@ -252275,7 +252589,13 @@
       "Flakfortet",
       "Trekroner",
       "Årø",
-      "Holmen"
+      "Holmen",
+      "Helnæs",
+      "Vorsø",
+      "Gavnø",
+      "Ormø",
+      "Middelgrunden",
+      "Slotø"
     ],
     "alias": {
       "vendsysselthy": [
@@ -252636,15 +252956,26 @@
       "mopedbil",
       "kjølebil",
       "caravan",
-      "begravelsesbil",
       "herregårdsvogn",
       "rullende råchassis",
-      "pontong"
+      "pontong",
+      "kombinertbil/kombinert bil",
+      "tudor/todørs sedan",
+      "flerbruksbil",
+      "storbil",
+      "maxitaxi",
+      "minivan",
+      "transportbil",
+      "van",
+      "camper",
+      "åpen bil",
+      "firehjulstrekker",
+      "gran turismo",
+      "flakbil"
     ],
     "alias": {
       "gt": [
-        "grand tourer",
-        "gran turismo"
+        "grand tourer"
       ],
       "keicar": [
         "kei-bil"
@@ -252657,20 +252988,17 @@
         "kassevogn"
       ],
       "minibuss": [
-        "minivan",
-        "storbil",
-        "maxitaxi",
         "kompakt mpv",
         "flerbruker",
         "monospace",
-        "monovolum"
+        "monovolum",
+        "niseter"
       ],
       "doublecab": [
         "pickup med crew cab",
         "crew cab"
       ],
       "bobil": [
-        "camper",
         "campervan",
         "campingbil"
       ],
@@ -252680,12 +253008,13 @@
       "kabriolet": [
         "convertible",
         "bil med kaleche",
-        "åpen bil",
         "cab",
         "kabrio",
         "cabrio",
         "drophead",
-        "cabriolet"
+        "cabriolet",
+        "kalesje",
+        "kalesjebil"
       ],
       "stasjonsvogn": [
         "estate",
@@ -252694,7 +253023,8 @@
         "touring",
         "avant",
         "variant",
-        "stasjonær"
+        "stasjonær",
+        "stasjonsbil"
       ],
       "sedan": [
         "saloon",
@@ -252710,7 +253040,10 @@
         "kombibil",
         "5-dørs kombi",
         "kombivogn",
-        "combi"
+        "combi",
+        "femdørs kombi",
+        "tredørs kombi",
+        "3-dørs kombi"
       ],
       "fastback": [
         "fastback coupé"
@@ -252719,7 +253052,6 @@
         "kompakt"
       ],
       "terrengbil": [
-        "firehjulstrekker",
         "firehjulstrekk",
         "landcruiser"
       ],
@@ -252730,17 +253062,27 @@
       "varebil": [
         "varevogn",
         "kastenwagen",
-        "transportbil",
         "transporter"
       ],
       "suv": [
         "el-suv"
       ],
       "coupe": [
-        "coupé cabriolet"
+        "coupé cabriolet",
+        "to-dørs coupé",
+        "todørs coupé"
       ],
       "pickup": [
         "pickup med dobbelkabin"
+      ],
+      "toseter": [
+        "2-seter"
+      ],
+      "sportsbil": [
+        "sportsvogn"
+      ],
+      "smabil": [
+        "liten bil"
       ]
     }
   },
@@ -252968,26 +253310,26 @@
     "ekstra": [
       "snøskjerm",
       "le-vegg av snø/levegg",
-      "snøbar/snøbarn",
-      "snøsofa",
+      "snøbar/snøbarn/bardisk/disk",
+      "snøsofa/sittegruppe",
       "snøseng",
       "skibakke",
       "skiløype/løype",
       "slalåmbakke",
       "bigair",
       "snøfamilie",
-      "snøkrokodille",
+      "snøkrokodille/krokodille",
       "snøskilpadde",
       "snøhval",
       "snøsel",
       "snøpingvin/pingvin",
       "snørein",
       "snøelg",
-      "snøgris",
+      "snøgris/gris",
       "snøbil/bil",
       "snøbåt",
-      "snøtog",
-      "snøfly",
+      "snøtog/tog",
+      "snøfly/fly",
       "snøby",
       "snøkake/snøkaker",
       "snøhjerte",
@@ -252995,29 +253337,29 @@
       "snøtrone/trone",
       "iskirke",
       "snønisse",
-      "snøblokker",
-      "snøløve",
+      "snøblokker/snømurstein/blokker/snøterning",
+      "snøløve/løve",
       "snødinosaur/dinosaur",
       "snøballpyramide",
-      "Olaf",
-      "snøkanin/kanin",
+      "Olaf/snø-Olaf",
+      "snøkanin/kanin/snøhare",
       "båt",
       "skip/piratskip",
       "traktor",
-      "kake",
+      "kake/bursdagskake",
       "sofa",
       "peis",
       "bålplass",
       "kjøkken",
       "scene",
       "restaurant",
-      "demning/dam",
+      "demning",
       "skøytebane",
       "snowboardpark",
       "søyle",
       "fuglebord",
       "hundehus",
-      "monster",
+      "monster/snømonster",
       "spøkelse",
       "Eiffeltårnet",
       "brannbil",
@@ -253034,13 +253376,13 @@
       "hinderløype",
       "snøhopp",
       "skispor",
-      "snøelefant",
+      "snøelefant/elefant",
       "gapahuk",
-      "vindskjerm",
+      "vindskjerm/vindmur/vindskjul",
       "leskur",
       "bålgrop",
       "snøpai",
-      "tribune",
+      "tribune/amfi",
       "voll",
       "haug",
       "sperring",
@@ -253051,7 +253393,7 @@
       "hest",
       "måne",
       "portal",
-      "bue",
+      "bue/buegang",
       "bueport",
       "kunst",
       "nisse",
@@ -253065,21 +253407,72 @@
       "isvei",
       "garasje",
       "forsvarsmur",
-      "kulisse"
+      "kulisse",
+      "snøansikt/ansikt/hode/snøhode",
+      "snøbaby/baby",
+      "skicrossbane/skicross-bane",
+      "skileikanlegg/skileik",
+      "snøslange/slange/snøorm",
+      "snøfugl/fugl/snøugle",
+      "delfin/snødelfin",
+      "Mikke Mus",
+      "romskip/snørakett",
+      "grillplass",
+      "port/snøport",
+      "barrikade/vernemur",
+      "hi/bjørnehi/dyrehi/snøhi",
+      "telt/snøtelt/snølavvo",
+      "dukkehus",
+      "vulkan/snøvulkan",
+      "fjell/snøfjell",
+      "iskrem",
+      "stjerne/snøstjerne",
+      "bokstaver",
+      "snørobot/robot",
+      "snøtre",
+      "bilbane",
+      "snøblomst/blomst/snørose",
+      "snøsnegle/snegle",
+      "snørev/rev",
+      "snøulv/ulv",
+      "snømus/mus",
+      "snøbunker/bunker",
+      "grotte",
+      "snøfestning",
+      "forsvarsverk",
+      "hus",
+      "snøjente",
+      "rampe",
+      "rutsjebane",
+      "kapell",
+      "kube",
+      "bamse",
+      "hare",
+      "ugle",
+      "statue",
+      "snømonument",
+      "vikingskip",
+      "rakett",
+      "lavvo",
+      "orm",
+      "dam"
     ],
     "alias": {
       "snokvinne": [
         "snødame",
         "snøkone",
-        "snøkjerring"
+        "snøkjerring",
+        "kone",
+        "dame"
       ],
       "snomann": [
-        "snøgubbe"
+        "snøgubbe",
+        "mann",
+        "menneske",
+        "snøgutt"
       ],
       "snofort": [
-        "snøfestning",
         "festning",
-        "forsvarsverk",
         "fort"
       ],
       "snoskanse": [
@@ -253087,11 +253480,12 @@
       ],
       "snobjorn": [
         "snøbamse",
-        "bamse"
+        "bjørn"
       ],
       "snohule": [
         "snøgrotte",
-        "hule"
+        "hule",
+        "krypinn"
       ],
       "akebakke": [
         "kjelkebakke"
@@ -253102,7 +253496,6 @@
         "isslott"
       ],
       "snohytte": [
-        "hus",
         "hytte"
       ],
       "snolabyrint": [
@@ -253136,13 +253529,12 @@
         "bar"
       ],
       "snokirke": [
-        "kirke",
-        "kapell"
+        "kirke"
       ],
       "hopp": [
-        "rampe",
         "snørampe",
-        "skihopp"
+        "skihopp",
+        "big jump"
       ],
       "bivuakk": [
         "nødbivuakk"
@@ -253151,10 +253543,25 @@
         "dokkgrop"
       ],
       "snolykt": [
-        "lykt"
+        "lykt",
+        "islykt"
       ],
       "snoskulptur": [
-        "statue"
+        "buste",
+        "byste",
+        "portrett"
+      ],
+      "ishotell": [
+        "Sorrisniva"
+      ],
+      "snolandsby": [
+        "iglolandsby"
+      ],
+      "snohus": [
+        "ishus"
+      ],
+      "snokatt": [
+        "katt"
       ]
     }
   },
@@ -253162,13 +253569,12 @@
     "ekstra": [
       "Antonius den store/Antonius eremitten",
       "Johannes",
-      "Tomas/Thomas",
+      "Tomas/Thomas/Apostelen Thomas",
       "Filip",
       "Simon",
       "Judas Taddeus/Taddeus",
       "Matthias/Mattias",
       "Barnabas",
-      "Maria Magdalena",
       "Lasarus",
       "Nikodemus",
       "Josef av Arimatea",
@@ -253178,7 +253584,7 @@
       "Sakarias",
       "Joakim",
       "Olga/Olga av Kyiv/Olga av Kiev",
-      "Vladimir/Vladimir den hellige",
+      "Vladimir/Vladimir den hellige/Vladimir den store",
       "Boris og Gleb",
       "Sergej av Radonezj/Sergius",
       "Serafim av Sarov",
@@ -253186,7 +253592,7 @@
       "Nino",
       "Gregor av Nyssa",
       "Gregor av Nazianz",
-      "Johannes Krysostomos",
+      "Johannes Krysostomos/Johannes Chrysostomos",
       "Polykarp",
       "Ignatius av Antiokia",
       "Justin Martyr",
@@ -253201,7 +253607,7 @@
       "Dorothea",
       "Helena",
       "Konstantin",
-      "Monika",
+      "Monika/Santa Monica",
       "Hilarius",
       "Aidan",
       "Cuthbert",
@@ -253305,7 +253711,6 @@
       "Thorfinn av Hamar",
       "Ingrid av Skänninge",
       "Knud Lavard/Knud",
-      "Sankt Nikolaus/Nikolas/Nikolai",
       "Bernhard av Clairvaux",
       "Klara av Assisi",
       "Elisabeth av Thüringen",
@@ -253323,7 +253728,7 @@
       "Erasmus",
       "Pantaleon",
       "Ottilia",
-      "Walburga",
+      "Walburga/Valborg",
       "Corbinian",
       "Lambert",
       "Remigius",
@@ -253334,19 +253739,37 @@
       "Xavier",
       "Fransiskus",
       "Maria Goretti",
-      "Eustachius"
+      "Eustachius",
+      "Tarcisius",
+      "Titus Brandsma",
+      "Kristina",
+      "Eulalia",
+      "Nikolaj II/Tsar Nikolaj II/Tsar Nikolai II",
+      "Kyrillos og Metodios",
+      "Sava",
+      "Ragnvald jarl/Ragnvald Orknøyjarl",
+      "Juliana",
+      "Vilhelm",
+      "Isidor av Sevilla",
+      "Uriel",
+      "Mauritius/Moritz/St. Moritz",
+      "Marinus/San Marino",
+      "Bernardin av Siena/San Bernardino"
     ],
     "alias": {
       "peter": [
         "Petrus",
-        "Simon Peter"
+        "Simon Peter",
+        "San Pedro"
       ],
       "maria": [
         "Jomfru Maria",
-        "Madonna"
+        "Madonna",
+        "Santa Maria"
       ],
       "antonius": [
-        "Antonius av Padova"
+        "Antonius av Padova",
+        "San Antonio"
       ],
       "benedikt": [
         "Benedikt av Nursia"
@@ -253380,7 +253803,9 @@
         "Ludvig IX"
       ],
       "lucia": [
-        "Lucy"
+        "Lucy",
+        "Hellige Lucia",
+        "Den hellige Lucia"
       ],
       "sanktpatrick": [
         "Patrick av Irland"
@@ -253408,7 +253833,8 @@
       ],
       "mikael": [
         "Sankt Michael",
-        "Erkeengelen Mikael"
+        "Erkeengelen Mikael",
+        "Mikael erkeengelen"
       ],
       "pio": [
         "Padre Pio",
@@ -253438,7 +253864,8 @@
       ],
       "fransavassisi": [
         "Frans fra Assisi",
-        "Franciskus"
+        "Franciskus",
+        "San Francisco"
       ],
       "sanktvalentin": [
         "St. Valentin"
@@ -253447,7 +253874,8 @@
         "Augustinus"
       ],
       "erikdenhellige": [
-        "Sankt Erik"
+        "Sankt Erik",
+        "Erik"
       ],
       "johannespaulii": [
         "Pave Johannes Paul"
@@ -253456,11 +253884,28 @@
         "Thérèse"
       ],
       "eystein": [
-        "Øystein Erlendsson"
+        "Øystein Erlendsson",
+        "Erkebiskop Eystein"
       ],
       "wenceslas": [
         "Václav",
         "Wenzel"
+      ],
+      "markus": [
+        "San Marco"
+      ],
+      "paulus": [
+        "São Paulo"
+      ],
+      "dominikus": [
+        "Santo Domingo"
+      ],
+      "sunniva": [
+        "Hellige Sunniva",
+        "Den hellige Sunniva"
+      ],
+      "birgitta": [
+        "Brita"
       ]
     }
   },
@@ -253485,18 +253930,18 @@
       "boot/ølstøvel",
       "yard glass",
       "horn/drikkehorn",
-      "sake-kopp/ochoko",
+      "sake-kopp",
       "guinomi",
       "yunomi",
       "matcha-skål/chawan",
       "teskål",
       "tebolle",
       "café au lait-skål",
-      "cortadoglass",
+      "cortadoglass/cortadokopp",
       "gibraltar-glass",
       "toddyglass",
       "gløggkopp",
-      "punsjkopp",
+      "punsjkopp/punsjglass",
       "punsjebolle",
       "eggnog-kopp",
       "hurricane-glass",
@@ -253507,7 +253952,7 @@
       "Nick & Nora-glass",
       "prosecco-glass",
       "Bordeaux-glass",
-      "Burgunder-glass",
+      "Burgunder-glass/bourgogneglass",
       "Chardonnay-glass",
       "dessertvinsglass",
       "madeiraglass",
@@ -253527,13 +253972,13 @@
       "kobberkopp",
       "porselenskopp",
       "bonechina-kopp",
-      "dåpskopp/dåpsbeger",
-      "sugerørkopp",
+      "dåpskopp",
+      "sugerørkopp/kopp med sugerør",
       "gral/Den hellige gral",
       "suppekopp/sippekopp",
       "buljongkopp",
       "sjokoladekopp",
-      "Duralex",
+      "Duralex/duralexglass",
       "Picardie",
       "Kartio",
       "Aino Aalto",
@@ -253546,27 +253991,27 @@
       "støvelglass",
       "bålkopp",
       "stålkopp",
-      "syltetøyglass",
+      "syltetøyglass/syltetøykopp",
       "norgesglass/mason jar",
       "smoothieglass",
       "milkshakeglass",
-      "keramikkopp",
+      "keramikkopp/steintøykopp/leirkopp",
       "bestemorkopp/koppen til mormor",
       "dukkekopp",
-      "målekopp/dl-mål",
+      "målekopp",
       "stettglass/glass med stett",
       "teglass",
       "barneglass",
-      "isglass",
+      "isglass/iskremglass/sorbetglass",
       "Starbucks-kopp",
       "tåteflaske",
-      "dessertglass/desserglass",
+      "dessertglass/desserglass/dessertskål",
       "gullkopp",
       "bursdagskopp",
       "bestefarkopp/farfars kopp",
       "pilsnerglass",
       "grogglass",
-      "gløggglass",
+      "gløggglass/toddykopp",
       "matchabolle",
       "calabash",
       "riedel-glass",
@@ -253574,8 +254019,40 @@
       "to go-kopp",
       "pub-glass",
       "kopp med hank",
-      "tannkrus",
-      "tannbørsteglass"
+      "tannkrus/tannkremglass/tannpussglass",
+      "tannbørsteglass",
+      "macchiatoglass/macchiatokopp",
+      "medisinbeger/medisinkopp/medisinglass",
+      "pappakopp/farkopp/verdens beste pappa-kopp",
+      "spritzglass/aperol spritz-glass",
+      "iskaffeglass",
+      "gjenbrukskopp/gjenbrukbar kopp",
+      "sølvkopp",
+      "dobbeltvegget glass",
+      "Iittala-glass",
+      "hadelandsglass/Hadeland-glass",
+      "munnblåst glass",
+      "slipt glass",
+      "farget glass",
+      "piknikglass/picnicglass",
+      "kjenge",
+      "whiskyglass",
+      "bourbonglass",
+      "brennevinsglass",
+      "turkopp",
+      "kåse",
+      "ochoko",
+      "drikkeglass",
+      "reisekopp",
+      "termosglass",
+      "målebeger",
+      "eggekopp",
+      "dl-mål",
+      "dåpsbeger",
+      "tequilaglass",
+      "papirbeger",
+      "metallkopp",
+      "tannglass"
     ],
     "alias": {
       "highball": [
@@ -253587,8 +254064,7 @@
       ],
       "shotglass": [
         "shot",
-        "shotsglass",
-        "tequilaglass"
+        "shotsglass"
       ],
       "pint": [
         "pintglass"
@@ -253603,18 +254079,20 @@
       "termokrus": [
         "termokopp",
         "termoskopp",
-        "termosglass"
+        "YETI",
+        "Contigo"
       ],
       "kuksa": [
         "kåsa",
-        "kåse",
         "guksi",
-        "turkopp"
+        "trebeger"
       ],
       "champagneglass": [
         "sjampanjeglass",
         "champagnefløyte",
-        "cavaglass"
+        "cavaglass",
+        "bobleglass",
+        "musserende glass"
       ],
       "cognacglass": [
         "konjakkglass"
@@ -253622,19 +254100,15 @@
       "latteglass": [
         "latte macchiato-glass"
       ],
-      "vannglass": [
-        "drikkeglass"
-      ],
+      "vannglass": [],
       "olsejdel": [
         "ølseidel",
         "seidel"
       ],
       "dramglass": [
-        "whiskyglass",
         "lowball",
-        "bourbonglass",
         "drammeglass",
-        "brennevinsglass"
+        "dram"
       ],
       "kaffekopp": [
         "americano-kopp"
@@ -253645,7 +254119,9 @@
       "beger": [
         "isbeger",
         "sølvbeger",
-        "nattverdsbeger"
+        "nattverdsbeger",
+        "drikkebeger",
+        "drikkekar"
       ],
       "tutekopp": [
         "babykopp"
@@ -253654,7 +254130,8 @@
         "lowballglass"
       ],
       "pappkrus": [
-        "papkrus"
+        "papkrus",
+        "pappbeger"
       ],
       "tekopp": [
         "lattekopp"
@@ -253662,6 +254139,25 @@
       "krus": [
         "keramikkrus",
         "tiki-krus"
+      ],
+      "sjampanjeskal": [
+        "champagnekopp"
+      ],
+      "espressokopp": [
+        "espressoglass"
+      ],
+      "olkrus": [
+        "ølbeger"
+      ],
+      "blikkopp": [],
+      "moominkopp": [
+        "mummikrus"
+      ],
+      "pokal": [
+        "gobletter"
+      ],
+      "menskopp": [
+        "menstruasjonskopp"
       ]
     }
   },
@@ -253696,7 +254192,7 @@
       "Bacan",
       "Morotai",
       "Gebe",
-      "Seribu/Tusenøyene/Kepulauan Seribu",
+      "Seribu/Tusenøyene/Kepulauan Seribu/Tusen øyer/Thousand Islands",
       "Padar",
       "Adonara",
       "Solor",
@@ -253721,7 +254217,6 @@
       "Lingga",
       "Singkep",
       "Enggano",
-      "Krakatau/Krakatoa",
       "Anak Krakatau",
       "Panaitan",
       "Pagai",
@@ -253773,7 +254268,22 @@
       "Molukkene/Moluccas",
       "Nusa Tenggara",
       "Små Sundaøyene",
-      "Store Sundaøyene"
+      "Store Sundaøyene",
+      "Kanawa",
+      "Kelor",
+      "Samosir",
+      "Karimata",
+      "Batuøyene/Batu",
+      "Tello",
+      "Rupat",
+      "Bengkalis",
+      "Laut",
+      "Nunukan",
+      "Tarakan",
+      "Sebatik",
+      "Rakata",
+      "Tinjil",
+      "Serangan/Turtle Island"
     ],
     "alias": {
       "sangihe": [
@@ -253799,12 +254309,14 @@
       ],
       "timor": [
         "Vest-Timor"
+      ],
+      "mentawai": [
+        "Mentawaiøyene"
       ]
     }
   },
   "Nevn en film med Dwayne Johnson": {
     "ekstra": [
-      "Fast & Furious 6/Fast 6/Furious 6/F&F 6/Fast Six/FF6",
       "Empire State",
       "Planet 51",
       "Reno 911!: Miami/Reno 911!",
@@ -253823,7 +254335,8 @@
     ],
     "alias": {
       "jumanji": [
-        "Jumanji: Welcome to the Jungle"
+        "Jumanji: Welcome to the Jungle",
+        "Jumanji 2"
       ],
       "hobbsshaw": [
         "Fast & Furious Presents: Hobbs & Shaw",
@@ -253899,30 +254412,26 @@
       "gafle i seg",
       "gafle innpå",
       "slenge i seg",
-      "hive i seg",
+      "hive i seg/hive nedpå",
       "sluke i seg/Suge i seg",
-      "stappe i seg/Stappe trynet",
       "proppe i seg",
       "kjøre i seg",
       "få i seg",
       "fylle seg",
       "mæske seg",
-      "meske seg",
       "holde måltid",
       "ta et måltid",
       "ta seg en bit",
       "få seg en bit",
       "spise seg mett",
-      "spise frokost",
-      "spise lunsj",
+      "spise frokost/ta frokost",
+      "spise lunsj/lunche",
       "spise kveldsmat",
       "gresse",
       "pirke i maten",
       "lange i seg",
       "ete seg mett",
       "glefse i seg",
-      "jafse",
-      "jafse i seg",
       "consume",
       "ingest",
       "nosh",
@@ -253945,10 +254454,8 @@
       "ta næring",
       "innta føde",
       "ta til seg mat",
-      "konsumere",
       "nære seg",
       "ernære seg",
-      "beite",
       "smovse",
       "trøstespise",
       "overspise",
@@ -253957,17 +254464,15 @@
       "eta",
       "kaste i seg/Kaste innpå",
       "nasse",
-      "forsyne seg",
       "slå i seg",
       "gafle",
       "tafle",
       "nom nom",
       "äta",
-      "ta til seg",
       "knaske på",
       "guffe i seg/guffe",
       "hogge innpå/hogge i seg",
-      "trøkke i seg/trykke i seg/trøkke innpå",
+      "trøkke i seg/trykke i seg/trøkke innpå/trøkke nedpå/trøkke ned",
       "dytte i seg/dytte innpå",
       "tylle i seg",
       "lesse innpå/lesse i seg",
@@ -253979,7 +254484,7 @@
       "skofle i seg/skofle innpå",
       "gå til bords",
       "ta for seg/ta for seg av maten",
-      "spise ute/gå ut og spise",
+      "spise ute",
       "slikke i seg",
       "knekke i seg/knekke",
       "brunsje",
@@ -253991,7 +254496,7 @@
       "storspise/storete",
       "moffe/moffe i seg",
       "gape over",
-      "mums/namnam/nam nam",
+      "mums",
       "chomp",
       "grub/grub up",
       "grab a bite",
@@ -254012,7 +254517,23 @@
       "Gyve løs på maten/Gå løs på maten",
       "Kaste seg over maten",
       "Innhale maten/Inhalere",
-      "Støvsuge i seg"
+      "Støvsuge i seg",
+      "fø seg/fø",
+      "gasse seg",
+      "godte seg",
+      "tømme tallerkenen/renske tallerkenen",
+      "pælme i seg",
+      "få noe i skrotten",
+      "slurpe i seg/slubre i seg/slubre",
+      "velte i seg/velte innpå",
+      "ta innpå",
+      "stappe kjeften",
+      "glufse/glufse i seg/gluffe innpå",
+      "gjøre seg til gode",
+      "sette kjeven i",
+      "gå ut og spise",
+      "namnam",
+      "tømme fatet"
     ],
     "alias": {
       "smake": [
@@ -254029,16 +254550,15 @@
       ],
       "fyllemagen": [
         "Fylle vomma"
+      ],
+      "spisemiddag": [
+        "ha middag"
       ]
     }
   },
   "Nevn et sted på Haugalandet": {
     "ekstra": [
       "Skudenes",
-      "Ferkingstad",
-      "Visnes",
-      "Vormedal",
-      "Norheim",
       "Kolnes",
       "Sævelandsvik",
       "Sandve",
@@ -254059,7 +254579,6 @@
       "Bakarøy",
       "Kvala",
       "Skeisvatnet",
-      "Raglamyr",
       "Lillesund",
       "Valevåg",
       "Auklandshamn",
@@ -254074,7 +254593,6 @@
       "Langfoss",
       "Åkrafjorden",
       "Hervik",
-      "Frakkagjerd",
       "Førland",
       "Grinde",
       "Dueland",
@@ -254105,10 +254623,67 @@
       "Olavskirken på Avaldsnes/Olavskirken",
       "Bukkøy",
       "Vikingegarden",
-      "Sauda",
-      "Bømlo",
-      "Mosterhamn"
-    ]
+      "Mosterhamn",
+      "Skåredalen",
+      "Arsvågen/Arsvågen ferjekai",
+      "Røværsholmen",
+      "Åkrasanden",
+      "Stavasanden",
+      "Sletta",
+      "Bukkøya",
+      "Fem dårlige jomfruer/Fem dårlege jomfruer",
+      "Indre kai/Inner Quay",
+      "Vår Frelsers kirke",
+      "Edda kino",
+      "Hasseløybrua",
+      "Gard/Gard kirke",
+      "Årabrot/Årabrotsvingen",
+      "Tonjer fyr/Tonjer",
+      "Oasen/Oasen storsenter",
+      "Amanda storsenter/Amanda",
+      "Markedet",
+      "Skåre",
+      "Solvang",
+      "Østhusneset",
+      "Stol",
+      "Sandvesanden/Sandvesand",
+      "Mælandsgården",
+      "Syreneset",
+      "Liknes",
+      "Fosnøyna",
+      "Fosen/Fosenhalvøya",
+      "Karmøytunnelen",
+      "T-forbindelsen",
+      "Boknafjorden",
+      "Boknasundbrua",
+      "Himakånå",
+      "Svandalen",
+      "Allmannajuvet",
+      "Saudafjorden",
+      "Åkrafjordtunnelen",
+      "Etnefjellet",
+      "Tysværtunet",
+      "Stemnestaden",
+      "Padlane",
+      "Haugaland næringspark",
+      "Årvik",
+      "Salhus/Salhusbrua",
+      "Flotmyr",
+      "Garpaskjærskaien/Garpaskjær",
+      "Aibel"
+    ],
+    "alias": {
+      "haraldshaugen": [
+        "Haraldsstøtten",
+        "Haraldsstøtta"
+      ],
+      "olen": [
+        "Ølen sentrum"
+      ],
+      "etne": [
+        "Etne sentrum"
+      ]
+    }
   },
   "Nevn en hinduistisk gud eller gudinne": {
     "ekstra": [
@@ -254247,7 +254822,7 @@
       "stekeovnform",
       "kakeform",
       "springform",
-      "bundtform/kugelhopf-form",
+      "bundtform",
       "savarinform",
       "terrinform/terrine",
       "paiform",
@@ -254255,7 +254830,7 @@
       "quicheform",
       "gratengform/gratengfat",
       "lasagneform",
-      "suffléform/ramekin",
+      "suffléform",
       "tortillapanne",
       "tava/tawa",
       "comal",
@@ -254284,10 +254859,10 @@
       "kokekar",
       "tekjele/fløytekjele",
       "sandbakkeform",
-      "multicooker/Instant Pot",
-      "tryllegryte/høykasse",
+      "multicooker",
+      "tryllegryte",
       "kokesett",
-      "Trangia",
+      "Trangia/Trangia-kjele",
       "stormkjøkken",
       "stekebrett",
       "kobberpanne",
@@ -254348,15 +254923,47 @@
       "hvalgryte",
       "induksjonsgryte",
       "fårikålgryte",
-      "elggryte"
+      "elggryte",
+      "saltpanne",
+      "vaffelpanne",
+      "hamburgerpanne/burgerpanne",
+      "baconpanne",
+      "firkantet panne/rektangulær panne",
+      "ølgryte",
+      "popcorngryte/popkornpanne/popcornpanne",
+      "tarte tatin-panne",
+      "granittpanne",
+      "titanpanne",
+      "høykantet panne/høy panne/dyp panne/dyp stekepanne",
+      "bunnpanne/oljepanne",
+      "De Buyer",
+      "familiegryte",
+      "brødgryte",
+      "kugelhopf-form",
+      "ramekin",
+      "bålgryte",
+      "muurikka",
+      "bålkjele",
+      "pulled pork-gryte",
+      "sautergryte",
+      "brasseringsgryte",
+      "lammegryte",
+      "støpejern",
+      "leirgryte",
+      "høykasse",
+      "elektrisk panne",
+      "vannbad",
+      "frityrkoker",
+      "Instant Pot",
+      "biffpanne"
     ],
     "alias": {
       "jernpanne": [
-        "støpejernspanne",
-        "støpejern"
+        "støpejernspanne"
       ],
       "dampkoker": [
-        "dampgryte"
+        "dampgryte",
+        "damper"
       ],
       "kjele": [
         "kokekjele",
@@ -254372,7 +254979,9 @@
       ],
       "wok": [
         "wokpanne",
-        "wokgryte"
+        "wokgryte",
+        "elektrisk wok",
+        "grillwok"
       ],
       "langpanne": [
         "ovnspanne"
@@ -254381,10 +254990,7 @@
         "non-stick panne",
         "tefalpanne"
       ],
-      "saucier": [
-        "sautergryte",
-        "brasseringsgryte"
-      ],
+      "saucier": [],
       "pannekakepanne": [
         "pannekakejern"
       ],
@@ -254398,18 +255004,17 @@
       ],
       "stekepanne": [
         "elektrisk stekepanne",
-        "elektrisk panne",
         "gjenstekingspanne",
         "rund panne",
         "røropanne",
         "firkantet stekepanne"
       ],
       "slowcooker": [
-        "pulled pork-gryte",
         "crock-pot"
       ],
       "grillpanne": [
-        "støpejernsgrillpanne"
+        "støpejernsgrillpanne",
+        "rillepanne"
       ],
       "tagine": [
         "tajine"
@@ -254418,13 +255023,65 @@
         "blinispanne"
       ],
       "stalpanne": [
-        "karbonstålpanne"
+        "karbonstålpanne",
+        "rustfri panne"
       ],
       "aebleskiverpanne": [
-        "æbleskivepanne"
+        "æbleskivepanne",
+        "ebelskiverpanne"
       ],
       "takke": [
-        "pannekaketakke"
+        "pannekaketakke",
+        "takkepanne",
+        "steketakke"
+      ],
+      "lecreuset": [
+        "støpejernsgryte fra Le Creuset"
+      ],
+      "friteringsgryte": [
+        "frityrpanne",
+        "frityr"
+      ],
+      "emaljegryte": [
+        "emaljepanne"
+      ],
+      "pizzapanne": [
+        "pizzaform"
+      ],
+      "paellapanne": [
+        "paella"
+      ],
+      "romertopf": [
+        "leirpotte",
+        "leirform",
+        "schlemmertopf"
+      ],
+      "dobbeltkoker": [
+        "vannbadkjele"
+      ],
+      "fonduegryte": [
+        "fondue",
+        "fonduesett"
+      ],
+      "melkekjele": [
+        "melkekoker",
+        "melkekokker"
+      ],
+      "pastagryte": [
+        "spagettigryte"
+      ],
+      "balpanne": [
+        "muurikkapanne"
+      ],
+      "turpanne": [
+        "speiderpanne",
+        "campingpanne"
+      ],
+      "traktorpanne": [
+        "traktør"
+      ],
+      "kjottgryte": [
+        "viltgryte"
       ]
     }
   },
@@ -254438,28 +255095,28 @@
       "Collegi de les Teresianes",
       "Colònia Güell",
       "Cripta Güell",
-      "Mies van der Rohe-paviljongen/Barcelona-paviljongen",
+      "Mies van der Rohe-paviljongen/Barcelona-paviljongen/Pavelló Mies van der Rohe",
       "CaixaForum",
       "Plaça d'Espanya/Plaza España",
-      "Arenas/Las Arenas",
+      "Arenas/Las Arenas/tyrefekterarena",
       "Montjuïc-kirkegården",
-      "Jardí Botànic",
-      "Anella Olímpica",
+      "Jardí Botànic/botanisk hage",
+      "Anella Olímpica/OL-anlegget",
       "Palau Sant Jordi",
       "Torre de Comunicacions de Montjuïc/Calatrava-tårnet",
-      "Piscines Bernat Picornell",
-      "Funicular de Montjuïc",
+      "Piscines Bernat Picornell/svømmestadion/hoppbassenget",
+      "Funicular de Montjuïc/funicularen",
       "Port Cable/Transbordador Aeri",
       "Torre Sant Sebastià",
       "Torre Jaume I",
       "Maremagnum",
       "Rambla de Mar",
       "Moll de la Fusta",
-      "Museu Marítim",
+      "Museu Marítim/sjøfartsmuseet/maritimt museum",
       "Drassanes",
       "Museu d'Història de Catalunya/Palau de Mar",
-      "El Cap de Barcelona",
-      "Peix/Frank Gehrys fisk/El Peix",
+      "El Cap de Barcelona/Barcelona Head/Lichtenstein-skulpturen",
+      "Peix/Frank Gehrys fisk/El Peix/fisken/Fisken til Gehry/gullfisken",
       "Hotel Arts",
       "Torre Mapfre",
       "Sant Sebastià-stranden",
@@ -254472,13 +255129,13 @@
       "Parc del Fòrum",
       "Museu Blau",
       "Rambla del Poblenou",
-      "Disseny Hub/Museu del Disseny",
-      "Els Encants",
-      "Mercat de Santa Caterina",
+      "Disseny Hub/Museu del Disseny/designmuseum",
+      "Els Encants/loppemarked",
+      "Mercat de Santa Caterina/Santa Caterina-markedet",
       "Mercat del Born/El Born CCM",
       "Passeig del Born",
       "Museu de la Xocolata/Sjokolademuseet",
-      "Zoo de Barcelona/Barcelona Zoo/Dyrehagen",
+      "Zoo de Barcelona/Barcelona Zoo/Dyrehagen/zoo/zoologisk hage/dyrepark",
       "Parlament de Catalunya",
       "Castell dels Tres Dragons",
       "Cascada Monumental",
@@ -254486,11 +255143,11 @@
       "Hivernacle",
       "Mammut",
       "Placa Sant Jaume/Plaça de Sant Jaume",
-      "Ajuntament",
+      "Ajuntament/rådhuset",
       "Palau de la Generalitat",
-      "Pont del Bisbe",
+      "Pont del Bisbe/Bispebrua",
       "Plaça del Rei",
-      "Temple d'August",
+      "Temple d'August/romerske ruiner/romersk mur/romermuren",
       "Sinagoga Major",
       "El Call",
       "Plaça Sant Felip Neri",
@@ -254502,8 +255159,8 @@
       "Carrer de Ferran",
       "Museu Frederic Marès",
       "MUHBA",
-      "Museu de Cera/Vokssmuseet",
-      "Erotisk museum",
+      "Museu de Cera/Vokssmuseet/vokskabinett",
+      "Erotisk museum/Erotikkmuseet",
       "Gran Via",
       "Rambla de Catalunya",
       "Casa Fuster",
@@ -254518,8 +255175,8 @@
       "Pedralbes",
       "Monestir de Pedralbes",
       "Palau Reial de Pedralbes",
-      "Torre de Collserola",
-      "Temple del Sagrat Cor",
+      "Torre de Collserola/tv-tårn/tv-tårnet",
+      "Temple del Sagrat Cor/Temple Expiatori del Sagrat Cor/Jesus-statue/Kristus-statue",
       "Tibidabo fornøyelsespark/Parc d'Atraccions Tibidabo",
       "Tramvia Blau",
       "Funicular del Tibidabo",
@@ -254529,14 +255186,14 @@
       "Espanyol",
       "Sants stasjon/Barcelona Sants",
       "Estació de França",
-      "El Prat/Barcelona lufthavn",
+      "El Prat/Barcelona lufthavn/flyplassen",
       "Font de Canaletes",
       "Canaletes",
       "Mosaico de Miró/Miró-mosaikken",
       "Pla de l'Os",
       "Teatre Grec",
       "Sardana",
-      "Castellers/menneskepyramider",
+      "Castellers/menneskepyramider/menneskelige tårn",
       "Correfoc",
       "La Mercè",
       "Sant Jordi",
@@ -254576,14 +255233,79 @@
       "El Clot",
       "Fundació Antoni Tàpies",
       "Moco Museum",
-      "El Corte Inglés"
+      "El Corte Inglés",
+      "flamenco/flamencoshow/flamenco-show",
+      "Gaudí-bygninger/Gaudis hus/Gaudí-hus/Gaudis arkitektur",
+      "gatekunstnere/gateartister/gatemusikanter",
+      "lommetyver/tyver",
+      "palmer",
+      "mosaikk/fliser/Gaudís mosaikk",
+      "El Gat de Botero/Boteros katt/katten",
+      "Montserrat",
+      "Barcelona-spillere/Lamine Yamal/fotballspillere",
+      "båter/yachter/seilbåter",
+      "papegøyer/parakitter",
+      "modernisme/modernistisk arkitektur",
+      "katalansk flagg/det katalanske flagget/flagg",
+      "demonstrasjoner/demonstranter/demonstrasjon",
+      "Circuit de Catalunya/Circuit de Barcelona-Catalunya",
+      "taxier/gule og svarte taxier/taxi",
+      "turistbuss/hop-on hop-off/sightseeingbuss",
+      "metro/metroen/T-banen",
+      "El Drac/mosaikkøgle/firfisle/salamander/øgla/dragen/firfislen",
+      "Manzana de la Discordia/Illa de la Discòrdia",
+      "Primavera Sound",
+      "Opium",
+      "Razzmatazz",
+      "statuer/statue/skulpturer",
+      "turister/turist",
+      "restauranter/restaurant/barer",
+      "solnedgang/solnedgangen",
+      "blomstermarked",
+      "strandpromenaden/promenaden",
+      "gatekunst",
+      "Hard Rock Cafe",
+      "shopping/butikker",
+      "smug",
+      "gamlebyen",
+      "tivoli",
+      "pariserhjul",
+      "utsikt",
+      "utsiktspunkt",
+      "museum",
+      "museer",
+      "marina",
+      "lysshow",
+      "Formel 1",
+      "fotballkamp",
+      "stadion",
+      "katter",
+      "levende statuer",
+      "marked",
+      "mathall",
+      "arkitektur",
+      "cruiseskip",
+      "kirke",
+      "kirker",
+      "graffiti",
+      "murmalerier",
+      "gågate",
+      "handlegate",
+      "øgle",
+      "strand",
+      "stranda",
+      "fjell"
     ],
     "alias": {
       "campnou": [
-        "Spotify Camp Nou"
+        "Spotify Camp Nou",
+        "Barcelona-kamp",
+        "fotballstadion"
       ],
       "magicfountain": [
-        "Font Màgica"
+        "Font Màgica",
+        "magisk fontene",
+        "fonteneshow"
       ],
       "hotelw": [
         "Hotel Vela",
@@ -254591,13 +255313,19 @@
       ],
       "barceloneta": [
         "Platja de la Barceloneta",
-        "Barceloneta-stranden"
+        "Barceloneta-stranden",
+        "stranden",
+        "badestrand",
+        "badestranden"
       ],
       "gracia": [
         "Vila de Gràcia"
       ],
       "boqueria": [
-        "Mercat de Sant Josep"
+        "Mercat de Sant Josep",
+        "matmarked",
+        "markedshallen",
+        "mathallen"
       ],
       "hospitaldesantpau": [
         "Recinte Modernista de Sant Pau"
@@ -254607,29 +255335,121 @@
       ],
       "columbusmonumentet": [
         "Mirador de Colom",
-        "Columbus-statuen"
+        "Columbus-statuen",
+        "Columbus"
       ],
       "barrigotic": [
         "Gothic Quarter",
-        "Gotiske kvarter"
+        "Gotiske kvarter",
+        "Den gotiske bydelen",
+        "gotiske kvartalet",
+        "Gotico",
+        "trange gater",
+        "brosteinsgater"
       ],
       "picassomuseet": [
-        "Museu Picasso"
+        "Museu Picasso",
+        "Picasso"
       ],
       "katedralen": [
-        "Catedral de Barcelona"
+        "Catedral de Barcelona",
+        "La Seu"
       ],
       "arcdetriomf": [
-        "Triumfbuen"
+        "Triumfbuen",
+        "Arc de Triomphe"
       ],
       "mirostiftelsen": [
-        "Joan Miró-museet"
+        "Joan Miró-museet",
+        "Joan Miró"
       ],
       "aquarium": [
         "Akvariet"
       ],
       "mnac": [
-        "Palau Nacional"
+        "Palau Nacional",
+        "Museu Nacional",
+        "kunstmuseum"
+      ],
+      "portvell": [
+        "havnen",
+        "havna",
+        "havn",
+        "havnen i Barcelona",
+        "båthavn",
+        "bryggen",
+        "brygga"
+      ],
+      "placadecatalunya": [
+        "Plaza Catalunya",
+        "Catalunya-plassen"
+      ],
+      "teleferic": [
+        "taubane",
+        "kabelbane",
+        "gondolbane",
+        "gondol",
+        "cable car"
+      ],
+      "palauguell": [
+        "Güell-palasset"
+      ],
+      "parkguell": [
+        "Gaudí-benken",
+        "parken til Gaudí",
+        "Gaudi-park",
+        "Gaudi-parken",
+        "park"
+      ],
+      "sagradafamilia": [
+        "Gaudis katedral",
+        "kirken til Gaudi",
+        "kirka til Gaudi"
+      ],
+      "larambla": [
+        "gågaten",
+        "shoppinggate"
+      ],
+      "castelldemontjuic": [
+        "slott",
+        "borg",
+        "festning",
+        "festningen"
+      ],
+      "bunkersdelcarmel": [
+        "bunkerne"
+      ],
+      "montjuic": [
+        "fjellet"
+      ],
+      "portolimpic": [
+        "OL-havna",
+        "olympiske havn"
+      ],
+      "parcdelaciutadella": [
+        "Ciutadella-parken",
+        "parken Ciutadella"
+      ],
+      "elborn": [
+        "Born"
+      ],
+      "palaudelamusicacatalana": [
+        "konserthus",
+        "konserthall"
+      ],
+      "granteatredelliceu": [
+        "operaen",
+        "opera"
+      ],
+      "cosmocaixa": [
+        "vitenskapsmuseum"
+      ],
+      "museudhistoria": [
+        "historisk museum"
+      ],
+      "torreglories": [
+        "skyskrapere",
+        "skyskraper"
       ]
     }
   },
@@ -254639,14 +255459,14 @@
       "sovne av",
       "slokne",
       "slukne",
-      "stupe i seng",
+      "stupe i seng/kaste seg i seng",
       "krype til køys",
-      "gå til køys",
+      "gå til køys/stupe til køys",
       "køye",
       "køye seg",
       "ligge og sove",
       "sove som en stein",
-      "sove som et barn",
+      "sove som et barn/sove som en unge",
       "sove som en sten",
       "sove som en stokk",
       "sove søtt",
@@ -254658,7 +255478,7 @@
       "morgenlur",
       "formiddagslur",
       "ettermiddagslur",
-      "sove rus/sove ut rusen/sove rusen av seg",
+      "sove rus/sove ut rusen/sove rusen av seg/sove ruset ut",
       "catnap",
       "forty winks",
       "get some shut-eye",
@@ -254673,7 +255493,7 @@
       "zzz/zzzz",
       "sove over",
       "overvintre",
-      "ligge i hi",
+      "ligge i hi/være i hi/hi",
       "gå i hi",
       "gå i hiet",
       "schlafen",
@@ -254685,11 +255505,11 @@
       "forsove seg",
       "sove over seg",
       "go to bed",
-      "dorme",
+      "dorme/ta en dorm",
       "ta seg en lur",
       "middagslur",
       "nikke til",
-      "hvile seg",
+      "hvile seg/hvile seg litt/hvil/ta seg en hvil/ta en hvil",
       "ta siesta",
       "konke ut",
       "koie",
@@ -254701,11 +255521,10 @@
       "bysse lalle",
       "sova",
       "sove i hi",
-      "kvile seg",
       "få noen timer på øyet",
       "få seg søvn",
-      "få blund på øynene",
-      "lukke øynene",
+      "få blund på øynene/få et blund på øyet/få blund på øyet",
+      "lukke øynene/ha øynene lukket/få lukket øynene",
       "lukke auga",
       "snue",
       "tupplur/ta en tupplur",
@@ -254714,22 +255533,34 @@
       "lettsove",
       "ligge i Morfeus' armer/i Morfeus' armer/i morfeus armer/hvile i Morfeus' armer",
       "svime av",
-      "dra i land tømmer/dra tømmerstokker/sage tømmer/sage ved/dra tømmer/dra tømmerstokk/trekke tømmerstokker",
+      "dra i land tømmer/dra tømmerstokker/sage tømmer/dra tømmer/dra tømmerstokk/trekke tømmerstokker",
       "ta seg en blund/få seg en blund",
       "gå til ro",
       "ta kvelden tidlig",
-      "krype under dyna/krype under dynen/krype til sengs",
-      "få seg litt øyelokk/se på innsiden av øyelokkene/studere innsiden av øyelokkene/sjekke øyelokkene for lys",
+      "krype under dyna/krype under dynen/dra dyna over hodet",
+      "få seg litt øyelokk/studere innsiden av øyelokkene/sjekke øyelokkene for lys",
       "finne senga/finne sengen/finne køya",
       "være i drømmeland/drømmeland/reise til drømmeland",
-      "dorme av/døse litt",
+      "dorme av",
       "sovne som en stein",
       "søvn",
       "sovne på sofaen/sofasove",
       "sleep in",
       "pennen",
-      "ta en strekk/ta en strekk på sofaen",
-      "gå i koma"
+      "ta en strekk/ta en strekk på sofaen/ta seg en strekk/få seg en strekk",
+      "gå i koma",
+      "ta middagshvil/middagshvil/ta seg en middagshvil",
+      "være i Jon Blunds rike/være hos Jon Blund/besøke Jon Blund/dra til Jon Blund",
+      "dette av/dette bort",
+      "inspisere øyelokkene/øyelokksinspeksjon/sjekke øyelokkene",
+      "telle sauer",
+      "sove ute",
+      "cowboystrekk/ta en cowboystrekk",
+      "sage ved",
+      "døse litt",
+      "strekke seg",
+      "krype til sengs",
+      "se på innsiden av øyelokkene"
     ],
     "alias": {
       "leggeseg": [
@@ -254743,6 +255574,17 @@
       ],
       "kip": [
         "have a kip"
+      ],
+      "dose": [
+        "døs",
+        "døse bort"
+      ],
+      "taenlur": [
+        "lur",
+        "knipe seg en lur"
+      ],
+      "snooze": [
+        "snoozing"
       ]
     }
   },
@@ -254810,8 +255652,6 @@
       "Leah",
       "Seth",
       "Billy",
-      "Jessica",
-      "Mike",
       "Angela",
       "Eric",
       "Tyler",
@@ -254884,27 +255724,27 @@
     "ekstra": [
       "perrongkant",
       "gul linje/sikkerhetslinje/gul stripe",
-      "stasjonsbygning",
+      "stasjonsbygning/stasjonsbygg",
       "stasjon",
       "jernbanestasjon",
       "stasjonsur/stasjonsklokke",
       "sitteplass",
       "matautomat/snackautomat",
-      "brusautomat",
+      "brusautomat/brus",
       "drikkeautomat",
-      "kaffeautomat",
+      "kaffeautomat/kaffemaskin",
       "kaffebar",
       "Mix",
       "Pressbyrån",
       "bakeri",
-      "bokhandel",
+      "bokhandel/bokbutikk/Ark",
       "apotek",
       "minibank",
       "billettkontroll",
       "billettkontrollør",
-      "validator/kortleser",
+      "validator",
       "ledelinje",
-      "taktil heller/ledelinjer",
+      "taktil heller/ledelinjer/taktile linjer",
       "perrongtak/tak",
       "leskur",
       "vindskjerm",
@@ -254912,14 +255752,13 @@
       "stasjonshall",
       "annonsering",
       "utrop",
-      "høyttalerutrop",
+      "høyttalerutrop/høyttalerstemme/opprop/kunngjøringer/togannonsering",
       "digital skjerm",
-      "kart/interrailkart",
+      "kart/interrailkart/bykart/kart over linjene/kart over byen",
       "linjekart",
       "sporkart",
       "plattformnummer",
       "spornummer",
-      "togsett",
       "jernbanevogn",
       "pendlere",
       "turister",
@@ -254932,11 +255771,11 @@
       "ledsagertjeneste",
       "assistanse",
       "vakt",
-      "politi",
-      "renholder",
+      "politi/politifolk",
+      "renholder/vaskehjelp/vaskepersonale",
       "renholdere",
       "vaktmester",
-      "stasjonsbetjent",
+      "stasjonsbetjent/stasjonsbetjening",
       "billettselger",
       "kundesenter",
       "reisesenter",
@@ -254944,7 +255783,7 @@
       "togkontrollør",
       "togpersonale",
       "semafor",
-      "ballast/pukk",
+      "ballast/pukk/singel",
       "sviller",
       "jernbanesviller",
       "strømskinne",
@@ -254958,12 +255797,12 @@
       "gjerde",
       "gjerder",
       "sykler",
-      "bysykkel",
+      "bysykkel/bysykler",
       "bysykkelstativ",
       "el-sparkesykkel/sparkesykkel",
       "Kiss & Ride/kiss and ride",
       "drop-off",
-      "taxiholdeplass/holdeplass",
+      "taxiholdeplass/holdeplass/taxistasjon",
       "bussterminal",
       "busslomme",
       "flybuss",
@@ -254990,23 +255829,23 @@
       "søppel",
       "bankautomat",
       "ladestasjon",
-      "Wi-Fi",
+      "Wi-Fi/trådløst nett/internett",
       "gratis Wi-Fi",
       "reklameplakater/reklameplakat",
       "plakater",
       "reklameskjerm",
-      "kunst",
+      "kunst/kunstverk/utsmykning",
       "statue",
       "skulptur",
       "piano",
       "gatepiano",
       "musikere",
-      "gatemusikant/gatemusikanter",
+      "gatemusikant/gatemusikanter/musikanter/gatemusikk/spillemann",
       "nødtelefon",
-      "hjertestarter",
-      "brannslukker",
+      "hjertestarter/defibrillator",
+      "brannslukker/brannslukkingsapparat/brannslokkingsapparat",
       "nødutgang",
-      "nødknapp",
+      "nødknapp/nødstopp",
       "togekspeditør",
       "godsterminal",
       "containere",
@@ -255021,33 +255860,33 @@
       "balise",
       "akseltellere",
       "Espresso House",
-      "telefonkiosk",
+      "telefonkiosk/telefonboks/mynttelefon/telefon",
       "togvert",
       "bagasjehylle",
-      "turistinformasjon",
+      "turistinformasjon/turistkontor",
       "togskilt",
       "bom",
-      "planovergang",
+      "planovergang/jernbaneovergang",
       "glasstak",
       "hall",
-      "forsinkelse/forsinkelser/forsinket tog/innstilte tog",
+      "forsinkelse/forsinkelser/forsinket tog/innstilte tog/kansellerte tog",
       "pølsebod/pølse/pølser",
-      "avis/aviser",
-      "butikk/matbutikk/butikker",
+      "avis/aviser/avisstativ/avisbunke",
+      "butikk/matbutikk/butikker/gavebutikk/klesbutikk",
       "frisør",
       "røykere",
       "askebeger/sigarettsneiper",
       "tyggegummi/tyggis",
-      "graffiti",
+      "graffiti/tagging",
       "rekkverk",
       "rullebånd",
       "veske",
       "hjemløs/hjemløse",
       "rotte/rotter",
       "avskjed/avskjedsklem",
-      "stikkontakt",
+      "stikkontakt/strømuttak",
       "postkasse",
-      "lys/gatelys",
+      "lys/gatelys/lampe/lamper",
       "snø",
       "lounge",
       "svingdør",
@@ -255066,20 +255905,90 @@
       "høyspentledning",
       "sperrelinje",
       "hvit linje",
-      "ukeblader",
+      "ukeblader/blader/magasiner",
       "sjokolade",
       "kaffekopp",
       "blomster",
       "trafikkstyrer",
       "turnstile",
-      "billettsperre",
+      "billettsperre/sperringer/sperre/dreiekors",
       "reiseleder",
       "mygg",
       "lyskaster",
       "interrailer",
-      "skoleklasse",
+      "skoleklasse/skoleklasser/skolebarn/skoleelever",
       "lyktestolpe",
-      "ventende"
+      "ventende/ventende folk",
+      "brosjyrer/informasjonsbrosjyrer",
+      "hund/hunder/politihund",
+      "plattform 9 3-4/plattform ni og tre kvart",
+      "røykeområde/røykesone",
+      "inngang/hovedinngang/innganger",
+      "utgang/utganger",
+      "søyler/søyle/stolpe",
+      "togentusiaster/togspottere/tognerder",
+      "gatekjøkken",
+      "vekslingskontor/valutaveksling",
+      "førstehjelpsskrin",
+      "dusjer/dusj",
+      "stellerom/stellebord",
+      "suvenirbutikk/suvenirer",
+      "damplokomotiv/damptog",
+      "dresin",
+      "jernbanemuseum",
+      "tigeren på Oslo S/tigeren/tigerstatue",
+      "blomsterkasse/blomsterpotter/potteplante/blomsterpotte",
+      "ugress/gress mellom skinnene",
+      "snømåke/snøskuffe",
+      "strøkasse/strøsand/strøsingel/sandkasse",
+      "hotell/jernbanehotell",
+      "jernbanetorg/jernbanetorget",
+      "orkester",
+      "stress/kaos/travelhet",
+      "høy musikk/musikk",
+      "varmeovn",
+      "pensjonister",
+      "brannalarm",
+      "drikkefontene/vannpost",
+      "asfalt",
+      "juletre",
+      "kaffe",
+      "Narvesen",
+      "folk",
+      "barn",
+      "familie",
+      "folkemengde",
+      "skoleungdom",
+      "stasjonsrestaurant",
+      "strømmast",
+      "reisebyrå",
+      "fugler",
+      "mus",
+      "Coop",
+      "Kiwi",
+      "burger king",
+      "mcdonalds",
+      "sneiper",
+      "flytog",
+      "snus",
+      "røyk",
+      "grus",
+      "stein",
+      "korps",
+      "fotoboks",
+      "rødt lys",
+      "kortleser",
+      "vaskerom",
+      "varmelampe",
+      "overgang",
+      "fotgjengerovergang",
+      "securitas",
+      "bybane",
+      "verksted",
+      "varmestue",
+      "personbil",
+      "sudoku",
+      "stemme"
     ],
     "alias": {
       "billettautomat": [
@@ -255088,23 +255997,27 @@
       "venterom": [
         "ventesal",
         "venteværelse",
-        "varmestue",
         "venteområde"
       ],
       "spor": [
         "togspor",
         "spor 1",
-        "spor 2"
+        "spor 2",
+        "jernbanespor",
+        "skinnegang"
       ],
-      "flyplassekspress": [
-        "flytog"
-      ],
+      "flyplassekspress": [],
       "sporveksel": [
         "sporvekslere",
-        "sporveksler"
+        "sporveksler",
+        "sporskifte",
+        "veksel"
       ],
       "lokstall": [
-        "lokomotivstall"
+        "lokomotivstall",
+        "togstall",
+        "remise",
+        "togverksted"
       ],
       "prellbukk": [
         "stoppbukk",
@@ -255120,48 +256033,62 @@
       "avgangstavle": [
         "informasjonstavle",
         "avgangstider",
-        "avgangstavler"
+        "avgangstavler",
+        "tavle",
+        "digital tavle",
+        "ankomster og avganger",
+        "ankomst",
+        "avgang"
       ],
       "reisende": [
-        "folk",
-        "barn",
-        "familie",
-        "skoleungdom",
-        "folkemengde",
-        "rush"
+        "rush",
+        "togpassasjerer",
+        "togpassasjer"
       ],
       "skinner": [
         "togskinner"
       ],
       "parkeringsplass": [
-        "parkering"
+        "parkering",
+        "parkeringshus",
+        "parkeringsautomat"
       ],
       "kiosk": [
-        "kaffe"
+        "togkaffe",
+        "aviskiosk"
       ],
       "toalett": [
-        "do"
+        "do",
+        "dotøl",
+        "offentlig toalett"
       ],
       "klokke": [
         "ur",
-        "klokketårn"
+        "klokketårn",
+        "store klokker"
       ],
       "togvogn": [
-        "vogn"
+        "vogn",
+        "togvogner"
       ],
       "konduktor": [
         "kontrollør",
         "togkonduktør"
       ],
       "kontaktledning": [
-        "strømledning"
+        "strømledning",
+        "ledninger"
       ],
       "signal": [
         "signallys",
-        "signaler"
+        "signaler",
+        "lyskryss",
+        "togsignal",
+        "signallampe",
+        "lyssignal",
+        "signalmast"
       ],
       "gangbro": [
-        "overgang",
         "bro"
       ],
       "buss": [
@@ -255172,14 +256099,20 @@
         "høyttalere"
       ],
       "kafe": [
-        "starbucks"
+        "starbucks",
+        "stasjonskafé",
+        "kafeteria",
+        "Joe & the Juice",
+        "Upper Crust"
       ],
       "benk": [
         "sittebenk",
         "benker"
       ],
       "sykkelparkering": [
-        "sykkel"
+        "sykkel",
+        "sykkelhotell",
+        "sykkelskur"
       ],
       "taxi": [
         "drosjer"
@@ -255198,11 +256131,77 @@
         "gods"
       ],
       "vekter": [
-        "vektere"
+        "vektere",
+        "stasjonsvakt"
       ],
       "busstopp": [
-        "buttstopper"
-      ]
+        "buttstopper",
+        "bussholdeplass"
+      ],
+      "billettluke": [
+        "billettkontor",
+        "billettsalg",
+        "billettdame",
+        "billettør"
+      ],
+      "oppbevaringsskap": [
+        "bagasjebokser",
+        "bagasjeboks",
+        "låsbare skap",
+        "oppbevaring",
+        "garderobeskap",
+        "skap"
+      ],
+      "undergang": [
+        "undergangen"
+      ],
+      "skilt": [
+        "stasjonsskilt",
+        "stasjonsnavn",
+        "navneskilt",
+        "perrongskilt",
+        "sporskilt",
+        "varselskilt"
+      ],
+      "duer": [],
+      "reklame": [
+        "reklameskilt",
+        "reklametavle"
+      ],
+      "informasjonsskranke": [
+        "informasjon",
+        "informasjonsdisk",
+        "opplysningen",
+        "skranke",
+        "ruteopplysning"
+      ],
+      "togforer": [
+        "lokomotivfører",
+        "lokomotivførere",
+        "togsjåfør"
+      ],
+      "automat": [
+        "sjokoladeautomat",
+        "godteriautomat",
+        "photobooth"
+      ],
+      "soppelbotte": [
+        "søppeldunk",
+        "søppeldunker",
+        "søppelspann",
+        "papirkurv",
+        "papirkurver"
+      ],
+      "trikk": [
+        "trikkestopp"
+      ],
+      "tbane": [
+        "T-banestasjon"
+      ],
+      "dreieskive": [
+        "svingskive"
+      ],
+      "tobakk": []
     }
   },
   "Nevn et mytologisk vesen": {
@@ -255557,7 +256556,10 @@
       "nemea-løven",
       "kerynittiske hind",
       "pytia",
-      "gudinne"
+      "gudinne",
+      "Skrømt",
+      "jutul",
+      "rimtuss"
     ],
     "alias": {
       "nokken": [
@@ -255568,11 +256570,9 @@
         "Sjøorm"
       ],
       "jotun": [
-        "jutul",
         "Jotne",
         "Jotner",
-        "Jette",
-        "rimtuss"
+        "Jette"
       ],
       "fonix": [
         "phoenix",
@@ -255683,11 +256683,10 @@
     "ekstra": [
       "skolelim",
       "hvitlim",
-      "tokomponentlim",
+      "tokomponentlim/2-komponentlim",
       "akrylfug",
       "fugeskum/PU-skum",
       "byggskum",
-      "stiftemaskin",
       "limfilm",
       "limroller",
       "limpenn",
@@ -255695,9 +256694,9 @@
       "stofflim",
       "skolim",
       "skomakerlim",
-      "gummiløsning",
+      "gummiløsning/solusjon/gummilapplim/dekklim/sykkellim",
       "sykkellappelim/vulkaniseringsløsning",
-      "Loctite",
+      "Loctite/Loctite-lim",
       "gjengelåsing",
       "gjengetetning",
       "rørlim",
@@ -255711,7 +256710,7 @@
       "Fischer-plugg/plugg",
       "gipsplugg",
       "Bostik",
-      "Casco",
+      "Casco/Casco-lim",
       "Sikaflex",
       "Tangit",
       "Super Attak",
@@ -255729,10 +256728,10 @@
       "U-stift",
       "dyvel/dybel",
       "treplugg",
-      "vinkelbeslag",
+      "vinkelbeslag/brakett",
       "festebånd",
       "stroppe/stropp/lastestropp/jekkestropp/strappetape",
-      "spennbånd/surringsstropp",
+      "spennbånd",
       "strikk/strikker",
       "klesklype/klype",
       "foldback/foldback-klemme",
@@ -255740,18 +256739,18 @@
       "nål",
       "låsemutter",
       "splint/splitt",
-      "sveis",
+      "sveis/sveising",
       "loddetinn/lodding",
       "sement",
       "mørtel",
-      "segllakk",
-      "melklister/mel og vann",
+      "segllakk/lakkforsegling/vokssegl/laksegl",
+      "melklister",
       "kasein",
       "beinlim/skinnlim/animalsk lim",
       "fiskelim",
       "gummi arabicum",
       "skrutvinge/tvinge",
-      "kinesiotape/k-tape/kirurgisk tape/medisinsk tape",
+      "kinesiotape/k-tape/medisinsk tape",
       "monteringslim/monteringslimet/konstruksjonslim",
       "Pattex",
       "porselenslim",
@@ -255759,10 +256758,10 @@
       "parkettlim",
       "glitterlim",
       "casein-lim",
-      "limputer/klistreputer/dobbeltsidige puter/monteringspute",
+      "limputer/klistreputer/dobbeltsidige puter/monteringspute/skumputer/3D-puter",
       "nål og tråd",
       "hekte/hemper",
-      "karabinkrok",
+      "karabinkrok/karabin",
       "bånd",
       "spenne",
       "gips",
@@ -255770,10 +256769,10 @@
       "teppelim",
       "gulvlim",
       "murlim",
-      "isolasjonsbånd",
+      "isolasjonsbånd/isolerbånd",
       "barnelim",
       "tannlim",
-      "protesekrem",
+      "protesekrem/gebisslim/Corega/gebisskrem",
       "harpiks",
       "kvae",
       "nudd",
@@ -255788,7 +256787,76 @@
       "sårlim",
       "hanekam",
       "krympestrømpe",
-      "søm"
+      "søm",
+      "tacky glue",
+      "tetningsmasse",
+      "lærlim",
+      "skive/låseskive/stoppskive",
+      "våtromslim/membranlim",
+      "hårstrikk",
+      "hårspenne",
+      "hengsel/hengsle/hengsler",
+      "bjelkesko",
+      "hullbånd",
+      "kontaktplast/bokplast/bokbind",
+      "fotolim",
+      "fotohjørner",
+      "limprikker",
+      "korklim",
+      "linoleumslim",
+      "isoporlim",
+      "akryllim",
+      "båtlim",
+      "rislim",
+      "gelatinlim",
+      "perlelim",
+      "vevslim/kirurgisk lim",
+      "suturer/sutur",
+      "steristrips/strips på sår",
+      "sperrebånd/politibånd",
+      "snøring/skolisser",
+      "reim/lærreim",
+      "gavebånd",
+      "ringperm",
+      "spiselig lim",
+      "vannfast lim",
+      "bokbinderlim",
+      "kjetting",
+      "sjakkel",
+      "tau",
+      "snor",
+      "limpistol",
+      "dykkert",
+      "vinger",
+      "unbrako",
+      "betongskrue",
+      "gardinkrok",
+      "etikett",
+      "mel og vann",
+      "surringsstropp",
+      "hårklype",
+      "hårnål",
+      "lisse",
+      "skolisse",
+      "belte",
+      "seler",
+      "hempe",
+      "malje",
+      "lenke",
+      "voks",
+      "vindsperretape",
+      "teppetape",
+      "hockeytape",
+      "usynlig tape",
+      "nitt",
+      "sting",
+      "lappesaker",
+      "elektrikertape",
+      "harelim",
+      "kirurgisk tape",
+      "politisperring",
+      "hodenål",
+      "kontornål"
     ],
     "alias": {
       "varmlim": [
@@ -255796,7 +256864,8 @@
       ],
       "trelim": [
         "snekkerlim",
-        "casco trelim"
+        "casco trelim",
+        "møbellim"
       ],
       "teip": [
         "Tesa",
@@ -255805,11 +256874,8 @@
         "dobbeltsidig teip",
         "pakketeip",
         "washi-tape",
-        "vindsperretape",
-        "teppetape",
-        "hockeytape",
         "refleksteip",
-        "usynlig tape"
+        "teipbånd"
       ],
       "karlsonsklister": [
         "Karlsons"
@@ -255828,7 +256894,10 @@
         "Loctite Super Glue",
         "superglue",
         "lynlim",
-        "cyanoakrylat"
+        "cyanoakrylat",
+        "hurtiglim",
+        "cyanolim",
+        "øyeblikkslim"
       ],
       "maskeringstape": [
         "malertape"
@@ -255837,15 +256906,16 @@
         "duck tape"
       ],
       "isolasjonstape": [
-        "elektrikertape",
         "el-teip",
         "el-tape"
       ],
       "klistremerke": [
-        "klistrelapp"
+        "klistrelapp",
+        "etiketter"
       ],
       "kroker": [
-        "krok"
+        "krok",
+        "s-krok"
       ],
       "epoksy": [
         "epoksylim"
@@ -255860,17 +256930,19 @@
         "skrue",
         "treskrue",
         "gipsskrue",
-        "betongskrue",
         "fransk treskrue"
       ],
       "borrelas": [
         "borrelåsbånd"
       ],
       "stifter": [
-        "stift"
+        "stift",
+        "stiftemaskinstifter",
+        "båndstift"
       ],
       "spiker": [
-        "trådstift"
+        "trådstift",
+        "dykkerter"
       ],
       "gaffateip": [
         "gaffatape"
@@ -255879,30 +256951,73 @@
         "bolt"
       ],
       "nagle": [
-        "popnagle"
+        "popnagle",
+        "nitter"
       ],
       "klemme": [
         "slangeklemme",
-        "rørklemme"
+        "rørklemme",
+        "limklemme",
+        "limklype",
+        "limtvinge"
       ],
       "trykknapper": [
         "trykknapp"
       ],
       "magneter": [
-        "magnet"
+        "magnet",
+        "kjøleskapsmagnet",
+        "magnetlist",
+        "magnetlås"
       ],
       "kitt": [
         "glaserkitt"
+      ],
+      "postit": [
+        "Post-it-lapp",
+        "post it-lapp"
+      ],
+      "blutack": [
+        "lærertyggis"
+      ],
+      "trad": [
+        "sytråd"
+      ],
+      "uhu": [
+        "UHU-lim",
+        "limtube fra UHU"
+      ],
+      "glidelas": [
+        "lynlås"
+      ],
+      "knappenal": [],
+      "tegnestift": [
+        "kartnål",
+        "kartnåler",
+        "korktavlenål"
+      ],
+      "mutter": [],
+      "montasjelim": [
+        "byggelim",
+        "betonglim"
+      ],
+      "silikon": [
+        "silikonlim",
+        "silikonfug"
+      ],
+      "fugemasse": [
+        "fug",
+        "akrylfugemasse"
+      ],
+      "plaster": [
+        "plasterteip"
       ]
     }
   },
   "Nevn et sted på Lista eller i Lindesnes": {
     "ekstra": [
-      "Lista",
       "Listalandet",
-      "Lista flystasjon",
       "Lista lufthavn/Lista flyplass",
-      "Vestbygda",
       "Herad",
       "Varnes",
       "Kviljo",
@@ -255916,11 +257031,9 @@
       "Kjørrefjord",
       "Haviksanden",
       "Nordhasselvika",
-      "Lomsesanden",
       "Haugestranda",
       "Listeid",
       "Helvig",
-      "Spind",
       "Austad",
       "Hægebostad",
       "Snartemo",
@@ -255931,7 +257044,6 @@
       "Lyngdalsfjorden",
       "Rosfjordstranda",
       "Agnefest",
-      "Korshamn",
       "Kvåsfossen",
       "Lenefjord",
       "Hausvik",
@@ -255963,11 +257075,35 @@
       "Sniksfjorden",
       "Lindesnes kirke",
       "Njervesanden",
-      "Båly",
+      "Båly/Båly havn",
       "Norges sørligste punkt/Norges sørspiss",
       "Noregs sørlegaste punkt",
       "Lindesnes-halvøya",
-      "Kvavik"
+      "Kvavik",
+      "Østhasselstranda",
+      "Jåsund",
+      "Katland/Katland fyr",
+      "Hatholmen fyr/Hatholmen",
+      "Kleven/Kleven havn",
+      "Trysfjorden",
+      "Brooklyn Square",
+      "Slevdalsvannet/Slevdalsvann",
+      "Kråkenesvannet",
+      "Bausje/Bausjebukta",
+      "Nesheim/Nesheimsanden",
+      "Steinodden",
+      "Jølle",
+      "Fuglevik",
+      "Eikvåg",
+      "Spangereidkanalen",
+      "Høllesanden",
+      "Selør",
+      "Tarvatn",
+      "Udøya",
+      "Østre Hassel/Østhassel",
+      "Vestre Hassel/Vesthassel",
+      "Skogsfjordvannet",
+      "Spindsodden"
     ],
     "alias": {
       "underrestauranten": [
@@ -255978,13 +257114,21 @@
       ],
       "lindesnesfyr": [
         "Lindesnes fyrmuseum",
-        "Lindesnesfyret"
+        "Lindesnesfyret",
+        "fyret"
       ],
       "spangereid": [
-        "Spangereid sentrum"
+        "Spangereid sentrum",
+        "Spangereidkirka"
       ],
       "mandal": [
         "Mandal sentrum"
+      ],
+      "sjosanden": [
+        "Sjøsanden i Mandal"
+      ],
+      "avik": [
+        "Åvik brygge"
       ]
     }
   },
@@ -256112,7 +257256,8 @@
       "Todd Gack",
       "Fragile Frankie Merman/Frankie Merman",
       "Rusty",
-      "Mel Sanger"
+      "Mel Sanger",
+      "Slippery Pete"
     ],
     "alias": {
       "babu": [
@@ -256152,11 +257297,9 @@
   },
   "Nevn en låt av Nicki Minaj": {
     "ekstra": [
-      "Anaconda",
       "Barbie World",
       "Bedrock",
       "Up All Night",
-      "Roman Holiday",
       "Stupid Hoe",
       "Check It Out",
       "Raining Men",
@@ -256209,7 +257352,6 @@
       "Make Love",
       "Light My Body Up",
       "Kissing Strangers",
-      "Fefe",
       "Right by My Side",
       "Freedom",
       "Bed of Lies",
@@ -256827,7 +257969,6 @@
       "Walter de la Mare/de la Mare",
       "Matthew Arnold/Arnold",
       "Algernon Swinburne/Swinburne",
-      "Oscar Wilde",
       "Emily Brontë/Brontë",
       "Anne Brontë",
       "Henry Wadsworth Longfellow/Longfellow",
@@ -256910,7 +258051,6 @@
       "Dorothe Engelbretsdatter/Engelbretsdatter",
       "Ivar Aasen",
       "Aasmund Olavsson Vinje/Vinje",
-      "Bjørnstjerne Bjørnson/Bjørnson",
       "Arne Garborg/Garborg",
       "Olav Aukrust/Aukrust",
       "Olav Nygard/Nygard",
@@ -257012,8 +258152,8 @@
       "Constantin Eminescu",
       "Jack Kerouac",
       "Homeros",
-      "Henrik Ibsen/Ibsen",
-      "Knut Hamsun/Hamsun"
+      "Knut Hamsun/Hamsun",
+      "Jan-Magnus Bruheim"
     ],
     "alias": {
       "federicogarcialorca": [
@@ -257176,8 +258316,8 @@
     "ekstra": [
       "bølgeblikktak",
       "korrugert tak",
-      "spontak/sponkledt tak/takspon/kirkespon/trespontak",
-      "nevertak",
+      "spontak/sponkledt tak/takspon/kirkespon/trespontak/spon",
+      "nevertak/never",
       "bordtak",
       "sutak",
       "hjelmtak",
@@ -257185,16 +258325,16 @@
       "utkraget tak",
       "sperretak",
       "åstak",
-      "bjelketak/trebjelkelag",
+      "bjelketak/trebjelkelag/åpne bjelker/synlige bjelker",
       "asymmetrisk tak",
       "skjevt tak",
       "flerfallstak",
-      "membrantak",
-      "folietak",
+      "membrantak/membranstruktur",
+      "folietak/foliedekt tak/sveisemembran",
       "PVC-tak",
       "asfalttak",
       "eternittak",
-      "eternitt",
+      "eternitt/eternittplater",
       "sinktak",
       "blytak",
       "aluminiumstak",
@@ -257214,11 +258354,11 @@
       "takoppbygg",
       "takbalkong",
       "kompakt tak",
-      "omvendt tak",
-      "ventilert tak",
+      "omvendt tak/inverted tak",
+      "ventilert tak/lufta tak/luftet tak",
       "hengetak",
       "undertak",
-      "himling",
+      "himling/himlingsplater/skråhimling",
       "nedforet tak",
       "takhimling",
       "kassettak",
@@ -257229,7 +258369,7 @@
       "vinkeltak",
       "rørtak/sivtak",
       "heller/hellertak",
-      "stålplater",
+      "stålplater/ståltakplater/ståltaksplater",
       "overbygg",
       "baldakin",
       "gambreltak",
@@ -257250,11 +258390,11 @@
       "palmetak/palmebladtak",
       "bambustak",
       "terrassetak/verandatak",
-      "carporttak",
-      "plasttak",
+      "carporttak/carport",
+      "plasttak/plastplater/polykarbonattak",
       "tømmertak",
       "jordtak",
-      "skalltak",
+      "skalltak/skallkonstruksjon/skalkonstruksjon",
       "foldetak/sammenleggbart tak",
       "barduntak",
       "garasjetak",
@@ -257271,22 +258411,59 @@
       "leirtak",
       "isolert tak",
       "båtformet tak",
-      "rett tak"
+      "rett tak",
+      "paviljongtak",
+      "pergolatak",
+      "hardtop",
+      "stavkirketak",
+      "Decra/decratak",
+      "akustikktak",
+      "stadiontak",
+      "trappegavl",
+      "M-tak",
+      "hangartak",
+      "nissetak/nissentak",
+      "pergola",
+      "markise",
+      "halvtak/tak over inngang/halvtak over døra",
+      "stukkatur/takrosett",
+      "stjernehimmel",
+      "a-form",
+      "ståltak",
+      "metalltak",
+      "never og torv",
+      "igloo-tak",
+      "partytelt",
+      "sirkustelt",
+      "seilduk",
+      "munk og nonne",
+      "dobbelkrum",
+      "enkeltkrum",
+      "drivhustak",
+      "akryltak",
+      "kanalplast",
+      "takpanel",
+      "takplater",
+      "kinesisk tak",
+      "japansk tak",
+      "åpningsbart tak",
+      "soft top"
     ],
     "alias": {
       "butterflytak": [
         "sommerfugltak",
         "v-tak",
-        "innoverhellende tak"
+        "innoverhellende tak",
+        "V-formet tak"
       ],
       "pulttak": [
         "enfallstak",
-        "monotak"
+        "monotak",
+        "ett-falls tak"
       ],
       "saltak": [
         "tofallstak",
         "sadeltak",
-        "a-form",
         "trekanttak"
       ],
       "valmtak": [
@@ -257295,21 +258472,17 @@
       ],
       "torvtak": [
         "gresstak",
-        "never og torv",
         "torv"
       ],
       "kuppel": [
-        "kuppeltak",
-        "igloo-tak"
+        "kuppeltak"
       ],
       "papptak": [
         "takpapp",
-        "papp"
+        "papp",
+        "bitumentak"
       ],
-      "platetak": [
-        "metalltak",
-        "ståltak"
-      ],
+      "platetak": [],
       "mansardtak": [
         "brutt tak",
         "fransk tak",
@@ -257330,12 +258503,14 @@
       "takstein": [
         "betongstein",
         "betongtakstein",
-        "tegltakstein"
+        "tegltakstein",
+        "enkeltkrum takstein"
       ],
       "skifertak": [
         "skifer",
         "lappeskifer",
-        "firkantskifer"
+        "firkantskifer",
+        "altaskifer"
       ],
       "stratak": [
         "reettak",
@@ -257343,10 +258518,11 @@
       ],
       "solcelletak": [
         "solpaneltak",
-        "solcellepanel"
+        "solcellepanel",
+        "solceller"
       ],
       "glasstak": [
-        "drivhustak"
+        "tak i drivhus"
       ],
       "tegltak": [
         "tegl"
@@ -257362,24 +258538,55 @@
       ],
       "varmtak": [
         "varmt tak"
+      ],
+      "takark": [
+        "tak med arker"
+      ],
+      "soltak": [],
+      "cabriolettak": [
+        "kalesje"
+      ],
+      "pagodetak": [
+        "kinatak",
+        "østlig tak"
+      ],
+      "blikktak": [
+        "blikkplater"
+      ],
+      "kobbertak": [
+        "kobber"
+      ],
+      "shingeltak": [
+        "shingelplater"
+      ],
+      "betongtak": [
+        "betong"
+      ],
+      "teglstein": [
+        "teglsteinspanne"
+      ],
+      "telttak": [
+        "telt"
+      ],
+      "hustak": [
+        "uthustak"
       ]
     }
   },
   "Nevn noe du finner på en kino": {
     "ekstra": [
       "tilskuere",
-      "kinogjengere",
+      "kinogjengere/filmelskere/filmentusiaster",
       "kinopublikum",
       "sitteputer/barnepute/sittepute/setepute",
       "armlener/armlene",
       "mørk sal",
       "dempet lys",
       "dørvakt",
-      "vakt",
-      "kinoansatt/kinoansatte/ansatte",
+      "vakt/vekter",
+      "kinoansatt/kinoansatte/ansatte/kinopersonell",
       "kassadame",
       "billettkontroll",
-      "billettkontrollør/billettør",
       "billettsjekk",
       "QR-kode",
       "app",
@@ -257390,7 +258597,7 @@
       "øl",
       "vin",
       "slushmaskin",
-      "godtehylle",
+      "godtehylle/smågodthylle/godteridisk/smågodtdisk",
       "plukk og miks/plukk og bland",
       "chips",
       "potetgull",
@@ -257402,16 +258609,16 @@
       "synstolking",
       "lystavle",
       "programoversikt",
-      "kinoprogram",
+      "kinoprogram/filmprogram/filmoversikt/filmtider",
       "program",
       "plakatvegg",
       "standee",
-      "pappfigur/pappfigurer",
-      "film-merchandise",
+      "pappfigur/pappfigurer/papputstilling/papputklipp",
+      "film-merchandise/merch/filmsuvenirer/suvenirer",
       "kinoheis",
       "heis",
       "rulletrapp",
-      "inngang",
+      "inngang/inngangsparti",
       "utgang",
       "kø",
       "kinokø",
@@ -257421,14 +258628,14 @@
       "projeksjonsrom",
       "lysstråle",
       "lyskjegle",
-      "midtgang",
+      "midtgang/gang/ganger",
       "sidegang",
       "trappetrinn med lys",
       "stolrygg",
       "fotskammel",
-      "mobiltelefoner/mobiltelefon",
+      "mobiltelefoner/mobiltelefon/mobil/mobiler/mobilbruk",
       "søppel",
-      "popcorn på gulvet/popcornrester",
+      "popcorn på gulvet/popcornrester/popkorn på setet",
       "renholder/vaskehjelp",
       "renholdere",
       "vaktmester",
@@ -257437,15 +258644,15 @@
       "surroundlyd",
       "brusmaskin",
       "brusbeger/bruskopp",
-      "snacks/salte pinner",
+      "snacks",
       "kafé",
-      "kasse/kassa/kasseapparat",
+      "kasse/kassa/kasseapparat/kassaapparat",
       "betalingsterminal",
-      "billettselger",
+      "billettselger/kassedame",
       "kinosjef",
-      "barn",
+      "barn/unger",
       "par på date/date/førstedate",
-      "noen som snakker",
+      "noen som snakker/folk som prater/bråkmakere",
       "radnummer",
       "d-box/d-box-seter",
       "forsterker",
@@ -257458,40 +258665,91 @@
       "3D-film/3d",
       "teksting",
       "rulletekst",
-      "filmmusikk",
-      "skuespillere/filmstjerner",
-      "spilleautomater/arkadespill",
+      "filmmusikk/musikk",
+      "skuespillere",
+      "spilleautomater/arkadespill/spillemaskin/arkademaskin/spilleautomat",
       "hjertestarter",
-      "stikkontakt",
+      "stikkontakt/strømkontakt",
       "jakker",
-      "hittegods/gjenglemte ting",
+      "hittegods/gjenglemte ting/glemte votter",
       "kioskansatt/kioskdame",
       "barnefamilier/barnefamilie",
       "høy lyd/høye lyder",
       "lommelykt",
       "klissete gulv",
-      "brusautomat",
       "godteriautomat",
-      "beger",
+      "beger/pappkrus/pappbeger",
       "pose",
-      "servietter",
+      "servietter/serviettholder/tørkepapir",
       "rødt teppe",
       "kjendiser",
-      "anmeldere",
-      "informasjonsskjerm",
+      "anmeldere/kritikere/filmanmelder/filmkritiker",
+      "informasjonsskjerm/infoskjerm/informasjonstavle/tavle",
       "minibank",
       "klokke",
-      "par",
+      "par/kosete par/kyssende par/forelskede par/kyssing",
       "publikummere",
       "mygg",
-      "aircondition",
+      "aircondition/klimaanlegg",
       "bord",
       "tusenlapper",
       "koselig sofa",
       "tyggegummi",
       "plakatmonter",
       "skilt",
-      "sensor"
+      "sensor",
+      "brannslukkingsapparat/brannslukningsapparat/brannslukker",
+      "bakerste rad/bakrad/midtrad/fremste rad",
+      "puter/pute",
+      "forestilling/visning/forestillinger",
+      "stillhet",
+      "brannalarm",
+      "stellebord",
+      "lokk",
+      "salt/popkornsalt/popcornsalt",
+      "smør",
+      "klomaskin/gripeklo",
+      "fotoautomat/fotoboks",
+      "latter",
+      "donuts",
+      "småpenger/penger",
+      "filmrekvisitter/filmrekvisitt",
+      "filmlogo",
+      "resepsjon",
+      "veske/vesker",
+      "kaffebar",
+      "reklame",
+      "barnestoler",
+      "reklameplakat",
+      "venner",
+      "ungdommer",
+      "familier",
+      "mennesker",
+      "tenåringer",
+      "knagger",
+      "storsal",
+      "subwoofer",
+      "ventilasjon",
+      "filmstjerner",
+      "gråt",
+      "tårer",
+      "skrik",
+      "spenning",
+      "flipperspill",
+      "snorking",
+      "bråk",
+      "hosting",
+      "alkohol",
+      "yttertøy",
+      "papirkurv",
+      "brannslange",
+      "røykvarsler",
+      "kølapp",
+      "salte pinner",
+      "konfirmanter",
+      "popkornkrydder",
+      "fløyel",
+      "korridor"
     ],
     "alias": {
       "rodlopebane": [
@@ -257502,17 +258760,19 @@
         "kinosalong",
         "salong",
         "sal",
-        "storsal",
-        "sal 1"
+        "sal 1",
+        "liten sal"
       ],
       "trailer": [
         "reklamefilm",
-        "filmtraileren"
+        "filmtraileren",
+        "filmreklame"
       ],
       "lerret": [
         "filmlerret",
         "skjerm",
-        "kinolerret"
+        "kinolerret",
+        "filmskjerm"
       ],
       "rad": [
         "rekker",
@@ -257522,29 +258782,39 @@
       ],
       "billetter": [
         "kinobillett",
-        "billettkø",
-        "kølapp"
+        "billettkø"
       ],
       "godteri": [
         "smågodt",
         "m&m",
         "non stop",
         "godteposer",
-        "godteripose"
+        "godteripose",
+        "M&M's",
+        "Maltesers",
+        "Twist",
+        "lakris",
+        "seigmenn"
       ],
       "kiosk": [
-        "kinokiosk"
+        "kinokiosk",
+        "is-kiosk"
       ],
       "lydanlegg": [
-        "lydsystem"
+        "lydsystem",
+        "basslyd",
+        "stereoanlegg",
+        "bass"
       ],
       "seter": [
         "kinostol",
-        "barnestoler",
         "stol",
         "kinoseter",
         "barneseter",
-        "sofasete"
+        "sofasete",
+        "sitteplass",
+        "lenestol",
+        "lenestoler"
       ],
       "trapper": [
         "trapp",
@@ -257554,15 +258824,21 @@
         "cola",
         "søte drikker",
         "pepsi",
-        "pepsi max"
+        "pepsi max",
+        "Coca-Cola",
+        "Fanta",
+        "solo"
       ],
       "hoyttalere": [
         "surroundanlegg",
-        "subwoofer",
         "høyttaler"
       ],
       "popcorn": [
-        "popcornbeger"
+        "popcornbeger",
+        "popcorn med smør",
+        "popkorneske",
+        "popkornlukt",
+        "popcornlukt"
       ],
       "maskinist": [
         "kinomaskinist"
@@ -257576,7 +258852,9 @@
         "fremviser"
       ],
       "gulvlys": [
-        "ledelys"
+        "ledelys",
+        "trappelys",
+        "gulvlist med lys"
       ],
       "nodutgang": [
         "nødutgangsskilt"
@@ -257585,32 +258863,111 @@
         "do"
       ],
       "garderobe": [
-        "knagger"
+        "garderobeskap",
+        "oppbevaringsskap"
       ],
       "film": [
         "tegnefilm",
         "barnefilm",
         "actionfilm",
-        "lydfilm"
+        "lydfilm",
+        "skrekkfilm",
+        "romantisk komedie",
+        "norsk film",
+        "animasjonsfilm"
       ],
       "morke": [
         "mørkt rom"
       ],
       "is": [
-        "isboks"
+        "isboks",
+        "softis",
+        "isdisk"
       ],
       "rullestolplass": [
         "handicapplass"
       ],
       "premiere": [
         "premierefest",
-        "førpremiere"
+        "førpremiere",
+        "premierefilm"
       ],
       "plakater": [
-        "filmplakat"
+        "filmplakat",
+        "reklameplakater"
       ],
       "kopper": [
         "kopp"
+      ],
+      "popcornmaskin": [
+        "popkornmaskin",
+        "popkornautomat",
+        "popcornautomat"
+      ],
+      "sjokolade": [
+        "Smash",
+        "kvikk lunsj",
+        "Freia melkesjokolade"
+      ],
+      "nachos": [
+        "nachos med ost"
+      ],
+      "billettluke": [
+        "billettskranke",
+        "billettskanner"
+      ],
+      "billettautomat": [
+        "billettmaskin"
+      ],
+      "soppelbotte": [
+        "søppelsekk",
+        "resirkuleringsdunk"
+      ],
+      "publikum": [
+        "kinogjester",
+        "kinogjest",
+        "gjester",
+        "kunder",
+        "vennegjeng"
+      ],
+      "vipsal": [
+        "luksussal"
+      ],
+      "koppholder": [
+        "drikkeholder"
+      ],
+      "lys": [
+        "taklamper",
+        "lamper",
+        "lys i taket",
+        "spotlights"
+      ],
+      "3dbriller": [
+        "briller",
+        "papirbriller",
+        "brilleboks"
+      ],
+      "dolby": [
+        "THX"
+      ],
+      "tekster": [
+        "tekst"
+      ],
+      "kinokort": [
+        "kundeklubb",
+        "medlemskort"
+      ],
+      "gardin": [
+        "veggtepper"
+      ],
+      "sugeror": [
+        "sugerørholder"
+      ],
+      "lyd": [
+        "lydeffekter"
+      ],
+      "vann": [
+        "vannflaske"
       ]
     }
   },
@@ -257799,7 +259156,7 @@
       "tredje kvarter",
       "periode",
       "halvtid",
-      "jump ball/oppkast/hoppball",
+      "jump ball/oppkast/hoppball/dommerkast",
       "tip-off",
       "inbound/innkast",
       "shot clock-violation",
@@ -257808,22 +259165,22 @@
       "tre sekunder/tresekundersregelen",
       "backcourt violation",
       "kick ball",
-      "charging/offensivt foul/offensive foul",
+      "charging/offensive foul/angrepsfeil/offensiv feil",
       "usportslig feil/unsportsmanlike foul",
-      "foul out/femte foul",
+      "foul out/femte foul/fem feil/seks fouls/5 feil",
       "utvisning",
-      "bytte/innbytte",
+      "bytte/innbytte/innbytter",
       "startfemmer/starting five",
       "isolation/iso",
-      "post up",
+      "post up/posting up",
       "elbow",
-      "wing",
+      "wing/vingespiller",
       "corner three/hjørnetrer",
       "top of the key",
       "midrange/mellomdistanse",
       "mellomdistanseskudd",
       "topoengsskudd",
-      "stepback",
+      "stepback/step back three",
       "pull-up",
       "catch and shoot",
       "spot-up",
@@ -257836,31 +259193,30 @@
       "teardrop",
       "runner",
       "hesitation",
-      "spin move",
-      "behind the back",
+      "spin move/spinn",
+      "behind the back/bak ryggen",
       "between the legs",
       "no-look pass",
-      "chest pass/brystpasning",
+      "chest pass/brystpasning/brystpass",
       "overhead pass/overhodepasning",
       "outlet pass",
       "entry pass",
       "skip pass",
       "kick-out",
-      "drive",
+      "drive/penetrere",
       "penetrasjon",
-      "cut/back door/backdoor cut/kutt",
+      "cut/backdoor cut/kutt/kutte",
       "give and go",
       "pick and pop",
       "handoff",
-      "double team/dobling",
-      "trap",
+      "double team/dobling/dobbeltdekking/doble",
       "hjelpeforsvar",
       "switch",
       "hedge",
       "closeout",
       "deny",
       "sonepress",
-      "triangle offense/triangel",
+      "triangle offense/triangel/triangelangrep",
       "motion offense",
       "Princeton",
       "run and gun",
@@ -257875,8 +259231,8 @@
       "hack-a-Shaq",
       "flop",
       "plus-minus",
-      "field goal/feltkurv",
-      "field goal percentage",
+      "field goal/feltkurv/FG",
+      "field goal percentage/treffprosent/skuddprosent",
       "feltskudd",
       "free throw percentage",
       "quadruple-double",
@@ -257909,15 +259265,15 @@
       "load management",
       "garbage time",
       "crunch time",
-      "buzzer",
+      "buzzer/sluttsignal/horn",
       "scoreboard/resultattavle",
-      "basketsko/joggesko/basketballsko",
-      "streetball",
-      "3x3/tre mot tre",
+      "basketsko/basketballsko",
+      "streetball/streetbasket/gatebasket",
+      "3x3/tre mot tre/3 på 3",
       "HORSE",
       "pickup game",
       "lob",
-      "pivot",
+      "pivot/pivotere",
       "playmaker",
       "Harlem Globetrotters",
       "four-point play",
@@ -257928,35 +259284,35 @@
       "jab step",
       "femsekundersregelen/fem sekunder",
       "åttesekundersregelen/åtte sekunder",
-      "defense/defensivt spill/forsvar",
-      "offense/angrep",
+      "defense/defensivt spill/forsvar/forsvarer",
+      "offense/angrep/angriper",
       "triple team",
       "personlig feil/personal foul",
       "teknisk feil",
       "charge",
       "bonus/bonuskast",
       "lagfeil",
-      "straffekastlinje/straffekastlinjen",
+      "straffekastlinje/straffekastlinjen/frikastlinje/straffelinje",
       "sidelinje",
-      "grunnlinje",
+      "grunnlinje/baklinje/endelinje",
       "midtlinje",
       "midtsirkel",
       "ving",
       "benk/bench",
-      "coach/trener",
-      "taktikk",
+      "coach/trener/hovedtrener",
+      "taktikk/taktikktavle",
       "sluttspill",
-      "drakt/jersey",
+      "drakt/jersey/basketshorts/trøye",
       "svettebånd",
-      "hardwood/hardved",
+      "hardwood/hardved/parkett",
       "Chicago Bulls",
       "brudd/bryte",
       "Space Jam",
       "Kevin Garnett/garnet",
       "Jayson Tatum/tatum",
-      "Golden State Warriors",
+      "Golden State Warriors/Warriors",
       "dunkekonkurranse",
-      "høyde/lange armer/lange menn",
+      "høyde/lange menn/lange folk/høye folk",
       "basket interference",
       "dime",
       "big man",
@@ -257966,20 +259322,85 @@
       "scoring",
       "løpende klokke",
       "bulls",
-      "kobe"
+      "kobe",
+      "ballbesittelse/possession",
+      "stativ/stolpe/basketstativ/kurvstativ",
+      "Air Jordan/Jordans/Jordan-sko",
+      "conference/konferanse",
+      "pause",
+      "spilletid/minutter/playing time",
+      "kaptein/lagkaptein",
+      "baseball pass",
+      "shammgod",
+      "side-step/sidestep",
+      "in and out/ring og ut",
+      "coast to coast",
+      "reach in/reach-in",
+      "out of bounds/ute/utenfor banen",
+      "scorer/toppscorer",
+      "rebounder",
+      "spenst",
+      "idrettshall/gymsal/hall",
+      "publikum/tilskuere",
+      "cheerleaders/cheerleader",
+      "maskot",
+      "21/tjueen",
+      "ballbehandling/ballkontroll",
+      "Shaquille O'Neal/Shaq",
+      "Stephen Curry/Steph Curry/Curry",
+      "Magic Johnson",
+      "Larry Bird",
+      "hang time/hangtime",
+      "clutch",
+      "trade/bytteavtale",
+      "free agent",
+      "salary cap/lønnstak",
+      "luxury tax/luksusskatt",
+      "swingman",
+      "playbook/trekk/spilltrekk",
+      "buyout",
+      "foul trouble/foul-trøbbel",
+      "fløyte/dommerfløyte",
+      "lag/basketlag",
+      "kamp/basketkamp",
+      "sesong/seriespill",
+      "Boston Celtics/Celtics",
+      "overtråkk",
+      "mannsdekning",
+      "assistenttrener",
+      "spillebrett",
+      "shorts",
+      "singlet",
+      "joggesko",
+      "lange armer",
+      "kast",
+      "gi og gå",
+      "back door",
+      "posterize",
+      "omgang",
+      "offensivt foul",
+      "benkespiller",
+      "returtaker",
+      "system"
     ],
     "alias": {
       "rim": [
         "kurvbøyle",
         "ring",
         "ringen",
-        "sentring"
+        "sentring",
+        "kurvring"
       ],
       "zonedefense": [
-        "sone-forsvar"
+        "sone-forsvar",
+        "soneforsvar 2-3",
+        "2-3-sone",
+        "2-3 zone",
+        "1-3-1"
       ],
       "sixthman": [
-        "sjettemann"
+        "sjettemann",
+        "6. mann"
       ],
       "frikast": [
         "straffekast",
@@ -257988,7 +259409,11 @@
       ],
       "trepoeng": [
         "trepoengsskudd",
-        "treer"
+        "treer",
+        "trey",
+        "trepoengskast",
+        "3-poeng",
+        "triple"
       ],
       "rebound": [
         "retur",
@@ -258025,14 +259450,15 @@
         "nettet"
       ],
       "kurv": [
-        "basketkurv"
+        "basketkurv",
+        "korg",
+        "basketballkurv"
       ],
       "putback": [
         "putback dunk"
       ],
       "dunk": [
         "poster dunk",
-        "posterize",
         "poster",
         "dunking",
         "dunke"
@@ -258043,24 +259469,38 @@
         "nøkkelen"
       ],
       "halfcourt": [
-        "halv bane"
+        "halv bane",
+        "halvbaneskudd",
+        "fra midtbanen"
       ],
       "center": [
         "senter",
-        "sentersspiller"
+        "sentersspiller",
+        "femmer"
       ],
       "quarter": [
-        "omgang",
-        "kvart"
+        "kvart",
+        "første quarter",
+        "fjerde quarter",
+        "4th quarter",
+        "fjerde kvarter"
       ],
       "overtime": [
-        "ekstraomgang"
+        "ekstraomgang",
+        "forlengelse",
+        "OT"
       ],
       "fastbreak": [
-        "hurtigangrep"
+        "hurtigangrep",
+        "kontring",
+        "transition",
+        "omstilling"
       ],
       "screen": [
-        "skjerm"
+        "skjerm",
+        "sperre",
+        "on ball",
+        "ballscreen"
       ],
       "foul": [
         "feil",
@@ -258071,10 +259511,14 @@
         "dobbelt dribling"
       ],
       "backboard": [
-        "plata"
+        "plata",
+        "tavle",
+        "brett"
       ],
       "doubledouble": [
-        "double"
+        "double",
+        "dobbel-dobbel",
+        "dobbel dobbel"
       ],
       "backcourt": [
         "bakrom"
@@ -258088,17 +259532,85 @@
       ],
       "andone": [
         "box-and-one",
-        "and1"
+        "and1",
+        "tre-poengs-spill"
       ],
       "sone": [
         "zone"
       ],
       "paint": [
-        "the paint"
+        "the paint",
+        "straffeområdet"
       ],
       "post": [
         "low post",
         "high post"
+      ],
+      "tripledouble": [
+        "trippel-dobbel",
+        "trippeldobbel"
+      ],
+      "pointguard": [
+        "spillfordeler",
+        "ener"
+      ],
+      "guard": [
+        "bakspiller",
+        "bakspillere"
+      ],
+      "forward": [
+        "fremspiller",
+        "framspiller",
+        "stormann"
+      ],
+      "finals": [
+        "NBA-finale",
+        "NBA-finalen"
+      ],
+      "boxout": [
+        "boksing ut",
+        "blokkere ut"
+      ],
+      "skuddklokke": [
+        "klokke",
+        "tidtaking"
+      ],
+      "hookshot": [
+        "hook",
+        "hookskudd"
+      ],
+      "bankshot": [
+        "off the glass",
+        "off glass",
+        "i platen",
+        "plateskudd",
+        "i plata"
+      ],
+      "travelling": [
+        "skritting",
+        "skrittfeil",
+        "skrittregelen"
+      ],
+      "shotblock": [
+        "rejection"
+      ],
+      "steal": [
+        "ballstjeling",
+        "stjele"
+      ],
+      "poeng": [
+        "poengsum",
+        "score",
+        "ett poeng"
+      ],
+      "topoeng": [
+        "2 poeng"
+      ],
+      "draft": [
+        "NBA-draft"
+      ],
+      "triplethreat": [
+        "trippel trussel"
       ]
     }
   },
@@ -258121,8 +259633,8 @@
       "Ingen vinner frem til den evige ro",
       "Kom, Hellig Ånd, med skapermakt",
       "Apostlene satt i Jerusalem",
-      "I himmelen, i himmelen/I himmelen",
-      "Hvilken venn vi har i Jesus",
+      "I himmelen, i himmelen/I himmelen/I himmelen i himmelen hvor Gud vår Herre bor",
+      "Hvilken venn vi har i Jesus/Hvilken venn vi har i Jesus alt han vet og alt formår",
       "Lei, milde lys",
       "Navnet Jesus blekner aldri",
       "Herre, du vandrer forsonet",
@@ -258134,10 +259646,10 @@
       "Å, at jeg kunne min Jesus prise",
       "Jeg vet meg en søvn i Jesu navn",
       "Navnet Jesus",
-      "Nå la oss takke Gud",
+      "Nå la oss takke Gud/Nun danket alle Gott",
       "Velt alle dine veie",
       "Den blomstertid nå kommer/Den blomstertid nu kommer/Den blomstertid",
-      "No koma Guds englar",
+      "No koma Guds englar/No koma Guds englar med helsing i sky",
       "Fred til bot",
       "Tunge, la ditt kvad nå klinge",
       "Lova Herren, kongen den store",
@@ -258174,7 +259686,7 @@
       "Härlig är Guds jord",
       "Var hälsad, sköna morgonstund",
       "Den signade dag",
-      "Dejlig er den himmel blå/Deilig er den himmel blå",
+      "Dejlig er den himmel blå/Deilig er den himmel blå/Deilig er den himmel blå lyst det er å se derpå",
       "Vær trøstig, mitt hjerte",
       "Fred hviler over land og by",
       "Nå lukker seg mitt øye",
@@ -258182,7 +259694,6 @@
       "Eg veit ei hamn",
       "O lue fra Guds kjærlighet",
       "Lær meg å kjenne dine veie",
-      "Jeg folder mine hender små",
       "Kjære Gud, jeg har det godt",
       "Gud skal alltid passe meg",
       "Jesus elsker alle barna",
@@ -258191,11 +259702,11 @@
       "Du gav meg, o Herre, en teig",
       "Sjå, han kjem med skyer",
       "Til Betlehem eg vende",
-      "Kom, alle kristne",
+      "Kom, alle kristne/O kom alle kristne/Kom tilbe ham/Å kom la oss tilbe ham",
       "Det er makt i de foldede hender",
       "Gud signe vårt dyre fedreland/Fedrelandssalmen",
       "Lov og takk og evig ære",
-      "Så ta da mine hender",
+      "Så ta da mine hender/Så ta da mine hender og før meg frem",
       "Tryggare kan ingen vara",
       "Blott en dag/Blott en dag ett ögonblick i sänder",
       "O hellige natt",
@@ -258207,9 +259718,8 @@
       "Fryd deg, du Kristi brud",
       "Gjør døren høy",
       "Mitt hjerte alltid vanker i Jesu føderum",
-      "Jesus, din søte forening å smake",
       "Ein feste Burg ist unser Gott",
-      "Stor er din trofasthet/Stor er din trofasthet Herre og Fader",
+      "Stor er din trofasthet/Stor er din trofasthet Herre og Fader/Din trofasthet",
       "Milde Jesus/Milde Jesus dine hender",
       "Ubi caritas/Ubi caritas et amor",
       "Hosianna Davids sønn/Hosianna Davids son",
@@ -258222,7 +259732,7 @@
       "Guds Sønn har gjort meg fri/Guds Sønn",
       "Å tenk når engang samles skal",
       "Eg ser",
-      "O du som metter liten fugl/O du som metter",
+      "O du som metter liten fugl/O du som metter/O du som metter liten fugl velsign vår mat o Gud",
       "Tenn lys",
       "Se nå stiger solen/Se nå stiger solen av havets fang",
       "Å salige stund uten like/O salige stund",
@@ -258234,7 +259744,7 @@
       "Er det sant at Jesus er min bror",
       "Å kom å kom Immanuel",
       "Hvorledes skal jeg møte",
-      "Opp gledest alle gledest no",
+      "Opp gledest alle gledest no/Opp gledes alle",
       "Til høgtid no seg samle",
       "Rydd vei for Herrens komme",
       "Blomstre som en rosengård",
@@ -258633,7 +260143,7 @@
       "Tårnhøye bølger går langt ifra havn",
       "Eg ropar høgt or djupet",
       "Til kven skal eg gå med mi sorg og mi sut",
-      "Velt alle dine veier",
+      "Velt alle dine veier/Velt alle dine veier og all din hjertesorg",
       "Aldri er jeg uten våde",
       "Sorgen og gleden de vandrer til hope",
       "Hjelp meg o kjæreste Jesus å vinne",
@@ -258695,7 +260205,7 @@
       "Heilag er kyrkja her",
       "I Krist er ikkje aust og vest",
       "Herre du strenge Herre du milde",
-      "Guds menighet er jordens største under",
+      "Guds menighet er jordens største under/Guds menighet",
       "Flammene er mange lyset er eitt",
       "Vi kommer til din kirke Gud",
       "Dine løfter er mange din trofasthet stor",
@@ -258887,7 +260397,7 @@
       "Å salige dag som i håpet vi venter",
       "Guds Son ein gong i morgonglans",
       "Pois pois jo kuuluu kutsumus",
-      "Ja engang mine øyne skal",
+      "Ja engang mine øyne skal/Ja engang mine øyne skal se kongen i hans prakt",
       "Kvar gong Jesu namn eg nemner",
       "Å denne kilde ren som paradiset",
       "Hjemme i himlen skal ingen mer gråte",
@@ -259032,7 +260542,33 @@
       "Who Will Open Mercy's Door?/Who Will Open Mercy's Door",
       "Ye Must Be Born Again",
       "Är det sant att Jesus är min broder",
-      "'Mid Scenes of Confusion"
+      "'Mid Scenes of Confusion",
+      "Gje meg handa di ven/Gi meg handen din venn/Gje meg handa di",
+      "Nå tennes tusen julelys/Nå tennes tusen julelys på jorden",
+      "En krybbe var vuggen",
+      "Forunderlig å si",
+      "Gud når du til oppbrudd kaller",
+      "Herren er min hyrde/Gud er min hyrde",
+      "Hyggelig rolig Gud er din bolig/Hyggelig rolig",
+      "Lær meg å kjenne dine veier",
+      "Mitt skip er lite/Mitt skip er lite og havet er så stort",
+      "O du Guds lam",
+      "O store konge Davids sønn",
+      "Slik som jeg er",
+      "Som tørstige hjort monne skrike",
+      "Syng lovsang hele jorden",
+      "Sørg o kjære Fader du",
+      "Takk min Gud for alt som hende",
+      "Takk min Gud for hele meg",
+      "Vær meg nær å Gud/Å Gud vær meg nær/Vær meg nær",
+      "Hvem har skapt alle blomstene/Hvem har skapt alle blomstene hvem har skapt",
+      "Hevenu shalom alechem",
+      "Hos Gud er idel glede",
+      "Kyrie eleison",
+      "Vår Herres Jesu Kristi nåde",
+      "O kom o kom Immanuel/O kom Immanuel",
+      "Han har den hele vide verden/Han har den hele vide verden i sin hånd/Han har hele verden i sin hånd",
+      "Stille natt"
     ],
     "alias": {
       "tilhimlenerekker": [
@@ -259048,7 +260584,6 @@
         "Härlig är jorden"
       ],
       "gladejul": [
-        "Stille natt",
         "Silent Night"
       ],
       "ostoregud": [
@@ -259073,12 +260608,36 @@
       "jegersagladhverjulekveld": [
         "Eg er så glad kvar julekveld",
         "Eg er så glad kvar jolekveld"
+      ],
+      "ingenersatryggifare": [
+        "Ingen er så trygg"
+      ],
+      "alltidfreidignardugar": [
+        "Alltid freidig når du går veier Gud tør kjenne"
+      ],
+      "kirkendeneretgammelthus": [
+        "Kirken den er et gammelt hus står om enn tårnene faller"
+      ],
+      "nolivnardetilundar": [
+        "No livnar det i lundar no lauvast det i li"
+      ],
+      "oblihosmeg": [
+        "O bli hos meg nå er det aftentid",
+        "Bli hos meg Herre"
+      ],
+      "amazinggrace": [
+        "O nåde stor"
+      ],
+      "virekkervarehenderfrem": [
+        "Vi rekker våre hender frem som tomme skåler"
+      ],
+      "ohelganatt": [
+        "Oh Holy Night"
       ]
     }
   },
   "Nevn en type seil eller seilbåt": {
     "ekstra": [
-      "skværrigger",
       "linjeskip",
       "teklipper",
       "brigantin",
@@ -259098,9 +260657,9 @@
       "bermudarigg",
       "gaffelrigg",
       "sprisegl-rigg",
-      "junkseil",
+      "junkseil/junkerigg/junkrigg",
       "krabbeklørseil",
-      "bermudaseil",
+      "bermudaseil/bermuda",
       "trekvartrigg",
       "mastetopprigg",
       "solent",
@@ -259110,9 +260669,9 @@
       "bonnet",
       "royalseil",
       "underseil",
-      "undermarsseil",
-      "overmarsseil",
-      "marsseil",
+      "undermarsseil/undermers",
+      "overmarsseil/overmers",
+      "marsseil/mers",
       "trysail",
       "hekkseil",
       "kutterrigg",
@@ -259139,10 +260698,10 @@
       "Tempest",
       "Flying Dutchman/FD",
       "Yngling",
-      "5.5-meter",
-      "6mR/6-meter",
-      "8mR/8-meter",
-      "12mR/12-meter",
+      "5.5-meter/5.5",
+      "6mR/6-meter/sekser/seksmeter",
+      "8mR/8-meter/åtter/åttemeter",
+      "12mR/12-meter/tolver/12-metersyacht/tolvmeter",
       "J-klasse/J-class",
       "J-70",
       "Folkbåt/Nordisk folkbåt/folkebåt",
@@ -259167,7 +260726,7 @@
       "470-jolle",
       "jibb",
       "kite",
-      "ILCA/ilca 7",
+      "ILCA/ilca 7/ILCA 6",
       "Dragebåt",
       "Hallberg-Rassy",
       "Najad",
@@ -259207,7 +260766,7 @@
       "sørlandet",
       "christian radich",
       "flerskrogsbåt",
-      "enskrogsbåt",
+      "enskrogsbåt/enkeltskrog/monohull/enskroget",
       "utriggerkano",
       "tjalk",
       "pinasse",
@@ -259217,7 +260776,7 @@
       "speedseiler",
       "seilfly",
       "seilduk",
-      "piratskip",
+      "piratskip/sjørøverskip",
       "gummibåt",
       "lerretsseil",
       "seilsnekke",
@@ -259225,7 +260784,7 @@
       "handelsskip",
       "krysser/kryssere",
       "dau",
-      "if-båt",
+      "if-båt/IF",
       "seilkajakk",
       "volvo ocean racer",
       "havracer",
@@ -259237,7 +260796,75 @@
       "pram",
       "balsaflåte",
       "kon-tiki",
-      "bounty"
+      "bounty",
+      "cruiser",
+      "gunterrigg",
+      "reacher",
+      "rotorseil/flettnerrotor",
+      "Topaz",
+      "Tasar",
+      "Askeladden",
+      "A22",
+      "BB11/BB 11",
+      "10mR/ti-meter",
+      "skerry cruiser/skjærgårdskrysser",
+      "Contessa",
+      "First",
+      "Beneteau",
+      "Jeanneau",
+      "Hanse",
+      "Dehler",
+      "Dragonfly",
+      "J-80",
+      "M32",
+      "outrigger/utrigger",
+      "sekskeiping",
+      "femkeiping",
+      "halvfemterøring",
+      "storbåt",
+      "tendring",
+      "trerøring",
+      "Osebergskipet",
+      "Gokstadskipet",
+      "holk/hulk",
+      "nau",
+      "toppseilskonnert",
+      "Gorch Fock",
+      "Fram",
+      "Gjøa",
+      "losskøyte/losbåt",
+      "kuff/kuf",
+      "smakke",
+      "bojert/bojer",
+      "botter/botterbåt",
+      "sjebekk/xebec/chebec",
+      "tartan",
+      "sambuk",
+      "lakatoi",
+      "lorcha",
+      "korvett",
+      "orlogsskip",
+      "windjammer",
+      "slupprigg",
+      "barkebåt/lekebåt",
+      "flaskeskip",
+      "solseil",
+      "racer",
+      "langkjølt båt/langkjøler",
+      "storskjøte",
+      "slaveskip",
+      "balong",
+      "rullegenoa",
+      "lettværsgenoa",
+      "storbram",
+      "forbram",
+      "akterseil",
+      "volvo ocean race-båt",
+      "halvvindsballong",
+      "baugseil",
+      "ketsjrigg",
+      "tresjekte",
+      "lyn"
     ],
     "alias": {
       "fregattseil": [
@@ -259247,8 +260874,7 @@
         "fokkeseil"
       ],
       "mesanseil": [
-        "mesan",
-        "akterseil"
+        "mesan"
       ],
       "ketch": [
         "ketsj"
@@ -259258,23 +260884,25 @@
         "stormseil"
       ],
       "genua": [
-        "genoa",
-        "rullegenoa",
-        "lettværsgenoa"
+        "genoa"
       ],
       "spinnaker": [
-        "ballongseil",
-        "balong"
+        "ballongseil"
       ],
       "gennaker": [
-        "halvvindsballong"
+        "asymmetrisk",
+        "asymmetrisk spinnaker"
       ],
       "raseil": [
         "firkantseil",
-        "råseiler"
+        "råseiler",
+        "skværrigger",
+        "square rig",
+        "råseilskute"
       ],
       "latinerseil": [
-        "lateinseil"
+        "lateinseil",
+        "latinerrigg"
       ],
       "melges": [
         "melges 24"
@@ -259295,13 +260923,54 @@
       ],
       "jolle": [
         "lynjolle",
-        "lyn",
         "seiljolle",
         "europajolle",
         "skjærgårdsjolle"
       ],
       "skoyte": [
         "fiskeskøyte"
+      ],
+      "sloop": [
+        "sluppskip"
+      ],
+      "klipper": [
+        "clipper"
+      ],
+      "bramseil": [],
+      "codezero": [
+        "code"
+      ],
+      "optimist": [
+        "optimisten"
+      ],
+      "laser": [
+        "Laser-jolle",
+        "laserjolle"
+      ],
+      "hbat": [
+        "H-båten"
+      ],
+      "drage": [
+        "Draken"
+      ],
+      "vikingskip": [
+        "vikingbåt"
+      ],
+      "kogge": [
+        "kogg"
+      ],
+      "bark": [
+        "barkskip",
+        "barkskute"
+      ],
+      "barkentin": [
+        "skonnertbark"
+      ],
+      "dschunk": [
+        "kinesisk junke"
+      ],
+      "fullrigger": [
+        "fullrigget skip"
       ]
     }
   },
@@ -259514,7 +261183,12 @@
       "Agana/Hagåtña",
       "Abidjan",
       "Almaty"
-    ]
+    ],
+    "alias": {
+      "andorralavella": [
+        "Andorra by"
+      ]
+    }
   },
   "Nevn en vinnersang i Eurovision": {
     "ekstra": [
@@ -259557,31 +261231,31 @@
       "nettverkskabel",
       "fiberkabel/fiberoptisk kabel",
       "koaksialkabel",
-      "telefonledning",
+      "telefonledning/telefonkabel",
       "ladekabel",
       "høyttalerkabel",
       "startkabel",
-      "polypropylentau/PP-tau",
+      "polypropylentau",
       "polyestertau",
       "polyamidtau",
       "dynamisk tau",
       "statisk tau",
       "halvtau",
       "tvillingtau",
-      "enkeltau",
+      "enkeltau/enkelttau",
       "toppreip/topptau",
-      "firetau/rappelltau",
+      "firetau/rappelleringstau",
       "manila/manilatau",
-      "kokostau/kokosnøttfibertau",
+      "kokostau/kokosnøttfibertau/kokos",
       "bomullstau",
-      "polyestertråd",
-      "fortom",
+      "polyestertråd/polyester",
+      "fortom/fortomsmateriale",
       "tafs",
       "stålfortom",
-      "multifilament",
+      "multifilament/multifilamentline",
       "fiskesene",
-      "dorg",
-      "juksa/juksasnøre",
+      "dorg/dorgeline",
+      "juksa/juksasnøre/jukse",
       "langline",
       "garntråd",
       "notlin",
@@ -259598,7 +261272,7 @@
       "muline/mulinegarn",
       "kunstsilke",
       "rayon",
-      "viskosetråd",
+      "viskosetråd/viskose",
       "glanstråd",
       "lurextråd",
       "gummitråd",
@@ -259627,7 +261301,7 @@
       "stram line",
       "balanseline",
       "tightrope",
-      "sikringstau",
+      "sikringstau/sikkerhetstau",
       "svingtau",
       "dissetau",
       "huskestau",
@@ -259638,7 +261312,7 @@
       "teltbardun",
       "paracord 550",
       "bungee/bungee-tau/strikktau",
-      "heisetau",
+      "heisetau/vinsjtau/heisvire",
       "jordledning",
       "gjerdetråd",
       "strømgjerdetråd",
@@ -259666,7 +261340,7 @@
       "multisene/flettet sene",
       "tippet",
       "jutegarn",
-      "krittsnor",
+      "krittsnor/krittlinje/snorslager",
       "spectra",
       "knapphullssilke",
       "lunte",
@@ -259675,11 +261349,11 @@
       "stropp",
       "naturtau",
       "treningstau/pilatestau",
-      "tamp/tauende",
+      "tamp",
       "hundebånd/hundelenke",
       "kveil/taukveil",
       "skipstau",
-      "taljetau",
+      "taljetau/talje",
       "gangtau",
       "tørkesnor",
       "hestehår",
@@ -259691,8 +261365,73 @@
       "hårstrå",
       "veke",
       "skinnreim",
-      "tømme",
-      "taljerep"
+      "tømme/tømmer/tøyler",
+      "taljerep",
+      "piskesnert",
+      "flettet tau/fletta tau/flettetau",
+      "stoppegarn",
+      "seisning/seising",
+      "lopi",
+      "makramétau",
+      "merling",
+      "senetråd",
+      "slepewire",
+      "backing",
+      "skytehode",
+      "fokkefall",
+      "storskjøt/fokkeskjøt",
+      "dirk",
+      "utal/utaljer",
+      "akterstag",
+      "forstag",
+      "bomnedhal/bom-nedhal",
+      "bretau/breatau",
+      "cordelette",
+      "polyetylentau",
+      "vannskitau",
+      "båttau/rep til båt/tau til båt",
+      "kutau",
+      "ringesnor",
+      "klokketau/kirkeklokketau",
+      "dragesnor/kite-liner",
+      "totrådsgarn/totråds",
+      "slått tau/trekordelstau/tre-slått tau/firslått tau/kabelslått tau",
+      "kernmantle/kjernemantel/kappe og kjerne",
+      "trimmertråd/trimmertråd til kantklipper",
+      "høyspentledning/høyspentlinje",
+      "sjøkabel/undervannskabel",
+      "Gleipne/Gleipner",
+      "nottau",
+      "teinetau",
+      "blylinetau/blytau",
+      "telne/garntelne/kavltelne/kanttau",
+      "taustige/tau-stige",
+      "fallreip/fallrep",
+      "klatrenett",
+      "karbonfiber",
+      "lekeplasstau",
+      "loddeline",
+      "telttau",
+      "rappelltau",
+      "raffia",
+      "sikkerhetsline",
+      "fluesnøre",
+      "spindelvev",
+      "vaier",
+      "trekordelet tau",
+      "jutesnor",
+      "hampesnor",
+      "heisvaier",
+      "tøyle",
+      "klave",
+      "trådsnelle",
+      "noterep",
+      "tauende",
+      "PP-tau",
+      "kitelines",
+      "wakeboardtau",
+      "leider",
+      "storfall"
     ],
     "alias": {
       "klatretau": [
@@ -259701,7 +261440,6 @@
       ],
       "wire": [
         "stålvaier",
-        "vaier",
         "stålwire"
       ],
       "flettesnore": [
@@ -259738,17 +261476,16 @@
       ],
       "strikk": [
         "elastikk",
-        "hårstrikk"
+        "hårstrikk",
+        "hoppestrikk"
       ],
-      "livline": [
-        "sikkerhetsline"
-      ],
+      "livline": [],
       "hyssing": [
-        "hampesnor",
         "sisalhyssing",
-        "jutesnor",
         "jutehyssing",
-        "hyssingtråd"
+        "hyssingtråd",
+        "linhyssing",
+        "hamphyssing"
       ],
       "kevlar": [
         "kevlartråd"
@@ -259763,14 +261500,19 @@
         "t-skjortegarn",
         "vekegarn",
         "silkegarn",
-        "lingarn"
+        "lingarn",
+        "fiskegarn",
+        "nøste",
+        "polyestergarn"
       ],
       "silketrad": [
-        "silke"
+        "silke",
+        "silkesnor"
       ],
       "sytrad": [
         "sysnor",
-        "maskinsytråd"
+        "maskinsytråd",
+        "nål og tråd"
       ],
       "slepetau": [
         "sleperep"
@@ -259781,7 +261523,8 @@
         "gardinsnor",
         "makramésnor",
         "lærsnor",
-        "loddsnor"
+        "loddsnor",
+        "kokossnor"
       ],
       "lintrad": [
         "lin"
@@ -259791,6 +261534,32 @@
       ],
       "catgut": [
         "tarmsene"
+      ],
+      "skolisse": [
+        "skolisser",
+        "skolisser i lær"
+      ],
+      "edderkopptrad": [
+        "edderkoppspinn"
+      ],
+      "tvinn": [
+        "sytvinn"
+      ],
+      "sener": [
+        "sene til fiske",
+        "sene til perler"
+      ],
+      "trosse": [
+        "fortøyningstrosse"
+      ],
+      "slynge": [
+        "reipslynge"
+      ],
+      "nylontrad": [
+        "nylon"
+      ],
+      "bastetau": [
+        "bastereip"
       ]
     }
   },
@@ -260006,23 +261775,23 @@
   },
   "Nevn en figur fra Den lille havfruen": {
     "ekstra": [
-      "Dronning Athena/Athena",
+      "Dronning Athena/Athena/dronningen",
       "Marina Del Rey",
       "Havheksa",
       "Havfruen",
       "Den lille havfruen/Lille havfrue",
       "Prinsen",
-      "Bestemoren/Havkongens mor",
+      "Bestemoren/Havkongens mor/bestemor",
       "Dronning Selina/Selina",
-      "Glut/Haien/Hai",
+      "Glut/Haien/Hai/haien Glut",
       "Urchin",
       "Spot",
       "Gabriella",
       "Lobster Mobster",
       "Evil Manta/Manta",
       "Sea Witch",
-      "Flotsam og Jetsam",
-      "Søstrene til Ariel/Ariels søstre/Søstrene/Tritons døtre",
+      "Flotsam og Jetsam/ålene",
+      "Søstrene til Ariel/Ariels søstre/Søstrene/Tritons døtre/storesøstrene",
       "Havkongen",
       "Sjøheksa",
       "Mala",
@@ -260031,8 +261800,8 @@
       "Caspia",
       "Perla",
       "Tamika",
-      "Presten/Biskopen",
-      "Harold/Harold sjøløven/Herald",
+      "Presten",
+      "Harold/Harold sjøløven/Herald/Harold sjøhest",
       "Aurelia",
       "Benny",
       "Cloak and Dagger",
@@ -260041,7 +261810,11 @@
       "Ray Ray",
       "Simon",
       "Zeus",
-      "Tip og Dash"
+      "Tip og Dash",
+      "Stormy",
+      "Sjøhesten/sjøhester/sjøhest",
+      "Biskopen",
+      "Da Shrimp"
     ],
     "alias": {
       "sebastian": [
@@ -260052,44 +261825,53 @@
       "fabian": [
         "Flyndra",
         "Fisken",
-        "Fisk"
+        "Fisk",
+        "Fomle"
       ],
       "ursula": [
         "Havheksen",
         "Heksa",
         "Heksen",
-        "Sjøheksen"
+        "Sjøheksen",
+        "blekkspruten"
       ],
       "cheflouis": [
         "Louis"
       ],
       "maxhunden": [
-        "Hunden Max"
+        "Hunden Max",
+        "Eriks hund",
+        "hunden"
       ],
       "masen": [
         "Måke",
-        "Havmåken"
+        "Havmåken",
+        "Svimse"
       ],
       "kongtriton": [
         "Faren til Ariel",
         "Ariels far",
-        "Kongen"
+        "Kongen",
+        "kong Triton Ariels far",
+        "kong Neptun"
       ],
       "vanessa": [
         "Ursula som menneske"
       ],
       "grimsby": [
-        "Tjeneren"
+        "Tjeneren",
+        "Eriks tjener"
       ],
       "ariel": [
-        "Arielle"
+        "Arielle",
+        "havfruen Ariel"
       ]
     }
   },
   "Nevn en by på Vestlandet": {
     "ekstra": [
       "Hommersåk",
-      "Kleppe",
+      "Kleppe/Klepp",
       "Nærbø",
       "Varhaug",
       "Vigrestad",
@@ -260200,8 +261982,23 @@
       "Harøy",
       "Giske",
       "Godøy",
-      "Moa"
-    ]
+      "Moa",
+      "Bremnes",
+      "Forsand",
+      "Raudeberg",
+      "Bruhagen",
+      "Kvernaland/Kverneland",
+      "Undheim",
+      "Stord"
+    ],
+    "alias": {
+      "sogndal": [
+        "Sogndalsfjøra"
+      ],
+      "ulsteinvik": [
+        "Ulstein"
+      ]
+    }
   },
   "Nevn en syklist": {
     "ekstra": [
@@ -260247,7 +262044,6 @@
       "Michael Valgren/Valgren",
       "Christopher Juul-Jensen/Juul-Jensen",
       "Andreas Kron/Kron",
-      "Jonas Abrahamsen",
       "Markus Hoelgaard/Hoelgaard",
       "Rasmus Tiller/Tiller",
       "Carl Fredrik Hagen",
@@ -260418,7 +262214,9 @@
       "Katarzyna Niewiadoma",
       "Anders Halland Johannessen",
       "Ingvild Gåskjenn",
-      "Monica Valvik"
+      "Monica Valvik",
+      "Fredrik Dversnes/Frederik Dversnes",
+      "Mia Radotić"
     ],
     "alias": {
       "remcoevenepoel": [
@@ -260597,7 +262395,7 @@
       "sølvstift",
       "sepia/sepiablekk",
       "tusj og penn",
-      "tusjpensel",
+      "tusjpensel/penseltusj",
       "penselpenn",
       "sumi-e",
       "tusjstein",
@@ -260605,14 +262403,14 @@
       "sølvmaling",
       "metallicmaling/metallmaling",
       "perlemorsmaling",
-      "fluoriserende maling/selvlysende maling",
-      "neonmaling",
+      "fluoriserende maling/selvlysende maling/glow in the dark-maling",
+      "neonmaling/fluormaling",
       "UV-maling",
-      "kalkmaling/kreidemaling/chalk paint",
+      "kalkmaling/kreidemaling/chalk paint/kalkfarge/vintagemaling/dekormaling",
       "limfarge",
       "slamfarge/slammaling",
       "Falu rødfarge/Falu",
-      "alkydmaling",
+      "alkydmaling/alkyd/alkydfarge",
       "vannbasert maling",
       "oljebasert maling",
       "takmaling",
@@ -260621,23 +262419,23 @@
       "primer",
       "treolje",
       "lasur",
-      "fiksativ/fikseringsspray",
+      "fiksativ/fikseringsspray/fiksativspray/sprayfiksativ",
       "retusjeringsfernis",
       "mediums/medium/malemedium/malemiddel",
       "akrylmedium",
       "gelmedium",
-      "strukturpasta/modelleringspasta",
+      "strukturpasta/modelleringspasta/modellpasta",
       "impastomedium",
       "retarder",
       "flowmedium",
-      "maskeringsvæske/maskeringsgummi",
-      "maskeringstape/malerteip",
+      "maskeringsvæske/maskeringsgummi/masking fluid/tegnegummi",
+      "maskeringstape/malerteip/malertape",
       "gummi arabicum",
       "oksegalle",
-      "pigment/pigmenter",
+      "pigment/pigmenter/pigmentpulver/fargepulver",
       "fargepigment",
       "jordfarger",
-      "oker/okker",
+      "oker/okker/okerfarge",
       "umbra",
       "sienna",
       "ultramarin",
@@ -260647,13 +262445,13 @@
       "sinkhvitt",
       "blyhvitt",
       "elfenbenssvart",
-      "malerrulle",
+      "malerrulle/malingsrull/skumrull/malerull",
       "airbrush",
       "sprøytepistol",
-      "vannbeger/vannglass",
+      "vannbeger",
       "lerretsramme/kilerammer",
       "blindramme",
-      "lerretsplate",
+      "lerretsplate/lerretspanel",
       "malerplate/MDF-plate",
       "treplate",
       "masonitt",
@@ -260666,25 +262464,25 @@
       "papp",
       "bølgepapp",
       "silkepapir",
-      "kreppapir",
+      "kreppapir/krepp-papir",
       "glanspapir",
       "origamipapir",
-      "farget papir/fargepapir",
+      "farget papir/fargepapir/farger",
       "håndlaget papir",
       "akvarellblokk",
       "passer",
-      "knetegummi/knaggviskelær/knetgummi",
+      "knetegummi/knaggviskelær/knetgummi/kittviskelær",
       "sandpapir",
-      "skjærekniv/skalpell",
+      "skjærekniv",
       "hobbykniv",
       "limpistol",
       "dobbeltsidig tape",
       "overføringspapir",
-      "lysbord",
+      "lysbord/lysbrett",
       "stempel/stempler",
       "stempelpute",
       "blekkpute",
-      "linokniv/linoleumskniv",
+      "linokniv/linoleumskniv/linoleumsverktøy",
       "skjærejern",
       "valse/trykkvalse",
       "trykksverte/trykkfarge/silketrykkfarge/serigrafifarge",
@@ -260692,7 +262490,7 @@
       "silketrykk/serigrafi",
       "silketrykkramme",
       "rakel",
-      "etsing/radering",
+      "etsing/etseplate",
       "etsenål/radernål",
       "koldnål",
       "akvatinta",
@@ -260701,8 +262499,8 @@
       "kartoffeltrykk/potettrykk",
       "tekstiltrykk",
       "batikk",
-      "batikkfarge/batikkvoks",
-      "tie-dye/knytebatikk",
+      "batikkfarge",
+      "tie-dye",
       "kritttusj",
       "paint marker/maletusj",
       "Posca/posca-tusj",
@@ -260718,54 +262516,54 @@
       "plastilin/plastelina",
       "plastilina",
       "play-doh",
-      "FIMO/polymerleire/cernit",
+      "FIMO/polymerleire/cernit/fimo-leire/fimoleire",
       "glasur",
       "engobe",
       "pottemakerskive/dreieskive",
       "gipsbind",
-      "ståltråd/armeringstråd",
+      "ståltråd",
       "modellvoks",
       "bivoks/voks",
-      "såpestein/kleberstein",
+      "såpestein/kleberstein/steatitt/klebersteinsfil",
       "alabast",
       "balsatre",
-      "meisel",
+      "meisel/steinmeisel/billedhuggerverktøy",
       "filt",
       "filtenål/nålefilting",
-      "perler",
+      "perler/perlebrett",
       "paljetter",
       "mosaikk/mosaikkbiter",
       "mosaikkfliser",
       "glassmosaikk",
       "glassmalingskonturer",
       "kontur-maling/konturpasta",
-      "bladgull/bladguld",
+      "bladgull/bladguld/bladmetall",
       "bladsølv",
       "forgylling",
       "bolusgrunn",
-      "krakelé/krakeléringsmedium",
+      "krakelé/krakeléringsmedium/krakeleringsmaling",
       "decoupage/decoupagelim",
       "Mod Podge",
       "harpiks/epoksyharpiks",
       "epoksy/epoxy",
-      "resin",
+      "resin/epoksyresin/resinkunst",
       "tavlemaling",
-      "magnetmaling",
-      "kroppsmaling/bodypaint",
+      "magnetmaling/magnetisk maling",
+      "kroppsmaling/bodypaint/bodymaling",
       "henna/hennapasta",
       "tatoveringsfarge",
       "tegnebrett",
       "akvarellblyanter/akvarellblyant",
       "pastellblyanter/pastellblyant",
-      "kaseinmaling",
+      "kaseinmaling/kasein",
       "freskomaling",
       "lateksmaling/lateks",
       "komposisjonsmaling",
       "båtmaling",
       "hobbymaling",
-      "modellmaling/humbrol/warhammer-maling/citadel",
+      "modellmaling/humbrol/citadel",
       "puff paint/3d-maling",
-      "conté/conte-stift",
+      "conté/conte-stift/contékritt/sepiakritt",
       "malebok",
       "passepartout",
       "fyllepenn",
@@ -260780,7 +262578,7 @@
       "pappmasje",
       "garn",
       "tegnebord",
-      "penselrens",
+      "penselrens/penselvask",
       "tegnepenn",
       "hvitmaling",
       "hårfarge",
@@ -260792,9 +262590,110 @@
       "bindemiddel",
       "glitterlim",
       "vannkopp",
-      "marmoreringsmaling",
-      "akrylmarker",
-      "tavlekritt"
+      "marmoreringsmaling/marmoreringsfarge",
+      "akrylmarker/akryltusj",
+      "tavlekritt",
+      "malerspann/malingsspann",
+      "matt maling/helmatt maling",
+      "silkematt maling/silkematt",
+      "blank maling/halvblank maling/høyglansmaling",
+      "ramme/bilderamme",
+      "akvarellskrin/vannfargeskrin",
+      "industrimaling",
+      "rustmaling/antirust/Hammerite/blymønje",
+      "fasademaling/panelmaling/utendørsmaling",
+      "murmaling/muremaling/grunnmurmaling/betongmaling",
+      "Jotun/Lady-maling",
+      "Butinox",
+      "Flügger",
+      "Beckers",
+      "Nordsjø",
+      "våtromsmaling/kjøkkenmaling",
+      "listemaling/dørmaling/vindusmaling",
+      "barnemaling/barnevennlig maling/vannløselig maling",
+      "neglelakk",
+      "lærmaling",
+      "gulvlakk",
+      "skjellakk",
+      "tynner/fortynner/linoljeterpentin",
+      "malingstube/fargetube/fargetuber/oljetube/malingstuber",
+      "akvarelltusj/akvarellpenn",
+      "akvarellkritt",
+      "malerbrett/malingsbrett",
+      "papirpalett",
+      "skrapekniv",
+      "fille/filler/klut",
+      "malerforkle/forkle/malerfrakk/malerskjorte",
+      "collage/kollasj/magasinutklipp",
+      "avispapir",
+      "tegneplate/digital tegneplate/tegneplate Wacom",
+      "Procreate/Photoshop/digital maling",
+      "Apple Pencil",
+      "Prismacolor",
+      "Stockmar",
+      "blekkpenn/fjærpenn",
+      "rapidograf",
+      "glitterpenn",
+      "markeringstusj/highlighter",
+      "blekkhus",
+      "estompe/papirstump",
+      "limstift",
+      "whiteboardmaling",
+      "rosemaling",
+      "stempelfarge",
+      "burin/gravstikke",
+      "treskjæringsjern/treskjærerkniv/hulljern",
+      "keramikkovn",
+      "modelleringspinne/modelleringsverktøy/modellerpinne",
+      "hønsenetting",
+      "gipsform",
+      "alcohol ink",
+      "pouringmaling/acrylic pour/pouring",
+      "sand/farget sand",
+      "stoff/tekstil",
+      "ull/tovet ull",
+      "broderigarn",
+      "knapper",
+      "isopor",
+      "ispinner/isbollepinner",
+      "naturmaterialer",
+      "plantefarger/naturfarger",
+      "malerstol",
+      "malerstav/malstokk",
+      "penselholder",
+      "tekstiltusj",
+      "linotrykk/linoleumstrykk",
+      "malerkost",
+      "graffiti",
+      "notatbok",
+      "kladdebok",
+      "keramikk",
+      "linosnitt",
+      "trekloss",
+      "sminke",
+      "white spirit",
+      "radering",
+      "knytebatikk",
+      "batikkvoks",
+      "armeringstråd",
+      "bunnstoff",
+      "mønja",
+      "dekkfarge",
+      "saltdeig",
+      "vannglass",
+      "warhammer-maling",
+      "iPad",
+      "utklipp",
+      "skalpell",
+      "stemjern",
+      "kongler",
+      "skinnmaling",
+      "malerbøtte",
+      "støpeform",
+      "Lady",
+      "Drygolin",
+      "gullstøv",
+      "6B"
     ],
     "alias": {
       "fargeblyanter": [
@@ -260809,42 +262708,49 @@
         "spraykanne",
         "boksspray",
         "spray",
-        "graffitispray"
+        "graffitispray",
+        "sprayfarge",
+        "montana"
       ],
       "pastell": [
         "krittpastell",
         "oljepastell",
         "fettstift",
         "pastellfarger",
-        "tørrpastell"
+        "tørrpastell",
+        "oljepastellstift",
+        "pastellstift",
+        "pastellkritt fra Rembrandt"
       ],
       "kritt": [
         "fargekritt"
       ],
       "skisseblokk": [
-        "skissebok",
-        "kladdebok"
+        "skissebok"
       ],
       "vokskritt": [
         "voksstifter",
-        "voksfarger"
+        "voksfarger",
+        "bivokskritt"
       ],
       "tegnepapir": [
         "papir",
         "tegneark",
-        "ark"
+        "ark",
+        "bildeark"
       ],
       "stoffmaling": [
-        "tekstilmaling"
+        "tekstilmaling",
+        "stofffarge"
       ],
       "pensel": [
-        "malerkost",
         "akvarellpensel",
         "kalligrafipensel",
         "malepensel",
         "stensilpensel",
         "svamppensel",
-        "malekost"
+        "malekost",
+        "malerpensel"
       ],
       "akryl": [
         "akrylfarge",
@@ -260858,7 +262764,8 @@
         "vannfarger"
       ],
       "gouache": [
-        "gouachefarger"
+        "gouachefarger",
+        "dekkfarger"
       ],
       "lakk": [
         "akryllakk",
@@ -260891,13 +262798,14 @@
       "leire": [
         "modellleire",
         "modelleire",
-        "keramikk"
+        "keramikkleire",
+        "porselensleire"
       ],
       "palettkniv": [
         "malekniv"
       ],
       "ansiktsmaling": [
-        "sminke"
+        "ansiktsfarge"
       ],
       "palett": [
         "malebrett"
@@ -260909,7 +262817,8 @@
         "olje"
       ],
       "tempera": [
-        "eggtempera"
+        "eggtempera",
+        "temperafarge"
       ],
       "blyant": [
         "tegneblyant"
@@ -260918,14 +262827,45 @@
         "brushpen",
         "tusjpenner"
       ],
-      "terpentin": [
-        "white spirit"
-      ],
+      "terpentin": [],
       "ferniss": [
         "fernis"
       ],
       "litografistein": [
         "litografi"
+      ],
+      "silkemaling": [
+        "silkefarge"
+      ],
+      "porselensmaling": [
+        "porselensfarge"
+      ],
+      "glassmaling": [
+        "glassfarge",
+        "glassmaleri"
+      ],
+      "papirmache": [
+        "papirmasjé"
+      ],
+      "staffeli": [
+        "staffeli i tre"
+      ],
+      "grafitt": [
+        "grafittpulver",
+        "grafittblokk"
+      ],
+      "blekk": [
+        "tusjblekk",
+        "blekkpatron"
+      ],
+      "kalligrafipenn": [
+        "kalligrafi"
+      ],
+      "glittermaling": [
+        "glitterpulver"
+      ],
+      "tresnitt": [
+        "tresnittplate"
       ]
     }
   },
@@ -261104,13 +263044,14 @@
       ],
       "thedarkness": [
         "6 Miranda Drive"
+      ],
+      "frost": [
+        "Frost Nixon"
       ]
     }
   },
   "Nevn en låt av Sissel": {
     "ekstra": [
-      "Shenandoah",
-      "Solveigs sang",
       "Where the North Wind Meets the Sea",
       "Våren",
       "Inner Voice",
@@ -261121,14 +263062,9 @@
       "Ombra mai fu",
       "Lascia ch'io pianga",
       "Kjærlighet fra Gud",
-      "Glade jul/Stille natt/Silent Night/Stille Nacht",
-      "Det lyser i stille grender",
-      "Jeg er så glad hver julekveld",
       "Shall We Gather at the River",
       "In the Bleak Midwinter",
-      "Innerst i sjelen",
       "Hymn to the Sea",
-      "Deilig er jorden",
       "Someone Like You",
       "Dina kyssar",
       "Prince Igor/Fyrst Igor",
@@ -261213,7 +263149,7 @@
       "We Both Know",
       "Velkommen hjem",
       "Vil du vekke tonen min",
-      "Tenn et lys for dem/Tenn lys/Tenn lys!/Tänd ett ljus",
+      "Tenn et lys for dem/Tenn lys/Tenn lys!/Tänd ett ljus/Tenn et lys",
       "When a Child Is Born",
       "Velkommen igen",
       "Som fagre blomen",
@@ -261239,8 +263175,6 @@
       "Molde Canticle",
       "Koppången/Koppangen",
       "Den fyrste song/Den fyrste song eg høyra fekk/Den fyrste song eg høyrde",
-      "Kjærlighet",
-      "Vitae Lux",
       "Wait a While",
       "Panis Angelicus",
       "Bereden väg för Herran/Bäreden väg för Herran",
@@ -261261,7 +263195,7 @@
       "Christmas Time Is Here",
       "Crying in the Chapel",
       "Da Lykkeliten kom til verden/Lykkeliten",
-      "Dagen har vært så lang",
+      "Dagen har vært så lang/Dagen er så lang",
       "Danse mi vise gråte min sang/Danse mi vise",
       "Deborah's Theme",
       "Den första gång jag såg dig/Den första gången jag såg dig",
@@ -261380,7 +263314,11 @@
       "Who Knows Where the Time Goes",
       "Winter Morning",
       "Always on My Mind/You Were Always on My Mind",
-      "Your Sky"
+      "Your Sky",
+      "Bist du bei mir",
+      "Bring a Torch Jeannette Isabella",
+      "Mellom himmel og jord",
+      "Stille natt"
     ],
     "alias": {
       "ohelganatt": [
@@ -261435,7 +263373,6 @@
       "Søren Kjeldsen",
       "Thomas Bjørn",
       "Robert Karlsson/Karlsson",
-      "Jesper Parnevik",
       "Alex Norén",
       "Freddie Jacobson",
       "Peter Hanson/Hanson",
@@ -261603,7 +263540,10 @@
       "Bagger Vance",
       "Danny Noonan",
       "Ty Webb",
-      "Carl Spackler"
+      "Carl Spackler",
+      "Tina Barrett",
+      "Sebastian Söderberg",
+      "Joakim Lagergren"
     ],
     "alias": {
       "dustinjohnson": [
@@ -261674,14 +263614,14 @@
   },
   "Nevn et musikkuttrykk": {
     "ekstra": [
-      "dynamikk",
+      "dynamikk/dynamikktegn",
       "agogikk",
       "frasering",
       "artikulasjon",
       "intonasjon",
       "stemming",
       "temperatur/stemt temperatur",
-      "kammertone",
+      "kammertone/440 Hz",
       "tonehøyde",
       "klang/treklang",
       "klangfarge",
@@ -261724,8 +263664,8 @@
       "dobbeltslag",
       "ornament/ornamentikk",
       "forsiring",
-      "improvisasjon",
-      "variasjon",
+      "improvisasjon/impro/improvisere",
+      "variasjon/tema med variasjoner",
       "tema",
       "motiv",
       "frase",
@@ -261733,13 +263673,13 @@
       "form",
       "rondo",
       "sonateform",
-      "ABA-form",
+      "ABA-form/ABA",
       "strofisk",
       "gjennomkomponert",
       "eksposisjon",
       "gjennomføring",
-      "reprise",
-      "repetisjon/repetisjonstegn",
+      "reprise/rekapitulasjon",
+      "repetisjon/repetisjonstegn/gjentakelsestegn/repetere/repeat",
       "volta/1. og 2. volta",
       "segno",
       "codetta",
@@ -261803,12 +263743,12 @@
       "tenornøkkel",
       "taktstrek",
       "dobbel taktstrek",
-      "oppslag/opptakt/up-beat",
+      "oppslag/up-beat",
       "nedslag",
       "slag/slap",
-      "puls",
+      "puls/pulsslag",
       "groove",
-      "swing",
+      "swing/swingfølelse",
       "shuffle",
       "backbeat",
       "offbeat",
@@ -261827,8 +263767,8 @@
       "slide",
       "palm mute",
       "lick",
-      "break",
-      "fill",
+      "break/brekk/bryt",
+      "fill/fill-in",
       "pre-chorus",
       "build-up",
       "fade out",
@@ -261861,7 +263801,7 @@
       "sotto voce",
       "mezza voce",
       "piano pianissimo/ppp",
-      "fortissimo possibile/fff",
+      "fortissimo possibile/fff/fortefortissimo",
       "subito",
       "poco a poco",
       "molto",
@@ -261882,7 +263822,7 @@
       "absolutt musikk",
       "etyde",
       "nocturne",
-      "preludium/forspill",
+      "preludium",
       "toccata",
       "partita/partitur",
       "suite",
@@ -261914,36 +263854,34 @@
       "musikal",
       "koral",
       "hymne",
-      "kvartett",
       "kvintett",
-      "duett",
       "sekstett",
       "oktett",
       "nonett",
       "kammermusikk",
       "orkester",
       "symfoniorkester",
-      "dirigent",
+      "dirigent/dirigering",
       "konsertmester",
       "stemmeleder",
       "pult",
       "notestativ",
-      "taktstokk",
+      "taktstokk/taktpinne/dirigentpinne",
       "utøver/idrettsutøver",
       "virtuos",
       "akkompagnement",
       "akkompagnatør",
       "prima vista/a prima vista",
       "prima vista-spill",
-      "gehør",
+      "gehør/gehørspill",
       "absolutt gehør",
       "relativt gehør",
       "solfège/solmisasjon",
-      "do-re-mi",
+      "do-re-mi/do/re/mi",
       "harmonilære",
-      "instrumentasjon",
+      "instrumentasjon/instrumentering",
       "orkestrering",
-      "arrangement",
+      "arrangement/arrangere/arrangør",
       "komposisjon",
       "opus/op.",
       "finale",
@@ -261956,15 +263894,15 @@
       "sampling",
       "mashup",
       "remix",
-      "cover",
+      "cover/coverlåt",
       "taktslag",
       "al coda",
       "fjerdedelsnote/firedelsnote/fjerdedel",
       "tabulatur/tabs",
       "ledetone",
-      "forstørret",
-      "forminsket",
-      "akkordrekke",
+      "forstørret/forstørret kvart",
+      "forminsket/forminsket kvint",
+      "akkordrekke/akkordprogresjon",
       "libretto",
       "requiem",
       "fantasia",
@@ -261972,7 +263910,7 @@
       "orgelpunkt",
       "monofoni/monofon",
       "overtone",
-      "scat",
+      "scat/scatsang",
       "falsett",
       "vokal",
       "koring",
@@ -261986,26 +263924,26 @@
       "postludium/etterspill",
       "unplugged",
       "jamsession/jam",
-      "ekstranummer/encore",
+      "ekstranummer",
       "åttedelsnote/åttedel",
       "belting",
-      "komp",
+      "komp/kompe/akkompagnere",
       "tostemt",
       "ballade",
       "strykere/stryk",
       "autotune",
-      "falsk/surt",
+      "falsk/surt/sur",
       "G-dur",
-      "volum/lydstyrke",
+      "volum/lydstyrke/decibel",
       "tekst",
-      "hit",
+      "hit/hitlåt",
       "playback",
       "blues",
       "oppspill/spille opp",
       "låtskriver",
       "allsang",
       "sonatine",
-      "interludium",
+      "interludium/interlude",
       "una corda",
       "palm muting",
       "walking bass",
@@ -262014,7 +263952,208 @@
       "leggiero",
       "ledelinje",
       "kordirigent",
-      "tuning"
+      "tuning",
+      "medley/potpurri",
+      "mezzo/mezzosopran",
+      "vals",
+      "kapo",
+      "plekter",
+      "aksent",
+      "buestrøk/bue",
+      "détaché",
+      "D-moll",
+      "F-dur",
+      "D-dur",
+      "E-moll",
+      "paralleltoneart/parallelltoneart",
+      "durskala",
+      "mollskala",
+      "kromatisk skala",
+      "ciss",
+      "fiss",
+      "cess",
+      "bess",
+      "trinn/skalatrinn",
+      "desim",
+      "mollakkord/molakkord",
+      "durakkord",
+      "grunnstilling",
+      "barrégrep/barregrep/barré",
+      "fingersetting/fingersats",
+      "fingerspill/plukking/fingerstyle",
+      "slapping/slapbass",
+      "fuzz",
+      "tekstur/faktur",
+      "flerstemt/flerstemmighet/firstemt",
+      "enstemt",
+      "rent/ren/rein",
+      "stemmegaffel",
+      "stemmeapparat/tuner",
+      "resonans",
+      "frekvens/hertz",
+      "tessitura",
+      "leie/toneleie",
+      "omfang/stemmeomfang",
+      "høy C",
+      "hodeklang",
+      "brystklang/bryststemme",
+      "growling/growl",
+      "skriking",
+      "joik/joiking",
+      "jodling",
+      "plystring/plystre",
+      "nynning/humming/nynne",
+      "vokalist",
+      "korist",
+      "sangbok",
+      "noteverdi/noteverdier",
+      "trettitodelsnote/trettitodel",
+      "generalpause/G.P.",
+      "hjelpelinje/hjelpelinjer",
+      "ess",
+      "segue",
+      "allargando",
+      "meno mosso",
+      "più mosso",
+      "mosso",
+      "poco",
+      "pedal",
+      "tre corde",
+      "misterioso",
+      "tranquillo",
+      "energico",
+      "furioso",
+      "pesante",
+      "semplice",
+      "mesto",
+      "dolente",
+      "amoroso",
+      "brillante",
+      "risoluto",
+      "marziale",
+      "allegrissimo",
+      "alla marcia",
+      "alla turca",
+      "firefjerdedelstakt/4-4/4-4-takt",
+      "trefjerdedelstakt/3-4/3-4-takt",
+      "seksåttedelstakt/6-8/6-8-takt",
+      "totakt/2-4",
+      "femfjerdedelstakt/5-4",
+      "taktskifte",
+      "innsats",
+      "klimaks",
+      "overgang",
+      "B-del/B-stykke",
+      "A-del",
+      "fugato",
+      "invensjon",
+      "capriccio",
+      "humoreske",
+      "romanse",
+      "elegi",
+      "salme",
+      "singspiel",
+      "ballett",
+      "concerto grosso",
+      "sinfonia",
+      "sinfonietta",
+      "symfonisk dikt",
+      "septett",
+      "instrument",
+      "instrumental",
+      "komponist",
+      "miksing/mix",
+      "mastering",
+      "mono",
+      "stereo",
+      "spor/track",
+      "singel",
+      "album",
+      "EP",
+      "B-side",
+      "demo",
+      "studio",
+      "gig",
+      "setliste",
+      "turné",
+      "applaus",
+      "lydprøve/soundcheck",
+      "notelære",
+      "hørelære",
+      "musikkteori",
+      "12-takters blues/tolvtakters blues/tolv-takters blues",
+      "helslutning",
+      "ii-V-I/2-5-1",
+      "prydnote/forslagsnote/grace note",
+      "gruppetto",
+      "praller",
+      "tremulant",
+      "ghost note",
+      "duol",
+      "clave",
+      "pocket",
+      "slagverk",
+      "solist",
+      "drone/bordun",
+      "basslinje/bassgang",
+      "call and response/call-and-response",
+      "tonal",
+      "bitonalitet",
+      "renessanse",
+      "middelalder/middelaldermusikk",
+      "pop",
+      "rap",
+      "hiphop/hip hop",
+      "reggae",
+      "folkemusikk",
+      "spellemann/spelemann",
+      "slått/slåttemusikk",
+      "springar",
+      "halling",
+      "gangar",
+      "tango",
+      "polka",
+      "mazurka",
+      "polonese",
+      "marsj/sørgemarsj/bryllupsmarsj",
+      "tarantella",
+      "bolero",
+      "habanera",
+      "heterofoni",
+      "isorytmikk",
+      "cantus firmus",
+      "diskant",
+      "demper",
+      "tungestøt/tungespill",
+      "flattertunge/flutter tongue",
+      "dobbelttunge",
+      "ansats",
+      "embouchure",
+      "sirkelpust/sirkelpusting",
+      "pusteteknikk",
+      "scordatura",
+      "vibratoarm/tremolo-arm/whammybar",
+      "sus4",
+      "sus2",
+      "c-del",
+      "mellomparti",
+      "picking",
+      "desibel",
+      "encore",
+      "forspill",
+      "jamme",
+      "ustemt",
+      "komponere",
+      "opptakt",
+      "whammy",
+      "støtte",
+      "fa",
+      "sol",
+      "la",
+      "ti",
+      "ekko",
+      "lyrikk",
+      "screaming"
     ],
     "alias": {
       "accelerando": [
@@ -262034,7 +264173,6 @@
       ],
       "akkord": [
         "sus-akkord",
-        "sus4",
         "dim-akkord",
         "power-akkord",
         "barre-akkord"
@@ -262044,11 +264182,16 @@
         "mollstemt"
       ],
       "pause": [
-        "pausetegn"
+        "pausetegn",
+        "helnotepause",
+        "halvnotepause",
+        "fjerdedelspause",
+        "åttedelspause"
       ],
       "sforzando": [
         "sforzato",
-        "smorzando"
+        "smorzando",
+        "sf"
       ],
       "tempo": [
         "a tempo"
@@ -262057,7 +264200,9 @@
         "fermate"
       ],
       "dacapo": [
-        "capo"
+        "capo",
+        "DC",
+        "D.C."
       ],
       "fine": [
         "da capo al fine"
@@ -262094,6 +264239,50 @@
       ],
       "arie": [
         "aria"
+      ],
+      "fortissimo": [
+        "ff"
+      ],
+      "pianissimo": [
+        "pp"
+      ],
+      "mezzoforte": [
+        "mf"
+      ],
+      "mezzopiano": [
+        "mp"
+      ],
+      "sang": [
+        "synge"
+      ],
+      "noter": [
+        "noteark",
+        "noteblad",
+        "noteblader",
+        "notehefte"
+      ],
+      "dalsegno": [
+        "DS",
+        "D.S."
+      ],
+      "intro": [
+        "innledning"
+      ],
+      "outro": [
+        "avslutning"
+      ],
+      "drop": [
+        "bass drop",
+        "beatdrop"
+      ],
+      "glissando": [
+        "glissere"
+      ],
+      "solo": [
+        "soloparti"
+      ],
+      "kvint": [
+        "ren kvint"
       ]
     }
   },
@@ -262105,8 +264294,6 @@
       "vesla/veslejenta",
       "ungmøy",
       "jentemenneske",
-      "babe/bebi/baby",
-      "chick",
       "maid",
       "lassie",
       "colleen",
@@ -262123,14 +264310,14 @@
       "rapariga",
       "meisje",
       "meid",
-      "snuppa/snuppe",
+      "snuppa/snuppe/snuppelupp",
       "fjøsjente",
       "mø",
       "veslemøy",
-      "guttejente",
+      "guttejente/tomboy",
       "kvinnfolk",
       "pia",
-      "snelle",
+      "snelle/lita snelle",
       "frøkna",
       "fjortis",
       "pikelil",
@@ -262146,11 +264333,10 @@
       "fjompe/fjolla",
       "piga",
       "sild/silda",
-      "dukke/dokke/dokka",
+      "dukke/dokke",
       "veninde",
       "gurl/grrl",
       "missy",
-      "lady",
       "woman",
       "jentefrø",
       "gla'jente/gladjente",
@@ -262166,40 +264352,91 @@
       "gudinne",
       "tullemor",
       "jentelus",
-      "lita/lillemor/veslejente",
-      "Veikje/Veikja/Vækkje/Vekje",
+      "lita",
+      "Veikje/Veikja/Vækkje/Vekje/veikjebarn/veikjonge",
       "Backfisch",
       "Shaba",
       "Kæbe",
       "Seterjente/Sæterjente",
       "Peika",
-      "Teenager"
+      "Teenager",
+      "brud",
+      "skjørt",
+      "nurk/nurket",
+      "kvinnebarn",
+      "fagermøy",
+      "søtnos/søta/søten/søting",
+      "skjønning",
+      "tutta/tutte",
+      "blondine",
+      "brunette",
+      "dulle/dulla",
+      "girlie",
+      "broad",
+      "gantejente/ganterjente",
+      "gjeterjente/gjætarjente",
+      "pappajente/pappas jente",
+      "mammajente",
+      "godjente",
+      "babyjente/jentebaby",
+      "nymfe",
+      "rampejente",
+      "speiderjente",
+      "hun/ho",
+      "rødtopp",
+      "Sis",
+      "lillemor",
+      "veslejente",
+      "tjenestepike",
+      "dokka",
+      "hun-barn",
+      "smukke"
     ],
     "alias": {
       "froken": [
         "frk",
-        "frk."
+        "frk.",
+        "mamsell",
+        "mam'selle",
+        "lita frøken"
       ],
       "datter": [
         "Dotter"
       ],
       "tos": [
-        "Tøsunge"
+        "Tøsunge",
+        "töser"
       ],
-      "soster": [
-        "Sis"
+      "soster": [],
+      "taus": [
+        "tausen"
+      ],
+      "pike": [
+        "småpiken",
+        "piger",
+        "pigen"
+      ],
+      "hunkjonn": [
+        "kvinnekjønn"
+      ],
+      "tenaringsjente": [
+        "tenåringspike"
+      ],
+      "jentunge": [
+        "gjentongen"
+      ],
+      "moy": [
+        "møyjente"
       ]
     }
   },
   "Nevn et ord som betyr «flink»": {
     "ekstra": [
       "fagkyndig",
-      "evnerik",
-      "mesterlig",
+      "mesterlig/mesterhånd",
       "fenomenal",
-      "genial",
-      "kunnskapsrik",
-      "dugelig",
+      "genial/genierklært",
+      "kunnskapsrik/kunnskapsfull/velinformert",
       "duganes",
       "dugende",
       "duande",
@@ -262208,11 +264445,11 @@
       "kjempeflink",
       "kjempegod",
       "supergod",
-      "rå/Helt rå/Kjemperå/Råtass",
+      "rå/Helt rå/Kjemperå/Råtass/dødsrå/steinrå/dritrå/råtassen",
       "stødig",
       "ressurssterk",
       "praktisk anlagt",
-      "fingernem",
+      "fingernem/nevegod/neven",
       "behendig",
       "hendig",
       "handlag",
@@ -262237,7 +264474,7 @@
       "prodigy",
       "wunderkind",
       "vidunderbarn",
-      "naturtalent",
+      "naturtalent/naturbegavelse/supertalent",
       "natural",
       "adept",
       "proficient",
@@ -262246,7 +264483,6 @@
       "deft",
       "dexterous",
       "adroit",
-      "brilliant",
       "bright",
       "savvy",
       "astute",
@@ -262261,11 +264497,9 @@
       "brava",
       "capace",
       "listo",
-      "ferm",
-      "lur",
+      "lur/lur som en rev",
       "oppfinnsom",
-      "flittig",
-      "arbeidsom",
+      "arbeidsom/hardtarbeidende/hardt arbeidende/arbeidsvillig",
       "iherdig",
       "effektiv",
       "eksepsjonell",
@@ -262286,7 +264520,7 @@
       "vel bevandret",
       "skoleflink",
       "toppelev",
-      "lyst hode",
+      "lyst hode/lys",
       "gudbenådet",
       "kvass",
       "fagmessig",
@@ -262298,9 +264532,7 @@
       "knakende flink",
       "teknisk",
       "habilt",
-      "kapabel",
-      "velskolert/velutdannet/utdannet",
-      "kunnig",
+      "velskolert/velutdannet",
       "allsidig",
       "kunstferdig",
       "særdeles god",
@@ -262310,7 +264542,6 @@
       "lærevillig",
       "driftig",
       "snarrådig",
-      "rask",
       "presis",
       "nøyaktig",
       "geschickt",
@@ -262324,26 +264555,119 @@
       "Makeløs",
       "Produktiv",
       "Storartet",
-      "Uovertruffen",
+      "Uovertruffen/uten sidestykke",
       "Uslåelig",
       "Teknisk god",
       "Rask i hodet",
       "Rasende flink",
       "Superdyktig",
       "Verdensklasse",
-      "Skikka",
       "Lovende",
       "Utlært",
-      "Lærd",
+      "Lærd/boklærd/sprenglærd",
       "Innsiktsfull",
-      "Kan sine saker"
+      "Kan sine saker",
+      "best/best i klassen/flinkeste i klassen/best i test/nummer en/nr. 1/number one",
+      "flinkere",
+      "belest",
+      "prektig",
+      "fortreffelig",
+      "veltrent/veløvd/innøvd",
+      "garvet",
+      "versert",
+      "solid",
+      "rågod/dødsgod",
+      "fremmelig",
+      "i særklasse/av ypperste klasse",
+      "elite/eliteutøver",
+      "kanongod/kanon",
+      "bunnsolid",
+      "ypperst/ypperste",
+      "ekstraordinær",
+      "usedvanlig god/usedvanlig flink/usedvanlig",
+      "eksellent/excellent",
+      "fabelaktig",
+      "forbilledlig/mønstergyldig",
+      "eksemplarisk",
+      "perfekt/plettfri/feilfri/fullkommen",
+      "skarpsindig",
+      "intellektuell",
+      "mønsterelev/stjerneelev/god elev",
+      "flink pike/sekserjente/seksergutt",
+      "løsningsorientert",
+      "kreativ",
+      "grundig",
+      "flenk",
+      "grepa/grepa kar/grepa kvinnfolk",
+      "har peiling/ha peiling/med peiling",
+      "har teken/ha teken/har taket på",
+      "kan sine ting/kunne sine ting",
+      "gjev/gjæv/gild/gilt/gjævast",
+      "kar for sin hatt/kar om det",
+      "atletisk",
+      "vis",
+      "fornuftig",
+      "forstandig",
+      "vinner",
+      "hendt",
+      "netthendt",
+      "foretaksom",
+      "initiativrik",
+      "tiltaksfull",
+      "iderik",
+      "strevsom",
+      "næm",
+      "vitebegjærlig",
+      "utdannet",
+      "vitende",
+      "egnet",
+      "praktisk",
+      "herdet",
+      "støtt",
+      "flink gutt",
+      "bra i noe",
+      "studert"
     ],
     "alias": {
       "god": [
-        "Særs god"
+        "Særs god",
+        "god som få",
+        "veldig god",
+        "meget god",
+        "utrolig god",
+        "bra på noe",
+        "imponerende god",
+        "god på"
       ],
       "kompetent": [
         "Kompetanserik"
+      ],
+      "fremragende": [
+        "framstående",
+        "fremstående"
+      ],
+      "laerenem": [
+        "rask i oppfattelsen",
+        "lærelysten"
+      ],
+      "nevenyttig": [],
+      "erfaren": [
+        "erfaringsrik"
+      ],
+      "klok": [
+        "klok av skade"
+      ],
+      "smart": [
+        "god i hodet",
+        "god i toppen"
+      ],
+      "mester": [
+        "champion",
+        "champ",
+        "vinnerskalle"
+      ],
+      "proff": [
+        "pro player"
       ]
     }
   },
@@ -370303,7 +372627,7 @@
   },
   "Nevn en Smurf": {
     "ekstra": [
-      "Chef Smurf/Kokkesmurf",
+      "Chef Smurf/Kokkesmurf/Kokken/Smurfekokken",
       "Nanny Smurf",
       "Scaredy Smurf/Redd smurf/Reddsmurf",
       "Architect Smurf/Arkitektsmurf",
@@ -370319,12 +372643,12 @@
       "Granny Smurf/Bestemor Smurf",
       "King Smurf/Kongesmurf",
       "Puppy/Hunden",
-      "Astrosmurf/Astro Smurf/Romsmurf",
-      "Kjærlighetssmurf",
-      "Fiskesmurf/Fisher Smurf",
+      "Astrosmurf/Astro Smurf/Romsmurf/Astronautsmurf/Astrosmurfen",
+      "Kjærlighetssmurf/Kjærlighetssmurfen",
+      "Fiskesmurf/Fisher Smurf/Fiskesmurfen",
       "Smurfeblomst",
       "Smooth Smurf",
-      "Sutrete smurf/Whiny Smurf",
+      "Sutrete smurf/Whiny Smurf/Sutrete smurfen",
       "Barber Smurf/Frisørsmurf",
       "Wooly Smurf",
       "Clueless Smurf",
@@ -370365,14 +372689,21 @@
       "Worry Smurf/Worry",
       "Turtle Smurf",
       "Mama Poulain",
-      "Dimwitty Smurf/Dimwitty"
+      "Dimwitty Smurf/Dimwitty",
+      "Nysgjerrigsmurf/nysgjerrig smurf/Nysgjerrigsmurfen",
+      "Gråtesmurf/Trist smurf/Gråtesmurfen",
+      "Sportssmurf/Fotballsmurf/Sportssmurfen",
+      "Blygesmurf/Blyge smurf/Sjenertsmurf/Blygesmurfen"
     ],
     "alias": {
       "malersmurf": [
-        "Painter Smurf"
+        "Painter Smurf",
+        "Kunstnersmurf",
+        "Malersmurfen"
       ],
       "skreddersmurf": [
-        "Tailor Smurf"
+        "Tailor Smurf",
+        "Skreddersmurfen"
       ],
       "sassette": [
         "Sassette Smurfling"
@@ -370387,7 +372718,8 @@
         "Smarte smurfen",
         "Smartesmurf",
         "Kloksmurf",
-        "Brainy"
+        "Brainy",
+        "Brillesmurfen"
       ],
       "klumpsmurf": [
         "Klossmajor",
@@ -370395,22 +372727,27 @@
         "Klossete smurf",
         "Klossesmurf",
         "Klønesmurf",
-        "Klumsete"
+        "Klumsete",
+        "Klumpsmurfen"
       ],
       "sursmurf": [
         "Sinnasmurf",
-        "Sinnesmurf"
+        "Sinnesmurf",
+        "Surmaget smurf",
+        "Sur-smurfen"
       ],
       "vanitysmurf": [
         "Jålesmurf",
         "Vanity",
-        "Speilsmurf"
+        "Speilsmurf",
+        "Vanitysmurfen"
       ],
       "lattersmurf": [
         "Spøkesmurf",
         "Spøkefuglsmurf",
         "Vitsesmurf",
-        "Gavesmurf"
+        "Gavesmurf",
+        "Lattersmurfen"
       ],
       "dreamysmurf": [
         "Drømmesmurf",
@@ -370418,12 +372755,14 @@
       ],
       "dovensmurf": [
         "Slappsmurf",
-        "Sovesmurf"
+        "Sovesmurf",
+        "Dovensmurfen"
       ],
       "kraftsmurf": [
         "Sterksmurf",
         "Muskelsmurf",
-        "Sterke smurf"
+        "Sterke smurf",
+        "Kraftsmurfen"
       ],
       "greedysmurf": [
         "Matsmurf",
@@ -370436,37 +372775,48 @@
       "gammelsmurf": [
         "Storesmurf",
         "Smurfefar",
-        "Papa"
+        "Papa",
+        "Gammelsmurfen"
       ],
       "doktorsmurf": [
-        "Legesmurf"
+        "Legesmurf",
+        "Doktorsmurfen"
       ],
       "bestesmurf": [
-        "Bestefarsmurf"
+        "Bestefarsmurf",
+        "Bestesmurfen"
       ],
       "azrael": [
         "Katten"
       ],
       "musikersmurf": [
-        "Trompetsmurf"
+        "Trompetsmurf",
+        "Pianosmurf",
+        "Musikersmurfen"
       ],
       "bondesmurf": [
-        "Farmer"
+        "Farmer",
+        "Gartnersmurf",
+        "Bondesmurfen"
       ],
       "poetsmurf": [
-        "Poet"
+        "Poet",
+        "Poetsmurfen"
       ],
       "smurfstorm": [
         "Storm"
       ],
       "snekkersmurf": [
-        "Oppfinnersmurf"
+        "Oppfinnersmurf",
+        "Snekkersmurfen"
       ],
       "babysmurf": [
-        "Baby"
+        "Baby",
+        "Babysmurfen"
       ],
       "villesmurf": [
-        "Wild"
+        "Wild",
+        "Ville smurfen"
       ],
       "reportersmurf": [
         "Journalistsmurf"
@@ -370477,12 +372827,21 @@
       ],
       "harmonysmurf": [
         "Harmony"
+      ],
+      "bakersmurf": [
+        "Bakersmurfen"
+      ],
+      "fantasismurf": [
+        "Fantasismurfen"
+      ],
+      "skomakersmurf": [
+        "Skomakersmurfen"
       ]
     }
   },
   "Nevn en type knute": {
     "ekstra": [
-      "overhåndsknute/halvknute/overhand knot/overhåndsknop/vanlig knute",
+      "overhåndsknute/halvknute/overhand knot/overhåndsknop/vanlig knute/tommelknop",
       "Klemheist",
       "Garda-knute",
       "sommerfuglknute/alpine butterfly",
@@ -370558,14 +372917,14 @@
       "smørstikk",
       "lommetørkleknute",
       "skautknute",
-      "franskknuter/fransk knute/håndarbeidsknute",
+      "franskknuter/fransk knute",
       "persisk knute",
       "seneknute",
       "lymfeknute",
       "trefoilknute/trefoil",
       "kløverbladsknute",
       "borromeiske ringer/borromeisk",
-      "floke/dreadlock",
+      "floke",
       "banan/bananknute",
       "trippelknute",
       "rosett",
@@ -370599,7 +372958,16 @@
       "parallellsurring",
       "snøringsknute",
       "stegknute",
-      "brystknute"
+      "brystknute",
+      "Nerveknute/ganglion",
+      "Fallreipsknop/fallrepsknop",
+      "rennesnare",
+      "snare",
+      "man bun",
+      "ballettknute",
+      "håndarbeidsknute",
+      "dreadlock",
+      "sekkestikk"
     ],
     "alias": {
       "palestikk": [
@@ -370625,7 +372993,8 @@
       "attetallsknute": [
         "åttetall",
         "åttetallsstikk",
-        "åtter"
+        "åtter",
+        "åttetallsknop"
       ],
       "turkshode": [
         "tyrkerknop",
@@ -370636,7 +373005,8 @@
       ],
       "dobbelattetallsknute": [
         "dobbelt åttetall",
-        "dobbel åtter"
+        "dobbel åtter",
+        "dobbelt åttetallsknop"
       ],
       "halvstikk": [
         "to halvstikk"
@@ -370665,9 +373035,7 @@
         "kinesisk knappeknute"
       ],
       "lokke": [
-        "renneløkke",
-        "rennesnare",
-        "snare"
+        "renneløkke"
       ],
       "trompetstikk": [
         "reipstjert"
@@ -370692,6 +373060,15 @@
       ],
       "makrame": [
         "makraméknute"
+      ],
+      "apeneve": [
+        "apeknyttneve"
+      ],
+      "fourinhand": [
+        "fire-hand"
+      ],
+      "stopperknute": [
+        "sikkerhetsknute"
       ]
     }
   },
@@ -370810,7 +373187,6 @@
       "Wikstrom",
       "Drasna",
       "Mr. Mime/Mimey",
-      "Charmander",
       "Charmeleon",
       "Butterfree",
       "Pidgeotto",
@@ -371847,8 +374223,6 @@
       "Solfrid",
       "Torfrid",
       "Sigfrid",
-      "Madrid",
-      "hybrid",
       "karbid",
       "hydrid",
       "oksid",
@@ -371865,11 +374239,8 @@
       "karbonmonoksid",
       "lipid",
       "hominid",
-      "invalid",
       "morbid",
-      "stupid",
       "rigid",
-      "solid",
       "valid",
       "splendid",
       "perfid",
@@ -371944,7 +374315,6 @@
       "soningstid",
       "tenketid",
       "besøkstid",
-      "rid",
       "Turid",
       "Eldrid",
       "Gyrid",
@@ -371959,10 +374329,6 @@
       "arvestrid",
       "språkstrid",
       "blid",
-      "glid",
-      "smid",
-      "splid",
-      "nid",
       "nitid",
       "gid",
       "individ",
@@ -371975,7 +374341,6 @@
       "celluloid",
       "thalidomid",
       "alkaloid",
-      "skrid",
       "bestrid",
       "pesticid",
       "herbicid",
@@ -372519,7 +374884,6 @@
       "timid",
       "suicid",
       "peptid",
-      "id",
       "Enid",
       "Euklid",
       "druid",
@@ -384158,16 +386522,10 @@
       "parol",
       "vakuol",
       "glykol",
-      "etanol",
       "metanol",
       "fenol",
       "kolesterol",
-      "paracetamol",
-      "aerosol",
-      "pistol",
-      "frivol",
       "viol",
-      "gondol",
       "kaprifol",
       "solstol",
       "dommerstol",
@@ -384181,13 +386539,11 @@
       "formiddagssol",
       "vårsol",
       "karneol",
-      "Interpol",
       "Sevastopol",
       "glyserol",
       "propanol",
       "butanol",
       "sorbitol",
-      "menthol/mentol",
       "strandsol",
       "middagssol",
       "høstsol",
@@ -384209,9 +386565,6 @@
       "biskopstol",
       "kol",
       "fol",
-      "mol",
-      "bol",
-      "gol",
       "spol",
       "reol",
       "parabol",
@@ -384508,7 +386861,33 @@
       "velstandssymbol",
       "verdensmetropol",
       "wienstol",
-      "ølmonopol"
+      "ølmonopol",
+      "jol",
+      "Frol",
+      "Capitol",
+      "Bristol",
+      "Anatol",
+      "Castrol",
+      "benzol",
+      "metol",
+      "retinol",
+      "xylol",
+      "xylitol",
+      "mannitol",
+      "eukalyptol",
+      "tokoferol",
+      "kapsaisinol",
+      "resveratrol",
+      "tramadol",
+      "haldol",
+      "propranolol",
+      "metoprolol",
+      "atenolol",
+      "østradiol/estradiol",
+      "cannabidiol",
+      "nekropol",
+      "oligopol",
+      "karriol"
     ],
     "alias": {
       "tyrol": [
@@ -432358,7 +434737,9 @@
         "skorsteinsbørste"
       ],
       "malerkost": [
-        "malekost"
+        "malekost",
+        "malepensel",
+        "akvarellpensel"
       ]
     }
   },
@@ -456108,7 +458489,8 @@
     ],
     "alias": {
       "pensel": [
-        "malerpensel"
+        "malerpensel",
+        "malepensel"
       ],
       "malerrull": [
         "malingsrull"
@@ -535885,6 +538267,17 @@
       "grappa": [
         "tresterbrand",
         "trester"
+      ]
+    }
+  },
+  "Nevn en kommune i Innlandet": {
+    "ekstra": [],
+    "alias": {
+      "os": [
+        "Os i Østerdalen"
+      ],
+      "nordaurdal": [
+        "N-Aurdal"
       ]
     }
   }
