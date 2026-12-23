@@ -2757,6 +2757,8 @@ function finnReserve(s: StegernSporsmal, o: Oppgave, annen: Oppgave, tekst: stri
   if (!nokler.length || nokler.some((k) => nei.has(k)) || SLAG[slag].aldri?.test(t)) return null
   const korte = kortformer(s)
   for (const k of nokler) {
+    // "Dylan" is Bob, whom the list rejects, before it is Jakob.
+    if (hentBank().reserve(k)?.some((x) => x[0] === slag && x[3]?.split(" ").some((y) => nei.has(y)))) return null
     const i = korte.get(k)
     if (i !== undefined && i >= 0) return i
   }

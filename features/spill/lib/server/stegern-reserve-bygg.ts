@@ -2,8 +2,10 @@
 // the shards are built (stegern-skar-bygg.ts), and in tests and scripts with the whole bank (stegern-logikk.ts), never on
 // the server.
 
+import artist from "../../data/stegern-reserve/artist.json"
 import barnebokforfatter from "../../data/stegern-reserve/barnebokforfatter.json"
 import basketballspiller from "../../data/stegern-reserve/basketballspiller.json"
+import begivenhet from "../../data/stegern-reserve/begivenhet.json"
 import bilmodell from "../../data/stegern-reserve/bilmodell.json"
 import biolog from "../../data/stegern-reserve/biolog.json"
 import bokser from "../../data/stegern-reserve/bokser.json"
@@ -23,6 +25,7 @@ import fjellkjede from "../../data/stegern-reserve/fjellkjede.json"
 import flyplass from "../../data/stegern-reserve/flyplass.json"
 import flyselskap from "../../data/stegern-reserve/flyselskap.json"
 import flytype from "../../data/stegern-reserve/flytype.json"
+import forfatter from "../../data/stegern-reserve/forfatter.json"
 import fornoyelsespark from "../../data/stegern-reserve/fornoyelsespark.json"
 import foss from "../../data/stegern-reserve/foss.json"
 import fotballklubb from "../../data/stegern-reserve/fotballklubb.json"
@@ -32,17 +35,21 @@ import fysiker from "../../data/stegern-reserve/fysiker.json"
 import gate from "../../data/stegern-reserve/gate.json"
 import golfspiller from "../../data/stegern-reserve/golfspiller.json"
 import grotte from "../../data/stegern-reserve/grotte.json"
+import idrettsutover from "../../data/stegern-reserve/idrettsutover.json"
 import innsjo from "../../data/stegern-reserve/innsjo.json"
 import ishockeyspiller from "../../data/stegern-reserve/ishockeyspiller.json"
 import jazzmusiker from "../../data/stegern-reserve/jazzmusiker.json"
 import kanal from "../../data/stegern-reserve/kanal.json"
 import kirke from "../../data/stegern-reserve/kirke.json"
 import kjemiker from "../../data/stegern-reserve/kjemiker.json"
+import kunstner from "../../data/stegern-reserve/kunstner.json"
 import magasin from "../../data/stegern-reserve/magasin.json"
 import matematiker from "../../data/stegern-reserve/matematiker.json"
 import motorsykkelmerke from "../../data/stegern-reserve/motorsykkelmerke.json"
 import museum from "../../data/stegern-reserve/museum.json"
+import musiker from "../../data/stegern-reserve/musiker.json"
 import musikkfestival from "../../data/stegern-reserve/musikkfestival.json"
+import navn from "../../data/stegern-reserve/navn.json"
 import norskDal from "../../data/stegern-reserve/norsk-dal.json"
 import norskFotballspiller from "../../data/stegern-reserve/norsk-fotballspiller.json"
 import norskHandballspiller from "../../data/stegern-reserve/norsk-handballspiller.json"
@@ -51,10 +58,12 @@ import norskSted from "../../data/stegern-reserve/norsk-sted.json"
 import oy from "../../data/stegern-reserve/oy.json"
 import oygruppe from "../../data/stegern-reserve/oygruppe.json"
 import park from "../../data/stegern-reserve/park.json"
+import person from "../../data/stegern-reserve/person.json"
 import plass from "../../data/stegern-reserve/plass.json"
 import polfarer from "../../data/stegern-reserve/polfarer.json"
 import rapper from "../../data/stegern-reserve/rapper.json"
 import romfartoy from "../../data/stegern-reserve/romfartoy.json"
+import selskap from "../../data/stegern-reserve/selskap.json"
 import severdighet from "../../data/stegern-reserve/severdighet.json"
 import skip from "../../data/stegern-reserve/skip.json"
 import skyskraper from "../../data/stegern-reserve/skyskraper.json"
@@ -70,6 +79,7 @@ import tegneserieskaper from "../../data/stegern-reserve/tegneserieskaper.json"
 import tennisspiller from "../../data/stegern-reserve/tennisspiller.json"
 import universitet from "../../data/stegern-reserve/universitet.json"
 import utenlandskFotballspiller from "../../data/stegern-reserve/utenlandsk-fotballspiller.json"
+import verdenssted from "../../data/stegern-reserve/verdenssted.json"
 import vokalgruppe from "../../data/stegern-reserve/vokalgruppe.json"
 import { omrader } from "../geografi"
 import { byggKjente, engelskFor, kanoniser, noklerFor, normaliser, type Bank, type ReservePost } from "./stegern-motor"
@@ -147,6 +157,16 @@ const DATA = {
   vokalgruppe,
   "sted-island": stedIsland,
   by,
+  artist,
+  musiker,
+  kunstner,
+  forfatter,
+  idrettsutover,
+  person,
+  verdenssted,
+  selskap,
+  begivenhet,
+  navn,
 } as unknown as Record<string, Rad[]>
 
 const delt = (s: string) => (s ? s.split("|") : [])

@@ -8,7 +8,7 @@ export const enDager62: EnDag[] = [
       {"tekst":"Name a member of Led Zeppelin, Pink Floyd, The Who or The Doors","nei":"John Lennon, Mick Jagger, Freddie Mercury, Ozzy Osbourne, Ringo Starr, Eric Clapton, Keith Richards"},
       {"tekst":"Name a footballer who has played for Arsenal","alias":{"Andrej Arsjavin":"Andrey Arshavin/Arshavin","Aleksandr Hleb":"Alexander Hleb/Hleb"},"nei":"Wayne Rooney, Steven Gerrard, Frank Lampard, Didier Drogba, Erling Haaland, John Terry, Gareth Bale, John"},
       {"tekst":"Name a horror video game"},
-      {"tekst":"Name a city that was part of the Hanseatic League or had a Hanseatic trading post (kontor)","alias":{"Brugge":"Bruges/Brugge","Köln":"Cologne/Koln","Braunschweig":"Brunswick/Braunschweig","Hannover":"Hanover/Hannover","Kraków":"Krakow/Cracow","Gdańsk":"Gdansk/Danzig","Wrocław":"Wroclaw/Breslau","Novgorod":"Novgorod/Veliky Novgorod","Frankfurt an der Oder":"Frankfurt an der Oder/Frankfurt (Oder)"},"nei":"Oslo, Stockholm, Copenhagen, Trondheim, Tonsberg, Amsterdam, Paris, Moscow"},
+      {"tekst":"Name a city that was part of the Hanseatic League or had a Hanseatic trading post (kontor)","alias":{"Brugge":"Bruges/Brugge","Köln":"Cologne/Koln","Braunschweig":"Brunswick/Braunschweig","Hannover":"Hanover/Hannover","Kraków":"Krakow/Cracow","Gdańsk":"Gdansk/Danzig","Wrocław":"Wroclaw/Breslau","Novgorod":"Novgorod/Veliky Novgorod","Frankfurt an der Oder":"Frankfurt an der Oder/Frankfurt (Oder)"},"nei":"Amsterdam, Paris, Moscow"},
     ],
     finale: {"tekst":"Name a song by Fugees or Lauryn Hill"},
   },
