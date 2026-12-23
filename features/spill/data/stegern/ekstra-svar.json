@@ -15836,7 +15836,8 @@
       ],
       "bes": [
         "Beset",
-        "Bisu"
+        "Bisu",
+        "Bess"
       ],
       "tatenen": [
         "Ptah-Tatenen"
@@ -29061,7 +29062,7 @@
       "Yaquina Bay Bridge",
       "Deception Pass Bridge",
       "Three Sisters/Three Sisters Bridges/Roberto Clemente Bridge/Pittsburgh",
-      "Memphis–Arkansas Bridge",
+      "Memphis–Arkansas Bridge/Memphis",
       "Steel Bridge/Steel",
       "Vågsbygdbrua",
       "Nesciobrug",
@@ -44164,6 +44165,9 @@
       "alternativrock": [
         "alt rock",
         "alt-rock"
+      ],
+      "latinopop": [
+        "latino"
       ]
     },
     "ekstra": [
@@ -77719,7 +77723,8 @@
       ],
       "painteddesert": [
         "Den malte ørken",
-        "Den malte ørkenen"
+        "Den malte ørkenen",
+        "Painted"
       ],
       "muus": [
         "Mu Us-ørkenen",
@@ -82204,7 +82209,7 @@
       "Grim Fandango",
       "Harry Potter og De vises stein/Harry Potter and the Philosopher's Stone/Harry Potter and the Sorcerer's Stone",
       "Ikariam",
-      "Kerbal Space Program/KSP/Kerbal Space Program 2/KSP 2",
+      "Kerbal Space Program/KSP/Kerbal Space Program 2/KSP 2/Kerbal",
       "Left 4 Dead 2/L4D2",
       "Mafia II",
       "Mafia III",
@@ -82268,7 +82273,7 @@
       "Dwarf Fortress/Slaves to Armok II: Dwarf Fortress/Slaves to Armok: God of Blood 2: DF",
       "Lethal Company",
       "Black Myth: Wukong/BMW",
-      "Astro Bot",
+      "Astro Bot/Astro",
       "Banjo-Kazooie/Banjo",
       "Perfect Dark",
       "Diddy Kong Racing",
@@ -118969,7 +118974,7 @@
       "wahoo",
       "seilfisk",
       "grouper",
-      "karuss",
+      "karuss/Havkaruss",
       "asp",
       "laue",
       "arapaima",
@@ -149742,7 +149747,8 @@
         "rosinpakke",
         "rosinpakker",
         "rosineske",
-        "sun-maid"
+        "sun-maid",
+        "rosin"
       ],
       "kvikklunsj": [
         "kvikk-lunsj-sjokolade",
@@ -158317,7 +158323,8 @@
         "maurdronning",
         "maurtue",
         "rød skogmaur",
-        "Svart maur"
+        "Svart maur",
+        "rødmaur"
       ],
       "lemur": [
         "dvergmaki",
@@ -184183,7 +184190,7 @@
   "Nevn noe som er hvitt": {
     "ekstra": [
       "skimmel/hvit hest/hvit hingst/hvite hester/schimmel/hvit gamp/hvit ganger/hvit ponni/white horse/hvit hoppe",
-      "margeritt",
+      "margeritt/marguerite",
       "konfirmasjonskappe/konfirmantkappe/konfirmantkapper",
       "polarulv/hvit ulv/arktisk ulv/white wolf/snøulv/kvit ulv",
       "pastinakk/parsnip",
@@ -186249,7 +186256,7 @@
       "spikerhode",
       "åttetall/tallet 8/åtte/8",
       "bokstaven Q",
-      "gradetegn",
+      "gradetegn/Gradtegn",
       "ringen på Å",
       "prikk over i",
       "krøllalfa/alfakrøll",
@@ -186908,6 +186915,9 @@
       ],
       "kalhode": [
         "kålhodet"
+      ],
+      "blink": [
+        "sikteskive"
       ]
     }
   },
@@ -187876,7 +187886,7 @@
       "kjempesnegl/afrikansk kjempesnegl",
       "virveldyr/craniata/craniota/vertebrater/ryggbeinsdyr/ryggradsdyr/vertebratar",
       "papegøyefugler/papegøyefuglar",
-      "tovinger/tovenger/tovenge/tovengje/tovengjer",
+      "tovinger/tovenger/tovenge/tovengje/tovengjer/Tovinge",
       "klippedue",
       "nøtteskrike/nøtteskrikje/skogskjære/nateskrikja/nateskrikje",
       "kornkråke/blåkråke",
@@ -190344,7 +190354,9 @@
         "hønsefuglar",
         "sandhøne",
         "høna",
-        "verpehøne"
+        "verpehøne",
+        "tamhøne",
+        "tamhøns"
       ],
       "fugl": [
         "fuglen",
@@ -190372,7 +190384,8 @@
         "glassøgler",
         "nordamerikanske glassøgler",
         "østlig brunslange",
-        "giftslange"
+        "giftslange",
+        "rotteslange"
       ],
       "and": [
         "ender",
@@ -190581,7 +190594,8 @@
         "nettpyton",
         "tigerpyton",
         "pytonslanger",
-        "trepyton"
+        "trepyton",
+        "teppepyton"
       ],
       "gekko": [
         "leopardgekko",
@@ -193874,7 +193888,8 @@
       "Tepper",
       "Aksjer",
       "Kryptovaluta/Bitcoin",
-      "skatter/skatt"
+      "skatter/skatt",
+      "retrospill"
     ],
     "alias": {
       "plater": [
@@ -194232,7 +194247,8 @@
         "hoppe",
         "Shirehest",
         "Shire",
-        "Clydesdale"
+        "Clydesdale",
+        "travhest"
       ],
       "ku": [
         "tyr",
@@ -199137,6 +199153,9 @@
       ],
       "hamster": [
         "Gullhamster"
+      ],
+      "kongepyton": [
+        "Tigerpyton"
       ]
     }
   },
@@ -204675,6 +204694,9 @@
       ],
       "panda": [
         "liten panda"
+      ],
+      "gekko": [
+        "tokaygekko"
       ]
     }
   },
@@ -208440,7 +208462,12 @@
       "humane",
       "softie",
       "snill som dagen er lang"
-    ]
+    ],
+    "alias": {
+      "generous": [
+        "generøs"
+      ]
+    }
   },
   "Nevn en festning eller en skanse i Norge": {
     "ekstra": [
@@ -220208,6 +220235,9 @@
       ],
       "kanarifugl": [
         "canary"
+      ],
+      "lerke": [
+        "topplerke"
       ]
     }
   },
@@ -233529,7 +233559,8 @@
       ],
       "nype": [
         "steinnype",
-        "kjøttnype"
+        "kjøttnype",
+        "trollnype"
       ],
       "hyll": [
         "hyllebusk",
@@ -233590,6 +233621,9 @@
       ],
       "solbaer": [
         "solbærbusk"
+      ],
+      "leddved": [
+        "tatarleddved"
       ]
     }
   },
@@ -234043,7 +234077,7 @@
       "rød skogfrue/skogfrue",
       "korallrot",
       "gulsildre",
-      "sildre",
+      "sildre/tuesildre",
       "rundsoldogg/soldogg",
       "tettegras",
       "nøkkerose/kvit nøkkerose/vannlilje/hvit nøkkerose",
@@ -288282,7 +288316,7 @@
       "Hånesheia",
       "Kvarstein",
       "Timenes",
-      "Eg sykehus/Sørlandet sykehus",
+      "Eg sykehus/Sørlandet sykehus/Sykehuset",
       "Lund torv",
       "Lundsiden",
       "Grim torv",
@@ -300259,7 +300293,8 @@
         "sjokoladerosiner",
         "sunmaid",
         "tørkede druer",
-        "vindruer"
+        "vindruer",
+        "rosin"
       ],
       "ananas": [
         "tørket ananas"
@@ -321553,6 +321588,9 @@
       ],
       "billthebutcher": [
         "Bill Slakteren"
+      ],
+      "billsikes": [
+        "Bill"
       ]
     }
   },
@@ -326291,7 +326329,7 @@
       "halvøy",
       "eid",
       "tange",
-      "elveslette/flomland",
+      "elveslette/flomland/elveleie",
       "flomslette",
       "meander",
       "elvemunning/elveos/estuar",
@@ -331594,7 +331632,7 @@
       "Vision",
       "Falcon",
       "Storm",
-      "Karlsson på taket",
+      "Karlsson på taket/karlsson",
       "Goku",
       "Aang",
       "spøkelser/spøkelse",
@@ -332250,6 +332288,9 @@
       ],
       "kulefisk": [
         "ballongfisk"
+      ],
+      "manet": [
+        "blåmanet"
       ]
     }
   },
@@ -333115,7 +333156,8 @@
       "papirpose": [
         "paprikapose",
         "sandwichpose",
-        "brødpose"
+        "brødpose",
+        "matpose"
       ],
       "kinn": [
         "kinnene",
@@ -333367,7 +333409,8 @@
       ],
       "fugl": [
         "øglefugl",
-        "spurvefugl"
+        "spurvefugl",
+        "rovfugl"
       ],
       "flygeekorn": [
         "flygende ekorn"
@@ -345544,6 +345587,9 @@
       ],
       "sanglerke": [
         "lærke"
+      ],
+      "kolibri": [
+        "rubinkolibri"
       ]
     }
   },
@@ -354302,7 +354348,8 @@
       ],
       "papirpose": [
         "handlepose",
-        "godtepose"
+        "godtepose",
+        "matpose"
       ],
       "avis": [
         "avispapir"
@@ -367498,6 +367545,9 @@
       "timidsmurf": [
         "Skremtsmurf",
         "Pysesmurf"
+      ],
+      "harmonysmurf": [
+        "Harmony"
       ]
     }
   },
@@ -403405,7 +403455,9 @@
       "været i helga",
       "tørt vær",
       "hett",
-      "rasfare"
+      "rasfare",
+      "vindstyrke",
+      "bygevær"
     ],
     "alias": {
       "lufttrykk": [
@@ -403555,7 +403607,7 @@
   },
   "Nevn en naturlov eller en teori i naturvitenskapen": {
     "ekstra": [
-      "impulsbevaring/bevegelsesmengdebevaring/bevaring av bevegelsesmengde/bevegelsesmengdeloven/impulsloven",
+      "impulsbevaring/bevegelsesmengdebevaring/bevaring av bevegelsesmengde/bevegelsesmengdeloven/impulsloven/bevegelsesmengde",
       "bevaring av dreieimpuls",
       "spinnbevaring",
       "ladningsbevaring",
@@ -407881,6 +407933,9 @@
       ],
       "fylkestingsmedlem": [
         "fylkestingsrepresentant"
+      ],
+      "folkevalgt": [
+        "representant"
       ]
     }
   },
@@ -411270,7 +411325,8 @@
       ],
       "attetall": [
         "åttetallsknute",
-        "åttetallsbrikke"
+        "åttetallsbrikke",
+        "åtter"
       ],
       "klatrevegg": [
         "klatrehall",
@@ -412067,6 +412123,9 @@
       ],
       "svenntorgersen": [
         "Torgersen"
+      ],
+      "aronbeck": [
+        "Beck"
       ]
     }
   },
@@ -426439,6 +426498,9 @@
       ],
       "svarttrost": [
         "solsort"
+      ],
+      "dodo": [
+        "dront"
       ]
     }
   },
@@ -433700,6 +433762,9 @@
       ],
       "unionsdokumentet": [
         "Act of Union"
+      ],
+      "fnsmenneskerettighetserklaering": [
+        "Verdenserklæringen om menneskerettigheter"
       ]
     }
   },
@@ -437877,7 +437942,8 @@
       "tobakkplante": [
         "tobakk",
         "nicotiana benthamiana",
-        "nicotiana tabacum"
+        "nicotiana tabacum",
+        "tobakksplante"
       ],
       "physcomitrella": [
         "physcomitrium patens"
@@ -437993,6 +438059,9 @@
         "herpesvirus",
         "koppevirus",
         "covid"
+      ],
+      "hone": [
+        "tamhøne"
       ]
     }
   },
@@ -444522,7 +444591,8 @@
       ],
       "slyngsotvier": [
         "søtvier",
-        "klatresøtvier"
+        "klatresøtvier",
+        "bittersøt"
       ],
       "kabbeleie": [
         "bekkeblom",
@@ -465207,7 +465277,7 @@
       "pinnedø",
       "dæsken",
       "dæskens",
-      "jessus",
+      "jessus/jessas",
       "jessus amen",
       "jesus amen"
     ],
@@ -470659,6 +470729,9 @@
       ],
       "rachelcuddy": [
         "Rachel"
+      ],
+      "samcarr": [
+        "Sam"
       ]
     }
   },
@@ -470944,6 +471017,9 @@
       "kasteetblikk": [
         "kaste et øye på",
         "blikk"
+      ],
+      "vaerevitnetil": [
+        "vitne"
       ]
     }
   },
@@ -475052,7 +475128,7 @@
       "Will-o'-the-Wisp",
       "Calypso",
       "Tarantula",
-      "The Rose",
+      "The Rose/Rose",
       "Crime Master",
       "Iguana",
       "Mindworm",
@@ -482108,6 +482184,9 @@
       ],
       "primo": [
         "Cyclops"
+      ],
+      "bambiandthumper": [
+        "Bambi"
       ]
     }
   },
@@ -484551,6 +484630,9 @@
       ],
       "vinkelrett": [
         "ortogonal"
+      ],
+      "gradetegn": [
+        "gradtegn"
       ]
     }
   },
@@ -486067,7 +486149,8 @@
       "balls",
       "chutzpah",
       "modig som en løve/løvehjerte/som en løve"
-    ]
+    ],
+    "alias": {}
   },
   "Nevn et kjent hesteløp eller travløp": {
     "ekstra": [
@@ -488729,6 +488812,9 @@
       "manchesterunited": [
         "Man U",
         "United"
+      ],
+      "manchestercity": [
+        "City"
       ]
     }
   },
@@ -490235,7 +490321,8 @@
       ],
       "nype": [
         "villrose",
-        "klunger"
+        "klunger",
+        "trollnype"
       ],
       "kaktus": [
         "pinnsvinkaktus",
@@ -501257,7 +501344,8 @@
         "kaldsvette"
       ],
       "tarer": [
-        "tårefilm"
+        "tårefilm",
+        "snørr og tårer"
       ],
       "gulp": [
         "refluks",
@@ -504622,7 +504710,8 @@
         "kanelepler"
       ],
       "rosiner": [
-        "korinter"
+        "korinter",
+        "rosin"
       ],
       "peanottsmor": [
         "nøttesmør"
@@ -508568,7 +508657,18 @@
       "Juni",
       "April",
       "Iver",
-      "Brede"
+      "Brede",
+      "Perle",
+      "Birk",
+      "Aske",
+      "Skjold",
+      "Viking",
+      "Engel",
+      "Grim",
+      "Jade",
+      "Rubin",
+      "Angelika",
+      "Elle"
     ]
   },
   "Nevn en gud eller gudinne for havet, vannet eller elvene": {
@@ -508630,7 +508730,17 @@
       "parodi",
       "pastisj",
       "antropomorfisme",
-      "lignelse"
+      "lignelse",
+      "etos",
+      "logos",
+      "adjektiv/bruk av adjektiver",
+      "invokasjon",
+      "flertydighet",
+      "ordvalg",
+      "anagram",
+      "kunstpause",
+      "fremmedgjøring",
+      "scenisk framstilling"
     ],
     "alias": {
       "rim": [
@@ -508664,12 +508774,21 @@
       ],
       "perifrase": [
         "omskrivning"
+      ],
+      "overdrivelse": [
+        "hyperbel"
+      ],
+      "jegforteller": [
+        "jegperson"
+      ],
+      "humor": [
+        "humoristisk"
       ]
     }
   },
   "Nevn et ord eller uttrykk fra sykkelsporten": {
     "ekstra": [
-      "Tour de France/Touren",
+      "Tour de France/Touren/tour",
       "Paris–Roubaix",
       "Flandern rundt/Ronde van Vlaanderen",
       "Milano–Sanremo",
@@ -508690,7 +508809,7 @@
       "Kuurne",
       "Scheldeprijs",
       "Clásica San Sebastián",
-      "VM landevei/sykkel-VM",
+      "VM landevei/sykkel-VM/VM",
       "OL-landeveisløp",
       "bane/banesykling",
       "keirin",
@@ -508752,7 +508871,10 @@
       "Tour of Norway",
       "sykkelsko",
       "sykkeltrøye",
-      "klikkpedaler"
+      "klikkpedaler",
+      "pariserdekk/tubdekk/tubulær",
+      "baroudeur",
+      "intervall/intervalltrening"
     ],
     "alias": {
       "prikketetroye": [
@@ -508762,14 +508884,19 @@
         "spurtoppløp"
       ],
       "tempo": [
-        "enkeltstart"
+        "enkeltstart",
+        "tidskjøring"
       ],
       "fjelletappe": [
         "fjelltopp",
         "toppavslutning"
       ],
       "liggepahjul": [
-        "sugen"
+        "sugen",
+        "drafting",
+        "slipstream",
+        "på hjul",
+        "ligge på rulle"
       ],
       "brot": [
         "bryte"
@@ -508778,7 +508905,8 @@
         "fôringssone"
       ],
       "jagendefelt": [
-        "jaktgruppe"
+        "jaktgruppe",
+        "forfølgergruppe"
       ],
       "temposykkel": [
         "tempohjelm"
@@ -508794,6 +508922,31 @@
       ],
       "pavesektor": [
         "brosteinssektor"
+      ],
+      "kategori": [
+        "hc-klatring"
+      ],
+      "feltet": [
+        "hovedfelt",
+        "hovedfeltet"
+      ],
+      "leadout": [
+        "opptrekk",
+        "opptrekker"
+      ],
+      "musettepose": [
+        "matsekk",
+        "matpose"
+      ],
+      "sammenlagt": [
+        "sammenlagtledelse",
+        "sammenlagtleder"
+      ],
+      "brudd": [
+        "fluktforsøk"
+      ],
+      "gronntroye": [
+        "spurttrøye"
       ]
     }
   },
@@ -509011,13 +509164,22 @@
       "kibibit/Kibit",
       "mebibit/Mibit",
       "gibibit/Gibit",
-      "terabit per sekund/Tbps",
+      "terabit per sekund/Tbps/tbits",
       "byte per sekund",
       "kilobyte per sekund",
-      "megabyte per sekund",
-      "gigabyte per sekund",
+      "megabyte per sekund/MBs",
+      "gigabyte per sekund/GBs",
       "dobbeltord/dword",
-      "quadword/qword"
+      "quadword/qword",
+      "brontobyte",
+      "exabit",
+      "zettabit",
+      "yottabit",
+      "qubit",
+      "blokk/block",
+      "sektor",
+      "crumb",
+      "terabyte per sekund/TBs"
     ],
     "alias": {
       "byte": [
@@ -509027,7 +509189,8 @@
         "bits"
       ],
       "gigabyte": [
-        "gig"
+        "gig",
+        "giga"
       ],
       "zebibyte": [
         "ZiB"
@@ -509039,21 +509202,65 @@
         "bits per sekund"
       ],
       "megabitpersekund": [
-        "megabit i sekundet"
+        "megabit i sekundet",
+        "mbits"
       ],
       "hartley": [
         "dit"
+      ],
+      "kilobitpersekund": [
+        "kbits"
+      ],
+      "gigabitpersekund": [
+        "gbits"
+      ],
+      "megabyte": [
+        "mega"
+      ],
+      "terabyte": [
+        "tera"
       ]
     }
   },
   "Nevn et dyr som har «sjø» eller «hav» i navnet": {
     "ekstra": [
-      "sjøpinnsvin",
+      "sjøpinnsvin/sjøpiggsvin",
       "sjøsommerfugl",
       "havål",
       "havlampret",
-      "sjøtulipan"
-    ]
+      "sjøtulipan",
+      "sjøbjørn",
+      "sjøorm/havorm",
+      "sjømåke",
+      "sjøsol",
+      "sjøtann",
+      "sjøpapegøye",
+      "havdjevel"
+    ],
+    "alias": {
+      "havoter": [
+        "sjøoter"
+      ],
+      "havorn": [
+        "sjøørn"
+      ],
+      "havedderkopp": [
+        "sjøedderkopp"
+      ],
+      "sjoleopard": [
+        "havleopard"
+      ],
+      "sjopolse": [
+        "sjøagurk",
+        "sjøgurk"
+      ],
+      "sjokreps": [
+        "havkreps"
+      ],
+      "sjoorret": [
+        "havørret"
+      ]
+    }
   },
   "Nevn en norsk syklist, nå eller før": {
     "ekstra": [
@@ -509342,7 +509549,7 @@
       "Tjue tusen mil under havet/En verdensomseiling under havet/Twenty Thousand Leagues Under the Sea",
       "Make Room Make Room",
       "Chapterhouse Dune",
-      "All Systems Red",
+      "All Systems Red/Murderbot",
       "Life the Universe and Everything",
       "Congo",
       "Prey",
@@ -509357,13 +509564,72 @@
       ],
       "thetestaments": [
         "Testamentene"
+      ],
+      "silo": [
+        "Wool"
+      ],
+      "neverletmego": [
+        "Gå aldri fra meg"
+      ],
+      "trekroppsproblemet": [
+        "Trelegemeproblemet",
+        "Tre-legeme-problemet",
+        "The Three-Body Problem"
       ]
     }
   },
   "Nevn en figur fra Scrubs": {
     "ekstra": [
-      "Julie Quinn"
-    ]
+      "Julie Quinn",
+      "Patricia Wilk/Mrs. Wilk/Fru Wilk",
+      "Boon",
+      "Marco/Marco Espinosa/Carlas bror",
+      "Gloria",
+      "Randall Winston/Randall",
+      "Leonard/sikkerhetsvakten med krok",
+      "Kathy",
+      "Jake",
+      "Maya",
+      "Trang",
+      "Charlie",
+      "Dr. Zeltzer/Zeltzer/Paul Zeltzer",
+      "Dr. Moyer",
+      "Colin Hay",
+      "Melody O'Harra/Melody",
+      "Josh/Dr. Josh",
+      "Crispin",
+      "Troy",
+      "Jennifer Dylan Cox/JD Cox/Jennifer Dylan",
+      "Ron Ramirez",
+      "Nick Murdoch/Dr. Murdoch",
+      "Ralphie",
+      "Kenny",
+      "Steven"
+    ],
+    "alias": {
+      "denisemahoney": [
+        "Jo"
+      ],
+      "bensullivan": [
+        "Ben"
+      ],
+      "jackcox": [
+        "Jack"
+      ],
+      "izzyturk": [
+        "Isabella",
+        "Isabella Turk"
+      ],
+      "turk": [
+        "Turkleton",
+        "Chris Turk"
+      ],
+      "jd": [
+        "Bambi",
+        "Newbie",
+        "Vanilla Bear"
+      ]
+    }
   },
   "Nevn et medlem av Coldplay, U2, Oasis eller Radiohead": {
     "ekstra": [],
@@ -509573,7 +509839,7 @@
       "giddalaus",
       "trå",
       "langtekkelig",
-      "ikke rask",
+      "ikke rask/lite rask/ikke så rask",
       "ugidd/ugiddelig",
       "slowpoke",
       "laggy/lagg",
@@ -509582,7 +509848,12 @@
       "letargisk/lethargic",
       "apatisk",
       "indolent",
-      "inert"
+      "inert",
+      "snegleaktig",
+      "langsommelig",
+      "senfør/seinfør",
+      "treg i avtrekket/sein i avtrekket",
+      "slepende"
     ],
     "alias": {
       "sein": [
@@ -509590,6 +509861,23 @@
       ],
       "sakte": [
         "slow motion"
+      ],
+      "langsom": [
+        "langsomt"
+      ],
+      "seinisnuen": [
+        "sein i vendinga",
+        "sen i vendingen",
+        "sen i vendinga",
+        "treg i vendinga",
+        "treg i oppfattelsen",
+        "sein i oppfattelsen"
+      ],
+      "nolende": [
+        "nølete"
+      ],
+      "langdryg": [
+        "langdrøy"
       ]
     }
   },
@@ -509694,7 +509982,12 @@
       "halveringstid",
       "fjærkonstant",
       "brennvidde",
-      "brytningsstyrke"
+      "brytningsstyrke",
+      "hardhet",
+      "elastisitet",
+      "mekanisk energi",
+      "rotasjonsenergi",
+      "normalkraft"
     ],
     "alias": {
       "tetthet": [
@@ -509707,16 +510000,37 @@
         "friksjonstall"
       ],
       "avstand": [
-        "volumstrøm"
+        "volumstrøm",
+        "vei"
+      ],
+      "dreiemoment": [
+        "moment"
+      ],
+      "vinkelhastighet": [
+        "vinkelfart"
+      ],
+      "ekvivalentdose": [
+        "doseekvivalent"
+      ],
+      "lysfluks": [
+        "lysmengde"
       ]
     }
   },
   "Nevn en film med Jamie Foxx": {
     "ekstra": [
-      "The Amazing Spider-Man 2",
-      "Spider-Man: No Way Home",
-      "Robin Hood"
-    ]
+      "The Amazing Spider-Man 2/The Amazing Spider-Man 2: Rise of Electro/Rise of Electro/Amazing Spider-Man 2: Rise of Electro",
+      "Spider-Man: No Way Home/Spider-Man: No Way Home - The More Fun Stuff Version/Spider-Man: No Way Home - Extended Version/Spider-Man: No Way Home - Extended Cut/Spider-Man/No Way Home The More Fun Stuff Version/No Way Home Extended Version/No Way Home Extended Cut",
+      "Robin Hood/Origins"
+    ],
+    "alias": {
+      "thesoloist": [
+        "Solisten"
+      ],
+      "soul": [
+        "Sjel"
+      ]
+    }
   },
   "Nevn et japansk ord fra judo, karate eller annen kampsport": {
     "ekstra": [
@@ -509841,7 +510155,9 @@
       "jiyu waza",
       "suwari waza",
       "hanmi handachi",
-      "zempo kaiten"
+      "zempo kaiten",
+      "uke waza",
+      "heian shodan"
     ],
     "alias": {
       "kimono": [
@@ -509853,14 +510169,20 @@
       ],
       "bokken": [
         "bokuto"
+      ],
+      "mate": [
+        "matte"
+      ],
+      "dan": [
+        "dan-grad"
       ]
     }
   },
   "Nevn et ord for is eller en type is i naturen": {
     "ekstra": [
-      "hagl/haggel",
+      "hagl/haggel/haglkorn",
       "skare/skaresnø",
-      "isroser",
+      "isroser/isrose",
       "isfoss/frosset foss",
       "elveis",
       "iskalott",
@@ -509877,7 +510199,20 @@
       "frazil-is",
       "isperle/isperler",
       "hvitis",
-      "isgang"
+      "isgang",
+      "snøis",
+      "sarr",
+      "vinteris",
+      "vannis",
+      "isfront",
+      "isbarriere",
+      "isbelte",
+      "grøtis",
+      "kravis/krav",
+      "brearm",
+      "istunge",
+      "hengebre",
+      "botnbre"
     ],
     "alias": {
       "isfjell": [
@@ -509894,6 +510229,15 @@
       ],
       "shelfis": [
         "isshelf"
+      ],
+      "pannekakeis": [
+        "tallerkenis"
+      ],
+      "isslag": [
+        "underkjølt regn"
+      ],
+      "skruis": [
+        "isskruing"
       ]
     }
   },
@@ -509940,6 +510284,32 @@
       ],
       "solarljo": [
         "Solsongen"
+      ],
+      "hymiskvida": [
+        "Hymeskvadet"
+      ],
+      "volundskvida": [
+        "Volundkvadet"
+      ],
+      "helgakvidene": [
+        "Helge Hundingsbane",
+        "Kvadet om Helge Hundingsbane"
+      ],
+      "hovudloysa": [
+        "Hovudløysing",
+        "Høvedløysing",
+        "Høvedløsn"
+      ],
+      "landnamabok": [
+        "Landnåmaboka"
+      ],
+      "orknoyingesaga": [
+        "Orkenøyingenes saga",
+        "Orknøyingenes saga"
+      ],
+      "egilssaga": [
+        "Saga om Egil",
+        "sagaen om Egil"
       ]
     }
   },
@@ -509953,7 +510323,7 @@
       "heroisk vers/heroic couplet",
       "kuplett/rimpar",
       "dramatisk monolog",
-      "slam poetry/slampoesi",
+      "slam poetry/slampoesi/slam",
       "barnerim",
       "klagesang",
       "lovsang",
@@ -509974,7 +510344,14 @@
       "terzett",
       "minnedikt",
       "julevers",
-      "bursdagsvers"
+      "bursdagsvers",
+      "naturdikt",
+      "hyllestdikt",
+      "gravdikt",
+      "langdikt",
+      "nidvise",
+      "heltedikt/heltekvad",
+      "ekfrase"
     ],
     "alias": {
       "haiku": [
@@ -510016,6 +510393,9 @@
       ],
       "ballade": [
         "rhyme royal"
+      ],
+      "kvatrin": [
+        "kvartett"
       ]
     }
   },
@@ -510100,8 +510480,31 @@
       "pissestygg",
       "forferdelig",
       "vulgær",
-      "lurvete"
-    ]
+      "lurvete",
+      "ful"
+    ],
+    "alias": {
+      "uattraktiv": [
+        "lite attraktiv",
+        "lite tiltrekkende",
+        "ikke attraktiv"
+      ],
+      "litepen": [
+        "ikke pen",
+        "ikke så pen",
+        "upen",
+        "lite vakker",
+        "ikke vakker",
+        "uvakker",
+        "lite pent"
+      ],
+      "frastotende": [
+        "avstøtende"
+      ],
+      "heslig": [
+        "hæslig"
+      ]
+    }
   },
   "Nevn noe man trenger når man skal på jakt": {
     "ekstra": [
@@ -510179,11 +510582,45 @@
     "ekstra": [
       "Billy Grade",
       "Erasmus Holland/Scudboat",
-      "Laura McKee/Captain Swing"
+      "Laura McKee/Captain Swing",
+      "Goliath",
+      "Zilpha Lee/Zilpha",
+      "Bethany Boswell/Bethany",
+      "Evadne Barwell/Evadne",
+      "Connie Barwell/Connie",
+      "Frances",
+      "Cyril",
+      "Matteo",
+      "Zelda/Zelda Shelby",
+      "Greta Jurossi/Greta",
+      "Kitty Jurossi/Kitty",
+      "Patrick Jarvis",
+      "Georgie Sewell",
+      "Esmeralda Gold/Esmeralda",
+      "Brilliant Chang",
+      "Mr. Zhang/Zhang",
+      "Elizabeth Younger",
+      "Holford/Dr. Holford",
+      "Niall Devlin",
+      "Connor Nutley",
+      "Charlie Chaplin/Chaplin",
+      "Martha Shelby/Martha",
+      "Katie Shelby",
+      "Henry Russell",
+      "Stephan Radischevski"
     ],
     "alias": {
       "charliestrong": [
         "Uncle Charlie"
+      ],
+      "moss": [
+        "Sergeant Moss"
+      ],
+      "pollygray": [
+        "Pol"
+      ],
+      "chestercampbell": [
+        "major Campbell"
       ]
     }
   },
@@ -510237,7 +510674,10 @@
       "snøflak/snøfnugg",
       "ruskevær",
       "virga",
-      "snødryss"
+      "snødryss",
+      "regndrev",
+      "drypp",
+      "snøføyke/føyke"
     ],
     "alias": {
       "sno": [
@@ -510252,6 +510692,19 @@
       ],
       "dogg": [
         "dugg"
+      ],
+      "snokorn": [
+        "kornsnø"
+      ],
+      "haglbyge": [
+        "haglskur"
+      ],
+      "isslag": [
+        "ising"
+      ],
+      "byge": [
+        "kastebyge",
+        "kastebyger"
       ]
     }
   },
@@ -510328,8 +510781,30 @@
       "smalvokst",
       "langlemmet",
       "tynnbeint",
-      "tynnarmet"
-    ]
+      "tynnarmet",
+      "trådtynn/tynn som en tråd",
+      "strektynn/tynn som en strek",
+      "flisetynn/tynn som ei flis/tynn som en flis",
+      "spedlemmet",
+      "smålemmet",
+      "sylfidisk",
+      "spjælete/spjelete",
+      "thin",
+      "lettbygd",
+      "sparsom",
+      "mjå",
+      "klen",
+      "tunn"
+    ],
+    "alias": {
+      "utmagret": [
+        "utsultet",
+        "uthungret"
+      ],
+      "skranglete": [
+        "ranglete"
+      ]
+    }
   },
   "Nevn et ord eller begrep fra jødedommen": {
     "ekstra": [
@@ -510354,7 +510829,7 @@
       "Rashi",
       "Baal Shem Tov",
       "Israels tolv stammer",
-      "det utvalgte folk",
+      "det utvalgte folk/paktfolk",
       "hebreere",
       "israelitter",
       "Sinai",
@@ -510414,6 +510889,21 @@
       ],
       "kantor": [
         "chazzan"
+      ],
+      "pesach": [
+        "påske",
+        "jødisk påske"
+      ],
+      "tefillin": [
+        "bønneremmer"
+      ],
+      "goj": [
+        "goi"
+      ],
+      "menora": [
+        "sevenarmet lysestake",
+        "syvarmet lysestake",
+        "lysestake"
       ]
     }
   },
@@ -510421,11 +510911,11 @@
     "ekstra": [
       "ligg",
       "stå",
-      "22 kaliber",
+      "22 kaliber/kaliber 22",
       "Anschütz",
       "stavtak",
       "dobbeltdans",
-      "mål",
+      "mål/målgang",
       "massestart",
       "15 km",
       "veksling",
@@ -510444,8 +510934,8 @@
       "pulsfall",
       "skyteteknikk",
       "skjefte",
-      "pipe",
-      "geværrem",
+      "pipe/løp/geværløp",
+      "geværrem/geværreim/reim",
       "riflerem",
       "Martin Fourcade",
       "Ole Einar Bjørndalen",
@@ -510491,9 +510981,49 @@
       "Salt Lake City",
       "Torino",
       "Beijing",
-      "Milano Cortina"
+      "Milano Cortina",
+      "padling",
+      "ladegrep",
+      "bolt",
+      "repetering/repetere",
+      "tomhylse/patronhylse",
+      "intervallstart/minuttstart"
     ],
-    "alias": {}
+    "alias": {
+      "staver": [
+        "skistaver"
+      ],
+      "singlemixed": [
+        "singelmix"
+      ],
+      "diopter": [
+        "siktemiddel"
+      ],
+      "korrigering": [
+        "vindkorrigering"
+      ],
+      "sele": [
+        "bæresele"
+      ],
+      "pust": [
+        "pusteteknikk"
+      ],
+      "innskyting": [
+        "prøveskyting"
+      ],
+      "bom": [
+        "bomskudd"
+      ],
+      "strafftid": [
+        "straffetillegg",
+        "ett minutt tillegg",
+        "tilleggstid"
+      ],
+      "skive": [
+        "sikteskive",
+        "blinker"
+      ]
+    }
   },
   "Nevn en sjanger innen videospill": {
     "ekstra": [
@@ -510509,7 +511039,7 @@
       "kart",
       "skjulte objekter",
       "monster collector",
-      "VR-spill",
+      "VR-spill/VR",
       "AR-spill",
       "golfspill",
       "fotballspill",
@@ -510550,10 +511080,29 @@
         "pedagogisk spill"
       ],
       "citybuilder": [
-        "bybyggingsspill"
+        "bybyggingsspill",
+        "bybygger"
       ],
       "immersivesim": [
         "immersive simulation"
+      ],
+      "kampspill": [
+        "slåssing"
+      ],
+      "pekogklikk": [
+        "point and click adventure"
+      ],
+      "tekstspill": [
+        "tekstbasert"
+      ],
+      "actionrpg": [
+        "actionrollespill"
+      ],
+      "fps": [
+        "førstepersonsskyter"
+      ],
+      "simulering": [
+        "simulatorspill"
       ]
     }
   },
@@ -510665,7 +511214,38 @@
       "Face the Change",
       "Good + Bad Times/Good and Bad Times",
       "Girl on Fire",
-      "I'm Only Looking"
+      "I'm Only Looking",
+      "The Strangest Party/The Strangest Party These Are The Times/Strangest Party",
+      "Shake The Tree",
+      "All Around",
+      "She Is Rising",
+      "Three Sisters",
+      "On A Bus",
+      "I'm Coming/I'm Coming Home",
+      "Hot Girls",
+      "Red Red Sun/Red Red Sun Studio Jam",
+      "God's Top Ten",
+      "Different World",
+      "Never Let You Go",
+      "Jumping",
+      "Let's Ride",
+      "Perfect Strangers",
+      "Body Language",
+      "Fair Weather Ahead",
+      "Hungry",
+      "Learn To Smile",
+      "Move On",
+      "Like It Or Not",
+      "The Trap",
+      "Roller Skating",
+      "What Would You Do",
+      "Remember Who's Your Man",
+      "Barbarian",
+      "Follow",
+      "Newsreel Babies",
+      "In Vain",
+      "Do Wot You Do",
+      "Us"
     ]
   },
   "Nevn et kjøretøy eller fremkomstmiddel på snø eller is": {
@@ -510706,7 +511286,7 @@
       "torskemunn",
       "tranehals",
       "tusengylden",
-      "tigerlilje",
+      "tigerlilje/tiger lily",
       "tuberose",
       "trillium",
       "tsuga/hemlokk",
@@ -510729,7 +511309,14 @@
       "tannrot",
       "tyttebærbusk"
     ],
-    "alias": {}
+    "alias": {
+      "tomat": [
+        "tomatplante"
+      ],
+      "tobakk": [
+        "tobakksplante"
+      ]
+    }
   },
   "Nevn en severdighet eller et sted i Marokko": {
     "ekstra": [
@@ -510823,7 +511410,24 @@
       "Livgardet",
       "Karolinens bön",
       "En livstid i krig",
-      "Lejonet från Norden"
+      "Lejonet från Norden",
+      "Light in the Black",
+      "All Guns Blazing",
+      "Shotgun",
+      "Metal Trilogy",
+      "Konungens Likfärd",
+      "Für Immer/Für Immer Doro Cover",
+      "Nightchild",
+      "Feuer Frei",
+      "The Beast/The Beast Twisted Sister Cover",
+      "Harley From Hell",
+      "Ett Slag Färgat Rött",
+      "Dead Soldier's Waltz",
+      "Burn in Hell",
+      "Swedish National Anthem",
+      "Champion of Christ",
+      "To Glory",
+      "Afraid To Shoot Strangers"
     ],
     "alias": {
       "401": [
@@ -511019,8 +511623,8 @@
       "Kvinnen i vinduet",
       "Paradise Road",
       "Le Divorce",
-      "Skylark",
-      "Serving in Silence",
+      "Skylark/Skylark: The Sequel to Sarah Plain and Tall/The Sequel to Sarah Plain and Tall",
+      "Serving in Silence/Serving in Silence: The Margarethe Cammermeyer Story/I stillhetens tjeneste/The Margarethe Cammermeyer Story",
       "South Pacific",
       "Three Christs",
       "Strange Magic"
@@ -511029,6 +511633,39 @@
       "101dalmatians": [
         "102 dalmatinere",
         "102 Dalmatians"
+      ],
+      "tarzan": [
+        "Tarzan 2: The Legend Begins",
+        "The Legend Begins",
+        "Greystoke: The Legend of Tarzan Lord of the Apes",
+        "Greystoke",
+        "The Legend of Tarzan Lord of the Apes",
+        "Tarzan II"
+      ],
+      "jaggededge": [
+        "Kniven er eneste vitne"
+      ],
+      "fatalattraction": [
+        "Farlig begjær"
+      ],
+      "hoodwinked": [
+        "Sannheten om Rødhette"
+      ],
+      "theworldaccordingtogarp": [
+        "Garp og verda hans"
+      ],
+      "guardiansofthegalaxy": [
+        "GotG 1",
+        "Guardians of the Galaxy Vol. 1",
+        "Guardians of the Galaxy Volume 1"
+      ],
+      "sarahplainandtall": [
+        "Sarah Plain and Tall: Winter's End",
+        "Winter's End"
+      ],
+      "fatherfigures": [
+        "Bastards",
+        "Who's Your Daddy?"
       ]
     }
   },
@@ -511046,6 +511683,9 @@
       ],
       "stamfordbridge": [
         "The Bridge"
+      ],
+      "tottenhamhotspurstadium": [
+        "Tottenham Stadium"
       ]
     }
   },
@@ -511317,11 +511957,39 @@
       "avrundet",
       "rundet av",
       "konkludert",
-      "sluttbehandlet"
+      "sluttbehandlet",
+      "finished",
+      "fiks ferdig/helt ferdig",
+      "beredt",
+      "rede",
+      "ready",
+      "ute av verden",
+      "ferdiglaget/ferdiglagd"
     ],
     "alias": {
       "klar": [
         "klart"
+      ],
+      "unnagjort": [
+        "unna",
+        "gjort unna"
+      ],
+      "komplett": [
+        "komplettert"
+      ],
+      "slutt": [
+        "sluttet",
+        "slutta",
+        "slut"
+      ],
+      "gjort": [
+        "ferdiggjort"
+      ],
+      "avsluttet": [
+        "avslutta"
+      ],
+      "punktum": [
+        "punktum finale"
       ]
     }
   },
@@ -511395,7 +512063,14 @@
   "Nevn en låt av Little Mix": {
     "ekstra": [
       "F.U.",
-      "The National Manthem"
+      "The National Manthem",
+      "Stand Down",
+      "Dear Lover",
+      "If I Get My Way",
+      "They Just Don't Know You",
+      "Case Closed",
+      "See Me Now",
+      "We Are Young"
     ],
     "alias": {
       "secretlovesong": [
@@ -511524,7 +512199,7 @@
       "Munkustrap",
       "Alfred P. Doolittle",
       "Freddy Eynsford-Hill",
-      "Jane Banks",
+      "Jane Banks/Jane",
       "Michael Banks",
       "George Banks",
       "Jennifer Honey",
@@ -511537,7 +512212,7 @@
       "Banzai",
       "Marty",
       "Doody",
-      "Patty Simcox",
+      "Patty Simcox/Patty",
       "Cliff Bradshaw",
       "Fräulein Schneider",
       "Horace Vandergelder",
@@ -511570,7 +512245,7 @@
       "Marta",
       "Gretl",
       "Max Detweiler",
-      "Elsa Schraeder",
+      "Elsa Schraeder/baronessen",
       "Big Jule",
       "Harry the Horse",
       "Ado Annie Carnes",
@@ -511609,7 +512284,7 @@
       "Dr. Pomatter",
       "Old Joe",
       "Charlie Price",
-      "Charlie Bucket",
+      "Charlie Bucket/Charlie",
       "Willy Wonka",
       "Augustus Gloop",
       "Veruca Salt",
@@ -511653,8 +512328,30 @@
       "Jamie Wellerstein",
       "Cathy Hiatt",
       "Jenna Hunterson/Jenna",
-      "Lola",
-      "Ulven"
+      "Lola/Lola fra Kinky Boots",
+      "Ulven",
+      "Jellylorum",
+      "Victoria/den hvite katten",
+      "Demeter",
+      "Bombalurina",
+      "Horton",
+      "Grinchen/Grinch",
+      "Katten i hatten/Cat in the Hat",
+      "Moana/Vaiana",
+      "Quasimodo",
+      "Esmeralda",
+      "Joe Gillis",
+      "Norma Desmond",
+      "Max von Mayerling",
+      "Rusty",
+      "Greaseball",
+      "Celie",
+      "Shug Avery",
+      "Effie White/Effie",
+      "Deena Jones/Deena",
+      "Curtis Taylor Jr.",
+      "Dewey Finn",
+      "Tommy Walker/Tommy"
     ],
     "alias": {
       "kinggeorge": [
@@ -511672,38 +512369,53 @@
       "maria": [
         "Maria Nunez",
         "Fräulein Maria"
+      ],
+      "dollylevi": [
+        "Dolly"
+      ],
+      "misshannigan": [
+        "Frøken Hannigan"
+      ],
+      "samcarmichael": [
+        "Sam"
+      ],
+      "harrybright": [
+        "Harry"
+      ],
+      "billaustin": [
+        "Bill"
       ]
     }
   },
   "Nevn en svensk eller dansk TV-serie": {
     "ekstra": [
-      "Vår tid är nu/The Restaurant",
+      "Vår tid är nu/The Restaurant/Familien Löwander/Vår tid er nå",
       "Gösta",
       "Bäst före",
       "Sjukan",
       "Glada hälsningar från Missångerträsk",
       "Lyckoviken",
-      "Händelser vid vatten",
+      "Händelser vid vatten/Blackwater",
       "Leif & Billy",
       "Andra Åket",
       "Partaj",
       "Allt jag inte minns",
-      "Fröken Frimans krig",
+      "Fröken Frimans krig/Miss Friman's War",
       "Den inre cirkeln",
-      "Tunna blå linjen/The Thin Blue Line",
+      "Tunna blå linjen/The Thin Blue Line/Den tynne blå linjen/Thin Blue Line",
       "Lust",
-      "Tjockare än vatten/Thicker Than Water",
+      "Tjockare än vatten/Thicker Than Water/Tykkere enn vann",
       "En ö i havet",
       "Bäckström",
-      "Stockholm Requiem",
+      "Stockholm Requiem/Sthlm Rekviem",
       "Agatha Christie's Hjerson/Hjerson",
-      "Before We Die/Innan vi dör",
+      "Before We Die/Innan vi dör/Før vi dør",
       "Hidden: Förstfödd",
       "Barracuda Queens",
       "Heder",
-      "Det som göms i snö/Hidden in the Snow",
+      "Det som göms i snö/Hidden in the Snow/Det som gemmes i sneen/The Truth Will Out",
       "Rosenbad",
-      "Älska mig",
+      "Älska mig/Love Me",
       "Kronprinsessan",
       "Raskens",
       "Sunes jul",
@@ -511713,50 +512425,359 @@
       "Ditte og Louise",
       "Sjit Happens",
       "Julekalenderen",
-      "Jul i Valhal",
-      "Pyrus",
+      "Jul i Valhal/Jul i Valhalla/Jul i Valhall",
+      "Pyrus/Pyrus Series",
       "Nissebanden",
       "Jul på Slottet",
-      "Absalons hemmelighed",
+      "Absalons hemmelighed/Absalons hemlighet/Absalon's Secret",
       "Tvillingerne & Julemanden",
       "Ludvig og Julemanden",
-      "Lærkevej",
+      "Lærkevej/Park Road",
       "2900 Happiness",
       "Strisser på Samsø",
-      "Bryggeren",
-      "Edderkoppen",
+      "Bryggeren/The Brewer",
+      "Edderkoppen/Spindeln",
       "Ørnens øje",
-      "Unge Andersen",
+      "Unge Andersen/Young Andersen",
       "Liberty",
       "Kamikaze",
-      "Gidseltagningen/Below the Surface",
+      "Gidseltagningen/Below the Surface/Gisslantagningen",
       "DNA",
-      "Een gang strømer",
+      "Een gang strømer/Once a Cop...",
       "Bamses Billedbog",
       "Sigurds Bjørnetime",
       "Bamse og Kylling",
-      "Kaj og Andrea",
+      "Kaj og Andrea/Kaj & Andrea",
       "Lille Nørd",
       "Fem myror",
       "Björnes magasin",
       "Jul i Kapernaum",
-      "Hotell Gyllene Knorren",
+      "Hotell Gyllene Knorren/Hotel Krølle på Halen",
       "Kenny Starfighter",
       "Ebba och Didrik",
-      "Bert"
+      "Bert",
+      "Rapport till himlen/Report to heaven",
+      "Rebecka Martinsson",
+      "Eagles",
+      "Maskineriet/The Machinery",
+      "Hemsöborna/Hemsøboerne",
+      "Julius Julskötare",
+      "Kaspar i Nudådalen",
+      "Kurt Olssons julkalender",
+      "Folk med ångest/Folk med angst/Anxious People",
+      "Threesome",
+      "Sanningen/Fallen",
+      "Sune och hans värld/Sunes verden/The World of Tosh",
+      "Åremorden/The Åre Murders",
+      "Koka björn/To Cook a Bear",
+      "I Dina händer/I dine hænder/I dine hender/Deliver Me",
+      "Kodnamn: Annika/Kodenavn: Annika/Codename: Annika",
+      "Trolltider",
+      "Mördaren ljuger inte ensam/Crimes of Passion",
+      "Emblas hemlighet",
+      "Klasses julkalender",
+      "Helikopterrånet/The Helicopter Heist",
+      "Färjan/Blood Cruise",
+      "Vaka",
+      "Ack Värmland",
+      "Pappa polis/Dad the Policeman",
+      "Albert & Herbert/Albert og Herbert",
+      "Andra Avenyn",
+      "De drabbade/De besatte",
+      "Tre Kronor",
+      "Tjuvarnas jul/Tyvenes jul/Røvernes jul",
+      "En riktig jul",
+      "Flickan vid stenbänken",
+      "Kalles klätterträd/Kalles klatretre",
+      "Lasermannen",
+      "Radioskugga",
+      "Percy tårar",
+      "Dag & nat/Dag och natt/The Shift",
+      "Sygeplejersken/Sjuksköterskan/The Nurse",
+      "Oxen",
+      "Andre folks penge/Other People's Money/Other People’s Money",
+      "Legenden/The Asset",
+      "Uniformen/The Uniform",
+      "Alle elsker Rasmus/Everybody loves Rasmus",
+      "Hjørdis",
+      "The Julekalender",
+      "Olsen-bandens første kup/Olsen gang's first coup",
+      "Den anden verden/Den andra världen/Den andre verden/The Other World",
+      "Ditte & Louise/Ditte och Louise",
+      "Tinkas juleeventyr/Tinkas juläventyr/Tinkas Christmas Adventures",
+      "FC Zulu",
+      "Sygeplejeskolen/Sjuksjöterskeskolan",
+      "Tinka og Kongespillet/Tinka och kungaspelet",
+      "Sommerdahl/Morden i Helsingör",
+      "Mysteriet på Greveholm/The Mystery at Greveholm",
+      "Jägarna",
+      "Storm på Lugna gatan/Storm på Stillevænget",
+      "Dirigenten/Moscow Noir",
+      "Väster om friheten/West of Liberty",
+      "Tusenbröder",
+      "Vägen till Gyllenblå!",
+      "Öbergs på Lillöga",
+      "Allrams höjdarpaket",
+      "Arn/Arn: The Knight Templar",
+      "Barna Hedenhös uppfinner julen",
+      "Broster Broster",
+      "De halvt dolda/Those Half Hidden",
+      "Den tänkande brevbäraren",
+      "Det blir jul på Möllegården",
+      "Dieselråttor och sjömansmöss/Dieselråttor & sjömansmöss",
+      "Kråkguldet",
+      "Bröllop begravning och dop/Bryllup begravelse og dåb/Bryllup begravelse og dåp/Weddings Funerals and Baptisms",
+      "Fartblinda/Blinded",
+      "En decemberdröm",
+      "En småstad vid seklets början",
+      "Farbror Pekkas handelsbod",
+      "Graven/The Grave",
+      "Hedebyborna",
+      "Herkules Jonssons storverk",
+      "Hotell Kantarell",
+      "Håll huvet kallt",
+      "Jane Horney",
+      "Julbåten Juliana",
+      "Julens hjältar",
+      "Irene Huss",
+      "Cryptid",
+      "Julpussar och stjärnsmällar",
+      "Julstrul med Staffan & Bengt",
+      "Klart spår till Tomteboda",
+      "Lill-Stina på reportage i Storskogen",
+      "Lille Luj och Änglaljus i strumpornas hus",
+      "Lisa",
+      "Lorry",
+      "Långtradarchaufförens berättelser",
+      "Marias barn",
+      "Deg/Dough",
+      "En kunglig affär/A Royal Secret",
+      "Nattryttarna/Riding in Darkness",
+      "Veronika",
+      "Detektiven från Beledweyne/The Detective from Beledweyne",
+      "Mysteriet på Greveholm: Grevens återkomst",
+      "Niklasons",
+      "När karusellerna sover",
+      "Regnbågslandet",
+      "Ronny & Julia",
+      "Rulle på Rullseröd",
+      "Skägget i brevlådan",
+      "Stjärnhuset",
+      "Ture Sventon privatdetektiv/T. Sventon praktiserande privatdetektiv",
+      "Tillbaka till Vintergatan/Tilbake til Melkeveien",
+      "Tomtefamiljen i Storskogen",
+      "Skrotnisse och hans vänner/Skrotnisse og vennene hans",
+      "Jana: Märkta för livet/Jana: Marked for Life",
+      "Trolltider: legenden om bergatrollet",
+      "Skiftet/The New Force",
+      "Älskade Lotten",
+      "Ärliga blå ögon/Ærlige blå øyne",
+      "Piratskattens hemlighet/Piratskattens hemmelighet/The Lost Treasure of Aquila",
+      "Vintergatan",
+      "Snödrömmar/Snedrømmer/Snødrømmer",
+      "Halva Malmö består av killar som dumpat mig/Diary of a Ditched Girl",
+      "Synden/Land of Sin",
+      "Trolösa",
+      "Tidstjuven",
+      "Jag for ner till bror/My Brother",
+      "Håkan Bråkan",
+      "Vänner och fiender",
+      "Boy Machine",
+      "Annika: en kärlekshistoria/Annika",
+      "Cleo",
+      "Gumman som blev liten som en tesked",
+      "Black Widows",
+      "16 år",
+      "Hombres",
+      "Svartsjön/Svartsjøen/Black Lake",
+      "Annika Bengtzon: Crime Reporter",
+      "Silvermannen",
+      "Superhjältejul",
+      "Hey Baberiba",
+      "Upp till kamp/How Soon Is Now",
+      "Kommissionen",
+      "Morsarvet/Morsarven",
+      "Oumi",
+      "Bombi Bitt och jag",
+      "Den korsikanske biskopen",
+      "Nisser/Elves",
+      "Chosen",
+      "Julehjertets hemmelighed/Julehjertets hemlighet/Julehjertets hemmelighet",
+      "Valdes Jul - Skovens Vogter",
+      "Nissebanden i Grønland",
+      "Bankerot",
+      "Norskov",
+      "Bedre skilt end aldrig",
+      "Casper & Mandrilaftalen",
+      "Drengene fra Angora",
+      "Gøngehøvdingen/Göingehövdingen",
+      "Jul på Vesterbro",
+      "Langt fra Las Vegas",
+      "Mille",
+      "Nissernes Ø",
+      "Nynne",
+      "Tinka og sjælens spejl/Tinka och själens spegel/Tinka og sjelens speil",
+      "Julefeber/Julfeber",
+      "Riget Exodus/Riket Exodus",
+      "Pyrus i Alletiders Eventyr",
+      "Skibet i Skilteskoven",
+      "Strandvaskeren/Strandfyndet",
+      "Drømmeren/The Dreamer",
+      "Mysteriet om det levende lig/Mysteriet med det levande liket/Mysteriet med det levende lik",
+      "Den Sorte Svane/Den svarta svanen/The Black Swan",
+      "Ungeren",
+      "Generationer/Familiehemmelegheiter/Generations",
+      "Da Lotte blev usynlig",
+      "Juleønsket/Drömmarnas jul",
+      "Det grovmaskiga nätet/Det grovmaskede nettet/The Wide Net",
+      "Anthonsen",
+      "Den Serbiske Dansker/The Serbian Dane",
+      "Klassen",
+      "Mercur/Something's Rockin'",
+      "Julie",
+      "Danslärarens återkomst/The Return of the Dancing Master",
+      "Det Røde Kapel",
+      "Draculas ring",
+      "Legenden om Enyo/Legend of Enyo",
+      "Forsvar/Försvarsadvokaterna",
+      "Lillefinger",
+      "Friheden/Friheten",
+      "Doggystyle",
+      "Theo & Den Magiske Talisman/Theo og den magiske talisman",
+      "Klassens perfekte jul",
+      "Fred til lands/Fräls oss ifrån ondo/Deliver Us",
+      "SK-917 har nettopp landet../SK 917 har landat",
+      "Alletiders Julemand",
+      "Alletiders Nisse",
+      "Alletiders Jul",
+      "Brødrene Mortensens Jul",
+      "Store Lars/Lars/Big Lars",
+      "Alfa/Blodsbröder/Grow",
+      "Cirkeline",
+      "Charlot og Charlotte/Charlot och Charlotte",
+      "DukseDrengen",
+      "Eleva2ren",
+      "Jul i Juleland",
+      "Krummernes Jul",
+      "Ludo",
+      "Nana",
+      "Pendlerkids",
+      "Hvide Sande/Vit sand",
+      "Centrum",
+      "Ivar Kreuger/I.k. - Ivar Kreuger",
+      "Ka' De li' østers",
+      "Snurre Snups Søndagsklub",
+      "Sørøver Sally",
+      "Fru Pigalopp og juleposten/Fru Pigalopp och julposten",
+      "Os det bare os",
+      "Frihedens skygge/Frihetens skugga",
+      "Susi",
+      "Paddernes forunderlige verden",
+      "Min vän Percys magiska gymnastikskor/Min venn Percys magiske gymnastikksko",
+      "Labyrinten",
+      "Alle elsker Debbie/Alla älskar Debbie",
+      "Kaj Munk",
+      "Bertelsen",
+      "Bubbers Badekar",
+      "Onkel Reje",
+      "Danefæ/Begravda hemligheter",
+      "Løgnen/Lögnen",
+      "Tidsrejsen - Arven efter Drago/Häxjakten",
+      "Ikke et ord/Inte ett ord",
+      "Alla vi barn i Bullerbyn/Barna i Bullerbyn/Barna fra Bullerbyn/Bullerbyn"
     ],
     "alias": {
       "aktamanniskor": [
-        "Ekte mennesker"
+        "Ekte mennesker",
+        "Ægte mennesker"
       ],
       "pippilangstrump": [
-        "Pippi Langstrømpe"
+        "Pippi Langstrømpe",
+        "Pippi Longstocking",
+        "Pippi"
       ],
       "ronjarovardotter": [
-        "Ronja Røverdatter"
+        "Ronja Røverdatter",
+        "Ronja the Robber's Daughter",
+        "Ronja"
       ],
       "emililonneberga": [
-        "Emil fra Lønneberget"
+        "Emil fra Lønneberget",
+        "Emil fra Lønneberg",
+        "Emil i Lønneberget",
+        "Michel aus Lönneberga"
+      ],
+      "riget": [
+        "Riket"
+      ],
+      "forbrytelsen": [
+        "Brottet",
+        "Forbrydelsen"
+      ],
+      "kastanjemanden": [
+        "Kastanjemannen"
+      ],
+      "storstavallt": [
+        "Quicksand: Størst av alt"
+      ],
+      "arvingerne": [
+        "Arvingarna",
+        "Arvingene"
+      ],
+      "mordenisandhamn": [
+        "Mord i Skærgården",
+        "Drapene i Sandhamn",
+        "Mordene i Sandhamn"
+      ],
+      "densomdraeber": [
+        "Den som dräper"
+      ],
+      "badehotellet": [
+        "Badhotellet"
+      ],
+      "beck": [
+        "Martin Beck"
+      ],
+      "livvagterne": [
+        "Livvakterna",
+        "Livvaktene"
+      ],
+      "herrensveje": [
+        "Herrens väg",
+        "Herrens veier"
+      ],
+      "vipasaltkrakan": [
+        "Vi på Krageøen",
+        "Life on Seacrow Island",
+        "Vi på Saltkråka"
+      ],
+      "kommissariewinter": [
+        "Inspector Winter"
+      ],
+      "husetpachristianshavn": [
+        "The House at Christianshavn"
+      ],
+      "rejseholdet": [
+        "Mordkommissionen",
+        "Mordkommisjonen"
+      ],
+      "kriger": [
+        "Krigaren"
+      ],
+      "kroniken": [
+        "Krönikan"
+      ],
+      "nikolajogjulie": [
+        "Nikolaj och Julie"
+      ],
+      "narstovetharlagtsig": [
+        "Når støvet har lagt seg"
+      ],
+      "karlekanarki": [
+        "Kjærlighet og anarki"
+      ],
+      "klovn": [
+        "Klovnen"
       ]
     }
   },
@@ -511984,8 +513005,23 @@
       "fotballmann",
       "håndballmann",
       "svartemann",
-      "nattmann"
-    ]
+      "nattmann",
+      "kjempemann",
+      "bondemann",
+      "ungmann",
+      "kystmann",
+      "bygdemann",
+      "odelsmann",
+      "dørmann",
+      "bladmann",
+      "hjelpemann"
+    ],
+    "alias": {
+      "spellemann": [
+        "spillemann",
+        "felespillemann"
+      ]
+    }
   },
   "Nevn en fotballspiller som har spilt for Manchester United": {
     "ekstra": [
@@ -512285,7 +513321,11 @@
         "John-117"
       ],
       "agent47": [
-        "47"
+        "47",
+        "Hitman"
+      ],
+      "donkeykong": [
+        "Kong"
       ]
     }
   },
@@ -513004,7 +514044,58 @@
       "Blessed",
       "Every Christmas",
       "4 Carats",
-      "Just for Now"
+      "Just for Now",
+      "Fake Plastic Trees",
+      "Nostalgic",
+      "Where Have You Been",
+      "Dance With Me",
+      "Call Out My Name",
+      "Would You Call That Love",
+      "Queen of the Night",
+      "The Sun Will Rise/Sun Will Rise",
+      "It's Quiet Uptown",
+      "Slow Dance",
+      "Alone",
+      "The War Is Over/War Is Over",
+      "i hate love",
+      "that's right",
+      "Let Your Tears Fall",
+      "Let Me Down",
+      "Someone",
+      "I Forgive You",
+      "Trampoline",
+      "Honestly",
+      "Go High",
+      "high road",
+      "Blue Bayou",
+      "my mistake",
+      "Dirty Little Secret",
+      "magic",
+      "i won't give up",
+      "did you know",
+      "down to you",
+      "Don't You Pretend",
+      "Tip Of My Tongue",
+      "Don't Be A Girl About It",
+      "roses",
+      "Einstein",
+      "Cruel",
+      "You Can't Win",
+      "Ready",
+      "Maybe",
+      "Judas",
+      "Hello",
+      "Medicine",
+      "What's Up Lonely",
+      "goodbye",
+      "Tightrope",
+      "Bad Reputation",
+      "Take You High",
+      "The Day We Fell Apart/Day We Fell Apart",
+      "Good Goes The Bye",
+      "I Had A Dream",
+      "In The Blue",
+      "Not Today"
     ]
   },
   "Nevn en venn eller helt fra Batman-universet (ikke en skurk)": {
@@ -513040,7 +514131,24 @@
       "GCPD/Gotham City Police Department",
       "Bat-Family/Batfamilien",
       "Ragman"
-    ]
+    ],
+    "alias": {
+      "batwoman": [
+        "Kathy Kane"
+      ],
+      "alfred": [
+        "butleren"
+      ],
+      "ace": [
+        "Bathunden"
+      ],
+      "kommissaergordon": [
+        "politimesteren"
+      ],
+      "luciusfox": [
+        "Mr. Fox"
+      ]
+    }
   },
   "Nevn en norsk skiskytter, nå eller før": {
     "ekstra": [
@@ -513158,12 +514266,12 @@
   "Nevn en film med Amy Adams": {
     "ekstra": [
       "Talladega Nights: The Ballad of Ricky Bobby",
-      "Night at the Museum: Battle of the Smithsonian/Night at the Museum 2",
+      "Night at the Museum: Battle of the Smithsonian/Night at the Museum 2/Natt på museet 2/Night at the Museum 2: Battle of the Smithsonian",
       "Cruel Intentions 2",
       "Moonlight Serenade",
       "Standing Still",
       "Tenacious D in The Pick of Destiny",
-      "The Wedding Date",
+      "The Wedding Date/Brullyps tåke",
       "Underdog"
     ],
     "alias": {
@@ -513174,7 +514282,16 @@
         "Kvinnen i vinduet"
       ],
       "enchanted": [
-        "Disenchanted"
+        "Disenchanted",
+        "Eventyr i New York"
+      ],
+      "justiceleague": [
+        "Snyder Cut",
+        "The Snyder Cut"
+      ],
+      "batmanvsuperman": [
+        "Batman vs. Superman",
+        "BvS"
       ]
     }
   },
@@ -513399,11 +514516,35 @@
       "som en slagmark",
       "villniss",
       "planløs",
-      "usystematisk",
+      "usystematisk/uten system",
       "skjødesløs",
       "rotehode",
-      "rotebøtte"
-    ]
+      "rotebøtte",
+      "messy",
+      "filtrete",
+      "rørete",
+      "griserotete/kjemperotete"
+    ],
+    "alias": {
+      "iuorden": [
+        "uorden"
+      ],
+      "uryddig": [
+        "uryddet",
+        "urydda",
+        "lite ryddig",
+        "ikke ryddig"
+      ],
+      "sjuskete": [
+        "sluskete"
+      ],
+      "floket": [
+        "flokete"
+      ],
+      "kaotisk": [
+        "i kaos"
+      ]
+    }
   },
   "Nevn en måte å lage kaffe på": {
     "ekstra": [
@@ -513608,7 +514749,19 @@
       "loppe",
       "sobel",
       "kvige",
-      "tispe"
+      "tispe",
+      "bilby",
+      "sepia",
+      "trips",
+      "saola",
+      "kiang",
+      "kulan",
+      "gayal",
+      "hydra",
+      "irisk",
+      "mulle",
+      "betta",
+      "danio"
     ]
   },
   "Nevn en K-pop-artist eller en K-pop-gruppe": {
@@ -513772,17 +514925,43 @@
     "ekstra": [
       "Stimulantia",
       "På solsidan",
-      "Die vier Gesellen"
+      "Die vier Gesellen/The Four Companions/De fire kamerater"
     ],
     "alias": {
       "elenandhermen": [
-        "Elena et les hommes"
+        "Elena et les hommes",
+        "Elena og hennes menn"
       ],
       "onlyonenight": [
-        "En enda natt"
+        "En enda natt",
+        "One Single Night"
       ],
       "munkbrogreven": [
         "The Count of the Old Town"
+      ],
+      "spellbound": [
+        "Trollbundet"
+      ],
+      "journeytoitaly": [
+        "Voyage to Italy"
+      ],
+      "forwhomthebelltolls": [
+        "Klokkene ringer for deg"
+      ],
+      "thevisit": [
+        "La Rancune"
+      ],
+      "goodbyeagain": [
+        "Liker De Brahms?"
+      ],
+      "joanofarc": [
+        "Joan of Lorraine"
+      ],
+      "europa51": [
+        "Hun ofret seg selv"
+      ],
+      "fear": [
+        "Angst"
       ]
     }
   },
@@ -513806,8 +514985,143 @@
       "Let Me Take You Dancing",
       "Wastin' Time",
       "Tears Are Not Enough",
-      "Sound the Bugle"
-    ]
+      "Sound the Bugle",
+      "Santa Man",
+      "Kiss And Say Goodbye",
+      "Never Ever Let You Go",
+      "Love Is Stronger Than Hate",
+      "Your Underwear/I Wanna Be Your Underwear",
+      "Life Is Beautiful",
+      "All I Want Is You",
+      "I Saw Three Ships",
+      "Christmas All Over Again",
+      "Rock And Roll Hell",
+      "You're Still Beautiful To Me",
+      "Jingle Bell Rock",
+      "Don't Drop That Bomb On Me",
+      "Be The Reason",
+      "Tough Town",
+      "How's That Workin' For Ya",
+      "Anything Is Possible",
+      "God Only Knows",
+      "Before The Night Is Over",
+      "Green Christmas",
+      "Go Down Rockin'",
+      "Make It To Christmas",
+      "I'll Be There Christmas Eve",
+      "You Got To Believe",
+      "Two Arms To Hold You",
+      "Fearless",
+      "O Christmas Tree",
+      "Black Pearl",
+      "I Think About You",
+      "Always Have Always Will",
+      "Not Romeo Not Juliet",
+      "C'Mon C'Mon C'Mon",
+      "Never Gonna Rain",
+      "Someone's Daughter Someone's Son",
+      "Getaway",
+      "You're Beautiful",
+      "Brand New Day",
+      "You're Awesome",
+      "Lay Lady Lay",
+      "Home Again",
+      "The Only One/Only One",
+      "Just Like Me Just Like You",
+      "She's A Little Too Good For Me",
+      "Many Rivers To Cross",
+      "You Lift Me Up",
+      "Flying",
+      "Anywhere But Here",
+      "Please Stay",
+      "I Can't Stop Loving You",
+      "Don't Look Back",
+      "Let Me Down Easy",
+      "Whiskey In The Jar",
+      "Ultimate Love",
+      "If I Had You",
+      "I've Been Looking For You",
+      "Try To See It My Way",
+      "Deck The Halls",
+      "The Last Night On Earth/Last Night On Earth",
+      "That's How Strong Our Love Is",
+      "Part Friday Night Part Sunday Morning",
+      "Never My Love",
+      "Footprints",
+      "Oxygen",
+      "Hey Baby",
+      "Charlie The Wonderdog",
+      "What's It Gonna Be",
+      "Any Time At All",
+      "Just About Gone",
+      "All Or Nothing",
+      "Where Angels Fear To Tread",
+      "She's Got A Way",
+      "Let Him Know",
+      "This Side Of Paradise",
+      "East Side Story",
+      "I'm A Liar",
+      "Let's Do This",
+      "Lie To Me",
+      "I Was Only Dreamin'",
+      "Flower Grown Wild",
+      "You And I",
+      "I Ain't Losing The Fight",
+      "Wait And See",
+      "Driving Under The Influence Of Love",
+      "I Could Get Used To This",
+      "We Found What We Were Looking For",
+      "Reckless",
+      "No Time For Love",
+      "Right Back Where I Started From",
+      "Sunny",
+      "Talk To Me",
+      "War Machine",
+      "Welcome To Hollywood",
+      "Draw The Line",
+      "Something About Her",
+      "Rebel",
+      "So Far So Good",
+      "Rock And Roll Music",
+      "That's Rock and Roll",
+      "Don't Even Try",
+      "We Did It All",
+      "Play To Win",
+      "Broken Wings",
+      "Something To Believe In",
+      "C'mon Everybody",
+      "State Of Mind",
+      "Miss America",
+      "Walk On By",
+      "One Good Reason",
+      "Luckiest Girl In The World",
+      "This Is Your Life",
+      "Don't Ya Say It",
+      "Nobody's Girl",
+      "No One Makes It Right",
+      "Yesterday Was Just A Dream",
+      "The Boys Night Out/Boys Night Out",
+      "Nowhere Fast",
+      "Thunderbolt",
+      "Help Me Make It Through The Night",
+      "Do What Ya Gotta Do",
+      "Let It Be Me",
+      "You Want It You Got It",
+      "Blessing In Disguise",
+      "Mysterious Ways",
+      "Way Of The World",
+      "Never Give Up On A Dream",
+      "Don't Look Now",
+      "You've Been A Friend To Me",
+      "You Can't Go Back",
+      "Don't Forget To Dance",
+      "Jealousy"
+    ],
+    "alias": {
+      "hereiam": [
+        "Here I Am (End Title)"
+      ]
+    }
   },
   "Nevn et kjent norsk idrettsanlegg eller en idrettsarena": {
     "ekstra": [
@@ -514010,7 +515324,7 @@
   "Nevn et mildt banneord eller en «snill» erstatning for banning": {
     "ekstra": [
       "jammen/jamen sa jeg",
-      "du store min/du store all verden",
+      "du store min/du store all verden/all verden/i all verden",
       "herreminhatt",
       "herre jemini",
       "gudbevares/bevares",
@@ -514051,7 +515365,15 @@
       "dra dit pepperen gror",
       "dra til helsike",
       "oh sugar",
-      "kors i taket"
+      "kors i taket",
+      "himmel",
+      "banna bein",
+      "hutt",
+      "neimen",
+      "damn",
+      "heiteste/i heiteste",
+      "grøss og gru",
+      "fytti rakkern/fytte rakkern"
     ],
     "alias": {
       "fillern": [
@@ -514064,10 +515386,20 @@
         "dæggern"
       ],
       "fyttikatta": [
-        "kattan"
+        "kattan",
+        "fy katta",
+        "katta"
       ],
       "fanken": [
         "fanden heller"
+      ],
+      "sakkerlot": [
+        "sapperlot",
+        "sakkerlott"
+      ],
+      "herregud": [
+        "gud",
+        "å gud"
       ]
     }
   },
@@ -514324,7 +515656,16 @@
       "depresjon",
       "dalsenke",
       "dalstrekning",
-      "valley"
+      "valley",
+      "dødisgrop",
+      "graben",
+      "gil",
+      "glen",
+      "doline",
+      "jordfallshull",
+      "daldrag",
+      "dæld/dæl/dæle",
+      "spalte"
     ],
     "alias": {
       "fjellpass": [
@@ -514336,6 +515677,16 @@
       ],
       "sokk": [
         "søkke"
+      ],
+      "juv": [
+        "djuv",
+        "gjuv"
+      ],
+      "dump": [
+        "dumpe"
+      ],
+      "botn": [
+        "botndal"
       ]
     }
   },
@@ -514490,8 +515841,8 @@
       "Super Craig",
       "Wonder Tweek",
       "Dr. Mephesto/Mephesto",
-      "Father Maxi",
-      "Ms. Crabtree/Mrs. Crabtree",
+      "Father Maxi/pater Maxi",
+      "Ms. Crabtree/Mrs. Crabtree/skolesjåføren",
       "Starvin' Marvin",
       "Damien",
       "Mr. Stick",
@@ -514501,7 +515852,7 @@
       "City Wok-mannen/Tuong Lu Kim/City Wok",
       "Mr. Derp",
       "Nichole Daniels/Nichole",
-      "Sergeant Yates/Yates",
+      "Sergeant Yates/Yates/Harrison Yates",
       "Richard Tweak",
       "Mecha-Streisand/Barbra Streisand",
       "Skuzzlebutt/Scuzzlebutt",
@@ -514521,6 +515872,28 @@
       "tokenblack": [
         "Token Williams",
         "Tolkien"
+      ],
+      "lianecartman": [
+        "Cartmans mor",
+        "Mrs. Cartman",
+        "Cartmans mamma"
+      ],
+      "grandpamarsh": [
+        "bestefar",
+        "bestefar Marsh"
+      ],
+      "mayormcdaniels": [
+        "ordføreren",
+        "borgermesteren"
+      ],
+      "stuartmccormick": [
+        "Kennys far"
+      ],
+      "randymarsh": [
+        "Stans far"
+      ],
+      "dougie": [
+        "General Disarray"
       ]
     }
   },
@@ -514557,7 +515930,7 @@
   "Nevn en anime- eller mangafigur (ikke fra Dragon Ball, Naruto, One Piece eller Pokémon)": {
     "ekstra": [
       "Sailor Mercury",
-      "Sailor Mars",
+      "Sailor Mars/Raye",
       "Sailor Jupiter",
       "Sailor Venus",
       "Tuxedo Mask",
@@ -514630,7 +516003,7 @@
       "Madoka Kaname",
       "Homura Akemi",
       "Kyubey",
-      "Okabe Rintaro",
+      "Okabe Rintaro/Okarin/Rintaro Okabe",
       "Kurisu Makise",
       "Mayuri Shiina",
       "Naofumi",
@@ -514653,7 +516026,7 @@
       "Misato Katsuragi",
       "Gendo Ikari",
       "Chrollo Lucilfer",
-      "Isaac Netero",
+      "Isaac Netero/Netero",
       "Aki Hayakawa",
       "Tatsumaki",
       "Mumen Rider",
@@ -514704,6 +516077,9 @@
       ],
       "lightyagami": [
         "Kira"
+      ],
+      "chi": [
+        "Chobits"
       ]
     }
   },
@@ -514844,12 +516220,15 @@
       "vino tinto",
       "café con leche",
       "tinto de verano",
-      "jamón ibérico",
+      "jamón ibérico/iberico/ibérico",
       "comprende"
     ],
     "alias": {
       "adios": [
         "adios amigo"
+      ],
+      "gracias": [
+        "muchas gracias"
       ]
     }
   },
@@ -514875,7 +516254,84 @@
       "Opened the Door",
       "Do You Recall",
       "Dixie Highway",
-      "Party's Over (Hopelessly in Love)"
+      "Party's Over (Hopelessly in Love)",
+      "Lay It Down",
+      "Turn Down the World Tonight",
+      "Still She Cries",
+      "If He Should Break Your Heart",
+      "Loved by You",
+      "I Got a Reason",
+      "Signs of Life",
+      "When I Think of You",
+      "Someday Soon",
+      "Never Walk Away",
+      "Change for the Better",
+      "Trial by Fire",
+      "In My Lonely Feeling Conversations/In My Lonely Feeling/Conversations",
+      "Sweet and Simple",
+      "It's Just the Rain",
+      "Kiss Me Softly",
+      "Edge Of The Moment",
+      "With Your Love",
+      "One More",
+      "Livin' to Do",
+      "The Way We Used to Be/Way We Used to Be",
+      "Like a Sunshower",
+      "All the Things",
+      "Colors of the Spirit",
+      "Forever in Blue",
+      "Precious Time",
+      "Good Morning Girl",
+      "Easy to Fall",
+      "When You're Alone/When You're Alone It Ain't Easy",
+      "Castles Burning",
+      "I'm Cryin'",
+      "Chain Of Love",
+      "World Gone Wild",
+      "What I Needed",
+      "Look into the Future",
+      "Don't Be Down On Me Baby",
+      "Baby I'm a Leavin' You",
+      "Wildest Dream",
+      "She Makes Me/She Makes Me Feel Alright",
+      "What It Takes to Win",
+      "Anyway",
+      "The Journey/The Journey Revelation",
+      "To Whom It May Concern",
+      "Lovin' You Is Easy",
+      "In the Morning Day",
+      "Nothin' Comes Close",
+      "Can't Tame the Lion",
+      "To Be Alive Again",
+      "Lifetime of Dreams",
+      "It's All Too Much",
+      "To Play Some Music",
+      "We Will Meet Again",
+      "Resonate",
+      "Tantra",
+      "She's A Mystery",
+      "City of the Angels",
+      "I Can See It in Your Eyes",
+      "Next",
+      "Hustler",
+      "Human Feel",
+      "I Would Find You",
+      "Let It Take You Back/Let It Take You Back European Bonus",
+      "Destiny",
+      "You're On Your Own",
+      "Mystery Mountain",
+      "Only Solutions",
+      "On a Saturday Nite",
+      "Natural Thing",
+      "People",
+      "Homemade Love",
+      "Venus",
+      "Can Do",
+      "Ritual",
+      "Someone",
+      "Midnight Dreamer",
+      "Snow Theme",
+      "Sandcastles"
     ]
   },
   "Nevn en orkidé": {
@@ -515033,6 +516489,9 @@
       ],
       "egypt": [
         "Egypten"
+      ],
+      "palestina": [
+        "Gaza"
       ]
     }
   },
@@ -515043,6 +516502,31 @@
     "alias": {
       "theuntouchables": [
         "De urørlige"
+      ],
+      "sisters": [
+        "Søstre"
+      ],
+      "dressedtokill": [
+        "Kledd for mord",
+        "Kledd for å drepe",
+        "Ölüme Kuşanmak"
+      ],
+      "casualtiesofwar": [
+        "Krigens ofre",
+        "De kalte oss helter"
+      ],
+      "thebonfireofthevanities": [
+        "Forfengelighetens fyrverkeri",
+        "Forfengelighetens bål"
+      ],
+      "raisingcain": [
+        "Kains mange ansikter"
+      ],
+      "thefury": [
+        "Farlig kontakt"
+      ],
+      "bodydouble": [
+        "Øyenvitnet"
       ]
     }
   },
@@ -515076,10 +516560,26 @@
     "ekstra": [],
     "alias": {
       "jesuschristsuperstar": [
-        "JCS"
+        "JCS",
+        "Superstar"
       ],
       "sunsetboulevard": [
         "Sunset Blvd."
+      ],
+      "josephandtheamazingtechnicolordreamcoat": [
+        "Josef og det utrolige fargerike drømmekåpen",
+        "Josef og drømmekappen",
+        "Josef og hans drømmekappe",
+        "Josef og den utrolige fargerike drømmekappen"
+      ],
+      "thephantomoftheopera": [
+        "Fantomet"
+      ],
+      "cinderella": [
+        "Askepott"
+      ],
+      "thebeautifulgame": [
+        "The Boys in the Photograph"
       ]
     }
   },
@@ -515129,6 +516629,13 @@
     "alias": {
       "brussel": [
         "Bruxelles"
+      ],
+      "oslo": [
+        "Fornebu",
+        "Bærum"
+      ],
+      "frankfurt": [
+        "Frankfurt am Main"
       ]
     }
   },
@@ -515170,7 +516677,7 @@
       "utlede",
       "slutte seg til",
       "se for seg",
-      "bry hodet",
+      "bry hodet/bry hjernen",
       "knekke hodet",
       "bruke toppen",
       "betenke",
@@ -515184,8 +516691,22 @@
       "reason",
       "ta i betraktning",
       "tykkje",
-      "tykkjast"
-    ]
+      "tykkjast",
+      "think",
+      "akte",
+      "ha til hensikt",
+      "la tankene vandre/la tankene fly"
+    ],
+    "alias": {
+      "tro": [
+        "tru"
+      ],
+      "brukehodet": [
+        "bruke huet",
+        "bruke hue",
+        "bruke hjernen"
+      ]
+    }
   },
   "Nevn en fjord i Nord-Norge": {
     "ekstra": [
@@ -515227,14 +516748,39 @@
       "Nintendo Switch Sports"
     ],
     "alias": {
+      "1080": [
+        "1080 Snowboarding"
+      ],
       "supermario": [
         "Super Mario Bros."
       ],
       "thelegendofzelda": [
-        "Legend of Zelda"
+        "Legend of Zelda",
+        "Breath of the Wild",
+        "Tears of the Kingdom",
+        "Ocarina of Time"
       ],
       "braintraining": [
         "Brain Age"
+      ],
+      "mariostrikers": [
+        "Mario Football"
+      ],
+      "stylesavvy": [
+        "Style Boutique"
+      ],
+      "rhythmheaven": [
+        "Rhythm Paradise"
+      ],
+      "pokemon": [
+        "Pokémon Rød",
+        "Pokémon Legends"
+      ],
+      "mariokart": [
+        "Mario Kart Wii"
+      ],
+      "luigismansion": [
+        "Luigi"
       ]
     }
   },
@@ -515284,7 +516830,24 @@
       "Swine",
       "Cool Again",
       "Everything You're Not",
-      "Ready for Ya"
+      "Ready for Ya",
+      "After Hours",
+      "Easy",
+      "In My Head",
+      "Nothing On But The Lights",
+      "Mad World",
+      "HELP ME",
+      "4 EVER 4 ME",
+      "So Far So Great",
+      "Yes",
+      "I Hate You Don't Leave Me",
+      "You'll Be OK Kid",
+      "The Middle",
+      "Sunset",
+      "Let Me Down Easy",
+      "Unforgettable/Unforgettable Tommy's Song",
+      "Yes I Am",
+      "Back Around"
     ]
   },
   "Nevn en kjent pandemi eller epidemi i historien": {
@@ -515353,17 +516916,34 @@
       "Nyla",
       "Måneånden/Moon Spirit",
       "Havånden/Ocean Spirit",
-      "Tui og La/Tui"
+      "Tui og La/Tui/La"
     ],
     "alias": {
       "cabbagemerchant": [
-        "Kålselgeren"
+        "Kålselgeren",
+        "kålmannen"
       ],
       "koh": [
         "Ansiktstyven"
       ],
       "ang": [
         "Avatar Aang"
+      ],
+      "themechanist": [
+        "Teos far",
+        "mekanikeren",
+        "Mechanist",
+        "oppfinneren"
+      ],
+      "earthkingkuei": [
+        "jordkongen",
+        "Earth King"
+      ],
+      "grangran": [
+        "bestemor"
+      ],
+      "iroh": [
+        "Mushi"
       ]
     }
   },
@@ -515623,7 +517203,9 @@
       "Borgarting",
       "S-sving",
       "venstresving",
-      "høyresving"
+      "høyresving",
+      "odelsting/Odelstinget",
+      "Sing Sing"
     ]
   },
   "Nevn et sted som har arrangert VM på ski i nordiske grener (egne mesterskap, ikke OL, til og med 2025)": {
@@ -515812,7 +517394,54 @@
       "God Ain't Gonna Getcha for That",
       "Raining on Our Love",
       "Still Under the Weather",
-      "There Goes the Neighborhood"
+      "There Goes the Neighborhood",
+      "Best Friend",
+      "What A Way To Wanna Be!",
+      "Nah!",
+      "C'est La Vie",
+      "Inhale Exhale AIR/Inhale/Exhale AIR",
+      "I'd Be Loving Me",
+      "I'm Jealous",
+      "Problematic",
+      "I Ain't Goin' Down",
+      "Quit My Life",
+      "That Good!/Wanna Get To Know You That Good!",
+      "Scary Little Thing",
+      "That's The Money",
+      "Waiter! Bring Me Water!",
+      "Down The Middle",
+      "All In All",
+      "You Can't Buy Love",
+      "I'm Not In The Mood",
+      "Trippin on Good Luck",
+      "I'm Alright",
+      "Done & Dusted/Done and Dusted",
+      "We Just Met",
+      "Hate That Way",
+      "Because Of You",
+      "Let's Kiss And Make Up",
+      "Brand New",
+      "Take It To The River",
+      "On Three",
+      "Got It Good",
+      "Light Of My Life",
+      "Rockstars",
+      "Wanted Man",
+      "Got A Hold On Me",
+      "Number One",
+      "Hate to Love",
+      "Two Hearts One Love",
+      "The Hardest Stone/Hardest Stone",
+      "Crime Of The Century",
+      "Bite My Lip",
+      "Soldier",
+      "Where Do You Think You're Going",
+      "Home Now",
+      "Forget Me",
+      "Roll Me On The River",
+      "Once Over",
+      "Wild & Wicked/Wild and Wicked",
+      "Send It with Love"
     ]
   },
   "Nevn en kjent musikkduo": {
@@ -515860,7 +517489,36 @@
       "Robohund",
       "Mighty Pups",
       "Mini Patrol"
-    ]
+    ],
+    "alias": {
+      "mrporter": [
+        "Porter"
+      ],
+      "alex": [
+        "Alex Porter"
+      ],
+      "mayorgoodway": [
+        "borgermester Goodway",
+        "Goodway",
+        "borgermesteren"
+      ],
+      "mayorhumdinger": [
+        "borgermester Humdinger"
+      ],
+      "rex": [
+        "Dino Rex"
+      ],
+      "farmeral": [
+        "bonden"
+      ],
+      "chickaletta": [
+        "hønen",
+        "høna"
+      ],
+      "sid": [
+        "pirat Sid"
+      ]
+    }
   },
   "Nevn en figur fra Spider-Man-tegneseriene (venn eller fiende)": {
     "ekstra": [
@@ -515879,7 +517537,8 @@
         "Kraven jegeren"
       ],
       "lizard": [
-        "Øglen"
+        "Øglen",
+        "Øglemannen"
       ],
       "rhino": [
         "Neshornet"
@@ -515891,7 +517550,9 @@
         "Kameleonen"
       ],
       "jackal": [
-        "Sjakalen"
+        "Sjakalen",
+        "Miles Warren",
+        "professor Warren"
       ],
       "robbierobertson": [
         "Joe Robertson"
@@ -515913,7 +517574,27 @@
         "Cletus Kasady"
       ],
       "greengoblin": [
-        "Den grønne nissen"
+        "Den grønne nissen",
+        "Grønntrollet",
+        "Den grønne goblin"
+      ],
+      "flashthompson": [
+        "Flash"
+      ],
+      "spiderman": [
+        "Edderkoppen"
+      ],
+      "jjonahjameson": [
+        "redaktøren"
+      ],
+      "vulture": [
+        "Gribben"
+      ],
+      "shocker": [
+        "Herman Schultz"
+      ],
+      "misternegative": [
+        "Mr. Negative"
       ]
     }
   },
@@ -516129,7 +517810,11 @@
       "dødsattest",
       "fødselsattest",
       "sykeattest",
-      "Brest"
+      "Brest",
+      "uværsblest",
+      "yppersteprest/overprest",
+      "sønnavest",
+      "West"
     ]
   },
   "Nevn et museum i Norge": {
@@ -516392,7 +518077,7 @@
   },
   "Nevn en type himmellegeme eller objekt i verdensrommet": {
     "ekstra": [
-      "jorda/jorden",
+      "jorda/jorden/jord",
       "stjernebilde/konstellasjon",
       "asterisme",
       "meteorsverm",
@@ -516468,7 +518153,12 @@
       "Katteøyetåken",
       "planetring/Saturns ringer",
       "Titan/månen Titan"
-    ]
+    ],
+    "alias": {
+      "romskrot": [
+        "romskrap"
+      ]
+    }
   },
   "Nevn en film med Paul Newman": {
     "ekstra": [
@@ -516482,6 +518172,62 @@
     "alias": {
       "thesting": [
         "Brodden"
+      ],
+      "harper": [
+        "The Moving Target",
+        "Moving Target"
+      ],
+      "thehudsuckerproxy": [
+        "Det store spranget"
+      ],
+      "messageinabottle": [
+        "Flaskeposten"
+      ],
+      "whatawaytogo": [
+        "Hvor skal dette ende?",
+        "Madame Croque-maris"
+      ],
+      "torncurtain": [
+        "Full alarm"
+      ],
+      "coolhandluke": [
+        "Rebell i lenker"
+      ],
+      "theverdict": [
+        "Dommen"
+      ],
+      "absenceofmalice": [
+        "Uten ondskap"
+      ],
+      "theprize": [
+        "Prisen"
+      ],
+      "fortapachethebronx": [
+        "Politistasjonen Fort Apache"
+      ],
+      "buffalobillandtheindians": [
+        "Buffalo Bill and the Indians or Sitting Bull's History Lesson"
+      ],
+      "theoutrage": [
+        "Udåden"
+      ],
+      "whentimeranout": [
+        "I siste sekund"
+      ],
+      "sometimesagreatnotion": [
+        "Never Give A Inch"
+      ],
+      "slapshot": [
+        "Slagskudd"
+      ],
+      "winning": [
+        "Winning: The Racing Life of Paul Newman",
+        "The Racing Life of Paul Newman"
+      ],
+      "cars": [
+        "Biler 3",
+        "Bilar 3",
+        "Cars 3"
       ]
     }
   },
@@ -516502,7 +518248,12 @@
       "rødfotsule",
       "rosella",
       "rhea"
-    ]
+    ],
+    "alias": {
+      "regnorm": [
+        "regnmark"
+      ]
+    }
   },
   "Nevn en kjent gatemat": {
     "ekstra": [
@@ -516711,7 +518462,14 @@
       "snatch",
       "ripoff",
       "burgle/burglarize",
-      "rob"
+      "rob",
+      "tilrive seg",
+      "tuske til seg",
+      "steal",
+      "putte i lomma/stikke i lomma/putte i lommen",
+      "drive tyveri/begå tyveri",
+      "rundstjele",
+      "bryte det sjuende bud/bryte det syvende bud"
     ]
   },
   "Nevn en kjent fortelling eller lignelse fra Bibelen": {
@@ -516778,7 +518536,8 @@
         "saligprisningene"
       ],
       "detibrudepikene": [
-        "de fem kloke og de fem dårlige brudepikene"
+        "de fem kloke og de fem dårlige brudepikene",
+        "De ti jomfruer"
       ],
       "inntogetijerusalem": [
         "palmesøndag"
@@ -516794,7 +518553,8 @@
         "veien til Damaskus"
       ],
       "detstoregjestebudet": [
-        "bryllupsfesten"
+        "bryllupsfesten",
+        "Den store festen"
       ],
       "husetpafjellet": [
         "den kloke og den dåre mannen"
@@ -516804,6 +518564,39 @@
       ],
       "syndefallet": [
         "Edens hage"
+      ],
+      "jonaihvalen": [
+        "Jona i hvalens mage",
+        "Jonas i hvalens mage"
+      ],
+      "josefogbrodrene": [
+        "Josef og brødrene hans"
+      ],
+      "josefskjortel": [
+        "Josef og drømmekappen",
+        "drømmekappen"
+      ],
+      "job": [
+        "Jobs bok",
+        "Jobs lidelser"
+      ],
+      "fristelseniorkenen": [
+        "Jesus i ørkenen"
+      ],
+      "denskyldigetjeneren": [
+        "Den gjeldbundne tjeneren"
+      ],
+      "skatteniakeren": [
+        "Den skjulte skatten"
+      ],
+      "denrikemannoglasarus": [
+        "Den rike mannen og Lasarus"
+      ],
+      "orkenvandringen": [
+        "Utvandringen fra Egypt"
+      ],
+      "lotshustru": [
+        "saltstøtta"
       ]
     }
   },
@@ -516851,7 +518644,8 @@
     ],
     "alias": {
       "eulerstall": [
-        "Napiers konstant"
+        "Napiers konstant",
+        "2.718"
       ],
       "planckskonstant": [
         "Planck-konstanten"
@@ -516868,7 +518662,28 @@
       "pi": [
         "pi-tallet",
         "3.14",
-        "Arkimedes' konstant"
+        "Arkimedes' konstant",
+        "Ludolfs tall"
+      ],
+      "permittivitetenivakuum": [
+        "vakuumpermittiviteten",
+        "permittivitet"
+      ],
+      "permeabilitetenivakuum": [
+        "vakuumpermeabiliteten"
+      ],
+      "gravitasjonskonstanten": [
+        "G",
+        "Newtons konstant"
+      ],
+      "tyngdeakselerasjonen": [
+        "9.81"
+      ],
+      "detgylnesnitt": [
+        "1.618"
+      ],
+      "boltzmannskonstant": [
+        "k"
       ]
     }
   },
@@ -517010,7 +518825,7 @@
       "stabeis",
       "tjukkskalle",
       "treskalle",
-      "kålhode",
+      "kålhode/kålhue",
       "tøysekopp",
       "tøysebukk",
       "tullekopp",
@@ -517032,11 +518847,33 @@
       "esel",
       "gås/gjess",
       "gjøk",
-      "raring"
+      "raring",
+      "surmule",
+      "tåkefyrste",
+      "potet",
+      "amøbe",
+      "dørmatte",
+      "mehe",
+      "prompehue/prompehode",
+      "pappenheimer",
+      "petimeter",
+      "bløffmaker"
     ],
     "alias": {
       "gjerrigknark": [
         "gjerrigper"
+      ],
+      "sutrekopp": [
+        "sytekopp"
+      ],
+      "taper": [
+        "loser"
+      ],
+      "surpomp": [
+        "surpupp"
+      ],
+      "pyse": [
+        "pysa"
       ]
     }
   },
@@ -517239,7 +519076,67 @@
       "Magdalene",
       "Love Revolution",
       "Sunflower",
-      "Dirty White Boots"
+      "Dirty White Boots",
+      "Black Girl",
+      "Baptized",
+      "It's Your Life",
+      "Strut",
+      "When The Morning Turns To Night",
+      "Frankenstein",
+      "Push",
+      "Ooo Baby Baby",
+      "Flower Child",
+      "Road to Freedom",
+      "I Don't Want To Be A Star",
+      "A Long And Sad Goodbye",
+      "Empty Hands",
+      "Take Time",
+      "Liquid Jesus",
+      "Without You",
+      "I'm a Believer",
+      "Sistamamalover",
+      "I Never Want to Let You Down",
+      "Come on Get It",
+      "She's a Beast",
+      "A Million Miles Away",
+      "Looking Back on Love",
+      "You Were In My Heart",
+      "You're My Flavor",
+      "In the Black",
+      "Good Morning",
+      "Battlefield Of Love",
+      "This Moment Is All There Is",
+      "If You Want It",
+      "Yesterday Is Gone/Yesterday Is Gone My Dear Kay",
+      "Everything",
+      "I Can't Be Without You",
+      "The Faith of a Child/Faith of a Child",
+      "Cold Turkey",
+      "A New Door",
+      "War",
+      "The Other Side/Other Side",
+      "What Did I Do With My Life",
+      "Dance Around the Fire",
+      "Flash",
+      "Dream",
+      "Rock Star City Life",
+      "Light Skin Girl From London",
+      "Spinning Around Over You",
+      "God Save Us All",
+      "Bank Robber Man",
+      "Let's Get High",
+      "Boongie Drop",
+      "Pay To Play",
+      "Leaders of Tomorrow",
+      "Riding On The Wings Of My Lord",
+      "Will You Marry Me",
+      "What Do You Want from Me",
+      "Another Life",
+      "Back In Vietnam",
+      "Love Casino",
+      "I'll Be Around",
+      "I Want To Go Home",
+      "My Flash On You"
     ]
   },
   "Nevn en type undertøy eller nattøy": {
@@ -517373,7 +519270,7 @@
       "tonkineser",
       "tanuki",
       "titi/titiape",
-      "trompetsvane",
+      "trompetsvane/trompetersvane",
       "tundragås",
       "tundrasvane",
       "tornsanger",
@@ -517392,7 +519289,18 @@
       "toller",
       "taffeland"
     ],
-    "alias": {}
+    "alias": {
+      "tokee": [
+        "tokay-gekko",
+        "tokay"
+      ],
+      "tasmanskdjevel": [
+        "tasmanske djevel"
+      ],
+      "teist": [
+        "teiste"
+      ]
+    }
   },
   "Nevn en afrikansk artist eller et afrikansk band": {
     "ekstra": [
@@ -517556,7 +519464,7 @@
       "Eunice Gayson",
       "Caroline Munro",
       "Cassandra Harris",
-      "Ruby Bartlett",
+      "Ruby Bartlett/Ruby",
       "Chew Mee",
       "Molly Warmflash"
     ],
@@ -517566,6 +519474,10 @@
       ],
       "tracybond": [
         "Contessa Teresa"
+      ],
+      "melinahavelock": [
+        "Judy Havelock",
+        "Melina"
       ]
     }
   },
@@ -517583,20 +519495,31 @@
       "stocky",
       "obese/obes",
       "grovbygd",
-      "tykkmaget/tjukkmaget",
-      "tjukkas/tykkas"
+      "tykkmaget/tjukkmaget/stormaget",
+      "tjukkas/tykkas",
+      "thick",
+      "fat",
+      "sverlemmet/sværlemmet",
+      "viskøs",
+      "plus size/plussize",
+      "adipøs",
+      "feitladen/feitlaget"
     ],
     "alias": {
       "svaer": [
-        "diger"
+        "diger",
+        "digert"
+      ],
+      "rund": [
+        "rundt"
       ]
     }
   },
   "Nevn en tast på et tastatur (ikke en bokstav eller et tall)": {
     "ekstra": [
-      "Return/vognretur",
+      "Return/vognretur/linjeskift",
       "funksjonstast/F-taster",
-      "Hjem",
+      "Hjem/home-tasten",
       "Fn-tast/funksjonstasten",
       "ScrLk",
       "neste spor",
@@ -517659,6 +519582,9 @@
       ],
       "paragraf": [
         "paragraftegn"
+      ],
+      "esc": [
+        "avbryt"
       ]
     }
   },
@@ -517827,7 +519753,22 @@
       "Hello Heartache",
       "Falling Fast",
       "Dare to Love Me",
-      "Goddess"
+      "Goddess",
+      "You Ain't Seen Nothin' Yet",
+      "Not Enough",
+      "Déjà vu",
+      "Falling Down",
+      "Souvenir",
+      "I Don't Give",
+      "Bigger Wow",
+      "Love Me Insane",
+      "Crush",
+      "Mercury In Retrograde",
+      "Make Up",
+      "Break Of A Heartache",
+      "Fuel",
+      "Pity Party",
+      "Take It"
     ]
   },
   "Nevn en sykehusserie eller legeserie på TV": {
@@ -517868,7 +519809,8 @@
         "pH-verdi"
       ],
       "beaufortskalaen": [
-        "vindskala"
+        "vindskala",
+        "vindstyrke"
       ],
       "desibelskalaen": [
         "dB"
@@ -517902,7 +519844,8 @@
         "HU"
       ],
       "kpindeks": [
-        "nordlysindeks"
+        "nordlysindeks",
+        "Kp"
       ],
       "shindoskalaen": [
         "japansk seismisk intensitetsskala"
@@ -517912,6 +519855,15 @@
       ],
       "douglasskalaen": [
         "Douglas sjøtilstand"
+      ],
+      "uvindeks": [
+        "UV"
+      ],
+      "richterskalaen": [
+        "jordskjelvskala"
+      ],
+      "inesskalaen": [
+        "atomulykkeskala"
       ]
     }
   },
@@ -518020,6 +519972,15 @@
     "alias": {
       "74jailbreak": [
         "Jailbreak"
+      ],
+      "ledzeppelinii": [
+        "II"
+      ],
+      "ledzeppeliniii": [
+        "III"
+      ],
+      "ledzeppelin": [
+        "I"
       ]
     }
   },
@@ -518046,8 +520007,26 @@
       "viljesterk",
       "karaktersterk",
       "høyprosentig",
-      "senete"
-    ]
+      "senete",
+      "bomsterk",
+      "strong",
+      "brølsterk",
+      "gjennomtrengende",
+      "dyktig",
+      "innflytelsesrik",
+      "senesterk",
+      "sinnasterk",
+      "armsterk",
+      "tungtveiende"
+    ],
+    "alias": {
+      "spicy": [
+        "hot"
+      ],
+      "slitesterk": [
+        "uslitelig"
+      ]
+    }
   },
   "Nevn en kjent finsk idrettsutøver, nå eller før": {
     "ekstra": [
@@ -518123,16 +520102,16 @@
       "mørk frukt",
       "gress/gressete",
       "herbal",
-      "rustikk",
+      "rustikk/bondsk",
       "harmonisk",
       "silkemyk/silkeaktig",
-      "fløyelsmyk",
+      "fløyelsmyk/fløyelsaktig",
       "livlig",
-      "alkoholsterk/høy alkohol",
-      "vannaktig",
-      "drikkevennlig",
+      "alkoholsterk/høy alkohol/alkohol/alkoholrik/spritaktig/sprit",
+      "vannaktig/vannete",
+      "drikkevennlig/lettdrikkelig/lettdrukken/slurpbar",
       "matvennlig",
-      "ekspressiv",
+      "ekspressiv/uttrykksfull",
       "oransjevin",
       "naturvin",
       "dessertvin",
@@ -518145,13 +520124,13 @@
       "syrebalanse",
       "restsukker",
       "alkoholprosent",
-      "sitruspreg/sitrusnoter",
-      "kirsebærnoter",
+      "sitruspreg/sitrusnoter/sitrus/sitron/sitrusaktig",
+      "kirsebærnoter/kirsebær",
       "vaniljetoner",
       "pepprete",
       "urtete/urtepreget",
-      "honningpreg",
-      "nøttete",
+      "honningpreg/honning/honningaktig",
+      "nøttete/nøtter",
       "petroleumspreg",
       "flintaktig/flintrøyk",
       "krittaktig",
@@ -518166,10 +520145,14 @@
       ],
       "syre": [
         "syrerik",
-        "frisk syre"
+        "frisk syre",
+        "høy syre"
       ],
       "eikefat": [
-        "eikete"
+        "eikete",
+        "eikepreg",
+        "eikepreget",
+        "eikesmak"
       ],
       "nese": [
         "duft"
@@ -518196,11 +520179,45 @@
         "karaffere"
       ],
       "tarer": [
-        "vinens ben"
+        "vinens ben",
+        "legger"
       ],
       "argang": [
         "vinår",
         "årgangsvin"
+      ],
+      "smoraktig": [
+        "smør"
+      ],
+      "torr": [
+        "tørrhet"
+      ],
+      "moden": [
+        "moden frukt"
+      ],
+      "ettersmak": [
+        "lang ettersmak",
+        "god ettersmak",
+        "lang avslutning"
+      ],
+      "korket": [
+        "kork",
+        "korksmak"
+      ],
+      "blomstrete": [
+        "blomster"
+      ],
+      "krydret": [
+        "krydder"
+      ],
+      "petroleum": [
+        "bensin"
+      ],
+      "kompleks": [
+        "sammensatt"
+      ],
+      "sot": [
+        "søtlig"
       ]
     }
   },
@@ -518208,12 +520225,12 @@
     "ekstra": [
       "Kommunistisk manifest/Det kommunistiske partis manifest",
       "Meditasjoner over den første filosofi/Meditationes",
-      "Den muntre vitenskap/Die fröhliche Wissenschaft",
+      "Den muntre vitenskap/Die fröhliche Wissenschaft/Den muntre vitenskapen/Den glade vitenskap",
       "Avgudsskumringen",
       "Seksualitetens historie",
       "Fordømte her på jorden/Jordens fordømte",
       "An Introduction to the Principles of Morals and Legislation",
-      "Om borgerlig ulydighet/Civil Disobedience",
+      "Om borgerlig ulydighet/Civil Disobedience/Sivil ulydighet",
       "Walden",
       "Fengselsdagbøkene",
       "Anti-Dühring",
@@ -518236,7 +520253,7 @@
       "Strukturen i vitenskapelige revolusjoner",
       "Against Method",
       "Kapitalen i det 21. århundre/Capital in the Twenty-First Century",
-      "The End of History/Historiens slutt",
+      "The End of History/Historiens slutt/Slutten på historien",
       "Sivilisasjonenes sammenstøt/The Clash of Civilizations",
       "Manufacturing Consent",
       "No Logo",
@@ -518252,7 +520269,8 @@
         "De l'esprit des lois"
       ],
       "grunnleggingavmoralensmetafysikk": [
-        "Grundlegung zur Metaphysik der Sitten"
+        "Grundlegung zur Metaphysik der Sitten",
+        "Moralens metafysikk"
       ],
       "hinsidesgodtogondt": [
         "Jenseits von Gut und Böse"
@@ -518273,13 +520291,15 @@
         "Til meg selv"
       ],
       "staten": [
-        "Republikken"
+        "Republikken",
+        "Politeia"
       ],
       "kritikkavdenrenefornuft": [
         "Kritik der reinen Vernunft"
       ],
       "kunstenakrige": [
-        "Krigskunsten"
+        "Krigskunsten",
+        "Sun Tzu"
       ],
       "etikken": [
         "Ethica"
@@ -518298,6 +520318,28 @@
       ],
       "diskursommetoden": [
         "Discours de la méthode"
+      ],
+      "symposion": [
+        "Drikkegildet",
+        "Drikkelaget"
+      ],
+      "detkommunistiskemanifest": [
+        "Manifestet"
+      ],
+      "gudsstat": [
+        "Gudsstaten"
+      ],
+      "taoteching": [
+        "Boken om Tao"
+      ],
+      "detannetkjonn": [
+        "Second Sex"
+      ],
+      "kapitalen": [
+        "Kapitalen bind 1"
+      ],
+      "eichmannijerusalem": [
+        "Det ondes banalitet"
       ]
     }
   },
@@ -518318,6 +520360,15 @@
       ],
       "akrotiriogdhekelia": [
         "Sovereign Base Areas"
+      ],
+      "chagosoyene": [
+        "Britisk Indiahavsterritorium",
+        "Det britiske territoriet i Indiahavet",
+        "Det britiske territorium i Det indiske hav"
+      ],
+      "britiskantarktiskterritorium": [
+        "Britisk Antarktis",
+        "Det britiske antarktiske territoriet"
       ]
     }
   },
@@ -518363,7 +520414,7 @@
       "snookers required",
       "re-rack",
       "dommer/referee",
-      "potte/pot/potting",
+      "potte/pot/potting/pott",
       "position/posisjonsspill",
       "swan rest",
       "long red",
@@ -518374,19 +520425,25 @@
     ],
     "alias": {
       "147": [
-        "147-break"
+        "147-break",
+        "maximum"
       ],
       "hvit": [
-        "køkula"
+        "køkula",
+        "cue ball",
+        "støtball"
       ],
       "kritt": [
-        "kritte køen"
+        "kritte køen",
+        "chalk",
+        "krittkube"
       ],
       "biljardbord": [
         "poolbord"
       ],
       "safety": [
-        "sikkerhetsstøt"
+        "sikkerhetsstøt",
+        "sikkerhet"
       ],
       "follow": [
         "følgestøt"
@@ -518425,7 +520482,8 @@
         "rammer"
       ],
       "kotupp": [
-        "pomeranse"
+        "pomeranse",
+        "filttupp"
       ],
       "missrule": [
         "miss-regelen"
@@ -518434,30 +520492,90 @@
         "fargene"
       ],
       "gronn": [
-        "grønn kule"
+        "grønn kule",
+        "grønn ball"
       ],
       "svart": [
         "svart kule",
         "sorte kule",
-        "den sorte"
+        "den sorte",
+        "svart ball"
       ],
       "gul": [
-        "gul kule"
+        "gul kule",
+        "gul ball"
       ],
       "brun": [
-        "brun kule"
+        "brun kule",
+        "brun ball"
       ],
       "bla": [
-        "blå kule"
+        "blå kule",
+        "blå ball"
       ],
       "spider": [
-        "spider rest"
+        "spider rest",
+        "edderkopp",
+        "edderkoppen"
       ],
       "masse": [
         "massestøt"
       ],
       "kombinasjon": [
         "kombinasjonsstøt"
+      ],
+      "ko": [
+        "stikk",
+        "køstikk"
+      ],
+      "rosa": [
+        "rosa ball",
+        "rosa kule"
+      ],
+      "rest": [
+        "støtte",
+        "fingerbro",
+        "brostøtte"
+      ],
+      "hele": [
+        "hel",
+        "helkule"
+      ],
+      "stripete": [
+        "halv",
+        "halvkule"
+      ],
+      "atteball": [
+        "kule 8"
+      ],
+      "spot": [
+        "prikk"
+      ],
+      "double": [
+        "dobling"
+      ],
+      "bankstot": [
+        "bankskudd"
+      ],
+      "hoppstot": [
+        "hopp"
+      ],
+      "screw": [
+        "bakspinn",
+        "rekyl"
+      ],
+      "karambolbiljard": [
+        "fransk biljard"
+      ],
+      "rack": [
+        "trekantramme"
+      ],
+      "apningsstot": [
+        "splitt",
+        "splitte"
+      ],
+      "thincut": [
+        "tynn"
       ]
     }
   },
@@ -518877,7 +520995,7 @@
       "kalkun",
       "ruta/rammer",
       "Brooklyn strike",
-      "kjeglemaskin",
+      "kjeglemaskin/maskin",
       "9-pin/nipin",
       "10-pin/tipin",
       "strike-ball",
@@ -518896,7 +521014,8 @@
       ],
       "perfectgame": [
         "perfekt serie",
-        "300-serie"
+        "300-serie",
+        "300 poeng"
       ],
       "hook": [
         "hookkule"
@@ -518906,7 +521025,8 @@
         "bedposts"
       ],
       "hambone": [
-        "fire strikes på rad"
+        "fire strikes på rad",
+        "firer"
       ],
       "sixpack": [
         "seks strikes"
@@ -518921,7 +521041,9 @@
         "5-pinnen"
       ],
       "bumpers": [
-        "barnevanger"
+        "barnevanger",
+        "barnekant",
+        "gjerder"
       ],
       "release": [
         "slipp"
@@ -518941,6 +521063,31 @@
       "spin": [
         "spinn",
         "rotasjon"
+      ],
+      "olje": [
+        "laneoil",
+        "baneolje"
+      ],
+      "double": [
+        "dobbel strike"
+      ],
+      "tillop": [
+        "oppløp"
+      ],
+      "bowlingsko": [
+        "utleiesko"
+      ],
+      "bowlinghanske": [
+        "hansker"
+      ],
+      "bowlinghall": [
+        "hall"
+      ],
+      "bowls": [
+        "gressbowling"
+      ],
+      "score": [
+        "resultat"
       ]
     }
   },
@@ -518953,7 +521100,7 @@
       "parlamentsvalg",
       "suppleringsvalg",
       "valgordning",
-      "valgfunksjonær",
+      "valgfunksjonær/valgmedarbeider/valgansvarlig",
       "valgbrosjyre",
       "dørbanking/banke dører",
       "velgervandring",
@@ -518997,6 +521144,32 @@
       ],
       "partilederdebatt": [
         "debatt"
+      ],
+      "valgbod": [
+        "stand"
+      ],
+      "opptelling": [
+        "fintelling"
+      ],
+      "stemmerett": [
+        "kvinnelig stemmerett",
+        "kvinnestemmerett"
+      ],
+      "valgurne": [
+        "stemmeurne"
+      ],
+      "landsmote": [
+        "partilandsmøte"
+      ],
+      "valgplakat": [
+        "plakater",
+        "plakat"
+      ],
+      "valgtale": [
+        "tale"
+      ],
+      "meningsmaling": [
+        "velgerbarometer"
       ]
     }
   },
@@ -519011,6 +521184,31 @@
       ],
       "charleswestmoreland": [
         "D.B. Cooper"
+      ],
+      "generalkrantz": [
+        "The General",
+        "Generalen",
+        "General",
+        "Jonathan Krantz"
+      ],
+      "billkim": [
+        "Agent Kim",
+        "William Kim"
+      ],
+      "michaelscofield": [
+        "Kaniel Outis"
+      ],
+      "dannyhale": [
+        "Daniel Hale"
+      ],
+      "carolinereynolds": [
+        "presidenten"
+      ],
+      "henrypope": [
+        "fengselsdirektøren"
+      ],
+      "mikescofield": [
+        "Mike"
       ]
     }
   },
@@ -519027,7 +521225,8 @@
     "alias": {
       "luffy": [
         "Stråhatt-Luffy",
-        "Straw Hat Luffy"
+        "Straw Hat Luffy",
+        "Stråhatten"
       ],
       "usopp": [
         "Sogeking"
@@ -519049,6 +521248,18 @@
       ],
       "whitebeard": [
         "Hvitskjegg"
+      ],
+      "crocodile": [
+        "Mr. 0"
+      ],
+      "apoo": [
+        "Scratchmen Apoo"
+      ],
+      "yasopp": [
+        "Yassop"
+      ],
+      "kuro": [
+        "Klahadore"
       ]
     }
   },
@@ -519226,8 +521437,16 @@
       "håndeksem",
       "barneeksem",
       "kontakteksem",
-      "atopisk eksem"
-    ]
+      "atopisk eksem",
+      "kvem",
+      "VM",
+      "EM"
+    ],
+    "alias": {
+      "krem": [
+        "creme"
+      ]
+    }
   },
   "Nevn et kameramerke": {
     "ekstra": [
@@ -519558,7 +521777,19 @@
       "If God Is Willing and da Creek Don't Rise",
       "Michael Jackson's Journey from Motown to Off the Wall",
       "NYC Epicenters"
-    ]
+    ],
+    "alias": {
+      "25thhour": [
+        "Den 25. time",
+        "Den 25 time"
+      ],
+      "highest2lowest": [
+        "High and Low"
+      ],
+      "dotherightthing": [
+        "Gjør det rette"
+      ]
+    }
   },
   "Nevn en bluesartist": {
     "ekstra": [
@@ -519819,11 +522050,11 @@
       "russefest",
       "hjemmefest",
       "husfest",
-      "hagefest",
+      "hagefest/garden party",
       "sommerfest",
       "firmafest",
       "avslutningsfest",
-      "innflytningsfest",
+      "innflytningsfest/housewarming",
       "halloweenfest",
       "maskerade",
       "kostymefest",
@@ -519844,7 +522075,11 @@
       "skoleball/prom",
       "bursdagsselskap",
       "dåpsselskap",
-      "konfirmasjonsselskap"
+      "konfirmasjonsselskap",
+      "bakkanal/bacchanal",
+      "svirelag",
+      "celebration",
+      "vårfest"
     ],
     "alias": {
       "rangel": [
@@ -519855,6 +522090,16 @@
       ],
       "gravol": [
         "minnesamvær"
+      ],
+      "nach": [
+        "afterparty",
+        "after party"
+      ],
+      "vors": [
+        "forspiel"
+      ],
+      "utdrikningslag": [
+        "polterabend"
       ]
     }
   },
@@ -519894,16 +522139,84 @@
     "alias": {
       "squidward": [
         "Blekkulf",
-        "Blekkulf Tentakkel"
+        "Blekkulf Tentakkel",
+        "blekkspruten"
       ],
       "mrkrabs": [
         "Herr Krabbe"
       ],
       "haroldsquarepants": [
-        "Harold Firkant"
+        "Harold Firkant",
+        "Svampebobs foreldre",
+        "Svampebobs pappa"
       ],
       "margaretsquarepants": [
-        "Margaret Firkant"
+        "Margaret Firkant",
+        "Svampebobs mamma"
+      ],
+      "pearl": [
+        "Perla",
+        "Perle",
+        "hvalen",
+        "hvalen Pearl"
+      ],
+      "larrythelobster": [
+        "hummeren Larry",
+        "hummer Larry",
+        "Larry Hummer"
+      ],
+      "mermaidman": [
+        "havmannen"
+      ],
+      "grandmasquarepants": [
+        "bestemor",
+        "Bestemor Firkant",
+        "Svampebobs bestemor"
+      ],
+      "mamakrabs": [
+        "Betsy Krabs"
+      ],
+      "barnacleboy": [
+        "Blåskjellgutt",
+        "Blåskjellgutten"
+      ],
+      "karen": [
+        "Karen Plankton",
+        "Datamaskinkona",
+        "Plankton sin kone"
+      ],
+      "sandy": [
+        "ekornet",
+        "ekornet Sandy"
+      ],
+      "fred": [
+        "my leg guy"
+      ],
+      "bubblebuddy": [
+        "Bobleboy"
+      ],
+      "gary": [
+        "sneglen",
+        "snegla"
+      ],
+      "patrick": [
+        "sjøstjernen"
+      ],
+      "spongebob": [
+        "svampen"
+      ],
+      "mrspuff": [
+        "båtlæreren",
+        "kjørelæreren"
+      ],
+      "theflyingdutchman": [
+        "spøkelsespiraten"
+      ],
+      "potty": [
+        "papegøyen"
+      ],
+      "manray": [
+        "mantaen"
       ]
     }
   },
@@ -519980,10 +522293,24 @@
       "hillock",
       "crest",
       "inselberg",
-      "motbakke",
-      "vulkan"
+      "motbakke/oppoverbakke",
+      "vulkan",
+      "pinakkel",
+      "gravhaug",
+      "aksel/aksla",
+      "hyrne/hyrna"
     ],
-    "alias": {}
+    "alias": {
+      "kam": [
+        "åskam"
+      ],
+      "hoyde": [
+        "høgda"
+      ],
+      "as": [
+        "åsen"
+      ]
+    }
   },
   "Nevn en forkortelse fra data og IT": {
     "ekstra": [
@@ -520238,8 +522565,13 @@
       "hemmelighetsfull",
       "hemmelighetsfullt",
       "løyndomsfull",
-      "sekret",
-      "ikke offentlig"
+      "sekret/secret",
+      "ikke offentlig",
+      "okkult",
+      "esoterisk",
+      "tildysset/dysset ned",
+      "underhånden",
+      "uavslørt"
     ],
     "alias": {
       "fortrolig": [
@@ -520259,6 +522591,9 @@
       ],
       "klassifisert": [
         "classified"
+      ],
+      "idetskjulte": [
+        "i skjul"
       ]
     }
   },
@@ -520332,7 +522667,7 @@
   },
   "Nevn et kunstverk av Leonardo da Vinci eller Michelangelo": {
     "ekstra": [
-      "Den rebelske slave/Rebellious Slave",
+      "Den rebelske slave/Rebellious Slave/Den opprørske slaven",
       "Delfiske sibylle/Den delfiske sibylle",
       "Leda og svanen",
       "Skapelsen av Eva",
@@ -520361,10 +522696,15 @@
       ],
       "damemedroyskatt": [
         "Damen med hermelinen",
-        "Portrett av Cecilia Gallerani"
+        "Portrett av Cecilia Gallerani",
+        "dame med hermelin",
+        "kvinne med hermelin",
+        "damen med hermelin"
       ],
       "annaselvtredje": [
-        "Jomfru Maria og barnet med den hellige Anna"
+        "Jomfru Maria og barnet med den hellige Anna",
+        "Jomfruen og barnet med Sankt Anna",
+        "Jomfruen og barnet med den hellige Anna"
       ],
       "slagetvedanghiari": [
         "Battle of Anghiari"
@@ -520386,6 +522726,40 @@
       ],
       "madonnamednellik": [
         "Madonna med nelliken"
+      ],
+      "madonnaiklippegrotten": [
+        "Madonna i grotten"
+      ],
+      "kongenestilbedelse": [
+        "De hellige tre kongers tilbedelse"
+      ],
+      "johannesdoperen": [
+        "Døperen Johannes"
+      ],
+      "densovendeamor": [
+        "sovende cupid"
+      ],
+      "kentaurkampen": [
+        "Kentaurslaget"
+      ],
+      "denseirendegenius": [
+        "Genius of Victory",
+        "Victory"
+      ],
+      "madonnamedspindelen": [
+        "Garnviklermadonna",
+        "Garnvindemadonnaen",
+        "Madonna med garnvinden"
+      ],
+      "nattogdag": [
+        "Natt",
+        "Dag"
+      ],
+      "morgenogkveld": [
+        "Morgenrøde",
+        "Skumring",
+        "Morgen",
+        "Kveld"
       ]
     }
   },
@@ -520422,7 +522796,7 @@
       "Challenge Cup",
       "not releasing",
       "not rolling away",
-      "in touch/touch/sidelinje",
+      "in touch/touch/sidelinje/touchlinje",
       "22 drop-out/drop-out",
       "gainline",
       "offload",
@@ -520457,10 +522831,12 @@
         "13-mannsrugby"
       ],
       "rugbyunion": [
-        "15-mannsrugby"
+        "15-mannsrugby",
+        "union"
       ],
       "sjumannsrugby": [
-        "7s"
+        "7s",
+        "7-er rugby"
       ],
       "tmo": [
         "Television Match Official"
@@ -520472,11 +522848,13 @@
         "forsøk"
       ],
       "dropgoal": [
-        "dropkick"
+        "dropkick",
+        "dropp"
       ],
       "stolper": [
         "H-stolpene",
-        "målstolper"
+        "målstolper",
+        "målstang"
       ],
       "springboks": [
         "Springbokkene"
@@ -520486,13 +522864,37 @@
       ],
       "scrum": [
         "scrummage",
-        "klynge"
+        "klynge",
+        "melé",
+        "mêlée"
       ],
       "tighthead": [
         "tighthead prop"
       ],
       "loosehead": [
         "loosehead prop"
+      ],
+      "handoff": [
+        "stiv arm",
+        "stiff arm"
+      ],
+      "tryline": [
+        "innmål",
+        "målstrek"
+      ],
+      "lifting": [
+        "løft",
+        "løfte"
+      ],
+      "crouchbindset": [
+        "set"
+      ],
+      "scrumcap": [
+        "ørebeskytter",
+        "hodebeskytter"
+      ],
+      "dummy": [
+        "finte"
       ]
     }
   },
@@ -523016,5 +525418,472 @@
         "kruttpellets"
       ]
     }
+  },
+  "Nevn en film med Michael Douglas": {
+    "ekstra": [],
+    "alias": {
+      "haywire": [
+        "Knockout"
+      ],
+      "aperfectmurder": [
+        "Et perfekt mord"
+      ],
+      "wallstreet": [
+        "Wall Street: Money Never Sleeps",
+        "Money Never Sleeps"
+      ],
+      "antman": [
+        "Ant-Man and the Wasp: Quantumania",
+        "Ant-Man and the Wasp 3",
+        "Ant-Man and the Wasp",
+        "Quantumania",
+        "AMatW"
+      ],
+      "napoleonandsamantha": [
+        "Napoleon & Samantha på eventyr i villmarken"
+      ],
+      "theamericanpresident": [
+        "Den amerikanske presidenten"
+      ],
+      "thestarchamber": [
+        "Frikjent til døden"
+      ],
+      "fatalattraction": [
+        "Farlig begjær"
+      ],
+      "thechinasyndrome": [
+        "Kinasyndromet"
+      ],
+      "thegame": [
+        "Spillet"
+      ],
+      "theghostandthedarkness": [
+        "Savannens herskere"
+      ],
+      "theinlaws": [
+        "Til døden skiller oss ad"
+      ],
+      "disclosure": [
+        "Avsløringen"
+      ],
+      "behindthecandelabra": [
+        "Mitt liv med Liberace"
+      ]
+    }
+  },
+  "Nevn en komedie av Ludvig Holberg": {
+    "ekstra": [],
+    "alias": {
+      "hexerieellerblindallarm": [
+        "Heksen og blind alarm",
+        "Hekseri og blind alarm"
+      ],
+      "denpantsattebondedreng": [
+        "Den pantsatte bondegutt"
+      ],
+      "denellevtejuni": [
+        "Den 11. juni"
+      ],
+      "udenhovedoghale": [
+        "Uten hode og hale"
+      ],
+      "republiqvenellerdetgemeenebeste": [
+        "Republikken"
+      ]
+    }
+  },
+  "Nevn et medlemsland i Samveldet (Commonwealth of Nations, per 2025)": {
+    "ekstra": [],
+    "alias": {
+      "antiguaogbarbuda": [
+        "Barbuda"
+      ]
+    }
+  },
+  "Nevn en låt av Florence + the Machine": {
+    "ekstra": [
+      "Take Care",
+      "Search And Destroy",
+      "Swimming",
+      "Ghosts",
+      "Hospital Beds",
+      "Postcards From Italy",
+      "Are You Hurting The One You Love",
+      "Oh! Darling",
+      "Donkey Kosh",
+      "My Best Dress"
+    ]
+  },
+  "Nevn en låt av Seigmen": {
+    "ekstra": []
+  },
+  "Nevn en låt av Simply Red": {
+    "ekstra": [
+      "Better With You",
+      "Take a Good Look",
+      "The World And You Tonight/World And You Tonight",
+      "Ring That Bell",
+      "Me and the Devil Blues",
+      "Words for Girlfriends",
+      "So Many People",
+      "Sweet Child",
+      "Don't Do Down",
+      "Love Has Said Goodbye Again",
+      "Just Like You/Just Like You Recollections 2025/Just Like You Pt. 2",
+      "Ramblin' on My Mind",
+      "I Have The Love",
+      "Come on in My Kitchen",
+      "When You've Got a Good Friend",
+      "High Fives",
+      "The Great Divide/Great Divide",
+      "I Wish",
+      "Butterflies",
+      "It's You",
+      "Funk on Out",
+      "Sugar Daddy",
+      "Smile",
+      "BadBootz",
+      "Broken Man",
+      "My Perfect Love",
+      "Too Long at the Fair",
+      "Debris",
+      "Out on the Range/Out On The Range/Out On The Range Re-record",
+      "The Sky Is a Gypsy/Sky Is a Gypsy/The Sky Is A Gypsy/The Sky Is A Gypsy Re-record/Sky Is A Gypsy",
+      "So Jungiful",
+      "Never Be Gone",
+      "Good Times Have Done Me Wrong",
+      "Slapbang",
+      "Love Wonders",
+      "Chula",
+      "The Ghost of Love/Ghost of Love",
+      "Man Made the Gun",
+      "Something For You/Something For You Re-record",
+      "Each Day",
+      "The Old Man and the Beer/Old Man and the Beer",
+      "Thank You",
+      "Daydreaming",
+      "Wave the Old World Goodbye",
+      "Love Gave Me More",
+      "Coming Home",
+      "Little Englander",
+      "Lady",
+      "Dad",
+      "They Don't Know",
+      "Tight Tones",
+      "Lady Godiva's Room",
+      "More Than a Dream",
+      "Close to You",
+      "Earth in a Lonely Space",
+      "Riding on a Train",
+      "Back into the Universe",
+      "Money TV",
+      "The Death Of Cool/Death Of Cool"
+    ],
+    "alias": {
+      "moneystootighttomention": [
+        "Money's Too Tight '09",
+        "Money's Too Tight To Mention '09"
+      ]
+    }
+  },
+  "Nevn en låt av Vazelina Bilopphøggers": {
+    "ekstra": []
+  },
+  "Nevn en låt av Vikingarna": {
+    "ekstra": [
+      "Sjömannen och stjärnan/Sjömannen och stjärnan Sjømanden og stjernen",
+      "Du är min sommar Marie",
+      "Jag räknar dagarna",
+      "Det är ingen idé",
+      "Vi två",
+      "Vi har så mycket att säga varandra",
+      "Kali Andamousi",
+      "En gång skall vi åter mötas",
+      "Living Doll",
+      "Wear My Ring Around Your Neck",
+      "Käre John",
+      "California",
+      "Hallelujah",
+      "Apache",
+      "Vi lever nu",
+      "Ett fång med röda rosor",
+      "Välkommen hem"
+    ]
+  },
+  "Nevn en låt av Odd Nordstoga": {
+    "ekstra": []
+  },
+  "Nevn en låt av Hellbillies": {
+    "ekstra": []
+  },
+  "Nevn en låt av Prima Vera": {
+    "ekstra": []
+  },
+  "Nevn en låt av Kari Bremnes": {
+    "ekstra": [
+      "Wave on the Rock",
+      "My Heart is Pounding Like a Hammer",
+      "Byssan Lull",
+      "Herre Gud Dit Dyre Navn",
+      "Day",
+      "Riddle Beside Another Riddle",
+      "En Rød for Alt Det Søte",
+      "Song to a Town",
+      "Mi Egen Skrift",
+      "I korte liv og lange år",
+      "Folk som ingen ser"
+    ]
+  },
+  "Nevn en låt av Camila Cabello": {
+    "ekstra": [
+      "305tilidie",
+      "Lola",
+      "koshi xoxo"
+    ]
+  },
+  "Nevn en låt av Jonas Fjeld": {
+    "ekstra": []
+  },
+  "Nevn en låt av Bjørn Eidsvåg": {
+    "ekstra": []
+  },
+  "Nevn en låt av Carola": {
+    "ekstra": [
+      "Run The Night",
+      "The Sound of Music/Sound of Music",
+      "Find My Way To Bethlehem",
+      "Tryggare kan ingen vara",
+      "Rör vid mig",
+      "I frid vill jag lägga mig ner",
+      "Jerusalem - Yerushala'im shel zahav",
+      "Håll I Mitt Hjärta",
+      "A Kiss Goodbye",
+      "Silent Night",
+      "O Little Town Of Bethlehem",
+      "Sjung Halleluja/Sjung Halleluja Och Prisa Gud",
+      "Gör det lilla du kan",
+      "Kärleksvalsen",
+      "Hark The Herald Angels Sing",
+      "Lyss Till Änglasångens Ord",
+      "ABC",
+      "O Jesu öppna du mitt öga",
+      "Herrens nåd är var morgon ny",
+      "Aldrig är jag utan fara",
+      "Marias Vaggsång",
+      "This Child",
+      "Hear Yourself"
+    ]
+  },
+  "Nevn en låt av Ricky Martin": {
+    "ekstra": [
+      "Perdido Sin Ti",
+      "Bombón De Azúcar",
+      "Marcia Baila",
+      "Y Todo Queda en Nada",
+      "Ácido Sabor",
+      "El Amor De Mi Vida",
+      "Perdóname",
+      "Be Careful",
+      "Susana",
+      "Casi un Bolero",
+      "Ay Ay Ay It's Christmas",
+      "A Veces Bien Y A Veces Mal",
+      "Asi Es La Vida",
+      "Lola Lola",
+      "Cae de Una",
+      "Juego De Ajedrez",
+      "Donde Estaras",
+      "Mátame Otra Vez",
+      "Me Amaras",
+      "Adrenalina",
+      "Besos De Fuego",
+      "Vuelo",
+      "Que Mas Da",
+      "Quiéreme",
+      "Juramento",
+      "Dame Más/Dame Más Loaded",
+      "Somos La Semilla",
+      "Nada",
+      "Náufrago",
+      "Amor",
+      "Si Tú Te Vas",
+      "Tú y Yo",
+      "Nadie Más Que Tú",
+      "Que Dia Es Hoy/Que Dia Es Hoy Self-control",
+      "Corazonado",
+      "Razas De Mil Colores",
+      "Nada Es Imposible",
+      "Jamás",
+      "Las Almas Del Silencio",
+      "Si Ya No Estás Aquí",
+      "Simple",
+      "Reina de Corazones",
+      "This Is Good",
+      "Are You In It For Love",
+      "Revolución",
+      "Hagamos El Amor",
+      "Saint Tropez",
+      "Cántame Tu Vida",
+      "I Am Made Of You",
+      "Stop Time Tonight",
+      "Cuanto Me Acuerdo de Ti",
+      "One Night Man",
+      "A Quien Quiera Escuchar",
+      "Amordio",
+      "Paris in Love",
+      "Corazon",
+      "Te Busco y Te Alcanzo",
+      "Love You For A Day",
+      "Jezabel",
+      "If You Ever Saw Her",
+      "Déjate Llevar",
+      "Te Vas",
+      "You Stay With Me",
+      "No Me Pidas Mas",
+      "Corazón Entre Nubes/Corazón Entre Nubes Coracao Nas Nuvens",
+      "Popotitos",
+      "Será Será",
+      "Save the Dance",
+      "Entre El Amor Y Los Halagos",
+      "Til I Get To You",
+      "The Touch",
+      "Ser Feliz",
+      "I Won't Desert You",
+      "Sleep Tight",
+      "Samba",
+      "Conmigo Nadie Puede/Conmigo Nadie Puede Comigo Ninguem Pode",
+      "Ven A Mí/Ven A Mí Come To Me",
+      "No Te Miento",
+      "Cambia La Piel"
+    ],
+    "alias": {
+      "thecupoflife": [
+        "La Cancion Oficial de la Copa Mundial Francia '98"
+      ]
+    }
+  },
+  "Nevn en låt av Vømmøl Spellmannslag": {
+    "ekstra": []
+  },
+  "Nevn en låt av Eurythmics eller Annie Lennox": {
+    "ekstra": [
+      "Shining Light",
+      "I Can't Get Next to You",
+      "Mood Indigo",
+      "Thin Line Between Love and Hate",
+      "Tous Les Garçons Et Les Filles",
+      "Stay By Me",
+      "Downtown Lights",
+      "The Gift",
+      "God Bless The Child",
+      "Something So Right",
+      "Strange Fruit",
+      "I Did It Just The Same",
+      "For The Love Of Big Brother",
+      "The Saddest Song/The Saddest Song I've Got/Saddest Song",
+      "The Last Time/Last Time",
+      "I Can Dream Can't I",
+      "Power to the Meek",
+      "The Nearness Of You/Nearness Of You",
+      "Beautiful Child",
+      "Winston's Diary",
+      "Take Your Pain Away",
+      "I Remember You",
+      "Adrian",
+      "Take Me To Your Heart",
+      "Pattern Of My Life",
+      "Revenge/Revenge 2",
+      "In This Town",
+      "Here Comes That Sinking Feeling",
+      "When The Day Goes Down",
+      "How Long",
+      "You Hurt Me",
+      "Hello I Love You",
+      "We Two Are One",
+      "No Fear No Hate No Pain",
+      "Conditioned Soul",
+      "Papilio Machaon",
+      "Forever",
+      "Anything But Strong",
+      "4 4 In Leather/4 In Leather",
+      "I've Tried Everything",
+      "The First Cut/First Cut",
+      "Sylvia",
+      "Cool Blue",
+      "Put The Blame On Me",
+      "Heaven",
+      "I've Got A Lover",
+      "My True Love",
+      "Fame",
+      "Baby's Gone Blue",
+      "Lifted",
+      "I Want It All",
+      "Oh God/Oh God Prayer",
+      "Better to Have Lost in Love",
+      "Sing-Sing",
+      "English Summer",
+      "Grown Up Girls",
+      "She's Invisible Now",
+      "Come Together",
+      "Something in the Air",
+      "Caveman Head",
+      "All The Young",
+      "Heartbeat Heartbeat",
+      "Le Sinestre",
+      "Baby's Gonna Cry/My My Baby's Gonna Cry",
+      "My Guy"
+    ]
+  },
+  "Nevn en låt av Kent": {
+    "ekstra": [
+      "Markus sång",
+      "Chans",
+      "Det kanske kommer en förändring",
+      "Noll",
+      "Team Building",
+      "Längesen vi sågs",
+      "Rödljus"
+    ]
+  },
+  "Nevn en låt av Thin Lizzy": {
+    "ekstra": [
+      "Clifton Grange Hotel",
+      "Mexican Blood",
+      "Are You Ready",
+      "Eire",
+      "Silver Dollar",
+      "Freedom Song",
+      "Try A Little Harder/Try A Little Harder Alt Vocal",
+      "Ballad Of A Hard Man",
+      "That Woman's Gonna Break Your Heart",
+      "Call The Police",
+      "Sweet Marie",
+      "King's Vengeance",
+      "Broken Dreams",
+      "Dublin",
+      "Buffalo Gal",
+      "Eddie's Blues Blue Shadows/Eddie's Blues/Blue Shadows",
+      "Old Moon Madness",
+      "Trouble Boys/Trouble Boys 7 Single",
+      "Just The Two Of Us",
+      "Return Of The Farmer's Son",
+      "Look What The Wind Just Blew In",
+      "Black Boys On The Corner",
+      "A Ride In The Lizzy Mobile",
+      "Derby Blues",
+      "Remembering Pt.2: New Day",
+      "Here I Go Again",
+      "Memory Pain",
+      "1969 Rock",
+      "Cold Black Night/Cold Black Night Nassau 1978",
+      "Baby's Been Messin'",
+      "Song For Jesse",
+      "Don't Play Around",
+      "Diddy Levine",
+      "Brought Down",
+      "Me And The Boys/Me And The Boys Soundcheck",
+      "Rock Your Love",
+      "Remembering/Remembering Pt.1"
+    ]
   }
 }
