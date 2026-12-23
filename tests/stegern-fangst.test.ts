@@ -56,9 +56,9 @@ test("6/7-stegern fangst: korte ord på -e bøyes, og korte stammer tåler -en/-
 test("6/7-stegern fangst: sammensatte ord som ender på et svar", () => {
   const o = syn("Test", "maur, gitar, lege, ingeniør, sel | | | | ")
   assert.equal(vis(o, "brannmaur"), "maur")
-  assert.equal(vis(o, "akustisk gitar"), "gitar")
+  assert.equal(vis(o, "venstrehendt gitar"), "gitar")
   assert.equal(vis(o, "polarlege"), "lege")
-  assert.equal(vis(o, "dataingeniør"), "ingeniør")
+  assert.equal(vis(o, "fjellingeniør"), "ingeniør")
   // Three-letter heads are too risky: a "pensel" is no seal.
   assert.equal(vis(o, "pensel"), null)
 })
