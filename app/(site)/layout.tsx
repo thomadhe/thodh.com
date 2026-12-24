@@ -21,8 +21,7 @@ export const metadata: Metadata = {
     default: "Thomas — thodh.com",
     template: "%s — thodh.com",
   },
-  description:
-    "Student. Boler. Vibekoder.",
+  description: "Daglige spill og små apper.",
   // Installed on an iPhone home screen it opens full screen, named "thodh".
   appleWebApp: { capable: true, title: "thodh", statusBarStyle: "black" },
 };

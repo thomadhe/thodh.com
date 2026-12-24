@@ -29,16 +29,7 @@ export function OmThodh({ lukk }: { lukk: () => void }) {
         <div className="flex h-16 w-16 shrink-0 items-center justify-center bg-gradient-to-b from-[var(--os-tittel)] to-[var(--os-tittel-2)] text-2xl font-black text-white shadow-[inset_-2px_-2px_#0006,inset_2px_2px_#fff6]">
           t
         </div>
-        <div className="space-y-1.5">
-          <p className="text-[15px] font-bold">thodh.com 98</p>
-          <p>{t("Student. Boler. Vibekoder.", "Student. Lifter. Vibecoder.")}</p>
-          <p className="text-neutral-700">
-            {t(
-              "Når en app ligger bak en betalingsvegg, eller jeg savner noe jeg trenger – hvorfor ikke bare lage det?",
-              "When an app is behind a paywall, or I'm missing something I need — why not just build it?",
-            )}
-          </p>
-        </div>
+        <p className="self-center text-[15px] font-bold">thodh.com 98</p>
       </div>
       <div className="os-inn p-2.5 text-neutral-700">
         <p>
