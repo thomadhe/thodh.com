@@ -20,6 +20,20 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // J14: frukt og saus med leddet skrevet ut
+    "1.1: papayafrukt → papaya",
+    "1.1: guavafrukt → guava",
+    "1.1: rambutanfrukt → rambutan",
+    "1.1: cherimoyafrukt → cherimoya",
+    "1.1: limefrukt → lime",
+    "1.1: santolfrukt → santol",
+    "19.1: limefrukt → lime",
+    "22.1: helnottsjokolade → Helnøtt",
+    "26.1: ranchsaus → ranch",
+    "402.2: papayafrukt → grønn papaya",
+    "402.2: guavafrukt → guava",
+    "402.2: cherimoyafrukt → cherimoya",
+    "402.2: limefrukt → lime",
     // J12: Tustnaøya er Tustna
     "51.7: tustnaoya → Tustna",
     "444.1: tustnaoya → Tustna",
