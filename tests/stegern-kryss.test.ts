@@ -20,6 +20,11 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // Skrivemåter av øyer og Kinder Bueno-is (J15)
+    "33.1: kinderbuenois → Kinder Bueno",
+    "51.7: bommeloya → Bømmeløy",
+    "51.7: giskeoya → Giske",
+    "444.1: giskeoya → Giske",
     // J14: frukt og saus med leddet skrevet ut
     "1.1: papayafrukt → papaya",
     "1.1: guavafrukt → guava",
