@@ -47,7 +47,7 @@ export const enDager92: EnDag[] = [
       {"tekst":"Name a famous musical duo","nei":"ABBA, The Beatles, Queen, a-ha, Bee Gees, Destiny's Child"},
       {"tekst":"Name a Paw Patrol character"},
       {"tekst":"Name a character from the Spider-Man comics (friend or foe)","alias":{"Tante May":"Aunt May/May Parker","Onkel Ben":"Uncle Ben/Ben Parker"},"nei":"Batman, Superman, The Joker, Lex Luthor, Wolverine, Thor, Hulk, Iron Man, Thanos"},
-      {"tekst":"Name a Formula 1 circuit, past or present","alias":{"Sotsji":"Sochi"},"nei":"Daytona, Rudskogen, Bathurst, Isle of Man, Le Mans"},
+      {"tekst":"Name a Formula 1 circuit, past or present","alias":{"Sotsji":"Sochi"},"nei":"Daytona, Rudskogen, Bathurst, Isle of Man"},
       {"tekst":"Name a god, hero or creature from Slavic, Finnish or Baltic mythology","alias":{"Ildfuglen":"Firebird/The Firebird/Zhar-ptitsa","Koschei":"Koschei/Koschei the Deathless/Kashchey","Dazjbog":"Dazhbog","Mokosj":"Mokosh","Tsjernobog":"Chernobog/Czernobog","domovoj":"domovoi","lesjij":"leshy/leshii","vodjanoj":"vodyanoy","Zmej Gorynytsj":"Zmey Gorynych","Gamajun":"Gamayun","dvorovoj":"dvorovoi","Zorja":"Zorya","Ilja Muromets":"Ilya Muromets","Dobrynja Nikititsj":"Dobrynya Nikitich","Aljosja Popovitsj":"Alyosha Popovich","Vasilisa den vakre":"Vasilisa the Beautiful/Vasilisa","Ivan Tsarevitsj":"Ivan Tsarevich","Djed Moroz":"Ded Moroz/Grandfather Frost"},"nei":"Thor, Odin, Zeus, Loki"},
     ],
     finale: {"tekst":"Name a song by Kari Bremnes (Norwegian singer)"},
