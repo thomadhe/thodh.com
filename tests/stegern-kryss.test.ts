@@ -20,6 +20,8 @@ test("6/7-stegern: svar fra andre spørsmål i banken godtas ikke ved et uhell",
   // Reviewed exceptions as "day.question: key → accepted answer". Every entry below is a genuine valid
   // category-compound form matched automatically by KATEGORI_REGLER (e.g. "vaniljeis" on ice cream flavors).
   const godkjent = new Set<string>([
+    // Harissapulver er harissa (J16)
+    "106.1: harissapulver → harissa",
     // Skrivemåter av øyer og Kinder Bueno-is (J15)
     "33.1: kinderbuenois → Kinder Bueno",
     "51.7: bommeloya → Bømmeløy",
