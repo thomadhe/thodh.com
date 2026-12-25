@@ -82,7 +82,7 @@ export function aggregerLedertavle(
   megId: string | null,
   metrikk: TavleMetrikk,
   krevSignatur: boolean,
-  /** Day view: list players who played but didn't solve it at the bottom, as "Ikke løst", without placement points. */
+  /** Day view: list players who played but didn't solve it (or solved Anelsesløs with a hint) at the bottom, without placement points. */
   visIkkeLost = false,
 ): TavleOppforing[] {
   const meta = TAVLE_META[spillId]
@@ -108,11 +108,15 @@ export function aggregerLedertavle(
 
   const perBruker = new Map<string, Samler>()
   const settDag = new Set<string>()
+  const medHint: RaTavleRad[] = []
 
   for (const r of rader) {
     if (!erGyldigRad(spillId, r, krevSignatur)) continue
-    // Using a hint in Anelsesløs disqualifies that day's run from leaderboards.
-    if (spillId === "anelseslos" && r.hint_antall > 0) continue
+    // Using a hint in Anelsesløs takes that day's run out of the ranking. The day view still shows that they played.
+    if (spillId === "anelseslos" && r.hint_antall > 0) {
+      if (visIkkeLost && valgtMetrikk !== "lost") medHint.push(r)
+      continue
+    }
     const poeng = tilTall(r.poeng)
     const dagNokkel = `${r.bruker_id}:${String(r.dato).slice(0, 10)}`
     if (settDag.has(dagNokkel)) continue
@@ -318,7 +322,28 @@ export function aggregerLedertavle(
     return { ...rest, plass: forste >= 0 ? forste + 1 : i + 1 }
   })
   // Unsolved runs share the place after everyone who solved it, and never count as a placement.
-  ikkeLoste.sort((a, b) => a.visningsnavn.localeCompare(b.visningsnavn, "nb"))
+  // Solved with a hint comes first, then the unsolved ones (with or without hints).
+  for (const r of medHint) {
+    const lost = r.status === "vunnet"
+    ikkeLoste.push({
+      brukerId: r.bruker_id,
+      visningsnavn: r.visningsnavn,
+      erMeg: megId !== null && r.bruker_id === megId,
+      lost: 0,
+      fullfort: 0,
+      snittTidSek: lost ? r.tid_sek : null,
+      snittHint: null,
+      snittForsok: lost ? r.forsok : null,
+      snittFeil: null,
+      snittPoeng: null,
+      verdiTekst: lost ? "Løst med hint" : "Ikke løst",
+      verdiTekstEn: lost ? "Solved with hints" : "Not solved",
+      ...(lost ? { medHint: true as const } : { ikkeLost: true as const }),
+    })
+  }
+  ikkeLoste.sort(
+    (a, b) => Number(Boolean(b.medHint)) - Number(Boolean(a.medHint)) || a.visningsnavn.localeCompare(b.visningsnavn, "nb"),
+  )
   return [...rangert, ...ikkeLoste.map((r) => ({ ...r, plass: kandidater.length + 1 }))]
 }
 

@@ -300,8 +300,8 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
           <p className="mt-2 text-4xl font-semibold tracking-tight text-neutral-950">{verdi.fasit?.ord ?? "…"}</p>
           <p className="mt-2 text-sm text-neutral-500">
             {t(
-              `${antallGjett} gjetninger${antallHint ? ` · ${antallHint} hint (teller ikke på ledertavlen)` : ""}`,
-              `${gjettEn}${antallHint ? ` · ${hintEn} (not on the leaderboard)` : ""}`,
+              `${antallGjett} gjetninger${antallHint ? ` · ${antallHint} hint (gir ingen poeng på ledertavlen)` : ""}`,
+              `${gjettEn}${antallHint ? ` · ${hintEn} (no leaderboard points)` : ""}`,
             )}
           </p>
           {verdi.fasit?.naermeste.length ? (
@@ -348,7 +348,7 @@ export function Anelseslos({ dato, antall }: { dato: string; antall: number }) {
               type="button"
               onClick={hentHint}
               disabled={opptatt}
-              title={t("Bruk av hint disker deg fra dagens ledertavle", "Using a hint takes you off today's leaderboard")}
+              title={t("Bruker du hint, havner du nederst på dagens ledertavle uten poeng", "Using a hint puts you at the bottom of today's leaderboard with no points")}
               className={sekundarKnapp}
             >
               Hint

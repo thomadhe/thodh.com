@@ -45,7 +45,6 @@ export async function verifiserKlientResultat(
     // A receipt for a game another account played (a shared browser) belongs to that account: not saved here at all.
     if (b?.u !== undefined && b.u !== userId) return null
     if (b && b.sp === spillId && b.d === dato) {
-      const diska = spillId === "anelseslos" && b.hint > 0
       return {
         spillId,
         dato,
@@ -55,7 +54,7 @@ export async function verifiserKlientResultat(
         forsok: b.forsok,
         hintAntall: b.hint,
         tidSek: b.tidSek,
-        verifisert: !diska && b.u === userId,
+        verifisert: b.u === userId,
         detaljer: {},
       }
     }

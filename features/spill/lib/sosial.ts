@@ -460,6 +460,8 @@ export type TavleOppforing = {
   verdiTekstEn?: string
   /** Played that day but didn't solve it: shown at the bottom of the day view, never ranked or given points. */
   ikkeLost?: true
+  /** Solved Anelsesløs with a hint: shown at the bottom of the day view like `ikkeLost`, never ranked or given points. */
+  medHint?: true
 }
 
 export type TotaltOppforing = {

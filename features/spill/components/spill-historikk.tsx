@@ -294,7 +294,7 @@ export function SpillHistorikk() {
                         <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${st.stil}`}>
                           {oversettEtikett(r.etikett, sprak) || t(st.tekst, st.tekstEn)}
                         </span>
-                        {r.verifisert ? (
+                        {r.verifisert && !(r.spill_id === "anelseslos" && r.hint_antall > 0) ? (
                           <span
                             className="ml-2 inline-flex align-middle text-emerald-400/80"
                             title={t("Serververifisert (teller på ledertavle)", "Server-verified (counts on the leaderboard)")}

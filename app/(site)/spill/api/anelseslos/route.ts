@@ -60,8 +60,8 @@ export async function POST(request: Request) {
           poeng: forsok,
           forsok,
           hint: okt.hint,
+          // A run with hints is signed too, with its hint count: the leaderboard shows it unranked, without points.
           medTid: true,
-          diskvalifisert: okt.hint > 0,
         })
         // The answer and its closest words go with the win, so the page needs no second request to show them.
         return Response.json({ ...res, fasit: fasit(data.dato), okt: nyOkt, ...(bevis ? { bevis } : {}) })

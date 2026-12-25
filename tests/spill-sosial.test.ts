@@ -438,6 +438,42 @@ test("utfordringsvarsler filtrerer ut utløpte, skjulte og nåværende rom", () 
   assert.equal(res.synlige[1].utfordring.id, "godtatt-live")
 })
 
+test("day leaderboard lists Anelsesløs runs with hints at the bottom, without placement points", () => {
+  const rad = (bruker: string, status: "vunnet" | "tapt", hint: number, tid: number | null): RaTavleRad => ({
+    bruker_id: bruker,
+    visningsnavn: bruker,
+    dato: "2026-12-25",
+    status,
+    poeng: status === "vunnet" ? 5 : null,
+    forsok: 5,
+    hint_antall: hint,
+    tid_sek: tid,
+    signatur: null,
+  })
+  // Hints are never ranked, however fast, and giving up after a hint is still "Ikke løst".
+  const rader = [rad("Ada", "tapt", 2, null), rad("Celine", "vunnet", 1, 10), rad("Bjørn", "vunnet", 0, 90), rad("Dina", "tapt", 0, null)]
+  for (const metrikk of ["tid", "forsok"] as const) {
+    assert.deepEqual(
+      aggregerLedertavle("anelseslos", rader, "Celine", metrikk, false, true).map((r) => [r.visningsnavn, r.plass, r.medHint ?? false, r.ikkeLost ?? false, r.erMeg]),
+      [
+        ["Bjørn", 1, false, false, false],
+        ["Celine", 2, true, false, true],
+        ["Ada", 2, false, true, false],
+        ["Dina", 2, false, true, false],
+      ],
+    )
+  }
+  const celine = aggregerLedertavle("anelseslos", rader, null, "tid", false, true)[1]
+  assert.equal(celine.verdiTekst, "Løst med hint")
+  assert.equal(celine.verdiTekstEn, "Solved with hints")
+
+  // Not in the month view, and no overall points, wins or participation.
+  assert.deepEqual(aggregerLedertavle("anelseslos", rader, null, "tid", false).map((r) => r.visningsnavn), ["Bjørn"])
+  const totalt = aggregerSeierherre({ anelseslos: rader }, null, false, "2026-12-25")
+  assert.deepEqual(totalt.rader.map((r) => r.visningsnavn), ["Bjørn"])
+  assert.equal(totalt.spillVinnere[0].deltakere, 1)
+})
+
 test("day leaderboard lists unsolved Omriss runs at the bottom, without placement points", () => {
   const rad = (bruker: string, status: "vunnet" | "tapt", forsok: number, tid: number): RaTavleRad => ({
     bruker_id: bruker,

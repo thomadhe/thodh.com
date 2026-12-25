@@ -28,8 +28,8 @@ export default async function Page({ params }: PageProps<"/spill/anelseslos/[dag
         <>
           <p>
             <T
-              no="Grønt er veldig nært, gult nært, oransje lunkent og rødt langt unna. Bøyde former som «dogs» regnes som «dog». Et hint gir et ord omtrent dobbelt så nært som ditt beste, men bruk av hint disker deg fra dagens ledertavle (der raskest tid avgjør)."
-              en="Green is very close, yellow close, orange lukewarm and red far off. Inflected forms like “dogs” count as “dog”. A hint gives a word about twice as close as your best, but using one takes you off today's leaderboard (where the fastest time wins)."
+              no="Grønt er veldig nært, gult nært, oransje lunkent og rødt langt unna. Bøyde former som «dogs» regnes som «dog». Et hint gir et ord omtrent dobbelt så nært som ditt beste, men da havner du nederst på dagens ledertavle, uten poeng. Ellers avgjør raskest tid."
+              en="Green is very close, yellow close, orange lukewarm and red far off. Inflected forms like “dogs” count as “dog”. A hint gives a word about twice as close as your best, but using one puts you at the bottom of today's leaderboard with no points. Otherwise the fastest time wins."
             />
           </p>
           <p className="font-mono text-[11px] text-neutral-400">
