@@ -845,6 +845,12 @@ export function SpillLedertavle() {
                                 : "whitespace-nowrap text-sm font-semibold text-neutral-50"
                           }`}
                         >
+                          {/* A run with hints keeps its time or guesses, with the label under it. */}
+                          {r.medHint ? (
+                            <span className="block whitespace-nowrap text-sm text-neutral-300">
+                              {metrikk === "tid" ? formaterTidSek(r.snittTidSek, sprak) : r.snittForsok !== null ? antallForsok(r.snittForsok) : "–"}
+                            </span>
+                          ) : null}
                           {verdi(r)}
                         </td>
                         {erDag && metrikk !== "tid" && (valg === "anelseslos" || valg === "omriss") ? (
